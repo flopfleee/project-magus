@@ -146,6 +146,9 @@ public class ShowcaseTest implements FabricClientGameTest {
 			if (wanted.contains("gui")) {
 				gui(world);
 			}
+			if (wanted.contains("dummy")) {
+				dummy(world);
+			}
 			if (wanted.contains("relics")) {
 				relics(world);
 			}
@@ -581,6 +584,44 @@ public class ShowcaseTest implements FabricClientGameTest {
 			}
 			if (tick % step == 0) {
 				frame = film("ritual", frame, 1);
+			}
+			context.waitTick();
+		}
+	}
+
+	/** The training dummy, standing about and then being comboed by the player. */
+	private void dummy(TestSingleplayerContext world) {
+		stage(world);
+		resize();
+		world.getServer().runCommand("gamemode survival @a");
+		world.getServer().runCommand("magus learn all @a");
+		world.getServer().runCommand("clear @a");
+		world.getServer().runCommand("give @a projectmagus:training_dummy");
+		world.getServer().runCommand("tp @a 0.5 -60 2.5 0 6");
+		context.waitTicks(130);
+		world.getServer().runCommand("execute as @p at @s run magus dummy");
+		context.waitTicks(15);
+		shot("dummy", "standing", 0);
+		Spell[] combo = {Spell.METEOR_DIVE, Spell.PHOENIX_RISE, Spell.ASTRAL_PALM};
+		int[] next = {0};
+		int frame = 0;
+		for (int tick = 0; tick < 110; tick++) {
+			// Aim with the mouse, so to speak: moving the player from the server would cancel their dashes.
+			context.runOnClient(minecraft -> {
+				for (var entity : minecraft.level.entitiesForRendering()) {
+					if (entity instanceof flopfleee.projectmagus.entity.TrainingDummy) {
+						minecraft.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, entity.getEyePosition());
+					}
+				}
+			});
+			on(world, player -> {
+				var state = SpellEngine.state(player);
+				if (next[0] < combo.length && (next[0] == 0 || state.hitConfirm > 0 && state.casting == combo[next[0] - 1]) && SpellEngine.tryCast(player, combo[next[0]], Vec3.ZERO) && state.casting == combo[next[0]]) {
+					next[0]++;
+				}
+			});
+			if (tick % step == 0) {
+				frame = film("dummy", frame, 1);
 			}
 			context.waitTick();
 		}

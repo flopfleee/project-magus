@@ -7,7 +7,9 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import flopfleee.projectmagus.MagusConfig;
 import flopfleee.projectmagus.magic.CasterState;
 import flopfleee.projectmagus.magic.Mastery;
+import flopfleee.projectmagus.item.DummyItem;
 import flopfleee.projectmagus.magic.Spell;
+import flopfleee.projectmagus.magic.SpellActions;
 import flopfleee.projectmagus.magic.SpellEngine;
 import flopfleee.projectmagus.magic.Spellbook;
 import java.util.Collection;
@@ -19,6 +21,7 @@ import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.item.ItemStack;
 
 public final class MagusCommand {
@@ -41,6 +44,7 @@ public final class MagusCommand {
 								.then(Commands.literal("easy").executes(c -> spar(c, Difficulty.EASY)))
 								.then(Commands.literal("medium").executes(c -> spar(c, Difficulty.MEDIUM)))
 								.then(Commands.literal("hard").executes(c -> spar(c, Difficulty.HARD))))
+						.then(Commands.literal("dummy").executes(MagusCommand::dummy))
 						.then(Commands.literal("stop").executes(c -> {
 							int stopped = DuelManager.stopAll();
 							c.getSource().sendSuccess(() -> Component.translatable("commands.projectmagus.stopped", stopped), false);
@@ -77,6 +81,13 @@ public final class MagusCommand {
 
 	private static int showcase(CommandContext<CommandSourceStack> c, boolean cinematic) throws CommandSyntaxException {
 		ScriptedDuel.demo(c.getSource().getPlayerOrException(), cinematic);
+		return 1;
+	}
+
+	private static int dummy(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+		ServerPlayer player = c.getSource().getPlayerOrException();
+		DummyItem.place(player.level(), SpellActions.ground(player.level(), player.position().add(Vec3.directionFromRotation(0, player.getYRot()).scale(3)), 6), player.getYRot() + 180);
+		c.getSource().sendSuccess(() -> Component.translatable("commands.projectmagus.dummy"), false);
 		return 1;
 	}
 

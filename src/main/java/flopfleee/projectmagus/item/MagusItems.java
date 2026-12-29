@@ -26,6 +26,7 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCon
 
 public final class MagusItems {
 	public static final Item GRIMOIRE = register("grimoire", GrimoireItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
+	public static final Item TRAINING_DUMMY = register("training_dummy", DummyItem::new, new Item.Properties().stacksTo(16));
 	public static final Map<Spell, Item> SCROLLS = new EnumMap<>(Spell.class);
 
 	/** What holds each Mythic spell, before and after the ritual. */
@@ -66,6 +67,7 @@ public final class MagusItems {
 				.icon(() -> new ItemStack(GRIMOIRE))
 				.displayItems((parameters, output) -> {
 					output.accept(GRIMOIRE);
+					output.accept(TRAINING_DUMMY);
 					output.accept(flopfleee.projectmagus.ritual.MagusBlocks.ALTAR_ITEM);
 					output.accept(flopfleee.projectmagus.ritual.MagusBlocks.PEDESTAL_ITEM);
 					RELICS.values().forEach(output::accept);

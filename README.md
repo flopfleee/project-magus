@@ -72,7 +72,15 @@ The grimoire's **Frame data** page shows startup, active and recovery ticks for 
 - **More ways up:** Phoenix Rise is an uppercut, Upside Down drops the whole room, and surfacing from Shadow Swim throws people.
 - **Setups:** lay Will-o'-Wisps or a Thorn Circle, then push, drag or walk people into them. Mark someone with Echo of Pain before a long string, not after.
 
-One string to try: Scarlet Chains, throw into a wall, Titan's Rise, Spectral Blades, Meteor Dive.
+Strings to try:
+- **Astral Palm, Sunspear, Rift Strike.** From within three blocks. Reliable, and Mirror Ward can't stop the opener.
+- **Phoenix Rise, Meteor Dive, Sunspear.** From two blocks. Over in about a second.
+- **Scarlet Chains**, throw into a wall, **Titan's Rise, Spectral Blades, Meteor Dive.** For showing off.
+
+### Training dummy
+Craft one (hay bale, two sticks, string, leather) or use `/magus dummy`. It never runs out of health, but it takes damage, knockback, falls and fire like any mob. Over its head it shows what your last combo did, and whether there was a way out: **no escape** means it never had a moment to act, and **a 5-tick gap** means it had five ticks. Two seconds without a hit starts the count again.
+
+Sneak and right-click with an empty hand to pick it up. Tie it down with a lead if it keeps flying off. Hitting it earns no magus levels.
 
 ## Against ordinary Minecraft
 Wards stop things that aren't spells too, and stop explosions throwing you.
@@ -144,6 +152,7 @@ Wards stop things that aren't spells too, and stop explosions throwing you.
 ## Commands (operators)
 - `/magus duel watch` puts on a live fight: two mages with eight random spells each, health bars and no script. Add `freecam` to walk around it yourself.
 - `/magus spar [easy|medium|hard]` starts a fight against a rival mage, who gets eight random spells too. Medium if you don't say. `/magus stop` ends everything.
+- `/magus dummy` puts a training dummy in front of you.
 - `/magus duel showcase` plays the choreographed fight with a film camera, also with `freecam`.
 - `/magus duel play` puts you in as Player 2 against it.
 - `/magus duel players <player1> <player2>` walks two real players through it (stand 7 to 18 blocks apart).

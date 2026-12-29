@@ -155,6 +155,14 @@ lang = {
     "screen.projectmagus.relic": "Held in the %s",
     "screen.projectmagus.relic.how": "Set the %1$s on an Imbuing Altar with four Offering Pedestals and use your grimoire on it. Offerings: %2$s.",
     "screen.projectmagus.relic.hint": "Mythic spells can't go in a slot: hold the relic and use it",
+    "item.projectmagus.training_dummy": "Training Dummy",
+    "item.projectmagus.training_dummy.tooltip": "Never breaks. Sneak and right-click it with an empty hand to pick it up.",
+    "entity.projectmagus.training_dummy": "Training Dummy",
+    "entity.projectmagus.training_dummy.hit": "%s damage",
+    "entity.projectmagus.training_dummy.combo": "%s damage, %s hits",
+    "entity.projectmagus.training_dummy.true": "(no escape)",
+    "entity.projectmagus.training_dummy.gap": "(%s-tick gap)",
+    "commands.projectmagus.dummy": "A training dummy, ready for a beating. Sneak and right-click it with an empty hand to remove it.",
     "itemGroup.projectmagus": "Project Magus",
     "item.projectmagus.grimoire": "Magus Grimoire",
     "item.projectmagus.grimoire.tooltip": "Use to awaken your magic and arrange your spells",
@@ -282,6 +290,7 @@ for spell, (name, desc, tell, counter, ingredients, by, alone, _, _, vessel, rel
     save(f"data/projectmagus/damage_type/{spell}.json", {"message_id": f"projectmagus.{spell}", "exhaustion": 0.1, "scaling": "when_caused_by_living_non_player"})
     lang[f"death.attack.projectmagus.{spell}"] = "%1$s " + alone
     lang[f"death.attack.projectmagus.{spell}.player"] = lang[f"death.attack.projectmagus.{spell}.item"] = "%1$s " + by
+recipe("training_dummy", ["minecraft:hay_block", "minecraft:stick", "minecraft:stick", "minecraft:string", "minecraft:leather"], "projectmagus:grimoire")
 recipe("imbuing_altar", ["minecraft:enchanting_table", "minecraft:crying_obsidian", "minecraft:netherite_scrap", "minecraft:amethyst_block"], "projectmagus:grimoire")
 recipe("offering_pedestal", ["minecraft:polished_deepslate", "minecraft:polished_deepslate", "minecraft:gold_ingot", "minecraft:amethyst_shard"], "projectmagus:grimoire")
 for block in ("imbuing_altar", "offering_pedestal"):

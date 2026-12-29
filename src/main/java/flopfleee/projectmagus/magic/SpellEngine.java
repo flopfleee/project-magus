@@ -4,6 +4,7 @@ import flopfleee.projectmagus.MagusConfig;
 import flopfleee.projectmagus.MagusSounds;
 import flopfleee.projectmagus.ProjectMagus;
 import flopfleee.projectmagus.entity.BladeEntity;
+import flopfleee.projectmagus.entity.TrainingDummy;
 import flopfleee.projectmagus.entity.SoulEntity;
 import flopfleee.projectmagus.net.FxKind;
 import flopfleee.projectmagus.net.MagusNetworking;
@@ -548,7 +549,7 @@ public final class SpellEngine {
 			if (Mastery.has(caster, MagusTree.SIPHON)) {
 				caster.heal(amount * scale * 0.08F);
 			}
-			Mastery.earn(caster, Math.min(amount * scale, 20) * (Decoys.isDecoy(victim) ? 0 : 1));
+			Mastery.earn(caster, Math.min(amount * scale, 20) * (Decoys.isDecoy(victim) || victim instanceof TrainingDummy ? 0 : 1));
 			if (knockback.lengthSqr() > 0) {
 				launch(caster, victim, knockback);
 			}

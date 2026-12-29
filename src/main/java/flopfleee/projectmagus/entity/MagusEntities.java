@@ -1,6 +1,7 @@
 package flopfleee.projectmagus.entity;
 
 import flopfleee.projectmagus.ProjectMagus;
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -35,16 +36,25 @@ public final class MagusEntities {
 	public static final EntityType<MythicEntity> MYTHIC = register("mythic", MythicEntity::new, 1.0F, 2.0F);
 	public static final EntityType<flopfleee.projectmagus.ritual.RitualEntity> RITUAL = register("ritual", flopfleee.projectmagus.ritual.RitualEntity::new, 1.0F, 2.0F);
 
+	/** The one thing here that isn't a spell: a real mob, saved with the world. */
+	public static final EntityType<TrainingDummy> TRAINING_DUMMY = Registry.register(BuiltInRegistries.ENTITY_TYPE, key("training_dummy"),
+			EntityType.Builder.of(TrainingDummy::new, MobCategory.MISC).sized(0.6F, 1.95F).eyeHeight(1.62F).noLootTable().clientTrackingRange(10).updateInterval(1).build(key("training_dummy")));
+
 	private MagusEntities() {
 	}
 
+	private static ResourceKey<EntityType<?>> key(String name) {
+		return ResourceKey.create(Registries.ENTITY_TYPE, ProjectMagus.id(name));
+	}
+
 	private static <T extends MagicEntity> EntityType<T> register(String name, EntityType.EntityFactory<T> factory, float width, float height) {
-		ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, ProjectMagus.id(name));
+		ResourceKey<EntityType<?>> key = key(name);
 		return Registry.register(BuiltInRegistries.ENTITY_TYPE, key, EntityType.Builder.of(factory, MobCategory.MISC)
 				.sized(width, height).noSave().noSummon().noLootTable().fireImmune()
 				.clientTrackingRange(8).updateInterval(1).build(key));
 	}
 
 	public static void init() {
+		FabricDefaultAttributeRegistry.register(TRAINING_DUMMY, TrainingDummy.attributes());
 	}
 }

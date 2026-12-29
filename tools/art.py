@@ -677,6 +677,76 @@ def hourglass():
     m.save()
 
 
+def training_dummy():
+    """Straw and sacking on a post, with a target painted on by someone in a hurry."""
+    m = Model("training_dummy", 128, 64)
+
+    def wood(face, x, y, w, h, rng):
+        c = lerp((150, 108, 62), (104, 70, 38), rng.random() * 0.5 + (0.4 if x % 3 == 0 else 0))
+        return {"base": c}
+
+    def straw(face, x, y, w, h, rng):
+        c = lerp((226, 190, 92), (164, 122, 44), rng.random() * 0.6 + (0.35 if (x + rng.randrange(2)) % 3 == 0 else 0))
+        if y in (3, h - 3) and face not in ("up", "down"):
+            c = lerp((120, 84, 52), (90, 60, 36), rng.random())  # rope
+        if face == "front":
+            d = math.hypot(x + 0.5 - w / 2, y + 0.5 - h / 2)
+            if d < 1.3 or 2.4 < d < 3.7:
+                c = shade((196, 48, 44), 0.85 + rng.random() * 0.25)
+            elif d < 2.4:
+                c = shade((236, 226, 204), 0.88 + rng.random() * 0.12)
+        return {"base": c}
+
+    def sleeve(face, x, y, w, h, rng):
+        end = face in ("left", "right") or x in (0, w - 1)
+        return straw("back", x, 1, w, 9, rng) if end else sack(face, x, y, w, h, rng)
+
+    def sack(face, x, y, w, h, rng):
+        c = lerp((204, 176, 130), (164, 134, 92), rng.random() * 0.55 + 0.25 * ((x + y) % 2))
+        if face == "front" and w == 8:
+            eyes = (x, y) in ((1, 2), (3, 2), (2, 3), (1, 4), (3, 4), (5, 2), (6, 2), (5, 3), (6, 3))  # one cross, one button
+            mouth = y == 6 and 1 <= x <= 6 or y == 7 and x in (2, 5)
+            if eyes or mouth:
+                c = (58, 42, 36)
+        return {"base": c}
+
+    m.bone("post", (0, 0, 0))
+    m.cube("post", (-6, 0, -1.5), (12, 2, 3), wood)
+    m.cube("post", (-1.5, 0, -6), (3, 2, 12), wood, inflate=-0.05)
+    m.bone("body", (0, 2, 0))
+    m.cube("body", (-1.5, 1, -1.5), (3, 11, 3), wood)
+    m.cube("body", (-4.5, 10, -3), (9, 12, 6), straw)
+    m.bone("head", (0, 22, 0), "body")
+    m.cube("head", (-4, 22, -4), (8, 8, 8), sack)
+    m.cube("head", (-1.5, 29.5, -1.5), (3, 2, 3), lambda *a: straw("back", a[1], 1, a[3], 9, a[5]))
+    m.cube("head", (-3.5, 21.4, -3.5), (7, 1, 7), wood)
+    for side, name in ((1, "arm_left"), (-1, "arm_right")):
+        m.bone(name, (4.5 * side, 19, 0), "body")
+        m.cube(name, (4.5 if side > 0 else -11.5, 17.5, -1.5), (7, 3, 3), sleeve)
+        m.cube(name, (11.5 if side > 0 else -13.5, 18.2, -0.8), (2, 1.6, 1.6), wood)
+    m.save()
+
+    # What it looks like in the bag.
+    icon = Image.new("RGBA", (16, 16))
+    d = ImageDraw.Draw(icon)
+    dark, straws, light, cloth, red = (92, 62, 34, 255), (190, 148, 60, 255), (226, 190, 92, 255), (204, 176, 130, 255), (196, 48, 44, 255)
+    d.rectangle((7, 11, 8, 14), fill=dark)
+    d.rectangle((4, 15, 11, 15), fill=dark)
+    d.rectangle((1, 7, 14, 8), fill=cloth)
+    d.point([(0, 7), (15, 7), (0, 8), (15, 8)], fill=dark)
+    d.rectangle((5, 6, 10, 12), fill=straws)
+    d.line((6, 6, 6, 12), fill=light)
+    d.line((9, 6, 9, 12), fill=light)
+    d.rectangle((6, 8, 9, 11), fill=red)
+    d.rectangle((7, 9, 8, 10), fill=(236, 226, 204, 255))
+    d.rectangle((5, 1, 10, 5), fill=cloth)
+    d.point([(6, 3), (9, 3)], fill=(58, 42, 36, 255))
+    d.line((6, 5, 9, 5), fill=(140, 108, 72, 255))
+    d.point([(7, 0), (8, 0)], fill=light)
+    icon.save(out("textures/item", "training_dummy.png"))
+    item_model("training_dummy")
+
+
 def colossus():
     """From the waist up. The rest is smoke."""
     m = Model("colossus", 128, 128)
@@ -1677,6 +1747,6 @@ def skins():
 
 if __name__ == "__main__":
     os.makedirs(BB, exist_ok=True)
-    for build in (skull, soul, aegis, ice_fang, chain, light_fist, titan_fist, blade, dragon, grave_hand, raven, hound, statue, huntsman, great_bell, hourglass, colossus, relics, stones, effects, particles, icons, skins):
+    for build in (skull, soul, aegis, ice_fang, chain, light_fist, titan_fist, blade, dragon, grave_hand, raven, hound, statue, huntsman, great_bell, hourglass, training_dummy, colossus, relics, stones, effects, particles, icons, skins):
         build()
     print("art done")
