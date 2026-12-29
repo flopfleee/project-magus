@@ -158,6 +158,9 @@ public class ShowcaseTest implements FabricClientGameTest {
 			if (wanted.contains("combo")) {
 				combo(world);
 			}
+			if (wanted.contains("live")) {
+				live(world);
+			}
 			if (wanted.contains("duel")) {
 				duel(world);
 			}
@@ -376,6 +379,34 @@ public class ShowcaseTest implements FabricClientGameTest {
 
 	private static Beat cast(int tick, Spell spell) {
 		return new Beat(tick, (a, b) -> SpellEngine.tryCast(a, spell, Vec3.ZERO));
+	}
+
+	/** An unscripted duel, filmed until someone wins. Never the same twice. */
+	private void live(TestSingleplayerContext world) {
+		stage(world);
+		resize();
+		List<MagusSounds.Played> sounds = Collections.synchronizedList(new ArrayList<>());
+		long start = world.getServer().computeOnServer(server -> server.overworld().getGameTime());
+		MagusSounds.devListener = sounds::add;
+		world.getServer().runCommand("tp @a 0.5 -60 -1.5 0 0");
+		world.getServer().runCommand("execute as @p at @s run magus duel watch");
+		context.waitFor(minecraft -> DuelCamera.active());
+		int frame = 0;
+		int tick = 0;
+		while (tick < 1600 && context.computeOnClient(minecraft -> DuelCamera.active())) {
+			if (tick % step == 0) {
+				frame = film("live", frame, perTick);
+			}
+			context.waitTick();
+			tick++;
+		}
+		MagusSounds.devListener = null;
+		List<Map<String, Object>> log = sounds.stream().map(s -> Map.<String, Object>of("tick", s.gameTime() - start, "name", s.name(), "volume", s.volume(), "pitch", s.pitch(), "x", s.pos().x, "y", s.pos().y, "z", s.pos().z)).toList();
+		try {
+			Files.writeString(OUT.resolve("live.json"), new Gson().toJson(log));
+		} catch (java.io.IOException e) {
+			throw new java.io.UncheckedIOException(e);
+		}
 	}
 
 	private void duel(TestSingleplayerContext world) {

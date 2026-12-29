@@ -13,6 +13,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.decoration.Mannequin;
 import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.phys.Vec3;
@@ -59,6 +60,9 @@ public final class Decoys {
 		// Anything already hunting the caster falls for it.
 		for (SoulEntity soul : level.getEntitiesOfClass(SoulEntity.class, caster.getBoundingBox().inflate(40), s -> s.getTarget() == caster)) {
 			soul.chase(decoy);
+		}
+		for (Mob mob : level.getEntitiesOfClass(Mob.class, caster.getBoundingBox().inflate(32), m -> m.getTarget() == caster)) {
+			mob.setTarget(decoy);
 		}
 		MagusSounds.play(level, caster.position(), MagusSounds.DOUBLE_VEIL, 1.1F, 1);
 		MagusNetworking.effect(level, FxKind.DOUBLE, caster, caster.position(), Vec3.ZERO, 1);

@@ -7,9 +7,12 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** Dev feature: directs the camera through the scripted duel, one shot per beat. */
+/** Dev feature: films duels. The showpiece gets one shot per beat; live fights get a camera that follows along. */
 public final class DuelCamera {
 	public record View(Vec3 position, float yaw, float pitch) {
 	}
@@ -21,6 +24,14 @@ public final class DuelCamera {
 	private static int time;
 	private static CameraType before = CameraType.FIRST_PERSON;
 	private static boolean hidHud;
+	// The free camera's rig, eased towards where it wants to be once a tick.
+	private static Vec3 focus;
+	private static Vec3 lastFocus;
+	private static float reach;
+	private static float lastReach;
+	private static float orbit;
+	private static float lastOrbit;
+	private static float orbitSpeed;
 
 	private DuelCamera() {
 	}
@@ -31,7 +42,9 @@ public final class DuelCamera {
 				scene = null;
 			} else if (scene != null && !minecraft.isPaused()) {
 				time++;
-				if (time > ScriptedDuel.LENGTH + 40) {
+				if (!scene.scripted()) {
+					follow(minecraft);
+				} else if (time > ScriptedDuel.LENGTH + 40) {
 					stop();
 				}
 			}
@@ -42,13 +55,18 @@ public final class DuelCamera {
 		if (payload.on()) {
 			if (scene == null) {
 				before = Minecraft.getInstance().options.getCameraType();
-				hidHud = !Minecraft.getInstance().gui.hud.isHidden();
+				// A live fight keeps the screen on, for the health bars and chat.
+				hidHud = payload.scripted() && !Minecraft.getInstance().gui.hud.isHidden();
 				if (hidHud) {
 					Minecraft.getInstance().gui.hud.toggle();
 				}
 			}
 			scene = payload;
 			time = 0;
+			focus = lastFocus = payload.centre().add(0, 1.2, 0);
+			reach = lastReach = 14;
+			orbit = lastOrbit = payload.yaw() + 90;
+			orbitSpeed = 0;
 			Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_BACK);
 		} else {
 			stop();
@@ -69,9 +87,62 @@ public final class DuelCamera {
 		return scene != null;
 	}
 
+	/** Keeps both mages in frame, or whoever is still standing. */
+	private static void follow(Minecraft minecraft) {
+		Entity a = minecraft.level.getEntity(scene.first());
+		Entity b = minecraft.level.getEntity(scene.second());
+		lastFocus = focus;
+		lastReach = reach;
+		if (a == null && b == null) {
+			return;
+		}
+		Vec3 one = (a == null ? b : a).position();
+		Vec3 two = (b == null ? a : b).position();
+		double apart = one.distanceTo(two);
+		focus = focus.lerp(one.add(two).scale(0.5).add(0, 1.3, 0), 0.12);
+		boolean over = a == null || b == null || a instanceof LivingEntity first && !first.isAlive() || b instanceof LivingEntity second && !second.isAlive();
+		reach = Mth.lerp(0.07F, reach, (float) Mth.clamp(5.2 + apart * 0.8 + Math.abs(one.y - two.y) * 0.6, over ? 9 : 7, 22));
+		// Swing round to stay side on to the fight, from whichever side is nearer, so nobody stands with their back to you.
+		lastOrbit = orbit;
+		float wanted = 0.1F;
+		Vec3 line = two.subtract(one);
+		if (line.horizontalDistance() > 2.5) {
+			float side = (float) Math.toDegrees(Math.atan2(line.z, line.x)) + 90;
+			float off = Mth.wrapDegrees(side - orbit);
+			off = off > 90 ? off - 180 : off < -90 ? off + 180 : off;
+			wanted = Mth.clamp(off * 0.05F, -2.6F, 2.6F) + 0.1F;
+		}
+		orbitSpeed = Mth.lerp(0.12F, orbitSpeed, wanted);
+		orbit += orbitSpeed;
+	}
+
+	private static View free(float partial) {
+		Vec3 look = lastFocus.lerp(focus, partial);
+		float distance = Mth.lerp(partial, lastReach, reach);
+		float angle = Mth.lerp(partial, lastOrbit, orbit) * Mth.DEG_TO_RAD;
+		float height = 0.2F + 0.05F * Mth.sin((time + partial) * 0.011F);
+		Vec3 eye = look.add(Mth.cos(angle) * distance, distance * height, Mth.sin(angle) * distance);
+		Minecraft minecraft = Minecraft.getInstance();
+		HitResult wall = minecraft.level.clip(new ClipContext(look, eye, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, minecraft.player));
+		if (wall.getType() != HitResult.Type.MISS) {
+			eye = wall.getLocation().lerp(look, 0.08);
+		}
+		return facing(eye, look);
+	}
+
+	private static View facing(Vec3 eye, Vec3 look) {
+		Vec3 to = look.subtract(eye);
+		float yaw = (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90;
+		float pitch = (float) -(Mth.atan2(to.y, to.horizontalDistance()) * Mth.RAD_TO_DEG);
+		return new View(eye, yaw, pitch);
+	}
+
 	public static View view(float partial) {
 		if (scene == null) {
 			return null;
+		}
+		if (!scene.scripted()) {
+			return free(partial);
 		}
 		Entity a = Minecraft.getInstance().level.getEntity(scene.first());
 		Entity b = Minecraft.getInstance().level.getEntity(scene.second());
@@ -125,10 +196,7 @@ public final class DuelCamera {
 			eye = at(two, along, side, Mth.lerp(k, -2.9F, -2.3F), Mth.lerp(k, 2.3F, 1.7F), Mth.lerp(k, 0.55F, 0.8F));
 			look = one.add(0, 1.0, 0).lerp(two.add(0, 0.6, 0), 0.3);
 		}
-		Vec3 to = look.subtract(eye);
-		float yaw = (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90;
-		float pitch = (float) -(Mth.atan2(to.y, to.horizontalDistance()) * Mth.RAD_TO_DEG);
-		return new View(eye, yaw, pitch);
+		return facing(eye, look);
 	}
 
 	private static Vec3 at(Vec3 origin, Vec3 along, Vec3 side, float a, float s, float up) {

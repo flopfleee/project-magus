@@ -45,6 +45,14 @@ public class CasterState {
 
 	/** Overrides target finding. Used by the scripted duel and by tests. */
 	public LivingEntity forcedTarget;
+	/** If set, their spells pass harmlessly through everyone else. Keeps computer-run fights off bystanders. */
+	public LivingEntity onlyHarms;
+	/** Multiplies the damage they deal. */
+	public float power = 1;
+	/** Multiplies how fast their mana comes back. */
+	public float manaRegen = 1;
+	/** Ticks left of not being thrown by an explosion that a ward stopped. */
+	public int blastProof;
 	/** The chain this caster is dragging someone with, or null. */
 	public ChainEntity chain;
 	/** Spectral blades still waiting to be thrown. */

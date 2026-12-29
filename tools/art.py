@@ -948,6 +948,17 @@ def skins():
         chest=lambda x, y, t: shade(t, 0.92) if (x, y) in ribs else None,
         arm=lambda x, y, t, c: t if y in (0, 2) else c))
 
+    flame = {(3, 7), (4, 7), (2, 6), (5, 6), (3, 6), (4, 6), (2, 5), (5, 5), (3, 4), (5, 4), (4, 3), (4, 2)}
+    make("ember_adept", (128, 38, 28), (52, 14, 18), (255, 158, 58), (150, 104, 76), (255, 190, 80), dict(
+        face=lambda x, y, s: shade(s, 0.9 if y < 6 else 0.7),
+        chest=lambda x, y, t: (255, 214, 120) if (x, y) in flame else None,
+        arm=lambda x, y, t, c: t if y in (1, 2) and x % 2 == 0 else c))
+    wave = {(x, y + (x in (2, 3, 6, 7))) for x in range(8) for y in (2, 5)}
+    make("tide_sage", (34, 116, 112), (12, 46, 58), (226, 240, 232), (224, 184, 158), (120, 255, 226), dict(
+        face=lambda x, y, s: (232, 238, 234) if y == 7 or (y == 6 and x in (0, 1, 6, 7)) else shade(s, 0.95),
+        chest=lambda x, y, t: t if (x, y) in wave else None,
+        arm=lambda x, y, t, c: t if y in (0, 4) else c))
+
 
 if __name__ == "__main__":
     os.makedirs(BB, exist_ok=True)

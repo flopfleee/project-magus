@@ -45,6 +45,7 @@ public final class SpellEngine {
 	private static final float INTERRUPT_DAMAGE = 3.0F;
 	private static final Identifier CAST_SLOW = ProjectMagus.id("cast_slow");
 	private static final Identifier ROOT = ProjectMagus.id("root");
+	private static final Identifier BLAST_PROOF = ProjectMagus.id("blast_proof");
 	private static final Identifier HOVER = ProjectMagus.id("hover");
 	private static final Identifier STASIS = ProjectMagus.id("stasis");
 	/** How long a combo stays open between hits. */
@@ -77,6 +78,9 @@ public final class SpellEngine {
 			CasterState state = STATES.get(entity.getUUID());
 			if (entity instanceof Mannequin decoy && Decoys.isDecoy(decoy)) {
 				Decoys.burst(decoy);
+				return false;
+			}
+			if (entity.level() instanceof ServerLevel level && (state == null || state.invulnerable <= 0) && VanillaDefence.stops(level, entity, source, amount)) {
 				return false;
 			}
 			if (state == null || state.caster != entity) {
@@ -112,6 +116,12 @@ public final class SpellEngine {
 			STATES.put(entity.getUUID(), state);
 		}
 		return state;
+	}
+
+	/** An entity's state if it has one already. */
+	static CasterState peek(LivingEntity entity) {
+		CasterState state = STATES.get(entity.getUUID());
+		return state != null && state.caster == entity ? state : null;
 	}
 
 	private static void refreshMaxMana(CasterState state) {
@@ -309,6 +319,9 @@ public final class SpellEngine {
 		if (state.rooted > 0 && --state.rooted == 0) {
 			setRooted(state.caster, 0);
 		}
+		if (state.blastProof > 0 && --state.blastProof == 0) {
+			setBlastProof(state, 0);
+		}
 		if (state.hitConfirm > 0) {
 			state.hitConfirm--;
 		}
@@ -327,7 +340,7 @@ public final class SpellEngine {
 		if (state.caster.tickCount % 20 == 0) {
 			refreshMaxMana(state);
 		}
-		float regen = MagusConfig.get().manaPerSecond / 20.0F;
+		float regen = MagusConfig.get().manaPerSecond / 20.0F * state.manaRegen;
 		state.mana = Math.min(state.maxMana, state.mana + (state.casting == null ? regen : regen * 0.4F));
 
 		if (state.casting != null) {
@@ -374,6 +387,10 @@ public final class SpellEngine {
 		if (caster == null) {
 			return true;
 		}
+		LivingEntity only = state(caster).onlyHarms;
+		if (only != null && living != only && !(living instanceof Mannequin decoy && state(only).decoy == decoy)) {
+			return false;
+		}
 		if (victim instanceof Player other && (other.isCreative() || caster instanceof Player attacker && !attacker.canHarmPlayer(other))) {
 			return false;
 		}
@@ -396,6 +413,9 @@ public final class SpellEngine {
 		}
 		Holder<DamageType> type = level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE)
 				.getOrThrow(ResourceKey.create(Registries.DAMAGE_TYPE, ProjectMagus.id(damageType)));
+		if (caster != null) {
+			scale *= state(caster).power;
+		}
 		scale *= comboScale(caster, victim);
 		boolean hurt = victim.hurtServer(level, new DamageSource(type, direct == null ? caster : direct, caster), amount * scale);
 		if (hurt) {
@@ -535,6 +555,18 @@ public final class SpellEngine {
 
 	public static void hover(LivingEntity entity, boolean on) {
 		setModifier(entity, Attributes.GRAVITY, HOVER, on ? -1 : 0);
+	}
+
+	/** Vanilla throws people with an explosion even if it did no damage. This holds them still while a ward takes it. */
+	static void setBlastProof(CasterState state, int ticks) {
+		state.blastProof = ticks;
+		AttributeInstance instance = state.caster.getAttribute(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE);
+		if (instance != null) {
+			instance.removeModifier(BLAST_PROOF);
+			if (ticks > 0) {
+				instance.addTransientModifier(new AttributeModifier(BLAST_PROOF, 1, AttributeModifier.Operation.ADD_VALUE));
+			}
+		}
 	}
 
 	private static void setModifier(LivingEntity entity, Holder<Attribute> attribute, Identifier id, double amount) {

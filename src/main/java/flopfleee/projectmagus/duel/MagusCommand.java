@@ -28,11 +28,16 @@ public final class MagusCommand {
 						.then(Commands.literal("duel")
 								.then(Commands.literal("watch").executes(c -> watch(c, true))
 										.then(Commands.literal("freecam").executes(c -> watch(c, false))))
-								.then(Commands.literal("play").executes(c -> spar(c, true)))
+								.then(Commands.literal("showcase").executes(c -> showcase(c, true))
+										.then(Commands.literal("freecam").executes(c -> showcase(c, false))))
+								.then(Commands.literal("play").executes(c -> spar(c, null)))
 								.then(Commands.literal("players")
 										.then(Commands.argument("player1", EntityArgument.player())
 												.then(Commands.argument("player2", EntityArgument.player()).executes(MagusCommand::players)))))
-						.then(Commands.literal("spar").executes(c -> spar(c, false)))
+						.then(Commands.literal("spar").executes(c -> spar(c, Difficulty.MEDIUM))
+								.then(Commands.literal("easy").executes(c -> spar(c, Difficulty.EASY)))
+								.then(Commands.literal("medium").executes(c -> spar(c, Difficulty.MEDIUM)))
+								.then(Commands.literal("hard").executes(c -> spar(c, Difficulty.HARD))))
 						.then(Commands.literal("stop").executes(c -> {
 							int stopped = DuelManager.stopAll();
 							c.getSource().sendSuccess(() -> Component.translatable("commands.projectmagus.stopped", stopped), false);
@@ -56,13 +61,18 @@ public final class MagusCommand {
 	}
 
 	private static int watch(CommandContext<CommandSourceStack> c, boolean cinematic) throws CommandSyntaxException {
+		ExhibitionBout.begin(c.getSource().getPlayerOrException(), cinematic);
+		return 1;
+	}
+
+	private static int showcase(CommandContext<CommandSourceStack> c, boolean cinematic) throws CommandSyntaxException {
 		ScriptedDuel.demo(c.getSource().getPlayerOrException(), cinematic);
 		return 1;
 	}
 
-	private static int spar(CommandContext<CommandSourceStack> c, boolean scripted) throws CommandSyntaxException {
-		SparringBout.begin(c.getSource().getPlayerOrException(), scripted);
-		c.getSource().sendSuccess(() -> Component.translatable(scripted ? "commands.projectmagus.play" : "commands.projectmagus.spar"), false);
+	private static int spar(CommandContext<CommandSourceStack> c, Difficulty difficulty) throws CommandSyntaxException {
+		SparringBout.begin(c.getSource().getPlayerOrException(), difficulty);
+		c.getSource().sendSuccess(() -> difficulty == null ? Component.translatable("commands.projectmagus.play") : Component.translatable("commands.projectmagus.spar", difficulty.title()), false);
 		return 1;
 	}
 

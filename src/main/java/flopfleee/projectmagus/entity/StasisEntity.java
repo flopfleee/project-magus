@@ -4,6 +4,7 @@ import flopfleee.projectmagus.magic.SpellEngine;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -67,6 +68,11 @@ public class StasisEntity extends MagicEntity {
 				if (this.tickCount % 2 == 0 && !victim.onGround() && motion.length() > 0.25) {
 					SpellEngine.impulse(victim, motion.scale(0.6));
 				}
+			}
+		}
+		for (PrimedTnt tnt : level.getEntitiesOfClass(PrimedTnt.class, area)) {
+			if (contains(tnt.position()) && this.tickCount % 3 != 0) {
+				tnt.setFuse(tnt.getFuse() + 1); // fuses burn slowly too
 			}
 		}
 		for (Projectile projectile : level.getEntitiesOfClass(Projectile.class, area)) {

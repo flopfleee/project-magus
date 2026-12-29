@@ -28,6 +28,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
@@ -587,6 +588,7 @@ public final class SpellActions {
 					projectile.setOwner(caster);
 					projectile.needsSync = true;
 				}
+				case PrimedTnt tnt -> SpellEngine.impulse(tnt, look.scale(1.1).add(0, 0.3, 0));
 				case LivingEntity victim when SpellEngine.canHarm(caster, victim) -> {
 					if (Wards.wallBetween(level, eye, centre, caster) != null) {
 						continue;

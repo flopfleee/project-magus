@@ -20,6 +20,14 @@ When a spell is aimed at you, an arrow points at the danger and shows which of y
 
 One string to try: Scarlet Chains, throw into a wall, Titan's Rise, Spectral Blades, Meteor Dive.
 
+## Against ordinary Minecraft
+Wards stop things that aren't spells too, and stop explosions throwing you.
+- **Mirror Ward** parries anything from in front. Melee attackers get knocked back and hurt, a creeper's blast goes to whoever is in front of you, and a warden gets its own boom back.
+- **Ossuary Wall** stops anything with the wall in the way. Big blasts chew through it.
+- **Zenith Aegis** drinks explosions and warden booms from any side, plus anything from above (anvils, lightning, mace smashes), and powers up your next attack.
+- **Stasis** slows mobs, arrows and burning TNT. **Gale Burst** blows TNT and arrows away. **Phantom Double** draws monsters off you.
+
+## Counters
 | Spell | Answer it with |
 |---|---|
 | Soul Swarm | Ossuary Wall, Mirror Ward, Gale Burst, or a late sidestep |
@@ -44,10 +52,11 @@ One string to try: Scarlet Chains, throw into a wall, Titan's Rise, Spectral Bla
 | Wyrmfire | Ossuary Wall, get behind them, or land a solid hit |
 
 ## Commands (operators)
-- `/magus duel watch` plays the showpiece fight with a film camera. Add `freecam` to watch it yourself.
+- `/magus duel watch` puts on a live fight: two mages with random spells, health bars and no script. Add `freecam` to walk around it yourself.
+- `/magus spar [easy|medium|hard]` starts a fight against a rival mage. Medium if you don't say. `/magus stop` ends everything.
+- `/magus duel showcase` plays the choreographed fight with a film camera, also with `freecam`.
 - `/magus duel play` puts you in as Player 2 against it.
 - `/magus duel players <player1> <player2>` walks two real players through it (stand 7 to 18 blocks apart).
-- `/magus spar` starts a free fight against a rival mage. `/magus stop` ends everything.
 - `/magus learn <spell|all> [players]`, `/magus reload`
 - `/magus dev nocooldowns` *(dev feature)*
 

@@ -30,6 +30,10 @@ public final class DuelManager {
 
 		boolean involves(LivingEntity entity);
 
+		default boolean watchedBy(ServerPlayer player) {
+			return false;
+		}
+
 		default void onCast(CasterState state) {
 		}
 	}
@@ -65,6 +69,16 @@ public final class DuelManager {
 		BOUTS.forEach(Bout::finish);
 		BOUTS.clear();
 		return count;
+	}
+
+	/** Ends any fight put on for this player, so asking for another replaces it. */
+	static void stopWatchedBy(ServerPlayer player) {
+		for (Bout bout : new ArrayList<>(BOUTS)) {
+			if (bout.watchedBy(player)) {
+				bout.finish();
+				BOUTS.remove(bout);
+			}
+		}
 	}
 
 	public static void stopInvolving(LivingEntity entity) {

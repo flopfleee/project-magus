@@ -1,5 +1,6 @@
 package flopfleee.projectmagus.test;
 
+import flopfleee.projectmagus.duel.Difficulty;
 import flopfleee.projectmagus.duel.DuelManager;
 import flopfleee.projectmagus.duel.ScriptedDuel;
 import flopfleee.projectmagus.duel.SparringBout;
@@ -21,7 +22,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.decoration.Mannequin;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
@@ -624,12 +624,10 @@ public class CounterTests {
 	/** A minute of everything at once: a player who throws out every spell, against a rival who does the same. */
 	@GameTest(maxTicks = 1500, skyAccess = true, structure = ARENA)
 	public void sparringUsesTheWholeSpellbook(GameTestHelper helper) {
-		ServerPlayer player = helper.makeMockServerPlayerInLevel();
-		player.setGameMode(GameType.SURVIVAL);
-		Vec3 home = helper.absoluteVec(new Vec3(8.5, 1, 10.5));
-		player.teleportTo(helper.getLevel(), home.x, home.y, home.z, Set.of(), -90, 0, false);
+		ServerPlayer player = MockPlayers.survival(helper, new Vec3(8.5, 1, 10.5));
+		Vec3 home = player.position();
 		SpellEngine.state(player).freeCasting = true;
-		SparringBout.begin(player, false);
+		SparringBout.begin(player, Difficulty.HARD);
 		Set<Spell> seen = EnumSet.noneOf(Spell.class);
 		for (int tick = 1; tick < 1300; tick++) {
 			int now = tick;

@@ -1,0 +1,267 @@
+package flopfleee.projectmagus.duel;
+
+import flopfleee.projectmagus.magic.CasterState;
+import flopfleee.projectmagus.magic.Decoys;
+import flopfleee.projectmagus.magic.Spell;
+import flopfleee.projectmagus.magic.SpellEngine;
+import flopfleee.projectmagus.magic.SpellKind;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.decoration.Mannequin;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Plays one mage: moves, attacks, reads the other's tells and answers them, and follows up its hits.
+ * It casts through the same engine as players, with the same mana, cooldowns and windups.
+ */
+final class MageMind {
+	/** Spells worth throwing from close up, and from further off. Listing one twice makes it likelier. */
+	private static final List<Spell> CLOSE = List.of(Spell.EMBER_LASH, Spell.EMBER_LASH, Spell.GALE_BURST, Spell.FROST_FANGS, Spell.TITANS_RISE, Spell.TITANS_RISE,
+			Spell.EMERALD_FIST, Spell.WYRMFIRE, Spell.WYRMFIRE, Spell.METEOR_DIVE, Spell.SCARLET_CHAINS);
+	private static final List<Spell> FAR = List.of(Spell.SOUL_SWARM, Spell.SKYBREAKER, Spell.RIFT_STRIKE, Spell.SCARLET_CHAINS, Spell.FROST_FANGS, Spell.VOID_STAR,
+			Spell.SPECTRAL_BLADES, Spell.EMERALD_FIST, Spell.METEOR_DIVE, Spell.TITANS_RISE, Spell.STASIS);
+	private static final int SIDESTEP = -1;
+	private static final int JUMP = -2;
+
+	final Mannequin self;
+	final LivingEntity foe;
+	private final Set<Spell> book;
+	private final Difficulty skill;
+	private final RandomSource random;
+	/** Stays within this far of the centre, so a fight doesn't wander off. Null to roam. */
+	private final Vec3 centre;
+	private final double ring;
+
+	private int time;
+	private int nextAttack;
+	private int answer;
+	private int answerIn = -1;
+	private int strafe = 1;
+	private double keepAway = 8;
+	private int chainTicks;
+	private Vec3 swingTo;
+
+	MageMind(Mannequin self, LivingEntity foe, Set<Spell> book, Difficulty skill, Vec3 centre, double ring) {
+		this.self = self;
+		this.foe = foe;
+		this.book = book;
+		this.skill = skill;
+		this.centre = centre;
+		this.ring = ring;
+		this.random = self.level().getRandom();
+		this.nextAttack = 40 + random.nextInt(skill.gapSpread);
+		CasterState state = SpellEngine.state(self);
+		state.forcedTarget = foe;
+		state.onlyHarms = foe;
+		state.power = skill.power;
+		state.manaRegen = skill.manaRegen;
+	}
+
+	private boolean can(CasterState state, Spell spell) {
+		return book.contains(spell) && state.cooldowns[spell.ordinal()] <= 0 && state.mana >= spell.mana;
+	}
+
+	private boolean cast(Spell spell) {
+		Vec3 sideways = foe.position().subtract(self.position()).cross(new Vec3(0, 1, 0)).normalize().scale(strafe);
+		return SpellEngine.tryCast(self, spell, sideways);
+	}
+
+	void tick() {
+		time++;
+		CasterState state = SpellEngine.state(self);
+		if (state.chain != null) {
+			swing(state);
+			return;
+		}
+		chainTicks = 0;
+		if (state.casting != Spell.RIFT_STRIKE || state.inWindup()) {
+			DuelManager.face(self, Decoys.seenAs(foe).getEyePosition()); // it falls for doubles too
+		}
+		if (answerIn >= 0 && answerIn-- == 0) {
+			respond(state);
+		}
+		escape(state);
+		move(state);
+		attack(state);
+	}
+
+	// ------------------------------------------------------------------ attacking
+
+	private void attack(CasterState state) {
+		CasterState theirs = SpellEngine.state(foe);
+		boolean comboing = theirs.comboBy == self && theirs.comboTimer > 25 && state.hitConfirm > 0;
+		if (comboing && answerIn < 0 && random.nextFloat() < 0.2F * skill.combos) {
+			List<Spell> next = new ArrayList<>(foe.onGround()
+					? List.of(Spell.EMBER_LASH, Spell.TITANS_RISE, Spell.EMERALD_FIST, Spell.SCARLET_CHAINS, Spell.RIFT_STRIKE)
+					: List.of(Spell.METEOR_DIVE, Spell.SPECTRAL_BLADES, Spell.EMERALD_FIST, Spell.RIFT_STRIKE));
+			next.removeIf(spell -> !can(state, spell) || spell.range + 1 < self.distanceTo(foe));
+			if (!next.isEmpty() && cast(next.get(random.nextInt(next.size())))) {
+				nextAttack = skill.gap;
+				return;
+			}
+		}
+		if (--nextAttack > 0 || state.casting != null || state.stagger > 0 || answerIn >= 0) {
+			return;
+		}
+		if (skill.combos == 0 && (theirs.stagger > 0 || theirs.comboTimer > 10)) {
+			return; // easy mode lets you get up again
+		}
+		double distance = self.distanceTo(foe);
+		if (self.getHealth() < self.getMaxHealth() * 0.4F && can(state, Spell.PHANTOM_DOUBLE) && random.nextInt(3) == 0) {
+			cast(Spell.PHANTOM_DOUBLE);
+			nextAttack = 25;
+			return;
+		}
+		List<Spell> pool = new ArrayList<>(distance < 6.5 ? CLOSE : FAR);
+		pool.removeIf(spell -> !can(state, spell) || spell.range + 1 < distance);
+		if (pool.isEmpty()) {
+			nextAttack = 8; // out of mana or out of reach: look again shortly
+			keepAway = 5;
+			return;
+		}
+		cast(pool.get(random.nextInt(pool.size())));
+		nextAttack = skill.gap + random.nextInt(skill.gapSpread);
+	}
+
+	/** Has someone on the end of a chain: swing them into the nearest wall, or straight up if there isn't one. */
+	private void swing(CasterState state) {
+		if (chainTicks++ == 0) {
+			swingTo = self.getEyePosition().add(self.getLookAngle().multiply(1, 0, 1).normalize().scale(4)).add(0, 6, 0);
+			double best = 12;
+			for (int i = 0; i < 12; i++) {
+				Vec3 way = Vec3.directionFromRotation(-8, self.getYRot() + i * 30);
+				HitResult hit = self.level().clip(new ClipContext(foe.getEyePosition(), foe.getEyePosition().add(way.scale(best)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, self));
+				if (hit.getType() == HitResult.Type.BLOCK) {
+					best = hit.getLocation().distanceTo(foe.getEyePosition());
+					swingTo = hit.getLocation().add(0, 0.5, 0);
+				}
+			}
+		}
+		Vec3 wanted = swingTo.subtract(self.getEyePosition()).normalize();
+		Vec3 now = self.getLookAngle();
+		Vec3 turned = now.add(wanted.subtract(now).scale(0.16));
+		DuelManager.face(self, self.getEyePosition().add(turned.lengthSqr() < 0.01 ? wanted : turned));
+		if (chainTicks > 20) {
+			DuelManager.face(self, swingTo);
+			state.chain.hurl();
+		}
+	}
+
+	// ------------------------------------------------------------------ defending
+
+	/** The other mage started something. Work out when it lands and plan an answer, or fail to notice. */
+	void onFoeCast(CasterState theirs) {
+		Spell attack = theirs.casting;
+		if (attack == null || attack.kind != SpellKind.ASSAULT || random.nextFloat() > skill.reaction) {
+			return;
+		}
+		CasterState state = SpellEngine.state(self);
+		int lands = lands(attack);
+		List<Spell> options = new ArrayList<>(attack.counters());
+		if (attack == Spell.TITANS_RISE || attack == Spell.STASIS) {
+			options.remove(Spell.DAWNFLARE); // too dear for something you can step out of
+		}
+		options.removeIf(spell -> !can(state, spell) || spell == Spell.EMBER_LASH);
+		if (attack == Spell.FROST_FANGS && random.nextBoolean()) {
+			plan(JUMP, lands - 3);
+		} else if (options.isEmpty()) {
+			plan(attack == Spell.FROST_FANGS ? JUMP : SIDESTEP, lands - 5);
+		} else {
+			// Usually the best answer, now and then the second best.
+			Spell counter = options.get(options.size() > 1 && random.nextInt(4) == 0 ? 1 : 0);
+			plan(counter.ordinal(), switch (counter) {
+				case OSSUARY_WALL -> Math.min(lands - 7, attack == Spell.SOUL_SWARM ? 26 : attack.windup - 1);
+				case ZENITH_AEGIS -> lands - 7;
+				case MIRROR_WARD -> lands - 4;
+				case GALE_BURST -> attack == Spell.VOID_STAR ? attack.windup + 8 : attack == Spell.SOUL_SWARM ? lands - 7 : attack == Spell.SKYBREAKER ? 14 : lands - 8;
+				default -> attack == Spell.SKYBREAKER ? 27 : lands - 3;
+			});
+		}
+	}
+
+	/** Roughly how many ticks after pressing the key it arrives, from this far away. */
+	private int lands(Spell attack) {
+		double distance = self.distanceTo(foe);
+		return switch (attack) {
+			case SCARLET_CHAINS, SPECTRAL_BLADES -> attack.windup + (int) (distance / 1.35);
+			case FROST_FANGS -> attack.windup + (int) (distance / 1.15);
+			case EMERALD_FIST -> attack.windup + (int) Math.max(1, distance - 3) + 4;
+			case VOID_STAR -> attack.windup + (int) (distance / 0.27);
+			case METEOR_DIVE -> 10;
+			case WYRMFIRE -> attack.windup + 3;
+			default -> attack.ticksToImpact();
+		};
+	}
+
+	private void plan(int what, int delay) {
+		answer = what;
+		answerIn = Math.max(1, delay + random.nextInt(skill.sloppiness * 2 + 1) - skill.sloppiness);
+	}
+
+	private void respond(CasterState state) {
+		if (answer >= 0) {
+			cast(Spell.byIndex(answer));
+		} else if (self.onGround() && state.stagger == 0 && state.rooted == 0) {
+			Vec3 side = foe.position().subtract(self.position()).multiply(1, 0, 1).normalize().cross(new Vec3(0, 1, 0)).scale(strafe * (answer == JUMP ? 0.1 : 0.6));
+			SpellEngine.impulse(self, side.add(0, answer == JUMP ? 0.45 : 0.22, 0));
+		}
+	}
+
+	/** Slipping a chain, or breaking out of a combo that has gone on too long. */
+	private void escape(CasterState state) {
+		CasterState theirs = SpellEngine.state(foe);
+		if (theirs.chain != null && theirs.chain.isHolding(self) && random.nextFloat() < 0.07F * skill.reaction) {
+			if (can(state, Spell.BLINK)) {
+				cast(Spell.BLINK);
+			} else if (can(state, Spell.DAWNFLARE)) {
+				cast(Spell.DAWNFLARE);
+			}
+		} else if (state.stagger > 0 && state.comboHits >= 3 && can(state, Spell.DAWNFLARE) && random.nextFloat() < 0.15F * skill.reaction) {
+			cast(Spell.DAWNFLARE);
+		}
+	}
+
+	// ------------------------------------------------------------------ footwork
+
+	private void move(CasterState state) {
+		if (state.casting != null || state.stagger > 0 || state.rooted > 0 || !self.onGround()) {
+			return;
+		}
+		if (time % 40 == 0 && random.nextBoolean()) {
+			strafe = -strafe;
+		}
+		if (time % 90 == 0) {
+			keepAway = 3.5 + random.nextFloat() * 7; // sometimes in their face, sometimes hanging back
+		}
+		Vec3 to = foe.position().subtract(self.position()).multiply(1, 0, 1);
+		double distance = to.length();
+		Vec3 dir = to.normalize();
+		double approach = distance > keepAway + 2 ? 0.13 : distance < keepAway - 2 ? -0.09 : 0;
+		Vec3 step = dir.scale(approach).add(dir.cross(new Vec3(0, 1, 0)).scale(0.08 * strafe));
+		if (centre != null) {
+			Vec3 home = centre.subtract(self.position()).multiply(1, 0, 1);
+			if (home.length() > ring) {
+				step = home.normalize().scale(0.14);
+			}
+		}
+		if (cliff(step)) {
+			strafe = -strafe;
+			step = dir.scale(distance > 3 ? 0.08 : 0);
+			if (cliff(step)) {
+				step = Vec3.ZERO;
+			}
+		}
+		self.setDeltaMovement(step.x, self.horizontalCollision ? 0.42 : self.getDeltaMovement().y, step.z);
+	}
+
+	private boolean cliff(Vec3 step) {
+		Vec3 ahead = self.position().add(step.scale(9)).add(0, 0.5, 0);
+		return ((ServerLevel) self.level()).clip(new ClipContext(ahead, ahead.subtract(0, 4.5, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, self)).getType() == HitResult.Type.MISS;
+	}
+}

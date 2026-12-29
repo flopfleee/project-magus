@@ -131,15 +131,16 @@ public final class MagusNetworking {
 	}
 
 	/** Dev feature: moves the viewer's camera around the scripted duel. */
-	public record Cinematic(boolean on, int first, int second, Vec3 centre, float yaw) implements CustomPacketPayload {
+	public record Cinematic(boolean on, boolean scripted, int first, int second, Vec3 centre, float yaw) implements CustomPacketPayload {
 		public static final Type<Cinematic> TYPE = new Type<>(ProjectMagus.id("cinematic"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Cinematic> CODEC = StreamCodec.of((buf, p) -> {
 			buf.writeBoolean(p.on);
+			buf.writeBoolean(p.scripted);
 			buf.writeVarInt(p.first);
 			buf.writeVarInt(p.second);
 			Vec3.STREAM_CODEC.encode(buf, p.centre);
 			buf.writeFloat(p.yaw);
-		}, buf -> new Cinematic(buf.readBoolean(), buf.readVarInt(), buf.readVarInt(), Vec3.STREAM_CODEC.decode(buf), buf.readFloat()));
+		}, buf -> new Cinematic(buf.readBoolean(), buf.readBoolean(), buf.readVarInt(), buf.readVarInt(), Vec3.STREAM_CODEC.decode(buf), buf.readFloat()));
 
 		@Override
 		public Type<Cinematic> type() {

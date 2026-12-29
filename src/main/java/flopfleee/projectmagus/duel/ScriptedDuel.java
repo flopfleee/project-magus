@@ -49,6 +49,7 @@ public class ScriptedDuel implements DuelManager.Bout {
 	/** Two stand-ins fight in front of whoever ran the command. */
 	public static ScriptedDuel demo(ServerPlayer viewer, boolean cinematic) {
 		ServerLevel level = viewer.level();
+		DuelManager.stopWatchedBy(viewer);
 		Vec3 forward = Vec3.directionFromRotation(0, viewer.getYRot());
 		Vec3 side = forward.cross(new Vec3(0, 1, 0));
 		Vec3 centre = viewer.position().add(forward.scale(9));
@@ -78,7 +79,7 @@ public class ScriptedDuel implements DuelManager.Bout {
 		Vec3 centre = first.position().add(line.scale(0.5));
 		float yaw = (float) Math.toDegrees(Math.atan2(line.z, line.x));
 		for (ServerPlayer viewer : viewers) {
-			MagusNetworking.send(viewer, new MagusNetworking.Cinematic(true, first.getId(), second.getId(), centre, yaw));
+			MagusNetworking.send(viewer, new MagusNetworking.Cinematic(true, true, first.getId(), second.getId(), centre, yaw));
 		}
 		DuelManager.add(duel);
 		return duel;
@@ -133,9 +134,14 @@ public class ScriptedDuel implements DuelManager.Bout {
 		}
 		for (ServerPlayer viewer : viewers) {
 			if (!viewer.isRemoved()) {
-				MagusNetworking.send(viewer, new MagusNetworking.Cinematic(false, -1, -1, Vec3.ZERO, 0));
+				MagusNetworking.send(viewer, new MagusNetworking.Cinematic(false, true, -1, -1, Vec3.ZERO, 0));
 			}
 		}
+	}
+
+	@Override
+	public boolean watchedBy(ServerPlayer player) {
+		return viewers.contains(player);
 	}
 
 	@Override
