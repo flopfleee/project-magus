@@ -47,6 +47,21 @@ public class DuelTests {
 		helper.succeed();
 	}
 
+	@GameTest(maxTicks = 5, skyAccess = true)
+	public void nobodyBringsMoreThanEightSpells(GameTestHelper helper) {
+		for (int seed = 0; seed < 300; seed++) {
+			Random random = new Random(seed);
+			Set<Spell> armed = ExhibitionBout.randomBook(random, Spell.LEARNABLE, Spell.COLOSSUS);
+			check(helper, armed.size() == 8 && armed.contains(Spell.COLOSSUS), "a relic counts as one of the eight: " + armed);
+			for (Difficulty difficulty : Difficulty.values()) {
+				Set<Spell> book = difficulty.book(random);
+				check(helper, book.size() == 8 && book.stream().noneMatch(Spell::needsRelic), difficulty + " should have eight ordinary spells: " + book);
+				check(helper, book.stream().filter(s -> s.kind == SpellKind.ASSAULT).count() >= 4, difficulty + " needs enough to attack with: " + book);
+			}
+		}
+		helper.succeed();
+	}
+
 	private static void liveDuel(GameTestHelper helper) {
 		ServerPlayer viewer = player(helper, 4);
 		ExhibitionBout bout = ExhibitionBout.begin(viewer, false);
@@ -80,7 +95,7 @@ public class DuelTests {
 		liveDuel(helper);
 	}
 
-	/** How much a minute of standing still costs at each difficulty. */
+	/** How much a minute of standing still costs at each difficulty. It depends on which eight spells they bring, so the limits are wide. */
 	private static void pressure(GameTestHelper helper, Difficulty difficulty, double least, double most) {
 		ServerPlayer player = player(helper, 6);
 		Vec3 home = player.position();
@@ -113,16 +128,16 @@ public class DuelTests {
 
 	@GameTest(maxTicks = 1300, skyAccess = true, structure = ARENA)
 	public void easyIsGentle(GameTestHelper helper) {
-		pressure(helper, Difficulty.EASY, 0.5, 50);
+		pressure(helper, Difficulty.EASY, 0, 60);
 	}
 
 	@GameTest(maxTicks = 1300, skyAccess = true, structure = ARENA)
 	public void mediumIsInBetween(GameTestHelper helper) {
-		pressure(helper, Difficulty.MEDIUM, 20, 140);
+		pressure(helper, Difficulty.MEDIUM, 5, 200);
 	}
 
 	@GameTest(maxTicks = 1300, skyAccess = true, structure = ARENA)
 	public void hardIsHard(GameTestHelper helper) {
-		pressure(helper, Difficulty.HARD, 70, 400);
+		pressure(helper, Difficulty.HARD, 15, 400);
 	}
 }

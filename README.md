@@ -142,8 +142,8 @@ Wards stop things that aren't spells too, and stop explosions throwing you.
 | Standstill | Mirror Ward as the hourglass turns, interrupt it, or be 14 blocks away |
 
 ## Commands (operators)
-- `/magus duel watch` puts on a live fight: two mages with random spells, health bars and no script. Add `freecam` to walk around it yourself.
-- `/magus spar [easy|medium|hard]` starts a fight against a rival mage. Medium if you don't say. `/magus stop` ends everything.
+- `/magus duel watch` puts on a live fight: two mages with eight random spells each, health bars and no script. Add `freecam` to walk around it yourself.
+- `/magus spar [easy|medium|hard]` starts a fight against a rival mage, who gets eight random spells too. Medium if you don't say. `/magus stop` ends everything.
 - `/magus duel showcase` plays the choreographed fight with a film camera, also with `freecam`.
 - `/magus duel play` puts you in as Player 2 against it.
 - `/magus duel players <player1> <player2>` walks two real players through it (stand 7 to 18 blocks apart).

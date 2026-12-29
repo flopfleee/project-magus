@@ -4,6 +4,7 @@ import flopfleee.projectmagus.magic.CasterState;
 import flopfleee.projectmagus.magic.Spell;
 import flopfleee.projectmagus.magic.SpellActions;
 import flopfleee.projectmagus.magic.SpellEngine;
+import java.util.Random;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -28,7 +29,7 @@ public class SparringBout implements DuelManager.Bout {
 		this.rival = rival;
 		this.player = player;
 		this.difficulty = difficulty;
-		this.mind = difficulty == null ? null : new MageMind(rival, player, difficulty.spells, difficulty, null, 0);
+		this.mind = difficulty == null ? null : new MageMind(rival, player, difficulty.book(new Random(level.getRandom().nextLong())), difficulty, null, 0);
 	}
 
 	/** @param difficulty how hard the rival fights, or null for the scripted half of the showpiece */

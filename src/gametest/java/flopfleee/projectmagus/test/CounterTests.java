@@ -621,9 +621,9 @@ public class CounterTests {
 		helper.succeed();
 	}
 
-	/** A minute of everything at once: a player who throws out every spell, against a rival who does the same. */
+	/** A minute of everything at once: a player who throws out every spell, against a rival with only its eight. */
 	@GameTest(maxTicks = 1500, skyAccess = true, structure = ARENA)
-	public void sparringUsesTheWholeSpellbook(GameTestHelper helper) {
+	public void sparringRivalsStickToEightSpells(GameTestHelper helper) {
 		ServerPlayer player = MockPlayers.survival(helper, new Vec3(8.5, 1, 10.5));
 		Vec3 home = player.position();
 		SpellEngine.state(player).freeCasting = true;
@@ -651,7 +651,7 @@ public class CounterTests {
 			});
 		}
 		helper.runAtTickTime(1300, () -> {
-			check(helper, seen.size() >= 9, "the rival should mix it up, but only used " + seen);
+			check(helper, seen.size() >= 3 && seen.size() <= 8, "the rival should mix it up, but never with more than eight spells: " + seen);
 			DuelManager.stopInvolving(player);
 			player.discard();
 			helper.succeed();

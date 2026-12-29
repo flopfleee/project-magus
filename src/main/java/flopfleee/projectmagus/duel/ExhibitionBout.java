@@ -1,12 +1,15 @@
 package flopfleee.projectmagus.duel;
 
+import flopfleee.projectmagus.item.MagusItems;
 import flopfleee.projectmagus.magic.CasterState;
 import flopfleee.projectmagus.magic.Spell;
 import flopfleee.projectmagus.magic.SpellActions;
 import flopfleee.projectmagus.magic.SpellEngine;
 import flopfleee.projectmagus.magic.SpellKind;
+import flopfleee.projectmagus.magic.Spellbook;
 import flopfleee.projectmagus.net.MagusNetworking;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumSet;
@@ -20,9 +23,11 @@ import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.BossEvent;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.decoration.Mannequin;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 /** Two computer-controlled mages with random spells fight for real until one of them drops. Nothing here is scripted. */
@@ -68,10 +73,8 @@ public class ExhibitionBout implements DuelManager.Bout {
 		Collections.shuffle(skins, random);
 		Mannequin a = spawn(level, centre.add(side.scale(-5.5)), names.get(0), skins.get(0));
 		Mannequin b = spawn(level, centre.add(side.scale(5.5)), names.get(1), skins.get(1));
-		Set<Spell> bookA = randomBook(random);
-		Set<Spell> bookB = randomBook(random);
-		arm(a, bookA, random);
-		arm(b, bookB, random);
+		Set<Spell> bookA = arm(a, random);
+		Set<Spell> bookB = arm(b, random);
 		ExhibitionBout bout = new ExhibitionBout(level, centre, new MageMind(a, b, bookA, Difficulty.HARD, centre, RING), new MageMind(b, a, bookB, Difficulty.HARD, centre, RING), viewer, cinematic);
 		for (Mannequin mage : List.of(a, b)) {
 			// Even footing, and mana that runs out now and then, so there are lulls.
@@ -98,26 +101,44 @@ public class ExhibitionBout implements DuelManager.Bout {
 		return mage;
 	}
 
-	/** Eight spells, like a player's hotbar: always something to defend with, something to dodge with, and plenty to throw. */
+	/** A book drawn from every spell that can be learnt. */
 	public static Set<Spell> randomBook(Random random) {
+		return randomBook(random, Spell.LEARNABLE, null);
+	}
+
+	/**
+	 * Never more than eight spells, the same as a player: something to defend with, something to dodge with, and plenty to throw.
+	 *
+	 * @param from what it may choose from
+	 * @param relic a Mythic spell it carries the relic for, which counts as one of the eight, or null
+	 */
+	public static Set<Spell> randomBook(Random random, Collection<Spell> from, Spell relic) {
 		Set<Spell> book = EnumSet.noneOf(Spell.class);
-		pick(book, random, 2, List.of(Spell.OSSUARY_WALL, Spell.ZENITH_AEGIS, Spell.MIRROR_WARD, Spell.DAWNFLARE, Spell.STONE_FORM, Spell.ORBIT_WARDS, Spell.COUNTERSPELL, Spell.SANCTUARY));
-		pick(book, random, 1, List.of(Spell.BLINK, Spell.RAVEN_FORM, Spell.PHANTOM_DOUBLE, Spell.BORROWED_TIME, Spell.TRADING_PLACES, Spell.SHADOW_SWIM, Spell.GOLDEN_THREAD));
-		pick(book, random, 1, List.of(Spell.EMBER_LASH, Spell.FROST_FANGS, Spell.PHOENIX_RISE, Spell.MOON_CHAKRAM, Spell.REAPERS_CRESCENT)); // one cheap, quick spell
-		List<Spell> rest = new ArrayList<>(List.of(Spell.ALL));
+		if (relic != null) {
+			book.add(relic);
+		}
+		pick(book, random, 2, among(from, Spell.OSSUARY_WALL, Spell.ZENITH_AEGIS, Spell.MIRROR_WARD, Spell.DAWNFLARE, Spell.STONE_FORM, Spell.ORBIT_WARDS, Spell.COUNTERSPELL, Spell.SANCTUARY));
+		pick(book, random, 1, among(from, Spell.BLINK, Spell.RAVEN_FORM, Spell.PHANTOM_DOUBLE, Spell.BORROWED_TIME, Spell.TRADING_PLACES, Spell.SHADOW_SWIM, Spell.GOLDEN_THREAD));
+		pick(book, random, 1, among(from, Spell.EMBER_LASH, Spell.FROST_FANGS, Spell.PHOENIX_RISE, Spell.MOON_CHAKRAM, Spell.REAPERS_CRESCENT)); // one cheap, quick spell
+		List<Spell> rest = new ArrayList<>(from);
 		rest.removeIf(spell -> spell.kind != SpellKind.ASSAULT || spell.needsRelic());
-		pick(book, random, 4, rest);
+		pick(book, random, Spellbook.SLOTS - book.size(), rest);
 		return book;
 	}
 
+	private static List<Spell> among(Collection<Spell> from, Spell... spells) {
+		return Arrays.stream(spells).filter(from::contains).toList();
+	}
+
 	/** One mage in four turns up carrying a relic. */
-	private static void arm(Mannequin mage, Set<Spell> book, Random random) {
-		if (random.nextInt(4) == 0) {
-			List<Spell> mythics = new ArrayList<>(flopfleee.projectmagus.item.MagusItems.RELICS.keySet());
-			Spell spell = mythics.get(random.nextInt(mythics.size()));
-			book.add(spell);
-			mage.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(flopfleee.projectmagus.item.MagusItems.RELICS.get(spell)));
+	private static Set<Spell> arm(Mannequin mage, Random random) {
+		if (random.nextInt(4) != 0) {
+			return randomBook(random);
 		}
+		List<Spell> mythics = new ArrayList<>(MagusItems.RELICS.keySet());
+		Spell spell = mythics.get(random.nextInt(mythics.size()));
+		mage.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(MagusItems.RELICS.get(spell)));
+		return randomBook(random, Spell.LEARNABLE, spell);
 	}
 
 	private static void pick(Set<Spell> book, Random random, int count, Collection<Spell> from) {
