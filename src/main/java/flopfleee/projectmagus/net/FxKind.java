@@ -1,0 +1,35 @@
+package flopfleee.projectmagus.net;
+
+/** One-off effects the server asks clients to draw. */
+public enum FxKind {
+	SOUL_BURST,
+	SOUL_RELEASE,
+	WALL_SLAM,
+	WALL_BITE,
+	WALL_SHATTER,
+	STORM_LEAP,
+	STORM_IMPACT,
+	AEGIS_ABSORB,
+	RIFT_FLASH,
+	KICK_IMPACT,
+	PARRY,
+	CHAIN_BIND,
+	CHAIN_SNAP,
+	LASH,
+	GALE,
+	FROST_HIT,
+	VOID_COLLAPSE,
+	BLINK,
+	INTERRUPTED,
+	SLAM,
+	HURL,
+	PILLAR,
+	DIVE_START,
+	DIVE_IMPACT,
+	BLADE_HIT,
+	FIST_HIT,
+	DAWN,
+	DOUBLE,
+	DOUBLE_BURST,
+	STASIS_OPEN
+}

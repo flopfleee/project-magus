@@ -1,0 +1,13 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:paper",
+		"minecraft:lapis_lazuli",
+		"minecraft:copper_block",
+		"minecraft:glass_pane",
+		"minecraft:blaze_powder"
+	],
+	"result": {
+		"id": "projectmagus:scroll_mirror_ward"
+	}
+}

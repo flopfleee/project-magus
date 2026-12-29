@@ -1,0 +1,956 @@
+"""Builds every texture, model and icon in the mod. Run from the project root: python tools/art.py
+
+Models are written twice: as Bedrock geometry the game loads, and as .bbmodel files to open in Blockbench.
+If you edit a model in Blockbench, export it over the .geo.json and stop running this script for that model.
+"""
+import base64, io, json, math, os, random, uuid
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ASSETS = os.path.join(ROOT, "src/main/resources/assets/projectmagus")
+BB = os.path.join(ROOT, "blockbench")
+
+
+def out(*parts):
+    path = os.path.join(ASSETS, *parts)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    return path
+
+
+def uid(text):
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, "projectmagus/" + text))
+
+
+def lerp(a, b, t):
+    return tuple(int(round(x + (y - x) * t)) for x, y in zip(a, b))
+
+
+def rgb(h):
+    return (h >> 16 & 255, h >> 8 & 255, h & 255)
+
+
+# ---------------------------------------------------------------- models
+
+class Model:
+    """Collects bones and cubes, packs their box UVs, and paints each cube face with a function."""
+
+    def __init__(self, name, tw, th):
+        self.name, self.tw, self.th = name, tw, th
+        self.bones, self.cubes = [], []
+        self.layers = {}
+        self.rng = random.Random(name)
+        self.cx = self.cy = self.row = 0
+
+    def bone(self, name, pivot, parent=None, rotation=(0, 0, 0)):
+        self.bones.append(dict(name=name, pivot=list(pivot), parent=parent, rotation=list(rotation)))
+
+    def cube(self, bone, origin, size, paint, inflate=0, same_uv=None):
+        w, h, d = (int(math.ceil(s)) for s in size)
+        if same_uv is not None:
+            u, v = same_uv
+        else:
+            fw, fh = 2 * (w + d), h + d
+            if self.cx + fw > self.tw:
+                self.cx, self.cy, self.row = 0, self.cy + self.row, 0
+            u, v = self.cx, self.cy
+            self.cx += fw
+            self.row = max(self.row, fh)
+            assert self.cy + fh <= self.th, f"{self.name}: texture full at {self.cy + fh}"
+            faces = dict(up=(u + d, v, w, d), down=(u + d + w, v, w, d), right=(u, v + d, d, h),
+                         front=(u + d, v + d, w, h), left=(u + d + w, v + d, d, h), back=(u + 2 * d + w, v + d, w, h))
+            for face, (x, y, fw_, fh_) in faces.items():
+                for px in range(fw_):
+                    for py in range(fh_):
+                        for layer, colour in paint(face, px, py, fw_, fh_, self.rng).items():
+                            if colour:
+                                self.layer(layer).putpixel((x + px, y + py), colour if len(colour) == 4 else (*colour, 255))
+        self.cubes.append(dict(bone=bone, origin=list(origin), size=[w, h, d], uv=[u, v], inflate=inflate))
+        return u, v
+
+    def layer(self, name):
+        return self.layers.setdefault(name, Image.new("RGBA", (self.tw, self.th)))
+
+    def save(self):
+        for layer, image in self.layers.items():
+            image.save(out("textures/entity", self.name + ("" if layer == "base" else "_" + layer) + ".png"))
+        bones = []
+        for b in self.bones:
+            entry = dict(name=b["name"], pivot=b["pivot"])
+            if b["parent"]:
+                entry["parent"] = b["parent"]
+            if any(b["rotation"]):
+                entry["rotation"] = b["rotation"]
+            cubes = []
+            for c in self.cubes:
+                if c["bone"] == b["name"]:
+                    cube = dict(origin=c["origin"], size=c["size"], uv=c["uv"])
+                    if c["inflate"]:
+                        cube["inflate"] = c["inflate"]
+                    cubes.append(cube)
+            if cubes:
+                entry["cubes"] = cubes
+            bones.append(entry)
+        geo = {"format_version": "1.12.0", "minecraft:geometry": [{
+            "description": {"identifier": "geometry.projectmagus." + self.name, "texture_width": self.tw, "texture_height": self.th,
+                            "visible_bounds_width": 4, "visible_bounds_height": 4, "visible_bounds_offset": [0, 1, 0]},
+            "bones": bones}]}
+        json.dump(geo, open(out("geo", self.name + ".geo.json"), "w"), indent="\t")
+        json.dump(self.bbmodel(), open(os.path.join(BB, self.name + ".bbmodel"), "w"), indent="\t")
+
+    def bbmodel(self, animations=None):
+        elements, groups = [], {}
+        for b in self.bones:
+            p, r = b["pivot"], b["rotation"]
+            groups[b["name"]] = dict(name=b["name"], origin=[-p[0], p[1], p[2]], rotation=[-r[0], -r[1], r[2]],
+                                     uuid=uid(self.name + b["name"]), export=True, isOpen=True, locked=False, visibility=True, autouv=0, children=[])
+        for i, c in enumerate(self.cubes):
+            o, s = c["origin"], c["size"]
+            cube_id = uid(f"{self.name}{i}")
+            pivot = groups[c["bone"]]["origin"]
+            elements.append({"name": c["bone"], "box_uv": True, "rescale": False, "locked": False, "from": [-(o[0] + s[0]), o[1], o[2]],
+                             "to": [-o[0], o[1] + s[1], o[2] + s[2]], "autouv": 0, "color": i % 8, "inflate": c["inflate"],
+                             "origin": pivot, "uv_offset": c["uv"], "type": "cube", "uuid": cube_id})
+            groups[c["bone"]]["children"].append(cube_id)
+        outliner = []
+        for b in self.bones:
+            (groups[b["parent"]]["children"] if b["parent"] else outliner).append(groups[b["name"]])
+        textures = []
+        for i, (layer, image) in enumerate(self.layers.items()):
+            buffer = io.BytesIO()
+            image.save(buffer, "PNG")
+            textures.append(dict(name=self.name + ("" if layer == "base" else "_" + layer) + ".png", folder="", namespace="", id=str(i),
+                                 width=self.tw, height=self.th, uv_width=self.tw, uv_height=self.th, particle=False, visible=True, mode="bitmap",
+                                 saved=True, uuid=uid(self.name + "tex" + layer), source="data:image/png;base64," + base64.b64encode(buffer.getvalue()).decode()))
+        model = {"meta": {"format_version": "4.10", "model_format": "bedrock", "box_uv": True}, "name": self.name,
+                 "model_identifier": "projectmagus." + self.name, "visible_box": [4, 4, 1], "resolution": {"width": self.tw, "height": self.th},
+                 "elements": elements, "outliner": outliner, "textures": textures}
+        if animations:
+            model["animations"] = animations
+        return model
+
+
+def shade(colour, amount):
+    return tuple(max(0, min(255, int(c * amount))) for c in colour)
+
+
+def skull():
+    m = Model("skull", 64, 64)
+    bone_a, bone_b, dark = (226, 217, 188), (168, 153, 116), (24, 18, 20)
+    light = {"up": 1.06, "front": 1.0, "left": 0.86, "right": 0.86, "back": 0.78, "down": 0.6}
+
+    def bone(face, x, y, w, h, rng):
+        t = y / max(1, h - 1) * 0.55 + rng.random() * 0.28
+        return {"base": shade(lerp(bone_a, bone_b, t), light[face])}
+
+    def cranium(face, x, y, w, h, rng):
+        px = bone(face, x, y, w, h, rng)
+        if face == "front":
+            left = 1 <= x <= 3 and 3 <= y <= 6
+            right = w - 4 <= x <= w - 2 and 3 <= y <= 6
+            if (left or right) and not ((x in (1, w - 2)) and y == 6):
+                px = {"base": dark}
+                if (x in (2, 3) if left else x in (w - 4, w - 3)) and y in (4, 5):
+                    px["glow"] = (190, 255, 120) if y == 4 else (110, 220, 60)
+                elif y in (3, 6) or x in (1, w - 2):
+                    px["glow"] = (60, 140, 30, 110)
+            elif x in (w // 2 - 1, w // 2) and y >= 6:
+                px = {"base": dark}
+            elif y == 2 and rng.random() < 0.8:
+                px["base"] = shade(bone_a, 1.08)
+        elif face in ("left", "right") and y in (4, 5) and 3 <= x <= 6:
+            px["base"] = shade(px["base"], 0.78)
+        elif face == "up" and (x, y) in ((3, 2), (4, 3), (4, 4), (5, 5), (5, 6), (6, 6), (4, 5)):
+            px["base"] = shade(bone_b, 0.6)
+        return px
+
+    def teeth(face, x, y, w, h, rng):
+        if face in ("front", "left", "right"):
+            return {"base": shade((240, 232, 205), light[face])} if x % 2 == 0 else {"base": dark}
+        return bone(face, x, y, w, h, rng)
+
+    m.bone("head", (0, 0, 0))
+    m.cube("head", (-5, 5, -5), (10, 8, 10), cranium)
+    m.cube("head", (-5, 10, -6), (10, 1, 1), bone)           # brow
+    m.cube("head", (-5, 5, -6), (2, 2, 1), bone)              # cheekbones
+    m.cube("head", (3, 5, -6), (2, 2, 1), bone)
+    m.cube("head", (-3, 3, -5), (6, 2, 7), bone)              # upper jaw
+    m.cube("head", (-3, 2, -5), (6, 1, 6), teeth)
+    m.bone("jaw", (0, 4, 2), "head")
+    m.cube("jaw", (-4, 0, -5), (8, 2, 7), bone)
+    m.cube("jaw", (-3, 2, -5), (6, 1, 5), teeth, inflate=-0.1)
+    m.save()
+
+
+def soul():
+    m = Model("soul", 64, 64)
+    deep, mid, pale = (18, 84, 104), (64, 176, 180), (206, 255, 244)
+
+    def cloth(face, x, y, w, h, rng):
+        t = y / max(1, h - 1)
+        fold = 0.5 + 0.5 * math.sin(x * 1.9)
+        colour = lerp(lerp(mid, deep, t), pale, 0.18 * fold)
+        alpha = int(235 - 90 * t - rng.random() * 25)
+        return {"base": (*colour, alpha)}
+
+    def ragged(face, x, y, w, h, rng):
+        px = cloth(face, x, y, w, h, rng)
+        if y > h * 0.55 and rng.random() < (y / h - 0.45):
+            return {}
+        return px
+
+    def hood(face, x, y, w, h, rng):
+        if face == "front":
+            if 1 <= x < w - 1 and y >= 2:
+                return {"base": (8, 34, 48, 250)} if y < h - 1 else {}
+            return {"base": (*pale, 240)}
+        return cloth(face, x, y, w, h, rng)
+
+    def face_(face, x, y, w, h, rng):
+        if face != "front":
+            return {"base": (*mid, 220)}
+        eye = y in (2, 3) and x in (1, 4) or y == 3 and x in (1, 4)
+        px = {"base": (*lerp(pale, mid, y / h), 245)}
+        if y in (2, 3) and x in (0, 1, 4, 5):
+            px = {"base": (6, 22, 32, 255)}
+        if eye:
+            px["glow"] = (255, 255, 255)
+        if y == 5 and x in (2, 3):
+            px = {"base": (6, 22, 32, 255)}
+        return px
+
+    def claw(face, x, y, w, h, rng):
+        return {"base": (*lerp(mid, pale, y / max(1, h - 1)), 240)}
+
+    m.bone("body", (0, 10, 0))
+    m.cube("body", (-4, 1, -2), (8, 9, 4), cloth)
+    m.bone("hood", (0, 10, 0), "body")
+    m.cube("hood", (-4, 9, -4), (8, 8, 8), hood, inflate=0.4)
+    m.cube("hood", (-3, 10, -4), (6, 6, 1), face_)
+    m.cube("hood", (-2, 14, 3), (4, 3, 4), cloth)            # the hood's trailing point
+    m.bone("jaw", (0, 11, -2), "hood")
+    m.cube("jaw", (-2, 8, -4), (4, 2, 2), claw)
+    for side, x in (("right", -6), ("left", 4)):
+        m.bone("arm_" + side, (x + 1, 9, 0), "body")
+        m.cube("arm_" + side, (x, 1, -1), (2, 9, 2), cloth)
+        for i in range(3):
+            m.cube("arm_" + side, (x - 0.5 + i, -2, -1 + (i % 2)), (1, 3, 1), claw)
+    for i in range(5):
+        m.bone(f"tatter{i}", (-3.2 + i * 1.6, 2, 0.5), "body")
+        m.cube(f"tatter{i}", (-4.2 + i * 1.6, -7 + (i % 2) * 2, 0 + (i % 2)), (2, 9 - (i % 2) * 2, 1), ragged)
+    m.save()
+
+
+def aegis():
+    m = Model("aegis", 128, 64)
+    gold, bronze, bright = (255, 206, 92), (140, 84, 30), (255, 246, 196)
+
+    def plate(face, x, y, w, h, rng):
+        edge = x in (0, w - 1) or y in (0, h - 1)
+        if face in ("up", "down"):
+            centre = abs(x - (w - 1) / 2) < 0.8
+            colour = bright if edge else gold if centre or (x + y) % 5 == 0 and rng.random() < 0.7 else lerp((196, 134, 48), bronze, rng.random() * 0.6)
+            return {"base": (*shade(colour, 1.0 if face == "up" else 0.88), 238)}
+        return {"base": (*bright, 245)}
+
+    def boss(face, x, y, w, h, rng):
+        r = math.hypot(x - (w - 1) / 2, y - (h - 1) / 2)
+        if face in ("up", "down"):
+            return {"base": (*(bright if r < 1.6 else gold if r < 3 else bronze), 250)}
+        return {"base": (*gold, 250)}
+
+    m.bone("root", (0, 0, 0))
+    m.cube("root", (-4, -1, -4), (8, 3, 8), boss)
+    inner = outer = spike = None
+    for i in range(8):
+        m.bone(f"plate{i}", (0, 1, 0), "root", (12, i * 45, 0))
+        inner = m.cube(f"plate{i}", (-5, 0, -18), (10, 1, 14), plate, same_uv=inner)
+        outer = m.cube(f"plate{i}", (-8, 0.4, -31), (16, 1, 14), plate, same_uv=outer)
+        spike = m.cube(f"plate{i}", (-2, 0.7, -38), (4, 1, 9), plate, same_uv=spike)
+    m.save()
+
+
+def ice_fang():
+    m = Model("ice_fang", 64, 32)
+
+    def ice(face, x, y, w, h, rng):
+        colour = lerp((236, 252, 255), (74, 160, 226), y / max(1, h - 1) * 0.7 + rng.random() * 0.25)
+        if x == 0 or (x + y * 2) % 7 == 0:
+            colour = (255, 255, 255)
+        return {"base": (*colour, 232)}
+
+    m.bone("root", (0, 0, 0))
+    m.cube("root", (-3, 0, -3), (6, 7, 6), ice)
+    m.cube("root", (-2, 7, -2), (4, 6, 4), ice)
+    m.cube("root", (-1, 13, -1), (2, 6, 2), ice)
+    m.cube("root", (-0.5, 19, -0.5), (1, 3, 1), ice)
+    m.cube("root", (2, 0, -1), (2, 9, 2), ice)
+    m.cube("root", (-4, 0, 0), (2, 6, 2), ice)
+    m.save()
+
+
+def chain():
+    m = Model("chain", 32, 32)
+
+    def link(face, x, y, w, h, rng):
+        colour = lerp((255, 120, 110), (150, 8, 28), rng.random() * 0.75)
+        if face == "up":
+            colour = (255, 176, 160)
+        return {"base": (*colour, 255)}
+
+    m.bone("root", (0, 0, 0))
+    m.cube("root", (-3, -1, -5), (2, 2, 10), link)
+    m.cube("root", (1, -1, -5), (2, 2, 10), link)
+    m.cube("root", (-1, -1, -5), (2, 2, 2), link)
+    m.cube("root", (-1, -1, 3), (2, 2, 2), link)
+    m.save()
+
+
+def fist_shape(m, paint, knuckle, cuff):
+    """A clenched right hand, knuckles forward (-Z), thumb folded across the front."""
+    m.bone("root", (0, 0, 0))
+    m.cube("root", (-5, -5, -4), (10, 10, 9), paint)
+    for i in range(4):
+        m.cube("root", (-5.2 + i * 2.6, -1 + (0.4 if i in (1, 2) else 0), -7), (2, 6, 4), knuckle)
+        m.cube("root", (-5.2 + i * 2.6, -4.6, -6.2), (2, 4, 3), paint)
+    m.cube("root", (-6.4, -4.5, -6.6), (3, 3, 7), knuckle)
+    m.cube("root", (-4, -4, 5), (8, 8, 5), paint)
+    m.cube("root", (-5, -5, 9), (10, 10, 3), cuff)
+
+
+def light_fist():
+    m = Model("light_fist", 128, 64)
+    deep, mid, pale = (10, 120, 50), (52, 214, 104), (206, 255, 220)
+
+    def lit(base):
+        def paint(face, x, y, w, h, rng):
+            edge = x in (0, w - 1) or y in (0, h - 1)
+            line = (x + y) % 4 == 0
+            c = pale if edge else lerp(mid, deep, 0.25 + rng.random() * 0.35 if not line else 0.05)
+            return {"base": (*shade(c, base), 226 if edge else 176)}
+        return paint
+    fist_shape(m, lit(0.95), lit(1.08), lit(1.15))
+    m.save()
+
+
+def titan_fist():
+    m = Model("titan_fist", 128, 128)
+    a, b = (134, 118, 100), (78, 68, 60)
+
+    def stone(crack):
+        def paint(face, x, y, w, h, rng):
+            t = rng.random() * 0.7 + 0.3 * (y / max(1, h - 1))
+            px = {"base": shade(lerp(a, b, t), {"up": 1.12, "down": 0.6, "front": 1, "back": 0.8}.get(face, 0.9))}
+            if x in (0, w - 1) and rng.random() < 0.4:
+                px["base"] = shade(px["base"], 1.2)
+            vein = w * 0.5 + math.sin(y * 0.55 + w) * w * 0.2 + math.sin(y * 1.7) * 0.8
+            branch = w * 0.5 + (y - h * 0.45) * (0.7 if face in ("front", "left") else -0.7)
+            if crack and (abs(x - vein) < 0.75 or abs(y - h * 0.45) < h * 0.2 and abs(x - branch) < 0.6):
+                px = {"base": (255, 176, 74), "glow": (255, 170, 60, 235)}
+            return px
+        return paint
+
+    m.bone("root", (0, 0, 0))
+    m.cube("root", (-6, 24, -6), (12, 11, 12), stone(True))        # palm
+    for i in range(4):
+        m.cube("root", (-6.4 + i * 3.3, 33, -8), (3, 5, 9), stone(False))   # knuckles on top
+        m.cube("root", (-6.4 + i * 3.3, 26, -9), (3, 7, 3), stone(i % 2 == 0))
+    m.cube("root", (-8.5, 26, -9.5), (4, 4, 9), stone(False))      # thumb
+    m.cube("root", (-5, 0, -5), (10, 25, 10), stone(True))         # forearm
+    m.cube("root", (-7, 0, -7), (14, 7, 14), stone(False))         # broken ground round the wrist
+    m.cube("root", (4, 5, -6), (3, 6, 4), stone(False))
+    m.cube("root", (-7, 6, 1), (3, 5, 4), stone(False))
+    m.save()
+
+
+def blade():
+    m = Model("blade", 64, 64)
+
+    def steel(face, x, y, w, h, rng):
+        long = max(w, h)
+        along = (x if w >= h else y) / max(1, long - 1)
+        c = lerp((255, 255, 255), (150, 140, 255), along * 0.6 + rng.random() * 0.2)
+        return {"base": (*c, 240)}
+
+    def gold(face, x, y, w, h, rng):
+        return {"base": (*lerp((236, 226, 255), (112, 96, 214), rng.random() * 0.8), 255)}
+
+    m.bone("root", (0, 0, 0))
+    m.cube("root", (-1.5, -0.5, -4), (3, 1, 13), steel)
+    m.cube("root", (-1, -0.5, 9), (2, 1, 3), steel)
+    m.cube("root", (-0.5, -0.5, 12), (1, 1, 2), steel)
+    m.cube("root", (-4, -1, -6), (8, 2, 2), gold)
+    m.cube("root", (-0.5, -0.5, -10), (1, 1, 4), gold)
+    m.cube("root", (-1, -1, -12), (2, 2, 2), gold)
+    m.save()
+
+
+def dragon():
+    m = Model("dragon", 128, 128)
+    deep, mid, pale = (74, 8, 48), (196, 34, 108), (255, 178, 212)
+
+    def scale(face, x, y, w, h, rng):
+        s = (x + (y // 2) * 2) % 4
+        c = lerp(mid, deep, 0.2 + 0.5 * (y / max(1, h - 1)) + (0.18 if s == 0 else 0) - (0.12 if s == 2 else 0))
+        if face == "up" and abs(x - (w - 1) / 2) < 1:
+            c = lerp(c, pale, 0.5)
+        return {"base": (*shade(c, 0.92 + rng.random() * 0.16), 236)}
+
+    def skull_(face, x, y, w, h, rng):
+        px = scale(face, x, y, w, h, rng)
+        if face in ("left", "right") and 2 <= y <= 3:
+            at = x if face == "right" else w - 1 - x
+            if 5 <= at <= 7:
+                px = {"base": (30, 4, 20, 255), "glow": (255, 236, 160) if at == 6 else (255, 150, 60)}
+                px["base"] = (*px["glow"], 255)
+        return px
+
+    def horn(face, x, y, w, h, rng):
+        return {"base": (*lerp((250, 224, 232), (110, 60, 92), rng.random() * 0.5 + 0.3 * x / max(1, w)), 246)}
+
+    def fang(face, x, y, w, h, rng):
+        return {"base": (255, 240, 244, 255)} if (x % 2 == 0) else {}
+
+    def throat(face, x, y, w, h, rng):
+        return {"base": (255, 120, 90, 255), "glow": (255, 150, 90)} if face in ("up", "front") else scale(face, x, y, w, h, rng)
+
+    m.bone("neck", (0, 0, 6))
+    m.cube("neck", (-4, -4, 2), (8, 8, 7), scale)
+    m.cube("neck", (-3, -8, 7), (6, 8, 6), scale)
+    m.bone("head", (0, 1, 3), "neck")
+    m.cube("head", (-5, 0, -7), (10, 7, 10), skull_)
+    m.cube("head", (-3.5, 0, -17), (7, 4, 10), scale)             # snout
+    m.cube("head", (-3, 4, -16), (2, 1, 3), scale)                # nostrils
+    m.cube("head", (1, 4, -16), (2, 1, 3), scale)
+    m.cube("head", (-3.5, -2, -17), (7, 2, 9), fang)
+    m.cube("head", (-5.5, 6, -8), (4, 2, 6), scale)               # brows
+    m.cube("head", (1.5, 6, -8), (4, 2, 6), scale)
+    for side, x in (("right", -5), ("left", 3)):
+        m.bone("horn_" + side, (x + 1, 7, 1), "head", (28, -14 if side == "right" else 14, 0))
+        m.cube("horn_" + side, (x, 6, 0), (2, 2, 9), horn)
+        m.cube("horn_" + side, (x + 0.5, 6.5, 8), (1, 1, 6), horn)
+    for i in range(3):
+        m.cube("head", (-0.5, 7, -4 + i * 3), (1, 3 - i * 0.5, 2), horn)   # crest
+    m.bone("jaw", (0, 0, -1), "head")
+    m.cube("jaw", (-4, -3, -8), (8, 3, 8), throat)
+    m.cube("jaw", (-3, -3, -16), (6, 2, 8), throat)
+    m.cube("jaw", (-3, -1, -16), (6, 2, 8), fang)
+    m.save()
+
+
+# ---------------------------------------------------------------- effect textures
+
+def grid(size):
+    a = (np.arange(size) + 0.5) / size * 2 - 1
+    x, y = np.meshgrid(a, a)
+    return x, y, np.hypot(x, y), np.arctan2(y, x)
+
+
+def save_alpha(name, alpha, colour=None, folder="textures/fx"):
+    alpha = np.clip(alpha, 0, 1)
+    size = alpha.shape
+    image = np.zeros((*size, 4), np.uint8)
+    image[..., :3] = 255 if colour is None else np.clip(colour, 0, 255)
+    image[..., 3] = (alpha * 255).astype(np.uint8)
+    Image.fromarray(image).save(out(folder, name + ".png"))
+
+
+def smooth(lo, hi, v):
+    t = np.clip((v - lo) / (hi - lo), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def value_noise(size, cells, seed, wrap=True):
+    rng = np.random.default_rng(seed)
+    g = rng.random((cells, cells))
+    c = np.arange(size) / size * cells
+    i = c.astype(int)
+    f = c - i
+    f = f * f * (3 - 2 * f)
+    j = (i + 1) % cells
+    a = g[np.ix_(i, i)] * (1 - f)[None] + g[np.ix_(i, j)] * f[None]
+    b = g[np.ix_(j, i)] * (1 - f)[None] + g[np.ix_(j, j)] * f[None]
+    return a * (1 - f)[:, None] + b * f[:, None]
+
+
+def fbm(size, cells, seed):
+    return sum(value_noise(size, cells * 2 ** o, seed + o) / 2 ** (o + 1) for o in range(4))
+
+
+def rune(draw, cx, cy, angle, size, rng, width):
+    """An angular made-up letter, turned to face outwards from the middle of a circle."""
+    points = [(-0.5, -1), (0.5, -1), (-0.5, 0), (0.5, 0), (-0.5, 1), (0.5, 1), (0, -0.5), (0, 0.5), (0, -1), (0, 1)]
+
+    def place(p):
+        x, y = p[0] * size * 0.6, p[1] * size * 0.6
+        c, s = math.cos(angle + math.pi / 2), math.sin(angle + math.pi / 2)
+        return cx + x * c - y * s, cy + x * s + y * c
+
+    spine = rng.choice([((-0.5, -1), (-0.5, 1)), ((0, -1), (0, 1)), ((0.5, -1), (0.5, 1))])
+    draw.line([place(spine[0]), place(spine[1])], fill=255, width=width)
+    for _ in range(rng.randint(2, 3)):
+        a, b = rng.sample(points, 2)
+        draw.line([place(a), place(b)], fill=255, width=width)
+
+
+def mandala(name, seed, stars, rings, runes, spokes=0, extra=None):
+    s = 1024
+    c = s / 2
+    rng = random.Random(seed)
+    image = Image.new("L", (s, s))
+    d = ImageDraw.Draw(image)
+    for r, w in rings:
+        d.ellipse([c - r * c, c - r * c, c + r * c, c + r * c], outline=255, width=w)
+    for points, step, r, w, turn in stars:
+        p = [(c + r * c * math.cos(turn + i * 2 * math.pi / points), c + r * c * math.sin(turn + i * 2 * math.pi / points)) for i in range(points)]
+        for i in range(points):
+            d.line([p[i], p[(i + step) % points]], fill=255, width=w)
+    for i in range(spokes):
+        a = i * 2 * math.pi / spokes
+        r0, r1 = (0.68, 0.76) if i % 2 else (0.64, 0.8)
+        d.line([(c + r0 * c * math.cos(a), c + r0 * c * math.sin(a)), (c + r1 * c * math.cos(a), c + r1 * c * math.sin(a))], fill=255, width=5)
+    for r, count, size in runes:
+        for i in range(count):
+            a = i * 2 * math.pi / count
+            rune(d, c + r * c * math.cos(a), c + r * c * math.sin(a), a, size, rng, 6)
+    if extra:
+        extra(d, c)
+    sharp = image.resize((256, 256), Image.LANCZOS)
+    bloom = np.asarray(sharp.filter(ImageFilter.GaussianBlur(5)), float) / 255
+    save_alpha(name, np.asarray(sharp, float) / 255 * 0.95 + bloom * 0.75)
+
+
+def effects():
+    x, y, r, a = grid(128)
+    save_alpha("glow", np.clip(1 - r, 0, 1) ** 2.2)
+    save_alpha("orb", 1 - smooth(0.88, 1.0, r))
+    rays = np.clip(1 - np.abs(x * y) * 90, 0, 1) * np.clip(1 - r, 0, 1) ** 1.3
+    save_alpha("star", rays + np.clip(1 - r * 3, 0, 1) ** 2)
+    x, y, r, a = grid(256)
+    save_alpha("ring", np.exp(-((r - 0.9) / 0.022) ** 2) + 0.4 * np.exp(-((r - 0.84) / 0.07) ** 2) * (r < 0.95))
+    # Streak: soft across its height, full strength along its length.
+    v = (np.arange(64) + 0.5) / 64 * 2 - 1
+    streak = np.clip(1 - np.abs(v), 0, 1)[:, None] ** 1.7 * np.ones((64, 64))
+    save_alpha("streak", streak)
+    n = fbm(128, 4, 5)
+    u = (np.arange(128) + 0.5) / 128
+    trail = np.clip(1 - np.abs((np.arange(128) + 0.5) / 128 * 2 - 1), 0, 1)[:, None] ** 1.3 * (0.35 + 1.1 * n) * (1 - u[None] * 0.3)
+    save_alpha("wisp_trail", trail)
+    ramp = u[:, None] ** 1.8 * (0.7 + 0.6 * value_noise(128, 8, 9)[0][None])
+    save_alpha("fade_up", ramp * np.ones((128, 128)))
+    n = fbm(256, 4, 21)
+    smoke = np.clip((1 - r) * 1.6, 0, 1) * smooth(0.28, 0.75, n + (1 - r) * 0.35)
+    tone = 150 + 105 * fbm(256, 6, 33)
+    save_alpha("smoke", smoke, np.repeat(tone[..., None], 3, 2))
+    # The rift: a ragged black oval, and its burning edge.
+    edge = 0.86 + 0.09 * np.sin(a * 7) * 0.4 + 0.05 * np.sin(a * 13 + 1) + 0.03 * np.sin(a * 29)
+    swirl = 0.5 + 0.5 * np.sin(a * 3 + r * 13)
+    save_alpha("rift_hole", 1 - smooth(edge - 0.05, edge + 0.02, r), np.dstack([150 + 105 * swirl, 60 + 90 * swirl, 255 * np.ones_like(r)]))
+    save_alpha("rift_rim", np.exp(-((r - edge) / 0.035) ** 2) + 0.35 * np.exp(-((r - edge) / 0.12) ** 2) * (0.4 + 0.6 * np.sin(a * 5) ** 2))
+    disc = np.exp(-((r - 0.62) / 0.2) ** 2) * (0.35 + 0.65 * np.clip(np.sin(a * 2 + np.log(r + 0.05) * 7), 0, 1)) * smooth(0.2, 0.42, r) * (1 - smooth(0.88, 1, r))
+    save_alpha("accretion", disc * 1.2)
+    save_alpha("wind_ring", np.exp(-((r - 0.82) / 0.09) ** 2) * (0.2 + np.clip(np.sin(a * 4 + r * 9) * 1.3, 0, 1)) + 0.5 * np.exp(-((r - 0.62) / 0.05) ** 2) * np.clip(np.sin(a * 3 - r * 8), 0, 1))
+    crystal = np.zeros_like(r)
+    for i in range(6):
+        t = i * math.pi / 3
+        along, across = x * math.cos(t) + y * math.sin(t), np.abs(-x * math.sin(t) + y * math.cos(t))
+        crystal += np.exp(-(across / 0.018) ** 2) * (along > 0) * (r < 0.9)
+        for b in (0.35, 0.55, 0.72):
+            crystal += np.exp(-((across - (along - b)) / 0.02) ** 2) * (along > b) * (along < b + 0.16)
+    save_alpha("frost", np.clip(crystal, 0, 1) * (1 - smooth(0.7, 0.95, r)) + 0.35 * np.clip(1 - r, 0, 1) * (0.4 + fbm(256, 8, 3)))
+    # Cracks: branching lines from the middle, for broken ground.
+    image = Image.new("L", (512, 512))
+    d = ImageDraw.Draw(image)
+    rng = random.Random(12)
+
+    def split(px, py, ang, length, width):
+        while length > 0 and width >= 1:
+            nx, ny = px + math.cos(ang) * 20, py + math.sin(ang) * 20
+            d.line([(px, py), (nx, ny)], fill=255, width=int(width))
+            px, py, length, width = nx, ny, length - 20, width * 0.93
+            ang += rng.uniform(-0.55, 0.55)
+            if rng.random() < 0.3:
+                split(px, py, ang + rng.choice((-1, 1)) * rng.uniform(0.5, 1.0), length * 0.55, width * 0.65)
+    for i in range(9):
+        split(256, 256, i * 2 * math.pi / 9 + rng.uniform(-0.2, 0.2), 230, 11)
+    sharp = image.resize((256, 256), Image.LANCZOS)
+    glow = np.asarray(sharp.filter(ImageFilter.GaussianBlur(6)), float) / 255
+    save_alpha("cracks", np.asarray(sharp, float) / 255 + glow * 0.9)
+    # Honeycomb, for the walls of a time dome.
+    gx, gy = np.meshgrid(np.arange(128) / 128 * 4, np.arange(128) / 128 * 4 * 2 / math.sqrt(3) * 0.866)
+    best, second = np.full((128, 128), 9.0), np.full((128, 128), 9.0)
+    for cx in range(-1, 6):
+        for cy in range(-1, 6):
+            dist = np.maximum(np.abs(gx - cx - 0.5 * (cy % 2)), np.abs(gx - cx - 0.5 * (cy % 2)) * 0.5 + np.abs(gy - cy) * 0.866)
+            second = np.where(dist < best, best, np.minimum(second, dist))
+            best = np.minimum(best, dist)
+    save_alpha("hex", 1 - smooth(0.0, 0.09, second - best) + 0.12)
+    x, y, r, a = grid(256)
+    hand = (np.abs(x) < 0.03 * (1.15 + y)) & (y < 0.06) & (y > -0.95) | (r < 0.07)
+    soft = Image.fromarray((hand * 255).astype(np.uint8))
+    save_alpha("clock_hand", hand * 1.0 + np.asarray(soft.filter(ImageFilter.GaussianBlur(5)), float) / 255)
+    # Bands: a strip of glyphs that wraps round a trapped player.
+    band = Image.new("L", (512, 128))
+    d = ImageDraw.Draw(band)
+    d.rectangle([0, 6, 512, 16], fill=255)
+    d.rectangle([0, 112, 512, 122], fill=255)
+    rng = random.Random(4)
+    for i in range(8):
+        rune(d, 32 + i * 64, 64, -math.pi / 2, 42, rng, 7)
+    small = band.resize((128, 32), Image.LANCZOS)
+    save_alpha("band", np.asarray(small, float) / 255 + 0.28)
+    # A person-shaped blur for Blink's afterimages.
+    body = Image.new("L", (128, 128))
+    d = ImageDraw.Draw(body)
+    for box in ((52, 4, 76, 30), (50, 31, 78, 78), (38, 31, 49, 76), (79, 31, 90, 76), (50, 78, 63, 126), (65, 78, 78, 126)):
+        d.rectangle(box, fill=255)
+    save_alpha("silhouette", np.asarray(body.filter(ImageFilter.GaussianBlur(3)), float) / 255)
+
+    tau = 2 * math.pi
+    mandala("mandala_storm", 1, [(3, 1, 0.62, 9, -tau / 4), (3, 1, 0.62, 9, tau / 4), (12, 5, 0.6, 3, 0)],
+            [(0.97, 10), (0.9, 4), (0.72, 5), (0.63, 7), (0.2, 7)], [(0.81, 18, 38)],
+            extra=lambda d, c: d.line([(c + 30, c - 90), (c - 34, c + 8), (c + 8, c + 8), (c - 30, c + 92)], fill=255, width=14, joint="curve"))
+    mandala("mandala_aegis", 2, [(8, 3, 0.7, 6, 0), (8, 2, 0.5, 5, tau / 16), (16, 1, 0.94, 4, 0)],
+            [(0.97, 9), (0.72, 5), (0.5, 6), (0.26, 8)], [(0.84, 24, 32)], 32)
+    mandala("mandala_mirror", 3, [(4, 1, 0.66, 9, 0), (4, 1, 0.66, 9, tau / 8), (4, 1, 0.4, 6, 0), (12, 5, 0.93, 3, 0)],
+            [(0.96, 11), (0.68, 7), (0.42, 5), (0.16, 8)], [(0.81, 16, 40)], 24)
+    mandala("mandala_soul", 4, [(5, 2, 0.68, 8, -tau / 4), (7, 3, 0.45, 4, tau / 4)],
+            [(0.97, 6), (0.93, 6), (0.7, 5), (0.3, 8)], [(0.81, 13, 46), (0.55, 5, 30)])
+    def ticks(d, c):
+        for i in range(60):
+            t = i * tau / 60
+            r0 = 0.8 if i % 5 == 0 else 0.86
+            d.line([(c + r0 * c * math.cos(t), c + r0 * c * math.sin(t)), (c + 0.9 * c * math.cos(t), c + 0.9 * c * math.sin(t))], fill=255, width=12 if i % 5 == 0 else 5)
+
+    def sun(d, c):
+        for i in range(24):
+            t = i * tau / 24
+            r1 = 0.9 if i % 2 == 0 else 0.72
+            w = 0.055
+            d.polygon([(c + 0.42 * c * math.cos(t - w), c + 0.42 * c * math.sin(t - w)), (c + r1 * c * math.cos(t), c + r1 * c * math.sin(t)), (c + 0.42 * c * math.cos(t + w), c + 0.42 * c * math.sin(t + w))], outline=255, width=5)
+
+    mandala("mandala_clock", 6, [(12, 5, 0.5, 3, 0)], [(0.97, 9), (0.92, 4), (0.76, 4), (0.5, 5), (0.12, 8)], [(0.64, 12, 40)], extra=ticks)
+    mandala("mandala_dawn", 7, [(8, 3, 0.36, 5, 0)], [(0.97, 8), (0.4, 7), (0.16, 8)], [(0.27, 8, 26)], extra=sun)
+    mandala("mandala_bone", 5, [(6, 2, 0.66, 9, 0), (9, 4, 0.93, 3, 0)],
+            [(0.96, 12), (0.68, 6), (0.34, 9)], [(0.81, 12, 48)], 12)
+
+
+def particles():
+    x, y, r, a = grid(16)
+    for i in range(1):
+        save_alpha("spark_0", np.clip(1.15 - r * 1.25, 0, 1) ** 1.6, folder="textures/particle")
+    for i in range(3):
+        x, y, r, a = grid(32)
+        wob = 0.86 + 0.07 * np.sin(a * 2 + i * 2) + 0.05 * np.sin(a * 3 + i)
+        save_alpha(f"wisp_{i}", np.clip(1 - np.hypot(x, y - 0.18 * (y < 0) * np.abs(y)) / wob, 0, 1) ** 1.5, folder="textures/particle")
+        n = fbm(32, 4, 60 + i)
+        t = 170 + 85 * n
+        save_alpha(f"smoke_{i}", np.clip((1 - r) * 1.7, 0, 1) * smooth(0.2, 0.7, n + 0.25), np.repeat(t[..., None], 3, 2), folder="textures/particle")
+        g = Image.new("L", (128, 128))
+        rune(ImageDraw.Draw(g), 64, 64, -math.pi / 2, 74, random.Random(90 + i), 13)
+        save_alpha(f"rune_{i}", np.asarray(g.resize((16, 16), Image.LANCZOS), float) / 255 * 1.5, folder="textures/particle")
+    shapes = [["........", "..##....", ".####...", "..####..", "...####.", "....##..", "........", "........"],
+              ["........", ".##..##.", ".######.", "..####..", "..####..", ".######.", ".##..##.", "........"]]
+    for i, rows in enumerate(shapes):
+        image = Image.new("RGBA", (8, 8))
+        for py, row in enumerate(rows):
+            for px, ch in enumerate(row):
+                if ch == "#":
+                    v = 255 - 14 * py - 10 * ((px + py) % 3)
+                    image.putpixel((px, py), (v, v, v, 255))
+        image.save(out("textures/particle", f"bone_{i}.png"))
+    for i in range(2):
+        x, y, r, a = grid(16)
+        d = np.abs(x * (1.5 + i * 0.7)) + np.abs(y)
+        save_alpha(f"shard_{i}", smooth(1.0, 0.75, d) * (0.65 + 0.35 * (x > 0)), folder="textures/particle")
+    x, y, r, a = grid(16)
+    save_alpha("streak_0", np.clip(1 - np.abs(x) * 5, 0, 1) * np.clip(1 - np.abs(y), 0, 1) ** 0.7 + np.clip(1 - r * 3, 0, 1), folder="textures/particle")
+    for name, count in dict(spark=1, wisp=3, bone=2, rune=3, smoke=3, shard=2, streak=1).items():
+        json.dump({"textures": [f"projectmagus:{name}_{i}" for i in range(count)]}, open(out("particles", name + ".json"), "w"), indent="\t")
+
+
+# ---------------------------------------------------------------- spell icons and items
+
+SPELLS = dict(soul_swarm=0x5CF2D6, ossuary_wall=0xD9E8B0, skybreaker=0x7FB4FF, zenith_aegis=0xFFC94A, rift_strike=0xB45CFF, mirror_ward=0xFF8A3C,
+              scarlet_chains=0xFF3048, ember_lash=0xFF6A1F, gale_burst=0xC9FFE9, frost_fangs=0x9BE4FF, void_star=0x7A3CFF, blink=0xE6D8FF, titans_rise=0xD08A3E, meteor_dive=0xFFAE2B, spectral_blades=0xDCE4FF, emerald_fist=0x35E070,
+              dawnflare=0xFFF8DC, phantom_double=0x8FA6D8, stasis=0xB8FF3A, wyrmfire=0xFF3D8C)
+
+
+def emblem(name, d, s):
+    """Draws a spell's symbol in white on an s by s canvas."""
+    def p(*xy):
+        return [(xy[i] * s, xy[i + 1] * s) for i in range(0, len(xy), 2)]
+
+    w = int(s * 0.07)
+    if name == "soul_swarm":
+        for cx, cy, k in ((0.36, 0.4, 0.2), (0.68, 0.3, 0.14), (0.68, 0.68, 0.17)):
+            d.ellipse(p(cx - k, cy - k, cx + k, cy + k), fill=255)
+            d.polygon(p(cx - k, cy, cx + k, cy, cx - k * 0.5, cy + k * 2.1), fill=255)
+            for e in (-0.42, 0.42):
+                d.ellipse(p(cx + e * k - k * 0.24, cy - k * 0.3, cx + e * k + k * 0.24, cy + k * 0.3), fill=0)
+    elif name == "ossuary_wall":
+        for cx, cy in ((0.27, 0.32), (0.73, 0.32), (0.5, 0.68)):
+            k = 0.2
+            d.ellipse(p(cx - k, cy - k, cx + k, cy + k * 0.8), fill=255)
+            d.rectangle(p(cx - k * 0.55, cy + k * 0.4, cx + k * 0.55, cy + k * 1.15), fill=255)
+            for e in (-0.42, 0.42):
+                d.ellipse(p(cx + e * k - k * 0.27, cy - k * 0.25, cx + e * k + k * 0.27, cy + k * 0.35), fill=0)
+    elif name == "skybreaker":
+        d.polygon(p(0.6, 0.06, 0.26, 0.54, 0.47, 0.54, 0.36, 0.94, 0.76, 0.4, 0.54, 0.4), fill=255)
+    elif name == "zenith_aegis":
+        d.pieslice(p(0.1, 0.16, 0.9, 0.96), 180, 360, fill=255)
+        d.pieslice(p(0.26, 0.36, 0.74, 0.84), 180, 360, fill=0)
+        d.rectangle(p(0.46, 0.5, 0.54, 0.92), fill=255)
+        d.polygon(p(0.5, 0.04, 0.58, 0.2, 0.42, 0.2), fill=255)
+    elif name == "rift_strike":
+        d.ellipse(p(0.5, 0.08, 0.92, 0.92), outline=255, width=w)
+        d.polygon(p(0.04, 0.36, 0.5, 0.36, 0.5, 0.24, 0.8, 0.5, 0.5, 0.76, 0.5, 0.62, 0.04, 0.62), fill=255)
+    elif name == "mirror_ward":
+        d.ellipse(p(0.1, 0.1, 0.9, 0.9), outline=255, width=w)
+        d.polygon(p(0.5, 0.18, 0.82, 0.5, 0.5, 0.82, 0.18, 0.5), outline=255, width=w)
+        d.ellipse(p(0.4, 0.4, 0.6, 0.6), fill=255)
+    elif name == "scarlet_chains":
+        for k in range(3):
+            o = k * 0.23
+            d.rounded_rectangle(p(0.1 + o, 0.1 + o, 0.44 + o, 0.44 + o), radius=s * 0.12, outline=255, width=w)
+    elif name == "ember_lash":
+        d.arc(p(0.08, 0.12, 0.84, 0.98), 170, 330, fill=255, width=int(w * 1.4))
+        d.arc(p(0.5, 0.22, 0.94, 0.66), 300, 120, fill=255, width=w)
+        d.line(p(0.09, 0.56, 0.2, 0.92), fill=255, width=int(w * 1.8))
+    elif name == "gale_burst":
+        for y, x1, r in ((0.34, 0.62, 0.13), (0.54, 0.78, 0.13), (0.74, 0.5, 0.1)):
+            d.line(p(0.1, y, x1, y), fill=255, width=w)
+            d.arc(p(x1 - r, y - 2 * r, x1 + r, y + 0.02), 270, 90, fill=255, width=w)
+    elif name == "frost_fangs":
+        d.polygon(p(0.08, 0.92, 0.24, 0.36, 0.38, 0.92), fill=255)
+        d.polygon(p(0.32, 0.92, 0.54, 0.08, 0.72, 0.92), fill=255)
+        d.polygon(p(0.66, 0.92, 0.82, 0.44, 0.94, 0.92), fill=255)
+    elif name == "void_star":
+        d.ellipse(p(0.32, 0.32, 0.68, 0.68), fill=255)
+        d.ellipse(p(0.02, 0.36, 0.98, 0.64), outline=255, width=w)
+        d.ellipse(p(0.36, 0.04, 0.64, 0.96), outline=255, width=int(w * 0.7))
+    elif name in ("titans_rise", "emerald_fist"):
+        up = name == "titans_rise"
+
+        def q(*xy):
+            pts = p(*xy)
+            return pts if up else [(s - y, x) for x, y in pts]
+
+        def box(x0, y0, x1, y1, fill=255):
+            pts = q(x0, y0, x1, y1)
+            d.rounded_rectangle([min(pts[0][0], pts[1][0]), min(pts[0][1], pts[1][1]), max(pts[0][0], pts[1][0]), max(pts[0][1], pts[1][1])], radius=s * 0.04, fill=fill)
+        box(0.24, 0.3, 0.76, 0.62)
+        box(0.33, 0.6, 0.67, 0.86)
+        for k in range(4):
+            box(0.24 + k * 0.135, 0.1, 0.355 + k * 0.135, 0.36)
+        box(0.12, 0.34, 0.24, 0.56)
+        if up:
+            d.line(p(0.04, 0.92, 0.3, 0.86, 0.5, 0.94, 0.72, 0.86, 0.96, 0.92), fill=255, width=w)
+    elif name == "meteor_dive":
+        d.ellipse(p(0.5, 0.5, 0.94, 0.94), fill=255)
+        for k in (-0.17, 0, 0.17):
+            d.polygon(p(0.06 + abs(k) * 0.5, 0.06 + abs(k) * 0.5, 0.62 - k * 0.9, 0.72 + k * 0.9, 0.78 - k, 0.6 + k), fill=int(255 - 500 * abs(k)))
+    elif name == "spectral_blades":
+        for k in (-1, 0, 1):
+            x = 0.5 + k * 0.29
+            top = 0.06 + abs(k) * 0.14
+            d.polygon(p(x, top, x + 0.075, top + 0.15, x + 0.055, 0.66, x - 0.055, 0.66, x - 0.075, top + 0.15), fill=255)
+            d.rectangle(p(x - 0.13, 0.66, x + 0.13, 0.73), fill=255)
+            d.rectangle(p(x - 0.03, 0.73, x + 0.03, 0.92), fill=255)
+    elif name == "dawnflare":
+        d.ellipse(p(0.33, 0.33, 0.67, 0.67), fill=255)
+        for k in range(12):
+            t = k * math.pi / 6
+            r1 = 0.48 if k % 2 == 0 else 0.38
+            d.polygon([(s * (0.5 + 0.22 * math.cos(t - 0.16)), s * (0.5 + 0.22 * math.sin(t - 0.16))), (s * (0.5 + r1 * math.cos(t)), s * (0.5 + r1 * math.sin(t))), (s * (0.5 + 0.22 * math.cos(t + 0.16)), s * (0.5 + 0.22 * math.sin(t + 0.16)))], fill=255)
+    elif name == "phantom_double":
+        for x, f in ((0.66, 110), (0.36, 255)):
+            d.ellipse(p(x - 0.14, 0.08, x + 0.14, 0.36), fill=f)
+            d.polygon(p(x - 0.24, 0.94, x - 0.18, 0.44, x + 0.18, 0.44, x + 0.24, 0.94), fill=f)
+    elif name == "stasis":
+        d.polygon(p(0.2, 0.1, 0.8, 0.1, 0.54, 0.5, 0.8, 0.9, 0.2, 0.9, 0.46, 0.5), outline=255, width=w)
+        d.polygon(p(0.36, 0.3, 0.64, 0.3, 0.5, 0.5), fill=255)
+        d.polygon(p(0.3, 0.86, 0.7, 0.86, 0.5, 0.66), fill=255)
+        for y in (0.06, 0.88):
+            d.rectangle(p(0.12, y, 0.88, y + 0.07), fill=255)
+    elif name == "wyrmfire":
+        d.polygon(p(0.96, 0.04, 0.6, 0.18, 0.86, 0.26, 0.5, 0.28, 0.06, 0.42, 0.12, 0.54, 0.4, 0.54, 0.3, 0.72, 0.52, 0.66, 0.72, 0.94, 0.9, 0.6, 0.84, 0.34), fill=255)
+        d.polygon(p(0.5, 0.36, 0.64, 0.36, 0.58, 0.46), fill=0)
+        for k in range(3):
+            d.line(p(0.04 + k * 0.03, 0.62 + k * 0.1, 0.26 + k * 0.04, 0.62 + k * 0.1), fill=255, width=int(w * 0.8))
+    elif name == "blink":
+        for x, k in ((0.22, 0.5), (0.45, 0.75), (0.7, 1.0)):
+            d.polygon(p(x - 0.12, 0.5 - 0.36 * k, x + 0.16, 0.5, x - 0.12, 0.5 + 0.36 * k, x - 0.02, 0.5), fill=int(255 * k))
+
+
+def icons():
+    for name, colour in SPELLS.items():
+        s = 256
+        shape = Image.new("L", (s, s))
+        inner = Image.new("L", (int(s * 0.74),) * 2)
+        emblem(name, ImageDraw.Draw(inner), inner.width)
+        shape.paste(inner, (int(s * 0.13),) * 2)
+        glow = np.asarray(shape.filter(ImageFilter.GaussianBlur(22)), float) / 255
+        mask = np.asarray(shape, float) / 255
+        _, y, r, _ = grid(s)
+        base = np.array(rgb(colour), float)
+        back = np.array([20, 14, 32], float)[None, None] * (1.25 - 0.5 * r)[..., None] + base * (0.24 * np.clip(1 - r, 0, 1) + glow * 0.62)[..., None]
+        fill = base * 0.55 + 255 * 0.45 - (y * 34)[..., None]
+        image = back * (1 - mask[..., None]) + fill * mask[..., None]
+        full = np.dstack([np.clip(image, 0, 255), np.full((s, s), 255)]).astype(np.uint8)
+        icon = Image.fromarray(full).resize((32, 32), Image.LANCZOS)
+        icon.save(out("textures/spell", name + ".png"))
+
+        # Scroll: parchment with the spell's symbol pressed into it.
+        scroll = Image.new("RGBA", (16, 16))
+        paper, shadow, rod = (236, 219, 176), (189, 160, 110), (96, 60, 34)
+        for yy in range(16):
+            for xx in range(16):
+                if 3 <= xx <= 12 and 3 <= yy <= 12:
+                    scroll.putpixel((xx, yy), (*(shadow if xx in (3, 12) else lerp(paper, shadow, ((xx * 7 + yy * 13) % 5) / 14)), 255))
+                if yy in (1, 2, 13, 14) and 2 <= xx <= 13:
+                    scroll.putpixel((xx, yy), (*(shadow if yy in (2, 14) else paper), 255))
+                if yy in (1, 2, 13, 14) and xx in (1, 14):
+                    scroll.putpixel((xx, yy), (*rod, 255))
+        small = shape.crop((33, 33, 223, 223)).resize((8, 8), Image.LANCZOS)
+        ink = shade(rgb(colour), 0.62)
+        for yy in range(8):
+            for xx in range(8):
+                v = small.getpixel((xx, yy)) / 255
+                if v > 0.25:
+                    under = scroll.getpixel((xx + 4, yy + 4))[:3]
+                    scroll.putpixel((xx + 4, yy + 4), (*lerp(under, ink, min(1, v * 1.3)), 255))
+        scroll.save(out("textures/item", "scroll_" + name + ".png"))
+        item_model("scroll_" + name)
+
+    rows = ["................", "..KKKKKKKKKKK...", ".KPPPPPPPPPPGK..", ".KPDDDDDDDDPGWK.", ".KPDgDDDDgDPGWK.", ".KPDDDCCDDDPGWK.", ".KPDDCLLCDDPGWK.",
+            ".KPDCLWWLCDPGWK.", ".KPDCLWWLCDPGWK.", ".KPDDCLLCDDPGWK.", ".KPDDDCCDDDPGWK.", ".KPDgDDDDgDPGWK.", ".KPDDDDDDDDPGWK.", ".KPPPPPPPPPPGK..", "..KKKKKKKKKKK...", "................"]
+    colours = dict(K=(26, 14, 34), P=(104, 60, 138), D=(66, 34, 94), G=(214, 166, 78), W=(236, 226, 200), C=(214, 166, 78), L=(120, 240, 222), g=(214, 166, 78))
+    book = Image.new("RGBA", (16, 16))
+    for yy, row in enumerate(rows):
+        for xx, ch in enumerate(row):
+            if ch in colours:
+                book.putpixel((xx, yy), (*(colours[ch] if not (ch == "W" and 6 <= yy <= 9 and xx < 11) else (240, 255, 250)), 255))
+    book.save(out("textures/item", "grimoire.png"))
+    item_model("grimoire")
+    big = Image.new("RGBA", (128, 128), (18, 12, 30, 255))
+    big.alpha_composite(book.resize((112, 112), Image.NEAREST), (8, 8))
+    big.save(out("icon.png"))
+
+
+def item_model(name):
+    json.dump({"parent": "minecraft:item/generated", "textures": {"layer0": f"projectmagus:item/{name}"}}, open(out("models/item", name + ".json"), "w"), indent="\t")
+    json.dump({"model": {"type": "minecraft:model", "model": f"projectmagus:item/{name}"}}, open(out("items", name + ".json"), "w"), indent="\t")
+
+
+# ---------------------------------------------------------------- the two duellists' skins
+
+def skins():
+    def make(name, cloth, dark, trim, skin, eye, details):
+        image = Image.new("RGBA", (64, 64))
+        rng = random.Random(name)
+
+        def box(u, v, w, h, d, painter):
+            faces = dict(up=(u + d, v, w, d), down=(u + d + w, v, w, d), right=(u, v + d, d, h), front=(u + d, v + d, w, h), left=(u + d + w, v + d, d, h), back=(u + 2 * d + w, v + d, w, h))
+            for face, (x, y, fw, fh) in faces.items():
+                for px in range(fw):
+                    for py in range(fh):
+                        c = painter(face, px, py, fw, fh)
+                        if c:
+                            image.putpixel((x + px, y + py), (*c, 255))
+
+        def robe(amount=1.0):
+            def paint(face, x, y, w, h):
+                fold = 0.86 + 0.14 * math.sin(x * 2.2 + (1 if face == "back" else 0)) + rng.random() * 0.1
+                return shade(lerp(cloth, dark, y / max(1, h - 1) * 0.65), fold * amount)
+            return paint
+
+        plain = robe()
+
+        def head(face, x, y, w, h):
+            if face == "front":
+                if y >= 3:
+                    if y in (4,) and x in (1, 2, 5, 6):
+                        return eye
+                    if y in (3, 5) and x in (1, 2, 5, 6):
+                        return shade(skin, 0.45)
+                    return details["face"](x, y, skin)
+                return shade(skin, 0.4)
+            return shade(dark, 0.8)
+
+        def hood(face, x, y, w, h):
+            if face == "front":
+                if y <= 1 or x in (0, 7) or y == 2 and x in (1, 6):
+                    return trim if (y == 1 and 1 <= x <= 6) or (x in (0, 7) and y > 1) else plain(face, x, y, w, h)
+                return None
+            if face == "down":
+                return None
+            return trim if face in ("left", "right") and (x == (7 if face == "right" else 0)) else plain(face, x, y, w, h)
+
+        def torso(face, x, y, w, h):
+            if face == "front":
+                c = details["chest"](x, y, trim)
+                if c:
+                    return c
+            if y == 8:
+                return shade(trim, 0.7) if x % 3 else trim
+            return plain(face, x, y, w, h)
+
+        def coat(face, x, y, w, h):
+            if face in ("up", "down"):
+                return None
+            if y <= 1:
+                return trim if y == 1 else shade(cloth, 1.15)
+            if y >= 9 and not (face == "front" and x in (3, 4)):
+                return trim if y == 11 else plain(face, x, y, w, h)
+            return None
+
+        def sleeve(face, x, y, w, h):
+            if y >= 10 or face == "down":
+                return shade(skin, 0.95)
+            return trim if y == 9 else plain(face, x, y, w, h)
+
+        def cuff(face, x, y, w, h):
+            if face in ("up", "down"):
+                return None
+            return details["arm"](x, y, trim, plain(face, x, y, w, h)) if y <= 3 else (shade(cloth, 1.2) if y in (7, 8) else trim if y == 9 else None)
+
+        def leg(face, x, y, w, h):
+            return shade(dark, 0.55 + rng.random() * 0.15) if y >= 8 else plain(face, x, y, w, h)
+
+        def skirt(face, x, y, w, h):
+            if face in ("up", "down") or y > 6:
+                return None
+            return trim if y == 6 else plain(face, x, y, w, h)
+
+        box(0, 0, 8, 8, 8, head)
+        box(32, 0, 8, 8, 8, hood)
+        box(16, 16, 8, 12, 4, torso)
+        box(16, 32, 8, 12, 4, coat)
+        for u, v in ((40, 16), (32, 48)):
+            box(u, v, 4, 12, 4, sleeve)
+        for u, v in ((40, 32), (48, 48)):
+            box(u, v, 4, 12, 4, cuff)
+        for u, v in ((0, 16), (16, 48)):
+            box(u, v, 4, 12, 4, leg)
+        for u, v in ((0, 32), (0, 48)):
+            box(u, v, 4, 12, 4, skirt)
+        image.save(out("textures/entity/mage", name + ".png"))
+
+    bolt = {(4, 2), (3, 3), (3, 4), (4, 4), (4, 5), (3, 6), (4, 3)}
+    make("storm_caller", (44, 58, 104), (18, 22, 46), (112, 178, 255), (198, 158, 128), (170, 226, 255), dict(
+        face=lambda x, y, s: shade(s, 0.86 if y < 6 else 0.72),
+        chest=lambda x, y, t: (214, 238, 255) if (x, y) in bolt else None,
+        arm=lambda x, y, t, c: t if (x + y) % 4 == 0 else c))
+    ribs = {(x, y) for y in (2, 4, 6) for x in (1, 2, 5, 6)} | {(3, y) for y in range(1, 8)} | {(4, y) for y in range(1, 8)}
+    make("bone_warden", (70, 62, 56), (30, 26, 28), (214, 204, 170), (222, 212, 184), (170, 255, 104), dict(
+        face=lambda x, y, s: (34, 26, 28) if (y == 6 and x % 2 == 0) or (y == 5 and x in (3, 4)) else shade(s, 1.0 if y < 6 else 0.85),
+        chest=lambda x, y, t: shade(t, 0.92) if (x, y) in ribs else None,
+        arm=lambda x, y, t, c: t if y in (0, 2) else c))
+
+
+if __name__ == "__main__":
+    os.makedirs(BB, exist_ok=True)
+    for build in (skull, soul, aegis, ice_fang, chain, light_fist, titan_fist, blade, dragon, effects, particles, icons, skins):
+        build()
+    print("art done")

@@ -1,0 +1,68 @@
+package flopfleee.projectmagus.item;
+
+import flopfleee.projectmagus.MagusConfig;
+import flopfleee.projectmagus.ProjectMagus;
+import flopfleee.projectmagus.magic.Spell;
+import java.util.EnumMap;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Function;
+import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
+import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
+import net.minecraft.world.level.storage.loot.LootPool;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.entries.LootItem;
+import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
+
+public final class MagusItems {
+	public static final Item GRIMOIRE = register("grimoire", GrimoireItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
+	public static final Map<Spell, Item> SCROLLS = new EnumMap<>(Spell.class);
+
+	private static final Set<ResourceKey<LootTable>> SCROLL_CHESTS = Set.of(
+			BuiltInLootTables.SIMPLE_DUNGEON, BuiltInLootTables.ABANDONED_MINESHAFT, BuiltInLootTables.STRONGHOLD_LIBRARY,
+			BuiltInLootTables.DESERT_PYRAMID, BuiltInLootTables.WOODLAND_MANSION, BuiltInLootTables.ANCIENT_CITY,
+			BuiltInLootTables.NETHER_BRIDGE, BuiltInLootTables.BASTION_TREASURE, BuiltInLootTables.END_CITY_TREASURE);
+
+	static {
+		for (Spell spell : Spell.ALL) {
+			SCROLLS.put(spell, register("scroll_" + spell.id(), p -> new SpellScrollItem(spell, p), new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
+		}
+	}
+
+	private MagusItems() {
+	}
+
+	private static Item register(String name, Function<Item.Properties, Item> factory, Item.Properties properties) {
+		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, ProjectMagus.id(name));
+		return Registry.register(BuiltInRegistries.ITEM, key, factory.apply(properties.setId(key)));
+	}
+
+	public static void init() {
+		CreativeModeTab tab = FabricCreativeModeTab.builder()
+				.title(Component.translatable("itemGroup.projectmagus"))
+				.icon(() -> new ItemStack(GRIMOIRE))
+				.displayItems((parameters, output) -> {
+					output.accept(GRIMOIRE);
+					SCROLLS.values().forEach(output::accept);
+				}).build();
+		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, ProjectMagus.id("main"), tab);
+
+		LootTableEvents.MODIFY.register((key, table, source, registries) -> {
+			if (source.isBuiltin() && MagusConfig.get().scrollsInLoot && SCROLL_CHESTS.contains(key)) {
+				LootPool.Builder pool = LootPool.lootPool().when(LootItemRandomChanceCondition.randomChance(0.3F));
+				SCROLLS.values().forEach(scroll -> pool.add(LootItem.lootTableItem(scroll)));
+				table.withPool(pool);
+			}
+		});
+	}
+}

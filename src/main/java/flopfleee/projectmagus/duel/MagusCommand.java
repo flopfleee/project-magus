@@ -1,0 +1,108 @@
+package flopfleee.projectmagus.duel;
+
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import flopfleee.projectmagus.MagusConfig;
+import flopfleee.projectmagus.magic.CasterState;
+import flopfleee.projectmagus.magic.Spell;
+import flopfleee.projectmagus.magic.SpellEngine;
+import flopfleee.projectmagus.magic.Spellbook;
+import java.util.Collection;
+import java.util.List;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+
+public final class MagusCommand {
+	private MagusCommand() {
+	}
+
+	public static void init() {
+		CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> dispatcher.register(
+				Commands.literal("magus").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+						.then(Commands.literal("duel")
+								.then(Commands.literal("watch").executes(c -> watch(c, true))
+										.then(Commands.literal("freecam").executes(c -> watch(c, false))))
+								.then(Commands.literal("play").executes(c -> spar(c, true)))
+								.then(Commands.literal("players")
+										.then(Commands.argument("player1", EntityArgument.player())
+												.then(Commands.argument("player2", EntityArgument.player()).executes(MagusCommand::players)))))
+						.then(Commands.literal("spar").executes(c -> spar(c, false)))
+						.then(Commands.literal("stop").executes(c -> {
+							int stopped = DuelManager.stopAll();
+							c.getSource().sendSuccess(() -> Component.translatable("commands.projectmagus.stopped", stopped), false);
+							return stopped;
+						}))
+						.then(Commands.literal("learn")
+								.then(Commands.argument("spell", StringArgumentType.word())
+										.suggests((c, builder) -> {
+											builder.suggest("all");
+											return SharedSuggestionProvider.suggest(java.util.Arrays.stream(Spell.ALL).map(Spell::id), builder);
+										})
+										.executes(c -> learn(c, List.of(c.getSource().getPlayerOrException())))
+										.then(Commands.argument("targets", EntityArgument.players()).executes(c -> learn(c, EntityArgument.getPlayers(c, "targets"))))))
+						.then(Commands.literal("reload").executes(c -> {
+							MagusConfig.load();
+							c.getSource().sendSuccess(() -> Component.translatable("commands.projectmagus.reloaded"), true);
+							return 1;
+						}))
+						// Dev feature: free casting for testing. Safe to delete this branch for a release.
+						.then(Commands.literal("dev").then(Commands.literal("nocooldowns").executes(MagusCommand::noCooldowns)))));
+	}
+
+	private static int watch(CommandContext<CommandSourceStack> c, boolean cinematic) throws CommandSyntaxException {
+		ScriptedDuel.demo(c.getSource().getPlayerOrException(), cinematic);
+		return 1;
+	}
+
+	private static int spar(CommandContext<CommandSourceStack> c, boolean scripted) throws CommandSyntaxException {
+		SparringBout.begin(c.getSource().getPlayerOrException(), scripted);
+		c.getSource().sendSuccess(() -> Component.translatable(scripted ? "commands.projectmagus.play" : "commands.projectmagus.spar"), false);
+		return 1;
+	}
+
+	private static int players(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+		ServerPlayer first = EntityArgument.getPlayer(c, "player1");
+		ServerPlayer second = EntityArgument.getPlayer(c, "player2");
+		double distance = first.distanceTo(second);
+		if (first == second || first.level() != second.level() || distance < 7 || distance > 18) {
+			c.getSource().sendFailure(Component.translatable("commands.projectmagus.players_distance"));
+			return 0;
+		}
+		ServerPlayer source = c.getSource().getPlayer();
+		ScriptedDuel.withPlayers(first, second, source == null || source == first || source == second ? List.of() : List.of(source));
+		return 1;
+	}
+
+	private static int learn(CommandContext<CommandSourceStack> c, Collection<ServerPlayer> targets) {
+		String name = StringArgumentType.getString(c, "spell");
+		Spell spell = Spell.byId(name);
+		if (spell == null && !name.equals("all")) {
+			c.getSource().sendFailure(Component.translatable("commands.projectmagus.unknown_spell", name));
+			return 0;
+		}
+		for (ServerPlayer player : targets) {
+			Spellbook book = Spellbook.of(player);
+			for (Spell each : spell == null ? Spell.ALL : new Spell[] {spell}) {
+				book = book.learn(each);
+			}
+			Spellbook.set(player, book);
+		}
+		c.getSource().sendSuccess(() -> Component.translatable("commands.projectmagus.learnt", name, targets.size()), true);
+		return targets.size();
+	}
+
+	private static int noCooldowns(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+		CasterState state = SpellEngine.state(c.getSource().getPlayerOrException());
+		state.freeCasting = !state.freeCasting;
+		state.clearCooldowns();
+		state.mana = state.maxMana;
+		c.getSource().sendSuccess(() -> Component.translatable("commands.projectmagus.nocooldowns." + (state.freeCasting ? "on" : "off")), true);
+		return 1;
+	}
+}

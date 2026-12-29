@@ -1,0 +1,13 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:paper",
+		"minecraft:lapis_lazuli",
+		"minecraft:shield",
+		"minecraft:gold_block",
+		"minecraft:amethyst_shard"
+	],
+	"result": {
+		"id": "projectmagus:scroll_zenith_aegis"
+	}
+}

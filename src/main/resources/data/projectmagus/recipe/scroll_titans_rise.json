@@ -1,0 +1,13 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:paper",
+		"minecraft:lapis_lazuli",
+		"minecraft:mossy_cobblestone",
+		"minecraft:clay_ball",
+		"minecraft:piston"
+	],
+	"result": {
+		"id": "projectmagus:scroll_titans_rise"
+	}
+}

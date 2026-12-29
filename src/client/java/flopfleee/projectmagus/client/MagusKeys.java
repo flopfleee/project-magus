@@ -1,0 +1,72 @@
+package flopfleee.projectmagus.client;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import flopfleee.projectmagus.ProjectMagus;
+import flopfleee.projectmagus.client.hud.GrimoireScreen;
+import flopfleee.projectmagus.magic.Spellbook;
+import flopfleee.projectmagus.net.MagusNetworking;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
+
+/** Eight casting keys and one for the grimoire. Ordinary key mappings, so controller mods can bind them too. */
+public final class MagusKeys {
+	private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(ProjectMagus.id("spells"));
+	private static final int[] DEFAULTS = {
+			InputConstants.KEY_R, InputConstants.KEY_G, InputConstants.KEY_V, InputConstants.KEY_B,
+			InputConstants.KEY_Z, InputConstants.KEY_X, InputConstants.KEY_C, InputConstants.KEY_H};
+
+	public static final KeyMapping[] SLOTS = new KeyMapping[Spellbook.SLOTS];
+	public static final KeyMapping GRIMOIRE = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.projectmagus.grimoire", InputConstants.KEY_K, CATEGORY));
+
+	static {
+		for (int i = 0; i < SLOTS.length; i++) {
+			SLOTS[i] = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.projectmagus.slot" + (i + 1), DEFAULTS[i], CATEGORY));
+		}
+	}
+
+	private MagusKeys() {
+	}
+
+	public static void init() {
+		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
+			if (minecraft.player == null) {
+				return;
+			}
+			for (int slot = 0; slot < SLOTS.length; slot++) {
+				boolean pressed = false;
+				while (SLOTS[slot].consumeClick()) {
+					pressed = true;
+				}
+				if (pressed) {
+					Vec3 move = moveDirection(minecraft);
+					ClientPlayNetworking.send(new MagusNetworking.Cast(slot, (float) move.x, (float) move.z));
+				}
+			}
+			while (GRIMOIRE.consumeClick()) {
+				if (Spellbook.of(minecraft.player).awakened()) {
+					minecraft.gui.setScreen(new GrimoireScreen());
+				} else {
+					minecraft.player.sendOverlayMessage(Component.translatable("message.projectmagus.need_grimoire"));
+				}
+			}
+		});
+	}
+
+	/** The way the movement keys are pushing, in world space, so Blink goes where you are trying to go. */
+	private static Vec3 moveDirection(Minecraft minecraft) {
+		var input = minecraft.player.input.getMoveVector();
+		if (input.lengthSquared() < 1.0E-3F) {
+			return Vec3.ZERO;
+		}
+		float yaw = minecraft.player.getYRot() * Mth.DEG_TO_RAD;
+		float sin = Mth.sin(yaw);
+		float cos = Mth.cos(yaw);
+		return new Vec3(input.x * cos - input.y * sin, 0, input.y * cos + input.x * sin);
+	}
+}

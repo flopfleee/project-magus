@@ -1,0 +1,13 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:paper",
+		"minecraft:lapis_lazuli",
+		"minecraft:bone_block",
+		"minecraft:skeleton_skull",
+		"minecraft:bone_meal"
+	],
+	"result": {
+		"id": "projectmagus:scroll_ossuary_wall"
+	}
+}

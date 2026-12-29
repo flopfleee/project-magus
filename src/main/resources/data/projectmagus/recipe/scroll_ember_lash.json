@@ -1,0 +1,13 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:paper",
+		"minecraft:lapis_lazuli",
+		"minecraft:blaze_rod",
+		"minecraft:string",
+		"minecraft:magma_cream"
+	],
+	"result": {
+		"id": "projectmagus:scroll_ember_lash"
+	}
+}

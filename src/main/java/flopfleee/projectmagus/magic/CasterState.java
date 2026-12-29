@@ -1,0 +1,93 @@
+package flopfleee.projectmagus.magic;
+
+import flopfleee.projectmagus.entity.BladeEntity;
+import flopfleee.projectmagus.entity.ChainEntity;
+import flopfleee.projectmagus.entity.SoulEntity;
+import flopfleee.projectmagus.entity.StormEntity;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.decoration.Mannequin;
+import net.minecraft.world.phys.Vec3;
+
+/** Short-lived casting state for one entity. Lives on the server only and is never saved. */
+public class CasterState {
+	public final LivingEntity caster;
+	public float mana;
+	public float maxMana = 100.0F;
+	public final int[] cooldowns = new int[Spell.ALL.length];
+
+	/** The spell being cast right now, or null. */
+	public Spell casting;
+	public int castTick;
+	public LivingEntity target;
+	public Vec3 aim = Vec3.ZERO;
+	public Vec3 anchor = Vec3.ZERO;
+	public Vec3 moveInput = Vec3.ZERO;
+	public boolean landed;
+	public final List<SoulEntity> souls = new ArrayList<>();
+	public StormEntity storm;
+
+	/** A key pressed slightly too early is remembered and fired as soon as it becomes legal. */
+	public Spell buffered;
+	public int bufferTicks;
+	public Vec3 bufferedMove = Vec3.ZERO;
+
+	public int stagger;
+	public int invulnerable;
+	public int rooted;
+	public int featherFall;
+	/** Set when the Aegis drinks a blast. The next attack hits harder. */
+	public boolean empowered;
+	/** True while the current attack is spending that charge. */
+	public boolean empoweredCast;
+
+	/** Overrides target finding. Used by the scripted duel and by tests. */
+	public LivingEntity forcedTarget;
+	/** The chain this caster is dragging someone with, or null. */
+	public ChainEntity chain;
+	/** Spectral blades still waiting to be thrown. */
+	public final List<BladeEntity> blades = new ArrayList<>();
+	/** The false self left behind by Phantom Double, or null. */
+	public Mannequin decoy;
+	public int decoyTicks;
+
+	/** Ticks left in which a landed hit lets the next attack skip the current recovery. */
+	public int hitConfirm;
+
+	// What has recently been done to this entity, for combos, juggles and wall slams.
+	public LivingEntity comboBy;
+	public int comboHits;
+	public float comboWeight;
+	public float comboDamage;
+	public int comboTimer;
+	/** Ticks left in which hitting a wall or the floor hurts. */
+	public int hurled;
+	public LivingEntity hurledBy;
+	public Vec3 hurlMotion = Vec3.ZERO;
+	public Vec3 lastPos;
+	public int slamCooldown;
+	public int stasis;
+
+	public boolean freeCasting;
+	public boolean dirty = true;
+
+	public CasterState(LivingEntity caster) {
+		this.caster = caster;
+		this.mana = maxMana;
+	}
+
+	public boolean inWindup() {
+		return casting != null && castTick < casting.windup;
+	}
+
+	public boolean inRecovery() {
+		return casting != null && castTick >= casting.windup + casting.active;
+	}
+
+	public void clearCooldowns() {
+		Arrays.fill(cooldowns, 0);
+		dirty = true;
+	}
+}

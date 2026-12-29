@@ -1,0 +1,13 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:paper",
+		"minecraft:lapis_lazuli",
+		"minecraft:blue_ice",
+		"minecraft:prismarine_shard",
+		"minecraft:pointed_dripstone"
+	],
+	"result": {
+		"id": "projectmagus:scroll_frost_fangs"
+	}
+}

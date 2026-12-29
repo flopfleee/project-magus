@@ -1,0 +1,7 @@
+{
+	"required": true,
+	"package": "flopfleee.projectmagus.client.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": ["CameraMixin", "EntityRenderDispatcherMixin", "LevelRendererMixin"],
+	"injectors": { "defaultRequire": 1 }
+}

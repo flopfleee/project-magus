@@ -1,0 +1,222 @@
+package flopfleee.projectmagus.net;
+
+import flopfleee.projectmagus.ProjectMagus;
+import flopfleee.projectmagus.magic.CasterState;
+import flopfleee.projectmagus.magic.Spell;
+import flopfleee.projectmagus.magic.SpellEngine;
+import flopfleee.projectmagus.magic.Spellbook;
+import java.util.HashSet;
+import java.util.Set;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
+
+public final class MagusNetworking {
+	private MagusNetworking() {
+	}
+
+	/** Client to server: "I pressed the key for this slot". The server decides everything else. */
+	public record Cast(int slot, float moveX, float moveZ) implements CustomPacketPayload {
+		public static final Type<Cast> TYPE = new Type<>(ProjectMagus.id("cast"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Cast> CODEC = StreamCodec.of((buf, p) -> {
+			buf.writeByte(p.slot);
+			buf.writeFloat(p.moveX);
+			buf.writeFloat(p.moveZ);
+		}, buf -> new Cast(buf.readByte(), buf.readFloat(), buf.readFloat()));
+
+		@Override
+		public Type<Cast> type() {
+			return TYPE;
+		}
+	}
+
+	/** Client to server: put a spell in a slot. Spell -1 clears it. */
+	public record Bind(int slot, int spell) implements CustomPacketPayload {
+		public static final Type<Bind> TYPE = new Type<>(ProjectMagus.id("bind"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Bind> CODEC = StreamCodec.of((buf, p) -> {
+			buf.writeByte(p.slot);
+			buf.writeByte(p.spell);
+		}, buf -> new Bind(buf.readByte(), buf.readByte()));
+
+		@Override
+		public Type<Bind> type() {
+			return TYPE;
+		}
+	}
+
+	/** Someone started casting. Everyone nearby plays the animation, and the target gets a warning. */
+	public record CastStarted(int caster, int spell, int target, int ticksToImpact) implements CustomPacketPayload {
+		public static final Type<CastStarted> TYPE = new Type<>(ProjectMagus.id("cast_started"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, CastStarted> CODEC = StreamCodec.of((buf, p) -> {
+			buf.writeVarInt(p.caster);
+			buf.writeByte(p.spell);
+			buf.writeVarInt(p.target + 1);
+			buf.writeByte(p.ticksToImpact);
+		}, buf -> new CastStarted(buf.readVarInt(), buf.readByte(), buf.readVarInt() - 1, buf.readByte()));
+
+		@Override
+		public Type<CastStarted> type() {
+			return TYPE;
+		}
+	}
+
+	/** Plays (or with an empty name, stops) a body animation. */
+	public record Animate(int entity, String animation) implements CustomPacketPayload {
+		public static final Type<Animate> TYPE = new Type<>(ProjectMagus.id("animate"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Animate> CODEC = StreamCodec.of((buf, p) -> {
+			buf.writeVarInt(p.entity);
+			buf.writeUtf(p.animation);
+		}, buf -> new Animate(buf.readVarInt(), buf.readUtf()));
+
+		@Override
+		public Type<Animate> type() {
+			return TYPE;
+		}
+	}
+
+	/** A one-off visual effect. */
+	public record Effect(FxKind kind, int entity, Vec3 pos, Vec3 dir, float power) implements CustomPacketPayload {
+		public static final Type<Effect> TYPE = new Type<>(ProjectMagus.id("effect"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Effect> CODEC = StreamCodec.of((buf, p) -> {
+			buf.writeEnum(p.kind);
+			buf.writeVarInt(p.entity + 1);
+			Vec3.STREAM_CODEC.encode(buf, p.pos);
+			Vec3.STREAM_CODEC.encode(buf, p.dir);
+			buf.writeFloat(p.power);
+		}, buf -> new Effect(buf.readEnum(FxKind.class), buf.readVarInt() - 1, Vec3.STREAM_CODEC.decode(buf), Vec3.STREAM_CODEC.decode(buf), buf.readFloat()));
+
+		@Override
+		public Type<Effect> type() {
+			return TYPE;
+		}
+	}
+
+	/** Mana and cooldowns, sent only to the player they belong to. */
+	public record Status(float mana, float maxMana, int stagger, boolean empowered, boolean holding, int[] cooldowns) implements CustomPacketPayload {
+		public static final Type<Status> TYPE = new Type<>(ProjectMagus.id("status"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Status> CODEC = StreamCodec.of((buf, p) -> {
+			buf.writeFloat(p.mana);
+			buf.writeFloat(p.maxMana);
+			buf.writeVarInt(p.stagger);
+			buf.writeBoolean(p.empowered);
+			buf.writeBoolean(p.holding);
+			buf.writeVarIntArray(p.cooldowns);
+		}, buf -> new Status(buf.readFloat(), buf.readFloat(), buf.readVarInt(), buf.readBoolean(), buf.readBoolean(), buf.readVarIntArray(64)));
+
+		@Override
+		public Type<Status> type() {
+			return TYPE;
+		}
+	}
+
+	/** Tells an attacker how their combo is going. */
+	public record Combo(int hits, float damage) implements CustomPacketPayload {
+		public static final Type<Combo> TYPE = new Type<>(ProjectMagus.id("combo"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Combo> CODEC = StreamCodec.of((buf, p) -> {
+			buf.writeVarInt(p.hits);
+			buf.writeFloat(p.damage);
+		}, buf -> new Combo(buf.readVarInt(), buf.readFloat()));
+
+		@Override
+		public Type<Combo> type() {
+			return TYPE;
+		}
+	}
+
+	/** Dev feature: moves the viewer's camera around the scripted duel. */
+	public record Cinematic(boolean on, int first, int second, Vec3 centre, float yaw) implements CustomPacketPayload {
+		public static final Type<Cinematic> TYPE = new Type<>(ProjectMagus.id("cinematic"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Cinematic> CODEC = StreamCodec.of((buf, p) -> {
+			buf.writeBoolean(p.on);
+			buf.writeVarInt(p.first);
+			buf.writeVarInt(p.second);
+			Vec3.STREAM_CODEC.encode(buf, p.centre);
+			buf.writeFloat(p.yaw);
+		}, buf -> new Cinematic(buf.readBoolean(), buf.readVarInt(), buf.readVarInt(), Vec3.STREAM_CODEC.decode(buf), buf.readFloat()));
+
+		@Override
+		public Type<Cinematic> type() {
+			return TYPE;
+		}
+	}
+
+	/** Opens the grimoire screen. */
+	public record OpenGrimoire() implements CustomPacketPayload {
+		public static final Type<OpenGrimoire> TYPE = new Type<>(ProjectMagus.id("open_grimoire"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, OpenGrimoire> CODEC = StreamCodec.unit(new OpenGrimoire());
+
+		@Override
+		public Type<OpenGrimoire> type() {
+			return TYPE;
+		}
+	}
+
+	public static void init() {
+		PayloadTypeRegistry.serverboundPlay().register(Cast.TYPE, Cast.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Bind.TYPE, Bind.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(CastStarted.TYPE, CastStarted.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Animate.TYPE, Animate.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Effect.TYPE, Effect.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Status.TYPE, Status.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Combo.TYPE, Combo.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Cinematic.TYPE, Cinematic.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(OpenGrimoire.TYPE, OpenGrimoire.CODEC);
+
+		ServerPlayNetworking.registerGlobalReceiver(Cast.TYPE, (payload, context) -> {
+			ServerPlayer player = context.player();
+			Spell spell = Spellbook.of(player).inSlot(payload.slot());
+			if (spell == null) {
+				return;
+			}
+			Vec3 move = Vec3.ZERO;
+			if (Float.isFinite(payload.moveX()) && Float.isFinite(payload.moveZ())) {
+				move = new Vec3(payload.moveX(), 0, payload.moveZ());
+				move = move.lengthSqr() > 1.0E-4 ? move.normalize() : Vec3.ZERO;
+			}
+			SpellEngine.tryCast(player, spell, move);
+		});
+		ServerPlayNetworking.registerGlobalReceiver(Bind.TYPE, (payload, context) -> {
+			ServerPlayer player = context.player();
+			Spellbook.set(player, Spellbook.of(player).bind(payload.slot(), Spell.byIndex(payload.spell())));
+		});
+	}
+
+	/** Sends to everyone who can see the entity, including the entity itself if it is a player. */
+	public static void broadcast(Entity entity, CustomPacketPayload payload) {
+		Set<ServerPlayer> viewers = new HashSet<>(PlayerLookup.tracking(entity));
+		if (entity instanceof ServerPlayer self) {
+			viewers.add(self);
+		}
+		for (ServerPlayer viewer : viewers) {
+			send(viewer, payload);
+		}
+	}
+
+	public static void effect(ServerLevel level, FxKind kind, Entity entity, Vec3 pos, Vec3 dir, float power) {
+		Effect payload = new Effect(kind, entity == null ? -1 : entity.getId(), pos, dir, power);
+		for (ServerPlayer viewer : PlayerLookup.around(level, pos, 96)) {
+			send(viewer, payload);
+		}
+	}
+
+	public static void animate(Entity entity, String animation) {
+		broadcast(entity, new Animate(entity.getId(), animation));
+	}
+
+	public static void status(ServerPlayer player, CasterState state) {
+		send(player, new Status(state.mana, state.maxMana, state.stagger, state.empowered, state.chain != null, state.cooldowns.clone()));
+	}
+
+	public static void send(ServerPlayer player, CustomPacketPayload payload) {
+		if (ServerPlayNetworking.canSend(player, payload.type())) {
+			ServerPlayNetworking.send(player, payload);
+		}
+	}
+}

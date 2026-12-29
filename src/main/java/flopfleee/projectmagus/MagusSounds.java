@@ -1,0 +1,80 @@
+package flopfleee.projectmagus;
+
+import java.util.function.Consumer;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.phys.Vec3;
+
+public final class MagusSounds {
+	public static final SoundEvent SOUL_SUMMON = register("soul_summon");
+	public static final SoundEvent SOUL_RELEASE = register("soul_release");
+	public static final SoundEvent SOUL_HIT = register("soul_hit");
+	public static final SoundEvent WALL_RISE = register("wall_rise");
+	public static final SoundEvent WALL_BITE = register("wall_bite");
+	public static final SoundEvent WALL_CRUMBLE = register("wall_crumble");
+	public static final SoundEvent STORM_LEAP = register("storm_leap");
+	public static final SoundEvent STORM_CHARGE = register("storm_charge");
+	public static final SoundEvent STORM_STRIKE = register("storm_strike");
+	public static final SoundEvent AEGIS_RAISE = register("aegis_raise");
+	public static final SoundEvent AEGIS_ABSORB = register("aegis_absorb");
+	public static final SoundEvent RIFT_OPEN = register("rift_open");
+	public static final SoundEvent RIFT_STEP = register("rift_step");
+	public static final SoundEvent KICK_IMPACT = register("kick_impact");
+	public static final SoundEvent MIRROR_RAISE = register("mirror_raise");
+	public static final SoundEvent MIRROR_PARRY = register("mirror_parry");
+	public static final SoundEvent CHAIN_CAST = register("chain_cast");
+	public static final SoundEvent CHAIN_BIND = register("chain_bind");
+	public static final SoundEvent LASH_CRACK = register("lash_crack");
+	public static final SoundEvent GALE_BURST = register("gale_burst");
+	public static final SoundEvent FROST_CREEP = register("frost_creep");
+	public static final SoundEvent FROST_SHATTER = register("frost_shatter");
+	public static final SoundEvent VOID_HUM = register("void_hum");
+	public static final SoundEvent VOID_COLLAPSE = register("void_collapse");
+	public static final SoundEvent BLINK = register("blink");
+	public static final SoundEvent FIZZLE = register("fizzle");
+	public static final SoundEvent LEARN = register("learn");
+
+	public static final SoundEvent WALL_SLAM = register("wall_slam");
+	public static final SoundEvent CHAIN_HURL = register("chain_hurl");
+	public static final SoundEvent TITAN_RUMBLE = register("titan_rumble");
+	public static final SoundEvent TITAN_ERUPT = register("titan_erupt");
+	public static final SoundEvent DIVE_FALL = register("dive_fall");
+	public static final SoundEvent DIVE_IMPACT = register("dive_impact");
+	public static final SoundEvent BLADE_SUMMON = register("blade_summon");
+	public static final SoundEvent BLADE_THROW = register("blade_throw");
+	public static final SoundEvent BLADE_HIT = register("blade_hit");
+	public static final SoundEvent FIST_FORM = register("fist_form");
+	public static final SoundEvent FIST_PUNCH = register("fist_punch");
+	public static final SoundEvent DAWN_BURST = register("dawn_burst");
+	public static final SoundEvent DOUBLE_VEIL = register("double_veil");
+	public static final SoundEvent DOUBLE_BURST = register("double_burst");
+	public static final SoundEvent STASIS_OPEN = register("stasis_open");
+	public static final SoundEvent WYRM_RISE = register("wyrm_rise");
+	public static final SoundEvent WYRM_BREATH = register("wyrm_breath");
+
+	/** Dev feature: the capture test listens here so it can rebuild the duel's soundtrack. */
+	public static Consumer<Played> devListener;
+
+	public record Played(long gameTime, String name, Vec3 pos, float volume, float pitch) {
+	}
+
+	private MagusSounds() {
+	}
+
+	private static SoundEvent register(String name) {
+		return Registry.register(BuiltInRegistries.SOUND_EVENT, ProjectMagus.id(name), SoundEvent.createVariableRangeEvent(ProjectMagus.id(name)));
+	}
+
+	public static void play(ServerLevel level, Vec3 pos, SoundEvent sound, float volume, float pitch) {
+		level.playSound(null, pos.x, pos.y, pos.z, sound, SoundSource.PLAYERS, volume, pitch);
+		if (devListener != null) {
+			devListener.accept(new Played(level.getGameTime(), sound.location().getPath(), pos, volume, pitch));
+		}
+	}
+
+	public static void init() {
+	}
+}

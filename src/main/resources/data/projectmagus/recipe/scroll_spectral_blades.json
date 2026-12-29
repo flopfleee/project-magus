@@ -1,0 +1,13 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:paper",
+		"minecraft:lapis_lazuli",
+		"minecraft:iron_sword",
+		"minecraft:quartz",
+		"minecraft:spectral_arrow"
+	],
+	"result": {
+		"id": "projectmagus:scroll_spectral_blades"
+	}
+}

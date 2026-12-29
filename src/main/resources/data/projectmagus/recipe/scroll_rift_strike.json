@@ -1,0 +1,13 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:paper",
+		"minecraft:lapis_lazuli",
+		"minecraft:ender_eye",
+		"minecraft:chorus_fruit",
+		"minecraft:obsidian"
+	],
+	"result": {
+		"id": "projectmagus:scroll_rift_strike"
+	}
+}

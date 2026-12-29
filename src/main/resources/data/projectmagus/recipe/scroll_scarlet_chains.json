@@ -1,0 +1,13 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:paper",
+		"minecraft:lapis_lazuli",
+		"minecraft:iron_chain",
+		"minecraft:redstone_block",
+		"minecraft:iron_ingot"
+	],
+	"result": {
+		"id": "projectmagus:scroll_scarlet_chains"
+	}
+}

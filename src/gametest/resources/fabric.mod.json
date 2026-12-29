@@ -1,0 +1,12 @@
+{
+	"schemaVersion": 1,
+	"id": "projectmagus-test",
+	"version": "1.0.0",
+	"name": "Project Magus Tests",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-gametest": ["flopfleee.projectmagus.test.CounterTests"],
+		"fabric-client-gametest": ["flopfleee.projectmagus.test.ShowcaseTest"]
+	},
+	"depends": { "projectmagus": "*" }
+}

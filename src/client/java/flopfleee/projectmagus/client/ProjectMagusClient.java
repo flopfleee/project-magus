@@ -1,0 +1,71 @@
+package flopfleee.projectmagus.client;
+
+import flopfleee.projectmagus.MagusParticles;
+import flopfleee.projectmagus.ProjectMagus;
+import flopfleee.projectmagus.client.anim.MagusAnimations;
+import flopfleee.projectmagus.client.fx.DuelCamera;
+import flopfleee.projectmagus.client.fx.FxWorld;
+import flopfleee.projectmagus.client.fx.GeoModel;
+import flopfleee.projectmagus.client.fx.MagusParticle;
+import flopfleee.projectmagus.client.fx.MagusRenderTypes;
+import flopfleee.projectmagus.client.hud.ClientMagic;
+import flopfleee.projectmagus.client.hud.GrimoireScreen;
+import flopfleee.projectmagus.client.hud.MagusHud;
+import flopfleee.projectmagus.client.render.MagusRenderers;
+import flopfleee.projectmagus.net.FxKind;
+import flopfleee.projectmagus.net.MagusNetworking;
+import java.util.List;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
+import net.fabricmc.fabric.api.resource.v1.reloader.SimpleReloadListener;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.resources.PreparableReloadListener;
+import net.minecraft.world.entity.Entity;
+
+public class ProjectMagusClient implements ClientModInitializer {
+	@Override
+	public void onInitializeClient() {
+		MagusRenderTypes.init();
+		MagusRenderers.init();
+		MagusAnimations.init();
+		MagusKeys.init();
+		ClientMagic.init();
+		MagusHud.init();
+		FxWorld.init();
+		DuelCamera.init();
+		List.of(MagusParticles.SPARK, MagusParticles.WISP, MagusParticles.BONE, MagusParticles.RUNE,
+				MagusParticles.SMOKE, MagusParticles.SHARD, MagusParticles.STREAK).forEach(MagusParticle::register);
+
+		// F3+T picks up edited Blockbench exports.
+		ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(ProjectMagus.id("models"), new SimpleReloadListener<Boolean>() {
+			@Override
+			protected Boolean prepare(PreparableReloadListener.SharedState state) {
+				return true;
+			}
+
+			@Override
+			protected void apply(Boolean prepared, PreparableReloadListener.SharedState state) {
+				GeoModel.clearCache();
+			}
+		});
+
+		ClientPlayNetworking.registerGlobalReceiver(MagusNetworking.CastStarted.TYPE, (payload, context) -> ClientMagic.onCast(payload));
+		ClientPlayNetworking.registerGlobalReceiver(MagusNetworking.Status.TYPE, (payload, context) -> ClientMagic.onStatus(payload));
+		ClientPlayNetworking.registerGlobalReceiver(MagusNetworking.Combo.TYPE, (payload, context) -> ClientMagic.onCombo(payload));
+		ClientPlayNetworking.registerGlobalReceiver(MagusNetworking.Cinematic.TYPE, (payload, context) -> DuelCamera.handle(payload));
+		ClientPlayNetworking.registerGlobalReceiver(MagusNetworking.OpenGrimoire.TYPE, (payload, context) -> context.client().gui.setScreen(new GrimoireScreen()));
+		ClientPlayNetworking.registerGlobalReceiver(MagusNetworking.Effect.TYPE, (payload, context) -> {
+			if (payload.kind() == FxKind.INTERRUPTED) {
+				ClientMagic.onInterrupted(payload.entity());
+			}
+			FxWorld.play(payload);
+		});
+		ClientPlayNetworking.registerGlobalReceiver(MagusNetworking.Animate.TYPE, (payload, context) -> {
+			Entity entity = context.player().level().getEntity(payload.entity());
+			if (entity != null) {
+				MagusAnimations.play(entity, payload.animation());
+			}
+		});
+	}
+}

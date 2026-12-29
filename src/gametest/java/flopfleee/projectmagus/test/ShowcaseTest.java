@@ -1,0 +1,480 @@
+package flopfleee.projectmagus.test;
+
+import com.google.gson.Gson;
+import com.mojang.blaze3d.systems.RenderSystem;
+import flopfleee.projectmagus.MagusSounds;
+import flopfleee.projectmagus.client.fx.DuelCamera;
+import flopfleee.projectmagus.client.hud.GrimoireScreen;
+import flopfleee.projectmagus.duel.DuelManager;
+import flopfleee.projectmagus.duel.ScriptedDuel;
+import flopfleee.projectmagus.magic.Spell;
+import flopfleee.projectmagus.magic.SpellEngine;
+import flopfleee.projectmagus.net.MagusNetworking;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Screenshot;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.decoration.Mannequin;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Films the mod in a real client. Choose what to film with -Dmagus.capture=duel,spells,gui (default: gui).
+ * Frames go to build/capture, along with a list of every sound and when it played.
+ */
+public class ShowcaseTest implements FabricClientGameTest {
+	private static final Path OUT = Path.of(System.getProperty("magus.out", "capture")).toAbsolutePath();
+
+	private final int width = Integer.getInteger("magus.width", 854);
+	private final int height = Integer.getInteger("magus.height", 480);
+	/** Frames drawn per tick: 3 makes 60 a second. */
+	private final int perTick = Integer.getInteger("magus.fps", 20) / 20;
+	private final int step = Integer.getInteger("magus.step", 1);
+
+	private ClientGameTestContext context;
+
+	private void shot(String folder, String name, float delta) {
+		context.takeScreenshot(TestScreenshotOptions.of(name).disableCounterPrefix().withSize(width, height).withDeltaTicks(delta).withDestinationDir(OUT.resolve(folder)));
+	}
+
+	/** A frame clock frozen part of the way between two ticks. */
+	private record FrozenDelta(float partial) implements DeltaTracker {
+		@Override
+		public float getGameTimeDeltaTicks() {
+			return 0;
+		}
+
+		@Override
+		public float getGameTimeDeltaPartialTick(boolean ignoreFrozenGame) {
+			return partial;
+		}
+
+		@Override
+		public float getRealtimeDeltaTicks() {
+			return 0;
+		}
+	}
+
+	/** Draws and saves several frames inside a single tick, without letting time move on. Gives smooth film at any rate. */
+	private int film(String folder, int frame, int perTick) {
+		context.runOnClient(minecraft -> {
+			for (int i = 0; i < perTick; i++) {
+				DeltaTracker delta = new FrozenDelta((float) i / perTick);
+				minecraft.gameRenderer.update(delta);
+				minecraft.gameRenderer.extract(delta, true);
+				minecraft.gameRenderer.render();
+				RenderSystem.getDevice().createCommandEncoder().submit();
+				Path file = OUT.resolve(folder).resolve(String.format(Locale.ROOT, "f%05d.png", frame + i));
+				Screenshot.takeScreenshot(minecraft.gameRenderer.mainRenderTarget(), image -> {
+					try (image) {
+						Files.createDirectories(file.getParent());
+						image.writeToFile(file);
+					} catch (java.io.IOException e) {
+						throw new java.io.UncheckedIOException(e);
+					}
+				});
+			}
+		});
+		return frame + perTick;
+	}
+
+	private void resize() {
+		context.runOnClient(minecraft -> {
+			minecraft.getWindow().setWidth(width);
+			minecraft.getWindow().setHeight(height);
+			minecraft.gameRenderer.resize(width, height);
+		});
+	}
+
+	/** Shows every animation from two angles, close up. */
+	private void animations(TestSingleplayerContext world) {
+		stage(world);
+		resize();
+		context.runOnClient(minecraft -> minecraft.gui.hud.toggle());
+		world.getServer().runOnServer(server -> {
+			DuelManager.spawnMage(server.overworld(), new Vec3(-1.3, -60, 9), 90, "storm_caller", Component.literal("Side"));
+			DuelManager.spawnMage(server.overworld(), new Vec3(1.5, -60, 9), 150, "storm_caller", Component.literal("Front"));
+		});
+		world.getServer().runCommand("tp @a 0 -60.2 5.4 0 4");
+		context.waitTicks(20);
+		String[] names = System.getProperty("magus.anims", "").split(",");
+		for (String name : names) {
+			world.getServer().runOnServer(server -> server.overworld().getAllEntities().forEach(e -> {
+				if (e instanceof Mannequin) {
+					MagusNetworking.animate(e, name);
+				}
+			}));
+			context.waitTicks(1);
+			int frame = 0;
+			for (int tick = 0; tick < 48; tick++) {
+				if (tick % 2 == 0) {
+					frame = film("anims/" + name, frame, 1);
+				}
+				context.waitTick();
+			}
+			context.waitTicks(20);
+		}
+	}
+
+	@Override
+	public void runTest(ClientGameTestContext context) {
+		this.context = context;
+		List<String> wanted = List.of(System.getProperty("magus.capture", "gui").split(","));
+		try (TestSingleplayerContext world = context.worldBuilder().create()) {
+			world.getServer().runCommand("time set " + System.getProperty("magus.time", "12700"));
+			world.getServer().runCommand("weather clear 100000");
+			world.getServer().runCommand("gamerule spawn_mobs false");
+			world.getServer().runCommand("gamerule advance_time false");
+			world.getServer().runCommand("kill @e[type=!player]");
+			world.getServer().runCommand("gamemode creative @a");
+			world.getServer().runCommand("tp @a 0.5 -60 0.5 0 0");
+			context.runOnClient(minecraft -> {
+				minecraft.options.renderDistance().set(8);
+				minecraft.options.entityShadows().set(true);
+			});
+			context.waitTicks(60);
+			if (wanted.contains("gui")) {
+				gui(world);
+			}
+			if (wanted.contains("spells")) {
+				spells(world);
+			}
+			if (wanted.contains("anims")) {
+				animations(world);
+			}
+			if (wanted.contains("water")) {
+				water(world);
+			}
+			if (wanted.contains("combo")) {
+				combo(world);
+			}
+			if (wanted.contains("duel")) {
+				duel(world);
+			}
+		}
+	}
+
+	/** A moonlit duelling ring, so the film has something to look at. */
+	private void stage(TestSingleplayerContext world) {
+		var server = world.getServer();
+		for (int x = -15; x <= 15; x++) {
+			for (int z = -6; z <= 24; z++) {
+				double r = Math.hypot(x, z - 9);
+				if (r <= 15.4) {
+					String block = r > 14.4 ? "polished_blackstone_bricks" : r > 13.4 ? "gilded_blackstone" : (x * 7 + z * 13 & 7) == 0 ? "cracked_deepslate_tiles" : (x + z & 1) == 0 ? "deepslate_tiles" : "polished_deepslate";
+					server.runCommand("setblock " + x + " -61 " + z + " " + block);
+				}
+				if (r <= 13 && x % 4 == 0 && z % 4 == 0) {
+					server.runCommand("setblock " + x + " -57 " + z + " light[level=11]");
+				}
+			}
+		}
+		for (int i = 0; i < 14; i++) {
+			double a = i * Math.PI * 2 / 14 + 0.2;
+			int x = (int) Math.round(Math.cos(a) * 17);
+			int z = 9 + (int) Math.round(Math.sin(a) * 17);
+			int top = -60 + 3 + (i * 5) % 4;
+			server.runCommand("fill " + x + " -60 " + z + " " + x + " " + top + " " + z + " polished_basalt");
+			server.runCommand("setblock " + x + " -60 " + z + " chiseled_polished_blackstone");
+			server.runCommand("setblock " + x + " " + (top + 1) + " " + z + " soul_lantern");
+		}
+		context.waitTicks(20);
+	}
+
+	private void on(TestSingleplayerContext world, java.util.function.Consumer<net.minecraft.server.level.ServerPlayer> action) {
+		world.getServer().runOnServer(server -> action.accept(server.getPlayerList().getPlayers().getFirst()));
+	}
+
+	/** Shields and domes over water, with clouds behind them: both used to paint over the glow. */
+	private void water(TestSingleplayerContext world) {
+		var server = world.getServer();
+		server.runCommand("time set 6000");
+		server.runCommand("fill -24 183 -6 24 184 40 stone");
+		server.runCommand("fill -23 184 4 23 184 39 water");
+		context.runOnClient(minecraft -> minecraft.options.cloudStatus().set(net.minecraft.client.CloudStatus.FANCY));
+		Spell[] all = {Spell.MIRROR_WARD, Spell.ZENITH_AEGIS, Spell.STASIS, Spell.OSSUARY_WALL};
+		for (Spell spell : all) {
+			server.runCommand("tp @a 0.5 185 2.5 0 14");
+			server.runCommand("gamemode survival @a");
+			on(world, player -> SpellEngine.state(player).freeCasting = true);
+			for (CameraType view : new CameraType[] {CameraType.FIRST_PERSON, CameraType.THIRD_PERSON_BACK}) {
+				context.runOnClient(minecraft -> minecraft.options.setCameraType(view));
+				context.waitTicks(spell == Spell.STASIS ? 100 : 40);
+				on(world, player -> SpellEngine.tryCast(player, spell, Vec3.ZERO));
+				context.waitTicks(spell == Spell.MIRROR_WARD ? 4 : 14);
+				shot("water", spell.id() + "_" + view.name().toLowerCase(Locale.ROOT), 0);
+			}
+		}
+		// Seen from under the surface, and an effect under the surface seen from above.
+		context.runOnClient(minecraft -> minecraft.options.setCameraType(CameraType.FIRST_PERSON));
+		server.runCommand("fill -4 183 6 4 183 20 water");
+		server.runCommand("fill -4 182 6 4 182 20 stone");
+		server.runOnServer(s -> {
+			Mannequin m = DuelManager.spawnMage(s.overworld(), new Vec3(0.5, 183, 10), 180, "bone_warden", Component.literal("Below"));
+			SpellEngine.state(m).freeCasting = true;
+			SpellEngine.tryCast(m, Spell.ZENITH_AEGIS, Vec3.ZERO);
+		});
+		context.waitTicks(80);
+		server.runOnServer(s -> s.overworld().getAllEntities().forEach(e -> {
+			if (e instanceof Mannequin m) {
+				SpellEngine.tryCast(m, Spell.ZENITH_AEGIS, Vec3.ZERO);
+			}
+		}));
+		context.waitTicks(12);
+		shot("water", "submerged", 0);
+		// Wading: half in, half out.
+		server.runCommand("fill -4 184 6 4 184 20 air");
+		server.runOnServer(s -> s.overworld().getAllEntities().forEach(e -> {
+			if (e instanceof Mannequin m) {
+				SpellEngine.tryCast(m, Spell.MIRROR_WARD, Vec3.ZERO);
+			}
+		}));
+		context.waitTicks(4);
+		shot("water", "wading", 0);
+		server.runCommand("kill @e[type=!player]");
+		// Your own eyes: dragging someone with the chain, with the prompt and hit counter on screen.
+		server.runCommand("tp @a 0.5 185 -2.5 0 0");
+		server.runCommand("fill -24 183 4 24 184 39 stone");
+		server.runCommand("magus learn all @a");
+		context.waitTicks(40);
+		server.runOnServer(s -> DuelManager.spawnMage(s.overworld(), new Vec3(0.5, 185, 4), 180, "storm_caller", Component.literal("Target")));
+		context.waitTicks(20);
+		on(world, player -> SpellEngine.tryCast(player, Spell.SCARLET_CHAINS, Vec3.ZERO));
+		context.waitTicks(34);
+		shot("water", "chain_first_person", 0);
+		server.runCommand("tp @a 0.5 185 -2.5 10 -40");
+		context.waitTicks(10);
+		shot("water", "chain_lift", 0);
+		on(world, player -> SpellEngine.tryCast(player, Spell.SCARLET_CHAINS, Vec3.ZERO));
+		context.waitTicks(5);
+		on(world, player -> SpellEngine.tryCast(player, Spell.SPECTRAL_BLADES, Vec3.ZERO));
+		for (int i = 0; i < 5; i++) {
+			context.waitTicks(5);
+			shot("water", "combo" + i, 0);
+		}
+		context.waitTicks(40);
+		on(world, player -> SpellEngine.tryCast(player, Spell.WYRMFIRE, Vec3.ZERO));
+		context.waitTicks(26);
+		shot("water", "wyrm_first_person", 0);
+		server.runCommand("kill @e[type=!player]");
+		context.waitTicks(20);
+	}
+
+	private record Beat(int tick, java.util.function.BiConsumer<Mannequin, Mannequin> action) {
+	}
+
+	private static void turn(Mannequin mage, Vec3 at) {
+		Vec3 d = at.subtract(mage.getEyePosition());
+		float yaw = (float) Math.toDegrees(Math.atan2(d.z, d.x)) - 90;
+		mage.setYRot(yaw);
+		mage.setYHeadRot(yaw);
+		mage.setYBodyRot(yaw);
+		mage.setXRot((float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance())));
+	}
+
+	/** One long string: chain, swing, throw into a wall, uppercut, blades, meteor. Then the answer. */
+	private void combo(TestSingleplayerContext world) {
+		stage(world);
+		var server = world.getServer();
+		server.runCommand("fill 10 -60 6 10 -55 12 polished_blackstone_bricks");
+		server.runCommand("fill 11 -60 5 11 -54 13 deepslate_bricks");
+		resize();
+		context.runOnClient(minecraft -> minecraft.gui.hud.toggle());
+		Mannequin[] m = new Mannequin[2];
+		List<MagusSounds.Played> sounds = Collections.synchronizedList(new ArrayList<>());
+		long start = server.computeOnServer(s -> {
+			m[0] = DuelManager.spawnMage(s.overworld(), new Vec3(-4, -60, 9), -90, "storm_caller", Component.literal("One"));
+			m[1] = DuelManager.spawnMage(s.overworld(), new Vec3(4, -60, 9), 90, "bone_warden", Component.literal("Two"));
+			for (int i = 0; i < 2; i++) {
+				SpellEngine.state(m[i]).forcedTarget = m[1 - i];
+				SpellEngine.state(m[i]).freeCasting = true;
+				m[i].setCustomNameVisible(false);
+				MagusNetworking.animate(m[i], "stance");
+			}
+			return s.overworld().getGameTime() + 20;
+		});
+		MagusSounds.devListener = sounds::add;
+		server.runCommand("tp @a 1 -58.4 -2.5 0 -8");
+		context.waitTicks(20);
+		List<Beat> beats = new ArrayList<>(List.of(
+				cast(8, Spell.SCARLET_CHAINS),
+				cast(54, Spell.SCARLET_CHAINS),
+				cast(66, Spell.TITANS_RISE),
+				cast(86, Spell.SPECTRAL_BLADES),
+				cast(110, Spell.METEOR_DIVE),
+				new Beat(152, (a, b) -> {
+					a.setDeltaMovement(Vec3.ZERO);
+					a.setPos(-4, -60, 9);
+					b.setDeltaMovement(Vec3.ZERO);
+					b.setPos(5, -60, 9);
+					turn(a, b.getEyePosition());
+					turn(b, a.getEyePosition());
+					MagusNetworking.animate(a, "stance");
+					MagusNetworking.animate(b, "stance");
+				}),
+				cast(160, Spell.EMERALD_FIST),
+				new Beat(178, (a, b) -> SpellEngine.tryCast(b, Spell.MIRROR_WARD, Vec3.ZERO)),
+				new Beat(206, (a, b) -> {
+					a.setPos(-4.5, -60, 9);
+					b.setPos(3.5, -60, 9);
+					turn(b, a.getEyePosition());
+					turn(a, b.getEyePosition());
+					SpellEngine.tryCast(b, Spell.WYRMFIRE, Vec3.ZERO);
+				}),
+				new Beat(212, (a, b) -> SpellEngine.tryCast(a, Spell.OSSUARY_WALL, Vec3.ZERO)),
+				new Beat(246, (a, b) -> SpellEngine.tryCast(a, Spell.STASIS, Vec3.ZERO))));
+		int frame = 0;
+		for (int tick = 0; tick < 290; tick++) {
+			int now = tick;
+			server.runOnServer(s -> {
+				m[0].setHealth(20);
+				m[1].setHealth(20);
+				if (now >= 28 && now < 54) {
+					// Swing them up and over, then line up the wall.
+					double k = (now - 28) / 25.0;
+					double a = Math.sin(k * Math.PI) * 1.25;
+					turn(m[0], m[0].getEyePosition().add(Math.cos(a) * 8, Math.sin(a) * 8 + 0.4, Math.sin(k * Math.PI * 2) * -3.5));
+				} else if (now >= 58 && now < 140) {
+					turn(m[0], m[1].getEyePosition());
+				}
+				for (Beat beat : beats) {
+					if (beat.tick == now) {
+						beat.action.accept(m[0], m[1]);
+					}
+				}
+			});
+			if (tick == 66) {
+				server.runCommand("tp @a 4.5 -58.2 0.8 0 -10");
+			} else if (tick == 152) {
+				server.runCommand("tp @a 0.5 -58.7 1.5 0 4");
+			} else if (tick == 205) {
+				server.runCommand("tp @a -0.5 -58.6 1 0 2");
+			}
+			if (tick % step == 0) {
+				frame = film("combo", frame, perTick);
+			}
+			context.waitTick();
+		}
+		MagusSounds.devListener = null;
+		List<Map<String, Object>> log = sounds.stream().map(s -> Map.<String, Object>of("tick", s.gameTime() - start, "name", s.name(), "volume", s.volume(), "pitch", s.pitch(), "x", s.pos().x, "y", s.pos().y, "z", s.pos().z)).toList();
+		try {
+			Files.writeString(OUT.resolve("combo.json"), new Gson().toJson(log));
+		} catch (java.io.IOException e) {
+			throw new java.io.UncheckedIOException(e);
+		}
+	}
+
+	private static Beat cast(int tick, Spell spell) {
+		return new Beat(tick, (a, b) -> SpellEngine.tryCast(a, spell, Vec3.ZERO));
+	}
+
+	private void duel(TestSingleplayerContext world) {
+		stage(world);
+		resize();
+		List<MagusSounds.Played> sounds = Collections.synchronizedList(new ArrayList<>());
+		MagusSounds.devListener = sounds::add;
+		long start = world.getServer().computeOnServer(server -> {
+			ScriptedDuel.demo(server.getPlayerList().getPlayers().getFirst(), true);
+			return server.overworld().getGameTime();
+		});
+		context.waitFor(minecraft -> DuelCamera.active());
+		int frame = 0;
+		for (int tick = 0; tick < ScriptedDuel.LENGTH - 6; tick++) {
+			if (tick % step == 0) {
+				frame = film("duel", frame, perTick);
+			}
+			context.waitTick();
+		}
+		context.waitTicks(5);
+		MagusSounds.devListener = null;
+		List<Map<String, Object>> log = sounds.stream().map(s -> Map.<String, Object>of("tick", s.gameTime() - start, "name", s.name(), "volume", s.volume(), "pitch", s.pitch(), "x", s.pos().x, "y", s.pos().y, "z", s.pos().z)).toList();
+		try {
+			Files.createDirectories(OUT);
+			Files.writeString(OUT.resolve("sounds.json"), new Gson().toJson(log));
+		} catch (java.io.IOException e) {
+			throw new java.io.UncheckedIOException(e);
+		}
+		context.waitTicks(40);
+	}
+
+	/** Films each spell from the side, cast by a stand-in at a dummy. */
+	private void spells(TestSingleplayerContext world) {
+		stage(world);
+		resize();
+		context.runOnClient(minecraft -> minecraft.gui.hud.toggle());
+		String only = System.getProperty("magus.spell", "");
+		for (Spell spell : Spell.ALL) {
+			if (!only.isEmpty() && !List.of(only.split(",")).contains(spell.id())) {
+				continue;
+			}
+			double distance = spell == Spell.EMBER_LASH || spell == Spell.GALE_BURST ? 5 : 8;
+			world.getServer().runOnServer(server -> {
+				var level = server.overworld();
+				Mannequin caster = DuelManager.spawnMage(level, new Vec3(-distance / 2, -60, 9), -90, "storm_caller", Component.literal("Caster"));
+				Mannequin dummy = DuelManager.spawnMage(level, new Vec3(distance / 2, -60, 9), 90, "bone_warden", Component.literal("Dummy"));
+				SpellEngine.state(caster).forcedTarget = dummy;
+			});
+			world.getServer().runCommand("tp @a 0.5 -58.6 0.5 0 12");
+			context.waitTicks(10);
+			world.getServer().runOnServer(server -> server.overworld().getAllEntities().forEach(e -> {
+				if (e instanceof Mannequin m && m.getX() < 0) {
+					SpellEngine.tryCast(m, spell, new Vec3(1, 0, 0));
+				}
+			}));
+			int length = Math.min(76, spell.totalTicks() + (spell.kind == flopfleee.projectmagus.magic.SpellKind.WARD ? 30 : 34));
+			int frame = 0;
+			for (int tick = 0; tick < length; tick++) {
+				if (tick % step == 0) {
+					frame = film("spells/" + spell.id(), frame, perTick);
+				}
+				context.waitTick();
+			}
+			world.getServer().runCommand("kill @e[type=!player]");
+			context.waitTicks(10);
+		}
+	}
+
+	private void gui(TestSingleplayerContext world) {
+		world.getServer().runCommand("gamemode survival @a");
+		world.getServer().runCommand("magus learn all @a");
+		world.getServer().runCommand("give @a projectmagus:grimoire");
+		world.getServer().runCommand("give @a projectmagus:scroll_soul_swarm");
+		world.getServer().runCommand("give @a projectmagus:scroll_skybreaker");
+		context.waitTicks(10);
+		context.runOnClient(minecraft -> minecraft.gui.setScreen(new GrimoireScreen()));
+		context.waitTicks(3);
+		context.waitTicks(100); // let the recipe pop-ups clear
+		shot("gui", "grimoire", 0);
+		context.runOnClient(minecraft -> minecraft.gui.setScreen(null));
+		// A rival attacks the player, seen through their own eyes, with the warning on screen.
+		world.getServer().runCommand("execute as @p at @s run magus duel play");
+		context.waitTicks(40);
+		for (int i = 0; i < 6; i++) {
+			context.waitTicks(6);
+			shot("gui", "threat" + i, 0);
+		}
+		// Slot 1 is Soul Swarm; press its key and look at the first-person animation.
+		context.getInput().pressKey(options -> flopfleee.projectmagus.client.MagusKeys.SLOTS[1]);
+		for (int i = 0; i < 4; i++) {
+			context.waitTicks(3);
+			shot("gui", "first_person" + i, 0);
+		}
+		context.runOnClient(minecraft -> minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+		context.waitTicks(2);
+		shot("gui", "third_person", 0);
+		context.runOnClient(minecraft -> minecraft.options.setCameraType(CameraType.FIRST_PERSON));
+		world.getServer().runCommand("magus stop");
+		context.waitTicks(20);
+		world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().forEach(p -> MagusNetworking.animate(p, "")));
+	}
+}

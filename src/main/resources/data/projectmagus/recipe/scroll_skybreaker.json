@@ -1,0 +1,13 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:paper",
+		"minecraft:lapis_lazuli",
+		"minecraft:lightning_rod",
+		"minecraft:wind_charge",
+		"minecraft:diamond"
+	],
+	"result": {
+		"id": "projectmagus:scroll_skybreaker"
+	}
+}

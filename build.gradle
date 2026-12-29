@@ -1,0 +1,148 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+base {
+	archivesName = 'project-magus'
+}
+
+version = "${project.version}+mc${project.minecraft_version}"
+
+repositories {
+	exclusiveContent {
+		forRepository {
+			maven {
+				name = 'Modrinth'
+				url = 'https://api.modrinth.com/maven'
+			}
+		}
+		filter {
+			includeGroup 'maven.modrinth'
+		}
+	}
+}
+
+loom {
+	splitEnvironmentSourceSets()
+
+	// Passes -Dmagus.* settings through to the capture test.
+	runs.configureEach {
+		System.properties.each { key, value ->
+			if (key.toString().startsWith('magus.')) {
+				property(key.toString(), value.toString())
+			}
+		}
+	}
+
+	runs {
+		// A fixed name, so the test client is the same player every launch and keeps their spells.
+		client {
+			programArgs '--username', 'Flopfleee'
+		}
+		// A second test client to duel against, with its own name and its own folder. Open the first client's world
+		// to LAN with online mode off, or run the server, then join from this one.
+		client2 {
+			client()
+			configName = 'Minecraft Client 2'
+			programArgs '--username', 'Doctor_Doom'
+			runDir 'run2'
+		}
+	}
+
+	mods {
+		projectmagus {
+			sourceSet sourceSets.main
+			sourceSet sourceSets.client
+		}
+	}
+}
+
+// Tests that run inside a real game: ./gradlew runGameTest (rules) and ./gradlew runClientGameTest (visuals)
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = 'projectmagus-test'
+		enableGameTests = true
+		enableClientGameTests = true
+		eula = true
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	// Player animations. Bundled inside the jar, so players only need Fabric API.
+	implementation "maven.modrinth:player-animation-library:${project.pal_version}"
+	include "maven.modrinth:player-animation-library:${project.pal_version}"
+	implementation "maven.modrinth:bendable-cuboids:${project.bendable_cuboids_version}"
+	include "maven.modrinth:bendable-cuboids:${project.bendable_cuboids_version}"
+}
+
+processResources {
+	def version = project.version
+	inputs.property 'version', version
+
+	filesMatching('fabric.mod.json') {
+		expand 'version': version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+	it.options.encoding = 'UTF-8'
+}
+
+java {
+	withSourcesJar()
+
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+jar {
+	from('LICENSE') {
+		rename { "${it}_project-magus" }
+	}
+}
+
+// Before every build (so every time you launch the game), pull the latest changes from GitHub, so you're always testing
+// the newest version. It only fast-forwards: if something you've changed locally clashes, it leaves your files alone, says
+// so, and builds what you have. Skipped when CI is set. A change to the build scripts or gradle.properties takes effect
+// from the launch after it's pulled.
+abstract class PullLatest extends DefaultTask {
+	@Internal
+	abstract DirectoryProperty getRepoDir()
+
+	@TaskAction
+	void pull() {
+		File dir = repoDir.get().asFile
+		if (System.getenv('CI') != null || !new File(dir, '.git').exists()) {
+			return
+		}
+		try {
+			Process process = new ProcessBuilder('git', 'pull', '--ff-only').directory(dir).redirectErrorStream(true).start()
+			String output = process.inputStream.text.trim()
+			if (process.waitFor() == 0) {
+				println(output.contains('Already up to date') ? 'Project Magus: already up to date.' : "Project Magus: pulled the latest changes.\n$output")
+			} else {
+				println("Project Magus: couldn't pull the latest changes (building what you have):\n$output")
+			}
+		} catch (IOException e) {
+			println("Project Magus: couldn't run git to pull the latest changes (${e.message}) - building what you have.")
+		}
+	}
+}
+
+def pullLatest = tasks.register('pullLatest', PullLatest) {
+	group = 'project magus'
+	description = 'Pulls the latest changes from GitHub (fast-forward only).'
+	repoDir = layout.projectDirectory
+	outputs.upToDateWhen { false }
+}
+
+// Everything that reads the source has to wait for the pull.
+tasks.withType(JavaCompile).configureEach { dependsOn pullLatest }
+tasks.withType(ProcessResources).configureEach { dependsOn pullLatest }
+tasks.withType(Jar).configureEach { dependsOn pullLatest }

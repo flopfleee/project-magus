@@ -1,0 +1,40 @@
+package flopfleee.projectmagus.entity;
+
+import flopfleee.projectmagus.ProjectMagus;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+
+public final class MagusEntities {
+	public static final EntityType<SoulEntity> SOUL = register("soul", SoulEntity::new, 0.6F, 0.6F);
+	public static final EntityType<SkullWallEntity> SKULL_WALL = register("skull_wall", SkullWallEntity::new, 6.0F, 3.4F);
+	public static final EntityType<StormEntity> STORM = register("storm", StormEntity::new, 5.0F, 0.5F);
+	public static final EntityType<AegisEntity> AEGIS = register("aegis", AegisEntity::new, 4.0F, 0.6F);
+	public static final EntityType<RiftEntity> RIFT = register("rift", RiftEntity::new, 1.6F, 2.4F);
+	public static final EntityType<MirrorEntity> MIRROR = register("mirror", MirrorEntity::new, 1.8F, 1.8F);
+	public static final EntityType<ChainEntity> CHAIN = register("chain", ChainEntity::new, 0.5F, 0.5F);
+	public static final EntityType<FrostEntity> FROST = register("frost", FrostEntity::new, 1.4F, 1.6F);
+	public static final EntityType<VoidStarEntity> VOID_STAR = register("void_star", VoidStarEntity::new, 1.0F, 1.0F);
+
+	public static final EntityType<PillarEntity> PILLAR = register("pillar", PillarEntity::new, 1.8F, 2.6F);
+	public static final EntityType<BladeEntity> BLADE = register("blade", BladeEntity::new, 0.5F, 0.5F);
+	public static final EntityType<FistEntity> FIST = register("fist", FistEntity::new, 1.8F, 1.8F);
+	public static final EntityType<StasisEntity> STASIS = register("stasis", StasisEntity::new, 8.0F, 5.0F);
+	public static final EntityType<DragonEntity> DRAGON = register("dragon", DragonEntity::new, 1.6F, 1.6F);
+
+	private MagusEntities() {
+	}
+
+	private static <T extends MagicEntity> EntityType<T> register(String name, EntityType.EntityFactory<T> factory, float width, float height) {
+		ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, ProjectMagus.id(name));
+		return Registry.register(BuiltInRegistries.ENTITY_TYPE, key, EntityType.Builder.of(factory, MobCategory.MISC)
+				.sized(width, height).noSave().noSummon().noLootTable().fireImmune()
+				.clientTrackingRange(8).updateInterval(1).build(key));
+	}
+
+	public static void init() {
+	}
+}

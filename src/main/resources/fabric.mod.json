@@ -1,0 +1,25 @@
+{
+	"schemaVersion": 1,
+	"id": "projectmagus",
+	"version": "${version}",
+	"name": "Project Magus",
+	"description": "Fluid magic PvP. Twelve spells, each with a tell you can read and a counter you can land.",
+	"authors": ["flopfleee"],
+	"license": "All Rights Reserved",
+	"icon": "assets/projectmagus/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["flopfleee.projectmagus.ProjectMagus"],
+		"client": ["flopfleee.projectmagus.client.ProjectMagusClient"]
+	},
+	"mixins": [
+		{ "config": "projectmagus.client.mixins.json", "environment": "client" }
+	],
+	"depends": {
+		"fabricloader": ">=0.19.5",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*",
+		"player_animation_library": "*"
+	}
+}

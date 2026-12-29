@@ -1,0 +1,13 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:paper",
+		"minecraft:lapis_lazuli",
+		"minecraft:breeze_rod",
+		"minecraft:feather",
+		"minecraft:phantom_membrane"
+	],
+	"result": {
+		"id": "projectmagus:scroll_gale_burst"
+	}
+}

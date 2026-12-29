@@ -1,0 +1,397 @@
+"""Builds every player animation. Run from the project root: python tools/animations.py
+
+Written in ticks (20 a second) so they line up with the timings in Spell.java.
+How the numbers behave, for all limbs:
+  arm/leg x: negative swings it forwards and up, positive swings it back
+  arm z:     positive lifts the right arm sideways, negative lifts the left
+  body x:    positive leans the whole player forwards, negative leans back
+  body pos:  [right, up, back] in pixels, so a negative last number moves forwards
+  bend:      elbows and knees, in degrees
+"""
+import json, os, importlib.util
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "src/main/resources/assets/projectmagus/player_animations/magus.json")
+
+BONES = dict(b="body", t="torso", h="head", ra="right_arm", la="left_arm", rl="right_leg", ll="left_leg")
+ANIMS = {}
+
+
+def anim(name, length, keys, loop=None, hold=False):
+    """keys: list of (tick, easing, {bone: [x, y, z] or dict(r=rotation, p=position, b=bend, s=scale)})"""
+    bones = {}
+    for tick, ease, pose in keys:
+        time = str(round(tick / 20, 4))
+        for short, value in pose.items():
+            if not isinstance(value, dict):
+                value = dict(r=value)
+            if short in ("ra", "la") and "r" in value:
+                # Minecraft's arms barely clear the head, so lift the shoulder when they go overhead.
+                x, y, z = value["r"]
+                raised = min(1, max(0, (-x - 120) / 40))
+                side = 1 if short == "ra" else -1
+                value = dict(value, r=[x, y, side * max(side * z, 24 * raised) if raised else z], p=[0, 3.5 * raised, 0])
+            bone = bones.setdefault(BONES[short], {})
+            for channel, key in (("rotation", "r"), ("position", "p"), ("scale", "s")):
+                if key in value:
+                    bone.setdefault(channel, {})[time] = dict(vector=[float(v) for v in value[key]], easing="ease" + ease if ease != "linear" else ease)
+            if "b" in value:
+                bone.setdefault("bend", {})[time] = dict(value=float(value["b"]), easing="ease" + ease if ease != "linear" else ease)
+    entry = dict(animation_length=length / 20, bones=bones)
+    if loop is not None:
+        entry["loop"] = True
+        entry["loopTick"] = loop / 20
+    elif hold:
+        entry["loop"] = "hold_on_last_frame"
+    ANIMS[name] = entry
+
+
+REST = dict(b=dict(r=[0, 0, 0], p=[0, 0, 0]), t=dict(r=[0, 0, 0], b=0), h=[0, 0, 0], ra=dict(r=[0, 0, 0], b=0), la=dict(r=[0, 0, 0], b=0),
+            rl=dict(r=[0, 0, 0], p=[0, 0, 0], b=0), ll=dict(r=[0, 0, 0], p=[0, 0, 0], b=0))
+
+
+def legs(crouch, spread=0, lead=0):
+    """A planted stance: knees bend by `crouch` degrees and the feet stay on the floor."""
+    return dict(rl=dict(r=[-crouch + lead, 0, spread], b=crouch * 1.6), ll=dict(r=[-crouch - lead, 0, -spread], b=crouch * 1.6))
+
+
+# Side-on duelling stance, breathing.
+anim("stance", 60, [
+    (0, "outquad", dict(b=dict(r=[0, 0, 0], p=[0, 0, 0]), ra=dict(r=[0, 0, 0], b=0), la=dict(r=[0, 0, 0], b=0), **legs(0))),
+    (6, "outback", dict(b=dict(r=[6, 24, 0], p=[0, -1.4, 0]), h=[-4, -24, 0], ra=dict(r=[-62, -18, 8], b=-52), la=dict(r=[-34, 26, -22], b=-64), **legs(17, 7, 9))),
+    (24, "inoutsine", dict(b=dict(r=[7, 24, 0], p=[0, -1.9, 0]), h=[-4, -24, 0], ra=dict(r=[-58, -18, 9], b=-56), la=dict(r=[-31, 26, -24], b=-68), **legs(20, 7, 9))),
+    (42, "inoutsine", dict(b=dict(r=[6, 24, 0], p=[0, -1.4, 0]), h=[-4, -24, 0], ra=dict(r=[-62, -18, 8], b=-52), la=dict(r=[-34, 26, -22], b=-64), **legs(17, 7, 9))),
+    (60, "inoutsine", dict(b=dict(r=[7, 24, 0], p=[0, -1.9, 0]), h=[-4, -24, 0], ra=dict(r=[-58, -18, 9], b=-56), la=dict(r=[-31, 26, -24], b=-68), **legs(20, 7, 9))),
+], loop=24)
+
+# Scoop the dead up out of the ground, hold them overhead, hurl them forwards.
+anim("soul_swarm", 46, [
+    (0, "linear", REST),
+    (5, "outcubic", dict(b=dict(r=[30, 0, 0], p=[0, -3.5, 0]), h=[-8, 0, 0], ra=dict(r=[-22, 0, 24], b=-20), la=dict(r=[-22, 0, -24], b=-20), **legs(34, 9))),
+    (16, "inoutcubic", dict(b=dict(r=[-13, 0, 0], p=[0, 1.6, 0]), h=[-24, 0, 0], ra=dict(r=[-22, 0, 142], b=-34), la=dict(r=[-22, 0, -142], b=-34), **legs(3, 7))),
+    (19, "outsine", dict(b=dict(r=[-19, 0, 0], p=[0, 2.0, 0]), h=[-26, 0, 0], ra=dict(r=[-10, 0, 158], b=-48), la=dict(r=[-10, 0, -158], b=-48), **legs(2, 7))),
+    (22, "outexpo", dict(b=dict(r=[21, 0, 0], p=[0, -2.2, -3]), h=[-19, 0, 0], ra=dict(r=[-88, -12, 6], b=0), la=dict(r=[-88, 12, -6], b=0), **legs(24, 6, 24))),
+    (27, "inoutsine", dict(ra=dict(r=[-96, -22, 6], b=-8), la=dict(r=[-80, 22, -6], b=-8))),
+    (32, "inoutsine", dict(ra=dict(r=[-82, -14, 6], b=0), la=dict(r=[-96, 14, -6], b=0))),
+    (37, "inoutsine", dict(b=dict(r=[19, 0, 0], p=[0, -2, -3]), h=[-17, 0, 0], ra=dict(r=[-90, -18, 6], b=-6), la=dict(r=[-88, 18, -6], b=-6), **legs(22, 6, 22))),
+    (46, "inoutquad", REST),
+])
+
+# Both fists drive into the floor and the skulls answer.
+anim("ossuary_wall", 30, [
+    (0, "linear", REST),
+    (1.5, "outquad", dict(b=dict(r=[-10, 0, 0], p=[0, 1, 0]), ra=dict(r=[-172, 0, 10], b=-7), la=dict(r=[-172, 0, -10], b=-7), **legs(6, 5))),
+    (3.5, "inexpo", dict(b=dict(r=[44, 0, 0], p=[0, -6.5, -2]), h=[-32, 0, 0], ra=dict(r=[-66, -10, 12], b=0), la=dict(r=[-66, 10, -12], b=0), **legs(58, 12, 14))),
+    (12, "inoutsine", dict(b=dict(r=[38, 0, 0], p=[0, -5.6, -2]), h=[-30, 0, 0], ra=dict(r=[-74, -10, 14], b=-12), la=dict(r=[-74, 10, -14], b=-12), **legs(52, 12, 14))),
+    (17, "outback", dict(b=dict(r=[8, 0, 0], p=[0, -2, 0]), h=[-6, 0, 0], ra=dict(r=[-88, 14, 0], b=-20), la=dict(r=[-88, -14, 0], b=-20), **legs(22, 9, 8))),
+    (23, "inoutsine", dict(b=dict(r=[9, 0, 0], p=[0, -2.2, 0]), ra=dict(r=[-84, 14, 0], b=-26), la=dict(r=[-84, -14, 0], b=-26))),
+    (30, "inoutquad", REST),
+])
+
+# Coil, spring, hang in the sky with both arms full of lightning, then tear it down.
+anim("skybreaker", 58, [
+    (0, "linear", REST),
+    (7, "outcubic", dict(b=dict(r=[32, 0, 0], p=[0, -6, 0]), h=[-26, 0, 0], ra=dict(r=[52, 0, 18], b=-14), la=dict(r=[52, 0, -18], b=-14), **legs(56, 8))),
+    (10, "outexpo", dict(b=dict(r=[-6, 0, 0], p=[0, 2, 0]), h=[-30, 0, 0], ra=dict(r=[-178, 0, 6], b=0), la=dict(r=[18, 0, -26], b=-10), rl=dict(r=[14, 0, 3], b=18), ll=dict(r=[-34, 0, -3], b=78))),
+    (19, "inoutquad", dict(b=dict(r=[-12, 0, 0], p=[0, 2, 0]), h=[-22, 0, 0], ra=dict(r=[-150, 0, 34], b=-6), la=dict(r=[-150, 0, -34], b=-6), rl=dict(r=[12, 0, 5], b=34), ll=dict(r=[-22, 0, -5], b=62))),
+    (28, "inoutsine", dict(b=dict(r=[-16, 0, 0], p=[0, 3, 0]), h=[-12, 0, 0], ra=dict(r=[-164, 0, 22], b=-3), la=dict(r=[-164, 0, -22], b=-3), rl=dict(r=[18, 0, 5], b=42), ll=dict(r=[-16, 0, -5], b=54))),
+    (34, "outsine", dict(b=dict(r=[-26, 0, 0], p=[0, 3.5, 1]), h=[0, 0, 0], ra=dict(r=[-196, 0, 14], b=-7), la=dict(r=[-196, 0, -14], b=-7), rl=dict(r=[30, 0, 5], b=62), ll=dict(r=[6, 0, -5], b=74))),
+    (37, "outexpo", dict(b=dict(r=[34, 0, 0], p=[0, 1, -2]), h=[-10, 0, 0], ra=dict(r=[-38, 0, 14], b=0), la=dict(r=[-38, 0, -14], b=0), rl=dict(r=[-30, 0, 5], b=54), ll=dict(r=[-54, 0, -5], b=84))),
+    (48, "inoutsine", dict(b=dict(r=[22, 0, 0], p=[0, 1, -1]), h=[-8, 0, 0], ra=dict(r=[-24, 0, 34], b=-20), la=dict(r=[-24, 0, -34], b=-20), rl=dict(r=[-14, 0, 5], b=34), ll=dict(r=[-30, 0, -5], b=48))),
+    (58, "inoutquad", REST),
+])
+
+# Shield up: the whole body braces underneath it.
+anim("zenith_aegis", 44, [
+    (0, "linear", REST),
+    (3, "outback", dict(b=dict(r=[-6, 0, 0], p=[0, -2.6, 0]), h=[-34, 0, 0], ra=dict(r=[-172, 0, 16], b=-6), la=dict(r=[-172, 0, -16], b=-6), **legs(26, 14, 10))),
+    (12, "inoutsine", dict(b=dict(r=[-5, 0, 0], p=[0, -3.0, 0]), h=[-32, 0, 0], ra=dict(r=[-170, 0, 17], b=-7), la=dict(r=[-170, 0, -17], b=-7), **legs(29, 14, 10))),
+    (22, "inoutsine", dict(b=dict(r=[-6, 0, 0], p=[0, -2.6, 0]), h=[-34, 0, 0], ra=dict(r=[-172, 0, 16], b=-6), la=dict(r=[-172, 0, -16], b=-6), **legs(26, 14, 10))),
+    (36, "inoutsine", dict(b=dict(r=[-5, 0, 0], p=[0, -3.0, 0]), h=[-32, 0, 0], ra=dict(r=[-170, 0, 17], b=-7), la=dict(r=[-170, 0, -17], b=-7), **legs(29, 14, 10))),
+    (44, "inoutquad", REST),
+])
+
+# The bolt lands on the shield and drives them to one knee.
+anim("aegis_brace", 30, [
+    (0, "linear", dict(b=dict(r=[-6, 0, 0], p=[0, -2.6, 0]), h=[-34, 0, 0], ra=dict(r=[-172, 0, 16], b=-6), la=dict(r=[-172, 0, -16], b=-6), **legs(26, 14, 10))),
+    (2, "outexpo", dict(b=dict(r=[14, 0, 0], p=[0, -7, 0]), h=[-26, 0, 0], ra=dict(r=[-172, 0, 20], b=-26), la=dict(r=[-172, 0, -20], b=-26), rl=dict(r=[-14, 0, 8], b=104), ll=dict(r=[-82, 0, -8], b=96))),
+    (6, "inoutsine", dict(b=dict(r=[12, 3, 0], p=[0.5, -6.6, 0]), ra=dict(r=[-176, 0, 23], b=-15), la=dict(r=[-176, 0, -23], b=-15))),
+    (10, "inoutsine", dict(b=dict(r=[13, -3, 0], p=[-0.5, -6.8, 0]), ra=dict(r=[-172, 0, 20], b=-26), la=dict(r=[-172, 0, -20], b=-26))),
+    (20, "outback", dict(b=dict(r=[-10, 0, 0], p=[0, -1.4, 0]), h=[-30, 0, 0], ra=dict(r=[-174, 0, 14], b=-10), la=dict(r=[-174, 0, -14], b=-10), **legs(18, 14, 12))),
+    (30, "inoutquad", REST),
+])
+
+# Slice the air open, fold through it, and arrive feet first.
+anim("rift_strike", 42, [
+    (0, "linear", REST),
+    (4, "outback", dict(b=dict(r=[-4, -34, 0], p=[0, 0, 0]), h=[0, 30, 0], ra=dict(r=[-150, 0, 40], b=-30), la=dict(r=[-10, 0, -20], b=-30), **legs(10, 6))),
+    (7, "inexpo", dict(b=dict(r=[14, 38, 0], p=[0, -1, 0]), h=[0, -30, 0], ra=dict(r=[-40, -40, -10], b=0), la=dict(r=[24, 0, -30], b=-20), **legs(18, 6, 10))),
+    (11.5, "inquad", dict(b=dict(r=[60, 60, 0], p=[0, 0, -4], s=[0.55, 0.55, 0.55]), ra=dict(r=[-60, 0, 0], b=-90), la=dict(r=[-60, 0, 0], b=-90), rl=dict(r=[-90, 0, 0], b=110), ll=dict(r=[-90, 0, 0], b=110))),
+    (12, "linear", dict(b=dict(r=[-62, 0, 0], p=[0, 4, 0], s=[1, 1, 1]), h=[44, 0, 0], ra=dict(r=[40, 0, 50], b=-30), la=dict(r=[40, 0, -50], b=-30), rl=dict(r=[-74, 0, 2], b=112), ll=dict(r=[-74, 0, -2], b=112))),
+    (14, "outexpo", dict(b=dict(r=[-84, 0, 0], p=[0, 5, -4]), h=[52, 0, 0], ra=dict(r=[28, 0, 74], b=0), la=dict(r=[28, 0, -74], b=0), rl=dict(r=[-7, 0, 2], b=0), ll=dict(r=[-7, 0, -2], b=0))),
+    (18, "outquad", dict(b=dict(r=[-88, 0, 0], p=[0, 5, -3]), h=[46, 0, 0], ra=dict(r=[14, 0, 88], b=0), la=dict(r=[14, 0, -88], b=0), rl=dict(r=[-3, 0, 2], b=4), ll=dict(r=[-3, 0, -2], b=4))),
+    (24, "inquad", dict(b=dict(r=[-205, 0, 0], p=[0, 6, 0]), h=[20, 0, 0], ra=dict(r=[-50, 0, 30], b=-70), la=dict(r=[-50, 0, -30], b=-70), rl=dict(r=[-104, 0, 0], b=118), ll=dict(r=[-104, 0, 0], b=118))),
+    (30, "outquad", dict(b=dict(r=[-332, 0, 0], p=[0, -5, 0]), h=[-26, 0, 0], ra=dict(r=[-20, 0, 60], b=-10), la=dict(r=[-60, 0, -30], b=-30), **legs(60, 12, 16))),
+    (34, "inoutsine", dict(b=dict(r=[-330, 0, 0], p=[0, -5.4, 0]), h=[-28, 0, 0], ra=dict(r=[22, 0, 56], b=-8), la=dict(r=[-54, 0, -24], b=-40), **legs(60, 12, 16))),
+    (42, "inoutquad", dict(b=dict(r=[-360, 0, 0], p=[0, 0, 0]), h=[0, 0, 0], ra=dict(r=[0, 0, 0], b=0), la=dict(r=[0, 0, 0], b=0), rl=dict(r=[0, 0, 0], b=0), ll=dict(r=[0, 0, 0], b=0))),
+])
+
+# Palm out, weight back.
+anim("mirror_ward", 20, [
+    (0, "linear", REST),
+    (2, "outexpo", dict(b=dict(r=[-4, 26, 0], p=[0, -1.6, 0]), h=[0, -26, 0], ra=dict(r=[-94, -24, 0], b=0), la=dict(r=[-66, 40, 0], b=-78), **legs(20, 6, 16))),
+    (10, "inoutsine", dict(b=dict(r=[-6, 28, 0], p=[0, -2, 1]), ra=dict(r=[-90, -26, 0], b=-10), la=dict(r=[-64, 40, 0], b=-82), **legs(22, 6, 16))),
+    (20, "inoutquad", REST),
+])
+
+# The turned blow: a full-body sweep that throws it back.
+anim("parry", 18, [
+    (0, "linear", dict(b=dict(r=[-4, 26, 0], p=[0, -1.6, 0]), h=[0, -26, 0], ra=dict(r=[-94, -24, 0], b=0), la=dict(r=[-66, 40, 0], b=-78), **legs(20, 6, 16))),
+    (1.5, "outquad", dict(b=dict(r=[-10, 34, 0], p=[0, -2, 2]), ra=dict(r=[-86, -40, 0], b=-46))),
+    (5, "outexpo", dict(b=dict(r=[10, -30, 0], p=[0, -2, -2]), h=[0, 26, 0], ra=dict(r=[-92, 62, 20], b=0), la=dict(r=[16, 0, -46], b=-20), **legs(28, 8, 24))),
+    (10, "inoutsine", dict(b=dict(r=[9, -28, 0], p=[0, -2, -2]), ra=dict(r=[-88, 58, 22], b=-6))),
+    (18, "inoutquad", REST),
+])
+
+# A long overarm throw, then both hands haul on the chain.
+anim("scarlet_chains", 30, [
+    (0, "linear", REST),
+    (9, "inoutcubic", dict(b=dict(r=[-12, -44, 0], p=[0, 0, 1]), h=[4, 40, 0], ra=dict(r=[-128, 0, 74], b=-72), la=dict(r=[-84, 24, 0], b=0), **legs(14, 7, -14))),
+    (13, "outsine", dict(b=dict(r=[-15, -48, 0], p=[0, 0, 1.5]), h=[4, 44, 0], ra=dict(r=[-134, 0, 80], b=-84), la=dict(r=[-88, 24, 0], b=0))),
+    (15.5, "outexpo", dict(b=dict(r=[22, 28, 0], p=[0, -2, -3]), h=[-14, -24, 0], ra=dict(r=[-84, -18, 0], b=0), la=dict(r=[24, 0, -34], b=-24), **legs(26, 6, 24))),
+    (21, "outback", dict(b=dict(r=[-8, 12, 0], p=[0, -3, 2]), h=[0, -10, 0], ra=dict(r=[-70, -14, 0], b=-54), la=dict(r=[-70, 22, 0], b=-44), **legs(32, 9, 14))),
+    (30, "inoutquad", REST),
+])
+
+# Whip crack: over the shoulder, across the body.
+anim("ember_lash", 22, [
+    (0, "linear", REST),
+    (6, "outcubic", dict(b=dict(r=[-8, -40, 0], p=[0, 0, 0]), h=[0, 34, 0], ra=dict(r=[-158, 0, 46], b=-88), la=dict(r=[-40, 20, -10], b=-30), **legs(14, 6, -10))),
+    (7.5, "linear", dict(b=dict(r=[-10, -44, 0], p=[0, 0, 0]), ra=dict(r=[-164, 0, 50], b=-96))),
+    (10.5, "outexpo", dict(b=dict(r=[16, 46, 0], p=[0, -2, -2]), h=[-6, -36, 0], ra=dict(r=[-74, -58, 0], b=0), la=dict(r=[30, 0, -40], b=-20), **legs(26, 7, 22))),
+    (15, "outsine", dict(b=dict(r=[14, 50, 0], p=[0, -2, -2]), ra=dict(r=[-58, -66, 0], b=-10))),
+    (22, "inoutquad", REST),
+])
+
+# Gather at the hip, both palms out.
+anim("gale_burst", 20, [
+    (0, "linear", REST),
+    (5, "outcubic", dict(b=dict(r=[6, -46, 0], p=[0, -3, 1]), h=[0, 42, 0], ra=dict(r=[-14, 0, 14], b=-84), la=dict(r=[-34, 44, 0], b=-70), **legs(32, 9, -8))),
+    (7.5, "outexpo", dict(b=dict(r=[20, 0, 0], p=[0, -3, -4]), h=[-18, 0, 0], ra=dict(r=[-90, -10, 0], b=0), la=dict(r=[-90, 10, 0], b=0), **legs(30, 6, 30))),
+    (13, "inoutsine", dict(b=dict(r=[17, 0, 0], p=[0, -3, -4]), ra=dict(r=[-94, -14, 4], b=-6), la=dict(r=[-94, 14, -4], b=-6))),
+    (20, "inoutquad", REST),
+])
+
+# Knee up, stomp, and the arm drags the ice out of the ground.
+anim("frost_fangs", 28, [
+    (0, "linear", REST),
+    (8, "outcubic", dict(b=dict(r=[-14, -14, 0], p=[0, 1, 0]), h=[0, 12, 0], ra=dict(r=[-20, 0, 40], b=-60), la=dict(r=[-60, 0, -60], b=-20), rl=dict(r=[-104, 0, 4], b=96), ll=dict(r=[0, 0, -4], b=4))),
+    (10, "linear", dict(b=dict(r=[-17, -16, 0], p=[0, 1.6, 0]), rl=dict(r=[-112, 0, 4], b=100))),
+    (12, "inexpo", dict(b=dict(r=[30, 10, 0], p=[0, -4, -3]), h=[-24, -8, 0], ra=dict(r=[-26, 0, 10], b=0), la=dict(r=[30, 0, -50], b=-10), rl=dict(r=[-58, 0, 6], b=54), ll=dict(r=[24, 0, -6], b=38))),
+    (16, "outback", dict(b=dict(r=[2, 14, 0], p=[0, -2.4, -2]), h=[-8, -12, 0], ra=dict(r=[-128, -8, 6], b=-16), la=dict(r=[24, 0, -44], b=-20), rl=dict(r=[-40, 0, 6], b=40), ll=dict(r=[18, 0, -6], b=24))),
+    (21, "inoutsine", dict(ra=dict(r=[-122, -8, 8], b=-22))),
+    (28, "inoutquad", REST),
+])
+
+# Roll a star between the hands, then let it go gently.
+anim("void_star", 32, [
+    (0, "linear", REST),
+    (5, "outcubic", dict(b=dict(r=[6, 0, 0], p=[0, -1, 0]), h=[8, 0, 0], ra=dict(r=[-96, -34, 0], b=-60), la=dict(r=[-48, 34, 0], b=-60), **legs(16, 7, 6))),
+    (9, "inoutsine", dict(ra=dict(r=[-52, -36, 0], b=-60), la=dict(r=[-98, 36, 0], b=-60), b=dict(r=[2, 8, 0], p=[0, -0.6, 0]))),
+    (13, "inoutsine", dict(ra=dict(r=[-104, -34, 0], b=-54), la=dict(r=[-56, 34, 0], b=-54), b=dict(r=[-6, -8, 0], p=[0, 0.4, 0]))),
+    (15, "inoutsine", dict(ra=dict(r=[-70, -30, 0], b=-86), la=dict(r=[-70, 30, 0], b=-86), b=dict(r=[-10, 0, 0], p=[0, 0, 1]))),
+    (19, "outcubic", dict(b=dict(r=[14, 0, 0], p=[0, -1.6, -2]), h=[-8, 0, 0], ra=dict(r=[-88, -6, 6], b=0), la=dict(r=[-88, 6, -6], b=0), **legs(20, 6, 18))),
+    (25, "inoutsine", dict(ra=dict(r=[-84, 14, 18], b=-6), la=dict(r=[-84, -14, -18], b=-6))),
+    (32, "inoutquad", REST),
+])
+
+# A low, fast lean with the arms streaming behind.
+anim("blink", 12, [
+    (0, "linear", dict(b=dict(r=[38, 0, 0], p=[0, -3, 0]), h=[-30, 0, 0], ra=dict(r=[60, 0, 16], b=0), la=dict(r=[60, 0, -16], b=0), rl=dict(r=[-54, 0, 0], b=60), ll=dict(r=[34, 0, 0], b=30))),
+    (4, "outquad", dict(b=dict(r=[26, 0, 0], p=[0, -3, 0]), h=[-20, 0, 0], ra=dict(r=[40, 0, 24], b=-10), la=dict(r=[40, 0, -24], b=-10), rl=dict(r=[-40, 0, 0], b=50), ll=dict(r=[24, 0, 0], b=30))),
+    (12, "outquad", REST),
+])
+
+# Rocked back on the heels.
+anim("stagger", 18, [
+    (0, "linear", REST),
+    (3, "outexpo", dict(b=dict(r=[-24, 14, 0], p=[0, -1, 3]), h=[-26, -10, 0], ra=dict(r=[-34, 0, 62], b=-30), la=dict(r=[-54, 0, -48], b=-30), rl=dict(r=[-34, 0, 4], b=24), ll=dict(r=[16, 0, -4], b=30))),
+    (9, "outquad", dict(b=dict(r=[18, -8, 0], p=[0, -3, 1]), h=[24, 0, 0], ra=dict(r=[-14, 0, 16], b=-26), la=dict(r=[-22, 0, -14], b=-34), **legs(28, 6, 8))),
+    (18, "inoutquad", REST),
+])
+
+# Kicked off the feet from behind: arched, a full forward tumble, face down, and slowly back up.
+anim("launched", 62, [
+    (0, "linear", REST),
+    (2, "outexpo", dict(b=dict(r=[-26, 0, 0], p=[0, 2, 0]), h=[-44, 0, 0], ra=dict(r=[70, 0, 44], b=-20), la=dict(r=[70, 0, -44], b=-20), rl=dict(r=[36, 0, 6], b=46), ll=dict(r=[22, 0, -6], b=30))),
+    (9, "linear", dict(b=dict(r=[150, 0, 0], p=[0, 4, 0]), h=[10, 0, 0], ra=dict(r=[-150, 0, 40], b=-10), la=dict(r=[-120, 0, -50], b=-20), rl=dict(r=[-60, 0, 8], b=70), ll=dict(r=[-20, 0, -8], b=50))),
+    (16, "outquad", dict(b=dict(r=[446, 0, 0], p=[0, -9.6, 0]), h=[-26, 0, 0], ra=dict(r=[-164, 0, 18], b=-14), la=dict(r=[-150, 0, -30], b=-40), rl=dict(r=[6, 0, 8], b=6), ll=dict(r=[2, 0, -8], b=24))),
+    (18, "outquad", dict(b=dict(r=[442, 0, 0], p=[0, -8, 0]))),
+    (21, "inquad", dict(b=dict(r=[450, 0, 0], p=[0, -10, 0]))),
+    (36, "linear", dict(b=dict(r=[450, 0, 0], p=[0, -10, 0]), h=[-10, 0, 0], ra=dict(r=[-164, 0, 18], b=-14), la=dict(r=[-150, 0, -30], b=-40), rl=dict(r=[4, 0, 8], b=6), ll=dict(r=[2, 0, -8], b=24))),
+    (46, "inoutquad", dict(b=dict(r=[404, 0, 0], p=[0, -7, 0]), h=[-20, 0, 0], ra=dict(r=[-70, 0, 10], b=0), la=dict(r=[-66, 0, -10], b=-10), rl=dict(r=[-20, 0, 6], b=110), ll=dict(r=[-96, 0, -6], b=100))),
+    (62, "inoutquad", dict(b=dict(r=[360, 0, 0], p=[0, 0, 0]), h=[0, 0, 0], ra=dict(r=[0, 0, 0], b=0), la=dict(r=[0, 0, 0], b=0), rl=dict(r=[0, 0, 0], b=0), ll=dict(r=[0, 0, 0], b=0))),
+])
+
+# Dust off, then a slow, smug point.
+anim("victory", 60, [
+    (0, "linear", REST),
+    (8, "outback", dict(b=dict(r=[-4, 20, 0], p=[0, -0.6, 0]), h=[6, -18, 0], ra=dict(r=[-46, -40, 0], b=-86), la=dict(r=[-52, 36, 0], b=-84), **legs(8, 7, 6))),
+    (26, "inoutsine", dict(b=dict(r=[-6, 20, 0], p=[0, -0.4, 0]), h=[2, -18, 0], ra=dict(r=[-48, -40, 0], b=-88), la=dict(r=[-54, 36, 0], b=-86))),
+    (34, "outback", dict(b=dict(r=[-6, -22, 0], p=[0, -0.6, 0]), h=[4, 20, 0], ra=dict(r=[-92, 20, 0], b=0), la=dict(r=[-10, 0, -34], b=-90))),
+    (52, "inoutsine", dict(b=dict(r=[-7, -22, 0], p=[0, -0.4, 0]), ra=dict(r=[-94, 20, 0], b=0))),
+    (60, "inoutquad", REST),
+])
+
+
+# Haul the ground up by its roots.
+anim("titans_rise", 26, [
+    (0, "linear", REST),
+    (9, "outcubic", dict(b=dict(r=[36, 0, 0], p=[0, -5, 0]), h=[-28, 0, 0], ra=dict(r=[-34, 0, 20], b=0), la=dict(r=[-34, 0, -20], b=0), **legs(50, 11))),
+    (11.5, "insine", dict(b=dict(r=[39, 0, 0], p=[0, -5.6, 0]))),
+    (14, "outexpo", dict(b=dict(r=[-14, 0, 0], p=[0, 1, 0]), h=[-18, 0, 0], ra=dict(r=[-158, 0, 20], b=-10), la=dict(r=[-158, 0, -20], b=-10), **legs(6, 9))),
+    (19, "inoutsine", dict(b=dict(r=[-12, 0, 0], p=[0, 0.5, 0]), ra=dict(r=[-152, 0, 24], b=-12), la=dict(r=[-152, 0, -24], b=-12))),
+    (26, "inoutquad", REST),
+])
+
+# Up, over, and down fist-first.
+anim("meteor_dive", 34, [
+    (0, "linear", REST),
+    (4, "outcubic", dict(b=dict(r=[-20, 0, 0], p=[0, 1, 0]), h=[-10, 0, 0], ra=dict(r=[-150, 0, 30], b=-20), la=dict(r=[30, 0, -40], b=-20), rl=dict(r=[-70, 0, 4], b=90), ll=dict(r=[10, 0, -4], b=40))),
+    (7.5, "outexpo", dict(b=dict(r=[74, 0, 0], p=[0, 2, 0]), h=[-52, 0, 0], ra=dict(r=[-172, 0, 4], b=0), la=dict(r=[34, 0, -30], b=-20), rl=dict(r=[10, 0, 4], b=14), ll=dict(r=[-28, 0, -4], b=74))),
+    (20, "linear", dict(b=dict(r=[82, 0, 0], p=[0, 2, 0]), h=[-56, 0, 0], ra=dict(r=[-176, 0, 2], b=0), la=dict(r=[42, 0, -26], b=-14), rl=dict(r=[14, 0, 4], b=10), ll=dict(r=[-24, 0, -4], b=66))),
+    (34, "inoutquad", REST),
+])
+
+# One knee, one fist in the floor, one arm thrown back. You know the pose.
+anim("dive_land", 26, [
+    (0, "linear", dict(b=dict(r=[48, 0, 0], p=[0, -5, 0]), h=[-20, 0, 0], ra=dict(r=[-70, 0, 6], b=0), la=dict(r=[70, 0, -40], b=0), rl=dict(r=[-94, 0, 14], b=104), ll=dict(r=[8, 0, -10], b=82))),
+    (3, "outexpo", dict(b=dict(r=[46, 12, 0], p=[0, -7, 0]), h=[-8, 0, 0], ra=dict(r=[-58, 0, 6], b=0), la=dict(r=[88, 0, -46], b=0), rl=dict(r=[-96, 0, 14], b=108), ll=dict(r=[6, 0, -10], b=84))),
+    (12, "inoutsine", dict(b=dict(r=[40, 12, 0], p=[0, -6.6, 0]), h=[-44, 0, 0], ra=dict(r=[-54, 0, 6], b=0), la=dict(r=[78, 0, -44], b=-6))),
+    (26, "inoutquad", REST),
+])
+
+# Arms open like a conductor, then one sharp flick for each sword.
+anim("spectral_blades", 34, [
+    (0, "linear", REST),
+    (8, "outback", dict(b=dict(r=[-8, 0, 0], p=[0, 0.6, 0]), h=[4, 0, 0], ra=dict(r=[-40, 0, 96], b=-24), la=dict(r=[-40, 0, -96], b=-24), **legs(8, 8))),
+    (12, "outexpo", dict(b=dict(r=[10, 24, 0], p=[0, -1, -1]), h=[-4, -20, 0], ra=dict(r=[-92, -10, 0], b=0), la=dict(r=[-40, 0, -84], b=-40), **legs(16, 7, 12))),
+    (15, "outexpo", dict(b=dict(r=[10, -24, 0], p=[0, -1, -1]), h=[-4, 20, 0], ra=dict(r=[-50, 0, 80], b=-50), la=dict(r=[-92, 10, 0], b=0))),
+    (18, "outexpo", dict(b=dict(r=[10, 24, 0], p=[0, -1, -1]), h=[-4, -20, 0], ra=dict(r=[-92, -10, 0], b=0), la=dict(r=[-40, 0, -84], b=-40))),
+    (21, "outexpo", dict(b=dict(r=[10, -24, 0], p=[0, -1, -1]), h=[-4, 20, 0], ra=dict(r=[-50, 0, 80], b=-50), la=dict(r=[-92, 10, 0], b=0))),
+    (24, "outexpo", dict(b=dict(r=[18, 0, 0], p=[0, -1.6, -3]), h=[-14, 0, 0], ra=dict(r=[-92, -8, 4], b=0), la=dict(r=[-92, 8, -4], b=0), **legs(22, 7, 20))),
+    (34, "inoutquad", REST),
+])
+
+# Chamber the punch at the hip, then put everything behind it.
+anim("emerald_fist", 32, [
+    (0, "linear", REST),
+    (9, "outcubic", dict(b=dict(r=[4, -52, 0], p=[0, -3, 1]), h=[0, 48, 0], ra=dict(r=[40, 0, 20], b=-112), la=dict(r=[-86, 34, 0], b=0), **legs(30, 9, -10))),
+    (13, "outsine", dict(b=dict(r=[2, -58, 0], p=[0, -3.4, 2]), h=[0, 52, 0], ra=dict(r=[50, 0, 22], b=-118), la=dict(r=[-90, 40, 0], b=0))),
+    (15.5, "outexpo", dict(b=dict(r=[22, 44, 0], p=[0, -3, -5]), h=[-16, -38, 0], ra=dict(r=[-92, -30, 0], b=0), la=dict(r=[40, 0, -20], b=-96), **legs(34, 7, 34))),
+    (22, "inoutsine", dict(b=dict(r=[20, 42, 0], p=[0, -3, -5]), ra=dict(r=[-90, -30, 0], b=-4))),
+    (32, "inoutquad", REST),
+])
+
+# Staff to the stone. None shall pass.
+anim("dawnflare", 32, [
+    (0, "linear", REST),
+    (2.5, "outquad", dict(b=dict(r=[-14, 0, 0], p=[0, 2, 0]), h=[-16, 0, 0], ra=dict(r=[-170, 0, 8], b=-6), la=dict(r=[-170, 0, -8], b=-6), **legs(2, 6))),
+    (4.5, "inexpo", dict(b=dict(r=[14, 0, 0], p=[0, -3, 0]), h=[-10, 0, 0], ra=dict(r=[-54, -20, 0], b=-26), la=dict(r=[-54, 20, 0], b=-26), **legs(30, 13))),
+    (9, "outback", dict(b=dict(r=[-4, 0, 0], p=[0, -1.6, 0]), h=[-14, 0, 0], ra=dict(r=[-40, 0, 88], b=-6), la=dict(r=[-40, 0, -88], b=-6), **legs(18, 14))),
+    (20, "inoutsine", dict(b=dict(r=[-6, 0, 0], p=[0, -1.2, 0]), ra=dict(r=[-34, 0, 96], b=-8), la=dict(r=[-34, 0, -96], b=-8))),
+    (32, "inoutquad", REST),
+])
+
+# A magician's turn: cloak across the face, and gone.
+anim("phantom_double", 16, [
+    (0, "linear", REST),
+    (3, "outexpo", dict(b=dict(r=[16, 60, 0], p=[0, -3, 0]), h=[20, -20, 0], ra=dict(r=[-104, -64, 0], b=-60), la=dict(r=[30, 0, -30], b=-20), **legs(34, 6, 10))),
+    (8, "inoutsine", dict(b=dict(r=[20, 90, 0], p=[0, -4, 0]), ra=dict(r=[-100, -60, 0], b=-70))),
+    (16, "inoutquad", REST),
+])
+
+# Both hands take hold of a clock face and stop it.
+anim("stasis", 24, [
+    (0, "linear", REST),
+    (4, "outcubic", dict(b=dict(r=[-4, 0, 0], p=[0, 0, 0]), ra=dict(r=[-124, -30, 0], b=-40), la=dict(r=[-52, 30, 0], b=-40), **legs(12, 8))),
+    (9, "outexpo", dict(b=dict(r=[8, 0, 0], p=[0, -1.6, -1]), h=[-6, 0, 0], ra=dict(r=[-54, -30, 0], b=-30), la=dict(r=[-126, 30, 0], b=-30), **legs(20, 9, 10))),
+    (16, "inoutsine", dict(b=dict(r=[7, 0, 0], p=[0, -1.6, -1]), ra=dict(r=[-88, -4, 10], b=0), la=dict(r=[-88, 4, -10], b=0))),
+    (24, "inoutquad", REST),
+])
+
+# Breathe in until the ribs creak, then roar.
+anim("wyrmfire", 54, [
+    (0, "linear", REST),
+    (12, "outsine", dict(b=dict(r=[-24, 0, 0], p=[0, 1, 2]), h=[-24, 0, 0], ra=dict(r=[24, 0, 58], b=-70), la=dict(r=[24, 0, -58], b=-70), **legs(10, 11))),
+    (15, "outexpo", dict(b=dict(r=[26, 0, 0], p=[0, -4, -3]), h=[-26, 0, 0], ra=dict(r=[-70, 0, 46], b=-30), la=dict(r=[-70, 0, -46], b=-30), **legs(38, 13, 16))),
+    (22, "inoutsine", dict(b=dict(r=[23, 4, 0], p=[0, -4, -3]), h=[-23, -4, 0], ra=dict(r=[-74, 0, 50], b=-36), la=dict(r=[-66, 0, -44], b=-26))),
+    (29, "inoutsine", dict(b=dict(r=[26, -4, 0], p=[0, -4.3, -3]), h=[-26, 4, 0], ra=dict(r=[-66, 0, 44], b=-26), la=dict(r=[-74, 0, -50], b=-36))),
+    (36, "inoutsine", dict(b=dict(r=[23, 4, 0], p=[0, -4, -3]), h=[-23, -4, 0], ra=dict(r=[-74, 0, 50], b=-36), la=dict(r=[-66, 0, -44], b=-26))),
+    (44, "inoutsine", dict(b=dict(r=[24, 0, 0], p=[0, -4, -3]), h=[-24, 0, 0], ra=dict(r=[-68, 0, 46], b=-30), la=dict(r=[-68, 0, -46], b=-30))),
+    (54, "inoutquad", REST),
+])
+
+# Leaning back against the weight on the other end.
+anim("chain_hold", 44, [
+    (0, "linear", dict(b=dict(r=[10, 20, 0], p=[0, -2, -2]), ra=dict(r=[-86, -16, 0], b=0), la=dict(r=[-60, 20, 0], b=-40), h=[0, -16, 0], **legs(20, 7, 14))),
+    (4, "outback", dict(b=dict(r=[-14, 10, 0], p=[0, -3, 3]), h=[8, -10, 0], ra=dict(r=[-84, -10, 0], b=-20), la=dict(r=[-78, 22, 0], b=-16), **legs(30, 10, 18))),
+    (24, "inoutsine", dict(b=dict(r=[-16, 8, 0], p=[0, -3.4, 3.4]), h=[9, -8, 0], ra=dict(r=[-88, -10, 0], b=-30), la=dict(r=[-74, 22, 0], b=-26), **legs(33, 10, 18))),
+    (44, "inoutsine", dict(b=dict(r=[-14, 10, 0], p=[0, -3, 3]), h=[8, -10, 0], ra=dict(r=[-84, -10, 0], b=-20), la=dict(r=[-78, 22, 0], b=-16), **legs(30, 10, 18))),
+], loop=4)
+
+# A hammer-thrower's swing.
+anim("chain_hurl", 22, [
+    (0, "linear", dict(b=dict(r=[-14, 10, 0], p=[0, -3, 3]), ra=dict(r=[-84, -10, 0], b=-20), la=dict(r=[-78, 22, 0], b=-16), h=[8, -10, 0], **legs(30, 10, 18))),
+    (2, "outquad", dict(b=dict(r=[-10, -60, 0], p=[0, -3, 2]), h=[0, 50, 0], ra=dict(r=[-70, 40, 40], b=-10), la=dict(r=[-80, 60, 0], b=-10))),
+    (6, "outexpo", dict(b=dict(r=[18, 56, 0], p=[0, -2, -3]), h=[-8, -46, 0], ra=dict(r=[-108, -44, 0], b=0), la=dict(r=[-96, -20, 0], b=0), **legs(28, 8, 26))),
+    (12, "inoutsine", dict(b=dict(r=[16, 60, 0], p=[0, -2, -3]), ra=dict(r=[-96, -50, 0], b=-6), la=dict(r=[-84, -24, 0], b=-6))),
+    (22, "inoutquad", REST),
+])
+
+# Popped into the air, limp and spinning.
+anim("juggled", 34, [
+    (0, "linear", REST),
+    (3, "outexpo", dict(b=dict(r=[-34, 0, 0], p=[0, 2, 0]), h=[30, 0, 0], ra=dict(r=[-40, 0, 70], b=-20), la=dict(r=[-40, 0, -70], b=-20), rl=dict(r=[-60, 0, 8], b=50), ll=dict(r=[-40, 0, -8], b=30))),
+    (14, "inoutsine", dict(b=dict(r=[-86, 20, 0], p=[0, 3, 0]), h=[34, 0, 0], ra=dict(r=[-20, 0, 98], b=-16), la=dict(r=[-10, 0, -104], b=-20), rl=dict(r=[-26, 0, 10], b=40), ll=dict(r=[-48, 0, -6], b=54))),
+    (24, "inoutsine", dict(b=dict(r=[-60, 10, 0], p=[0, 1, 0]), h=[20, 0, 0], ra=dict(r=[-36, 0, 70], b=-30), la=dict(r=[-30, 0, -80], b=-26))),
+    (34, "inoutquad", REST),
+])
+
+
+def write_rig():
+    """A player rig with every animation on it, to open in Blockbench."""
+    spec = importlib.util.spec_from_file_location("art", os.path.join(ROOT, "tools/art.py"))
+    art = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(art)
+    from PIL import Image
+    m = art.Model("magus_player", 64, 64)
+    m.layers["base"] = Image.open(os.path.join(ROOT, "src/main/resources/assets/projectmagus/textures/entity/mage/storm_caller.png"))
+    parts = dict(head=((0, 24, 0), (-4, 24, -4), (8, 8, 8), (0, 0)), torso=((0, 24, 0), (-4, 12, -2), (8, 12, 4), (16, 16)),
+                 right_arm=((-5, 22, 0), (-8, 12, -2), (4, 12, 4), (40, 16)), left_arm=((5, 22, 0), (4, 12, -2), (4, 12, 4), (32, 48)),
+                 right_leg=((-1.9, 12, 0), (-3.9, 0, -2), (4, 12, 4), (0, 16)), left_leg=((1.9, 12, 0), (-0.1, 0, -2), (4, 12, 4), (16, 48)))
+    m.bone("body", (0, 12, 0))
+    for name, (pivot, origin, size, uv) in parts.items():
+        m.bone(name, pivot, "body")
+        m.cube(name, origin, size, None, same_uv=uv)
+    animations = []
+    for name, data in ANIMS.items():
+        animators = {}
+        for bone, channels in data["bones"].items():
+            frames = []
+            for channel, keys in channels.items():
+                for time, key in keys.items():
+                    vector = key.get("vector", [key.get("value", 0), 0, 0])
+                    frames.append(dict(channel=channel, data_points=[dict(zip("xyz", map(str, vector)))], uuid=art.uid(name + bone + channel + time),
+                                       time=float(time), color=-1, interpolation="linear", easing=key["easing"]))
+            animators[art.uid("magus_player" + bone)] = dict(name=bone, type="bone", keyframes=frames)
+        animations.append(dict(uuid=art.uid("anim" + name), name=name, loop="loop" if data.get("loop") is True else "once", override=False,
+                               length=data["animation_length"], snapping=20, selected=False, animators=animators))
+    json.dump(m.bbmodel(animations), open(os.path.join(ROOT, "blockbench/magus_player.bbmodel"), "w"), indent="\t")
+
+
+if __name__ == "__main__":
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    json.dump({"format_version": "1.8.0", "animations": ANIMS}, open(OUT, "w"), indent="\t")
+    write_rig()
+    print(len(ANIMS), "animations")

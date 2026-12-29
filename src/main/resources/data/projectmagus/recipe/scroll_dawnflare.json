@@ -1,0 +1,13 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:paper",
+		"minecraft:lapis_lazuli",
+		"minecraft:glowstone",
+		"minecraft:beacon",
+		"minecraft:blaze_rod"
+	],
+	"result": {
+		"id": "projectmagus:scroll_dawnflare"
+	}
+}

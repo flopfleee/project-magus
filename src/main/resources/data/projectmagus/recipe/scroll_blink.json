@@ -1,0 +1,13 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:paper",
+		"minecraft:lapis_lazuli",
+		"minecraft:ender_pearl",
+		"minecraft:sugar",
+		"minecraft:amethyst_shard"
+	],
+	"result": {
+		"id": "projectmagus:scroll_blink"
+	}
+}

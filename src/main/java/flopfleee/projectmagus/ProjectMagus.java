@@ -1,0 +1,36 @@
+package flopfleee.projectmagus;
+
+import flopfleee.projectmagus.duel.DuelManager;
+import flopfleee.projectmagus.duel.MagusCommand;
+import flopfleee.projectmagus.entity.MagusEntities;
+import flopfleee.projectmagus.item.MagusItems;
+import flopfleee.projectmagus.magic.SpellEngine;
+import flopfleee.projectmagus.magic.Spellbook;
+import flopfleee.projectmagus.net.MagusNetworking;
+import net.fabricmc.api.ModInitializer;
+import net.minecraft.resources.Identifier;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+public class ProjectMagus implements ModInitializer {
+	public static final String MOD_ID = "projectmagus";
+	public static final Logger LOGGER = LoggerFactory.getLogger("Project Magus");
+
+	public static Identifier id(String path) {
+		return Identifier.fromNamespaceAndPath(MOD_ID, path);
+	}
+
+	@Override
+	public void onInitialize() {
+		MagusConfig.load();
+		MagusSounds.init();
+		MagusParticles.init();
+		MagusEntities.init();
+		Spellbook.init();
+		MagusItems.init();
+		MagusNetworking.init();
+		SpellEngine.init();
+		DuelManager.init();
+		MagusCommand.init();
+	}
+}

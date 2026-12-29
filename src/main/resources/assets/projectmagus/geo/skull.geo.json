@@ -1,0 +1,171 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.projectmagus.skull",
+				"texture_width": 64,
+				"texture_height": 64,
+				"visible_bounds_width": 4,
+				"visible_bounds_height": 4,
+				"visible_bounds_offset": [
+					0,
+					1,
+					0
+				]
+			},
+			"bones": [
+				{
+					"name": "head",
+					"pivot": [
+						0,
+						0,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								-5,
+								5,
+								-5
+							],
+							"size": [
+								10,
+								8,
+								10
+							],
+							"uv": [
+								0,
+								0
+							]
+						},
+						{
+							"origin": [
+								-5,
+								10,
+								-6
+							],
+							"size": [
+								10,
+								1,
+								1
+							],
+							"uv": [
+								40,
+								0
+							]
+						},
+						{
+							"origin": [
+								-5,
+								5,
+								-6
+							],
+							"size": [
+								2,
+								2,
+								1
+							],
+							"uv": [
+								0,
+								18
+							]
+						},
+						{
+							"origin": [
+								3,
+								5,
+								-6
+							],
+							"size": [
+								2,
+								2,
+								1
+							],
+							"uv": [
+								6,
+								18
+							]
+						},
+						{
+							"origin": [
+								-3,
+								3,
+								-5
+							],
+							"size": [
+								6,
+								2,
+								7
+							],
+							"uv": [
+								12,
+								18
+							]
+						},
+						{
+							"origin": [
+								-3,
+								2,
+								-5
+							],
+							"size": [
+								6,
+								1,
+								6
+							],
+							"uv": [
+								38,
+								18
+							]
+						}
+					]
+				},
+				{
+					"name": "jaw",
+					"pivot": [
+						0,
+						4,
+						2
+					],
+					"parent": "head",
+					"cubes": [
+						{
+							"origin": [
+								-4,
+								0,
+								-5
+							],
+							"size": [
+								8,
+								2,
+								7
+							],
+							"uv": [
+								0,
+								27
+							]
+						},
+						{
+							"origin": [
+								-3,
+								2,
+								-5
+							],
+							"size": [
+								6,
+								1,
+								5
+							],
+							"uv": [
+								30,
+								27
+							],
+							"inflate": -0.1
+						}
+					]
+				}
+			]
+		}
+	]
+}

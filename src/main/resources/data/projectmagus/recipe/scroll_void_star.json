@@ -1,0 +1,13 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:paper",
+		"minecraft:lapis_lazuli",
+		"minecraft:nether_star",
+		"minecraft:crying_obsidian",
+		"minecraft:echo_shard"
+	],
+	"result": {
+		"id": "projectmagus:scroll_void_star"
+	}
+}
