@@ -25,6 +25,11 @@ public final class MagusEntities {
 	public static final EntityType<StasisEntity> STASIS = register("stasis", StasisEntity::new, 8.0F, 5.0F);
 	public static final EntityType<DragonEntity> DRAGON = register("dragon", DragonEntity::new, 1.6F, 1.6F);
 
+	public static final EntityType<CrescentEntity> CRESCENT = register("crescent", CrescentEntity::new, 0.6F, 0.4F);
+	public static final EntityType<SpearEntity> SPEAR = register("spear", SpearEntity::new, 0.4F, 0.4F);
+	public static final EntityType<GraveEntity> GRAVE = register("grave", GraveEntity::new, 4.4F, 1.2F);
+	public static final EntityType<RavenEntity> RAVENS = register("ravens", RavenEntity::new, 1.0F, 1.0F);
+
 	private MagusEntities() {
 	}
 

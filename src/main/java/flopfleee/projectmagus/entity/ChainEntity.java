@@ -126,6 +126,7 @@ public class ChainEntity extends MagicEntity {
 		}
 		state.hurled = 4; // being dragged into a wall counts as hitting it
 		state.hurledBy = owner;
+		state.hurledLevel = spellLevel();
 	}
 
 	@Override

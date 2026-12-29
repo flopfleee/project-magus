@@ -29,6 +29,11 @@ public class DragonEntity extends MagicEntity {
 	}
 
 	@Override
+	public float size() {
+		return Spell.size(spellLevel());
+	}
+
+	@Override
 	protected void serverTick(ServerLevel level) {
 		LivingEntity owner = getOwner();
 		if (owner == null || !owner.isAlive() || stage() == SINKING && this.stageTick > 8) {

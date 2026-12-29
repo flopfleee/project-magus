@@ -6,6 +6,7 @@ import flopfleee.projectmagus.duel.DuelManager;
 import flopfleee.projectmagus.duel.ExhibitionBout;
 import flopfleee.projectmagus.duel.SparringBout;
 import flopfleee.projectmagus.magic.Spell;
+import flopfleee.projectmagus.magic.SpellEngine;
 import flopfleee.projectmagus.magic.SpellKind;
 import java.util.EnumSet;
 import java.util.Random;
@@ -14,6 +15,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.decoration.Mannequin;
 import net.minecraft.world.phys.Vec3;
 
 /** The computer-controlled mages: live duels and the three sparring difficulties. */
@@ -83,9 +85,15 @@ public class DuelTests {
 		Vec3 home = player.position();
 		SparringBout.begin(player, difficulty);
 		double[] taken = new double[1];
+		java.util.Map<Spell, Integer> casts = new java.util.EnumMap<>(Spell.class);
 		for (int tick = 1; tick <= 1200; tick++) {
 			int now = tick;
 			helper.runAtTickTime(tick, () -> {
+				for (Mannequin rival : helper.getLevel().getEntitiesOfClass(Mannequin.class, player.getBoundingBox().inflate(40), m -> SpellEngine.state(m).forcedTarget == player)) {
+					if (SpellEngine.state(rival).casting != null && SpellEngine.state(rival).castTick == 2) {
+						casts.merge(SpellEngine.state(rival).casting, 1, Integer::sum);
+					}
+				}
 				taken[0] += 20 - player.getHealth();
 				player.setHealth(20);
 				if (now % 40 == 0) {
@@ -94,7 +102,7 @@ public class DuelTests {
 			});
 		}
 		helper.runAtTickTime(1201, () -> {
-			ProjectMagus.LOGGER.info("[duel test] {} deals {} damage a minute to someone standing still", difficulty, taken[0]);
+			ProjectMagus.LOGGER.info("[duel test] {} deals {} damage a minute to someone standing still, with {}", difficulty, taken[0], casts);
 			DuelManager.stopInvolving(player);
 			player.discard();
 			check(helper, taken[0] >= least && taken[0] <= most, difficulty + " dealt " + taken[0] + " in a minute");
@@ -104,12 +112,12 @@ public class DuelTests {
 
 	@GameTest(maxTicks = 1300, skyAccess = true, structure = ARENA)
 	public void easyIsGentle(GameTestHelper helper) {
-		pressure(helper, Difficulty.EASY, 4, 40);
+		pressure(helper, Difficulty.EASY, 0.5, 50);
 	}
 
 	@GameTest(maxTicks = 1300, skyAccess = true, structure = ARENA)
 	public void mediumIsInBetween(GameTestHelper helper) {
-		pressure(helper, Difficulty.MEDIUM, 25, 100);
+		pressure(helper, Difficulty.MEDIUM, 20, 140);
 	}
 
 	@GameTest(maxTicks = 1300, skyAccess = true, structure = ARENA)

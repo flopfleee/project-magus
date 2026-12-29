@@ -3,6 +3,8 @@
 	"ingredients": [
 		"minecraft:paper",
 		"minecraft:lapis_lazuli",
+		"minecraft:diamond",
+		"minecraft:netherite_scrap",
 		"minecraft:nether_star",
 		"minecraft:crying_obsidian",
 		"minecraft:echo_shard"

@@ -1,6 +1,7 @@
 package flopfleee.projectmagus.entity;
 
 import flopfleee.projectmagus.magic.SpellEngine;
+import flopfleee.projectmagus.magic.Spell;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -16,7 +17,7 @@ public class StasisEntity extends MagicEntity {
 	public static final int HOLDING = 1;
 	public static final int CLOSING = 2;
 	public static final double RADIUS = 4.2;
-	private static final int LIFETIME = 65;
+	private static final int LIFETIME = 90;
 
 	public StasisEntity(EntityType<? extends StasisEntity> type, Level level) {
 		super(type, level);
@@ -28,17 +29,22 @@ public class StasisEntity extends MagicEntity {
 	}
 
 	private boolean contains(Vec3 point) {
-		return stage() == HOLDING && point.distanceTo(position()) < RADIUS;
+		return stage() == HOLDING && point.distanceTo(position()) < RADIUS * size();
 	}
 
 	/** Whether an enemy's dome has hold of this spell. */
 	static boolean slows(ServerLevel level, MagicEntity magic) {
-		for (StasisEntity dome : level.getEntitiesOfClass(StasisEntity.class, new AABB(magic.position(), magic.position()).inflate(RADIUS + 1))) {
+		for (StasisEntity dome : level.getEntitiesOfClass(StasisEntity.class, new AABB(magic.position(), magic.position()).inflate(RADIUS * 1.4 + 1))) {
 			if (dome.getOwner() != magic.getOwner() && dome.contains(magic.position())) {
 				return true;
 			}
 		}
 		return false;
+	}
+
+	@Override
+	public float size() {
+		return Spell.size(spellLevel());
 	}
 
 	@Override
@@ -60,7 +66,7 @@ public class StasisEntity extends MagicEntity {
 			setStage(CLOSING);
 			return;
 		}
-		AABB area = new AABB(position(), position()).inflate(RADIUS);
+		AABB area = new AABB(position(), position()).inflate(RADIUS * size());
 		for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, area, e -> SpellEngine.canHarm(owner, e))) {
 			if (contains(victim.getBoundingBox().getCenter())) {
 				SpellEngine.slowTime(victim);

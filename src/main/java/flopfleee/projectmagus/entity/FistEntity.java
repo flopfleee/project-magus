@@ -2,12 +2,14 @@ package flopfleee.projectmagus.entity;
 
 import flopfleee.projectmagus.MagusSounds;
 import flopfleee.projectmagus.magic.CasterState;
+import flopfleee.projectmagus.magic.Rubble;
 import flopfleee.projectmagus.magic.SpellEngine;
 import flopfleee.projectmagus.magic.Wards;
 import flopfleee.projectmagus.net.FxKind;
 import flopfleee.projectmagus.net.MagusNetworking;
 import java.util.HashSet;
 import java.util.Set;
+import flopfleee.projectmagus.magic.Spell;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
@@ -21,7 +23,7 @@ import net.minecraft.world.phys.Vec3;
 public class FistEntity extends MagicEntity {
 	public static final int FLYING = 0;
 	public static final int SPENT = 1;
-	private static final double RANGE = 15;
+	private static final double RANGE = 20;
 
 	private Vec3 direction = Vec3.ZERO;
 	private double speed = 1.0;
@@ -56,6 +58,11 @@ public class FistEntity extends MagicEntity {
 	}
 
 	@Override
+	public float size() {
+		return Spell.size(spellLevel());
+	}
+
+	@Override
 	protected void serverTick(ServerLevel level) {
 		LivingEntity owner = getOwner();
 		if (stage() == SPENT || owner == null) {
@@ -73,12 +80,13 @@ public class FistEntity extends MagicEntity {
 			setStage(SPENT);
 			return;
 		}
+		Rubble.smash(owner, centre.add(step), 1.7, 2.1F); // walls are only a suggestion
 		if (this.travelled > RANGE || level.clip(new ClipContext(centre, centre.add(step).add(this.direction.scale(0.6)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() != HitResult.Type.MISS) {
 			setStage(SPENT);
 			MagusNetworking.effect(level, FxKind.FIST_HIT, null, centre.add(this.direction), this.direction, 0.8F);
 			return;
 		}
-		for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().expandTowards(step), e -> SpellEngine.canHarm(owner, e))) {
+		for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(0.9 * (size() - 1)).expandTowards(step), e -> SpellEngine.canHarm(owner, e))) {
 			if (this.struck.contains(victim.getId())) {
 				carry(owner, victim);
 				continue;

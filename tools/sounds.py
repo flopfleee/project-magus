@@ -212,6 +212,30 @@ S["wyrm_rise"] = reverb(mix((swell(growl(1.0, 52, 88), 0.8), 0, 0.7), (swell(swe
 fire = band(noise(1.9), 90, 3200) * (0.75 + 0.25 * band(noise(1.9), None, 14) * 12)
 S["wyrm_breath"] = reverb(mix((env(growl(1.9, 74, 58), 0.01, 1.7, 0.6), 0, 0.75), (env(fire, 0.03, 1.2, 1.0), 0, 1.2), (env(crackle(1.8, 70, 900, 7000), 0.05, 1.5), 0.05, 0.5), (boom(120, 44, 0.6, 0.4), 0, 1.1)), 1.0, 0.25, 4000)
 
+S["crescent_swing"] = reverb(mix((swell(sweep(noise(0.5), 380, 3400, 0.5), 0.55), 0, 1.3), (env(modes([1240, 1870, 2950], 0.6, 0.35, 0.004), 0.05), 0.14, 0.3), (swell(tone([180, 90], 0.45, "saw", 0.02, 11), 0.5), 0, 0.14)), 0.8, 0.35, 7000)
+S["crescent_hit"] = reverb(mix((env(band(noise(0.12), 900, 8000), 0.0004, 0.08), 0, 1.5), (modes([1400, 2300, 3650], 0.35, 0.16, 0.01), 0, 0.5), (boom(170, 52, 0.35, 0.22), 0, 1.3), (env(sweep(noise(0.3), 3200, 500), 0.002, 0.22), 0.02, 0.7)), 0.5, 0.2)
+S["spear_form"] = reverb(mix((swell(crackle(0.5, 110, 1800, 11000), 0.9), 0, 0.9), (swell(tone([440, 990], 0.5, "saw", 0.008, 16), 0.92), 0, 0.13), (swell(modes([880, 1320, 1760], 0.5, 0.5, 0.003), 0.8), 0, 0.4)), 0.6, 0.35, 10000)
+S["spear_throw"] = reverb(mix((env(sweep(noise(0.4), 7600, 900, 0.5), 0.001, 0.3), 0, 1.4), (env(tone([1700, 340], 0.3, "saw"), 0.001, 0.2), 0, 0.2), (crackle(0.35, 120, 2000, 11000), 0, 0.6), (boom(200, 70, 0.25, 0.16), 0, 0.9)), 0.8, 0.3, 9000)
+S["spear_strike"] = reverb(mix((env(band(noise(0.1), 900, 12000), 0.0002, 0.06), 0, 1.9), (boom(190, 38, 0.8, 0.5), 0, 1.6), (env(crackle(0.9, 130, 1200, 10000), 0.001, 0.7), 0.01, 1.0), (modes([660, 990, 1485, 2200], 1.2, 0.8, 0.002), 0, 0.35)), 1.2, 0.35, 8000)
+S["palm_charge"] = reverb(mix((swell(moan([220, 330], 0.42, (600, 1200, 2800)), 0.9), 0, 0.6), (swell(sweep(noise(0.42), 500, 2400, 0.5), 0.9), 0, 0.6), (swell(tone([392, 588], 0.42, "sine", 0.01, 8), 0.9), 0, 0.25)), 0.8, 0.45)
+S["palm_strike"] = reverb(mix((boom(230, 46, 0.5, 0.3), 0, 1.6), (env(band(noise(0.06), 300, 4000), 0.0004, 0.04), 0, 1.5), (env(moan([520, 180], 1.0, (700, 1500, 2900)), 0.02, 0.8), 0.04, 0.7), (modes([523, 784, 1175], 1.3, 0.9, 0.003), 0.03, 0.4), (env(sweep(noise(0.8), 600, 4200, 0.6), 0.05, 0.6), 0.04, 0.5)), 1.3, 0.5)
+S["grave_stir"] = reverb(mix((swell(bones(0.6, 34, 0.7, 130, 700), 0.8), 0, 0.6), (swell(band(noise(0.6), 60, 420), 0.8), 0, 1.6), (swell(moan([74, 88], 0.6, (260, 520, 1100)), 0.8), 0, 0.5)), 0.8, 0.3, 2500)
+S["grave_grab"] = reverb(mix((bones(0.5, 44, 1.6, 420, 2600), 0, 0.8), (boom(140, 48, 0.45, 0.3), 0, 1.4), (env(band(noise(0.35), 90, 1300), 0.002, 0.25), 0, 1.3), (env(moan([98, 66], 0.9, (300, 640, 1300)), 0.03, 0.8), 0.03, 0.6)), 0.9, 0.3, 3500)
+
+
+def caw(pitch, seconds=0.22):
+    return env(band(drive(tone([pitch * 0.9, pitch * 1.15, pitch * 0.7], seconds, "saw", 0.05, 62), 4) + 0.4 * noise(seconds), 700, 4200), 0.012, seconds)
+
+
+def flaps(count, seconds):
+    return mix(*[(env(band(noise(0.07), 180, 1700), 0.012, 0.05), rng.uniform(0, seconds), rng.uniform(0.4, 1)) for _ in range(count)])
+
+
+S["raven_burst"] = reverb(mix((flaps(26, 0.6), 0, 1.3), (caw(560), 0.03, 0.4), (caw(640), 0.19, 0.32), (caw(500), 0.36, 0.25), (env(sweep(noise(0.5), 1400, 300), 0.004, 0.4), 0, 0.9)), 0.9, 0.35, 6000)
+S["raven_return"] = reverb(mix((flaps(16, 0.35), 0, 1.2), (caw(590), 0.05, 0.3), (swell(sweep(noise(0.4), 300, 1500), 0.85), 0, 0.8)), 0.7, 0.3, 6000)
+back_ = reverb(mix((modes([740, 1110, 1665], 0.9, 0.6, 0.002), 0, 0.6), *[(tick_, 0.08 * k, 0.8) for k in range(8)], (env(sweep(noise(0.9), 3600, 400, 0.6), 0.004, 0.7), 0, 0.7)), 0.7, 0.4)
+S["rewind"] = mix((back_[:int(1.1 * SR)][::-1].copy(), 0, 1.0), (env(modes([1480, 2220], 0.5, 0.3), 0.001, 0.3), 1.05, 0.4))
+
 SUBTITLES = {k: f"subtitles.projectmagus.{k}" for k in S}
 
 
@@ -235,7 +259,7 @@ def main():
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", path, "-c:a", "libvorbis", "-q:a", "5", os.path.join(folder, name + ".ogg")], check=True)
         os.unlink(path)
     # Big sounds carry further than the default 16 blocks.
-    far = dict(storm_strike=64, storm_charge=40, aegis_absorb=48, void_collapse=40, kick_impact=32, wall_rise=32, soul_summon=32, storm_leap=32, dawn_burst=40, dive_impact=36, titan_erupt=30, wyrm_breath=36, wyrm_rise=28, wall_slam=28, fist_punch=28)
+    far = dict(storm_strike=64, storm_charge=40, aegis_absorb=48, void_collapse=40, kick_impact=32, wall_rise=32, soul_summon=32, storm_leap=32, dawn_burst=40, dive_impact=36, titan_erupt=30, wyrm_breath=36, wyrm_rise=28, wall_slam=28, fist_punch=28, spear_strike=40, palm_strike=24, crescent_swing=24)
     json.dump({n: {"subtitle": SUBTITLES[n], "sounds": [{"name": f"projectmagus:{n}", **({"attenuation_distance": far[n]} if n in far else {})}]} for n in S},
               open(os.path.join(ASSETS, "sounds.json"), "w"), indent="\t")
     print(len(S), "sounds")

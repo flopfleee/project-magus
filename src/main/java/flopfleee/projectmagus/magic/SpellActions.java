@@ -16,6 +16,10 @@ import flopfleee.projectmagus.entity.SoulEntity;
 import flopfleee.projectmagus.entity.StasisEntity;
 import flopfleee.projectmagus.entity.StormEntity;
 import flopfleee.projectmagus.entity.VoidStarEntity;
+import flopfleee.projectmagus.entity.CrescentEntity;
+import flopfleee.projectmagus.entity.GraveEntity;
+import flopfleee.projectmagus.entity.RavenEntity;
+import flopfleee.projectmagus.entity.SpearEntity;
 import flopfleee.projectmagus.net.FxKind;
 import flopfleee.projectmagus.net.MagusNetworking;
 import java.util.Iterator;
@@ -39,9 +43,9 @@ import net.minecraft.world.phys.Vec3;
  * To add a spell: add a line to {@link Spell}, then a case in whichever of these methods it needs.
  */
 public final class SpellActions {
-	public static final int SOUL_COUNT = 8;
-	public static final int BLADE_COUNT = 5;
-	public static final double DAWN_RADIUS = 5.5;
+	public static final int SOUL_COUNT = 10;
+	public static final int BLADE_COUNT = 6;
+	public static final double DAWN_RADIUS = 6.5;
 	static final int SKY_HOVER_TICK = 19;
 	static final int SKY_CIRCLE_TICK = 12;
 	static final int SKY_LOCK_TICK = 24;
@@ -50,6 +54,11 @@ public final class SpellActions {
 	static final double BLINK_DISTANCE = 6.5;
 
 	private SpellActions() {
+	}
+
+	/** Spreads a number of things evenly over some ticks: whether another is due by now. */
+	private static boolean due(int tick, int ticks, int count, int sofar) {
+		return sofar < count && sofar < (float) tick * count / ticks;
 	}
 
 	private static ServerLevel level(CasterState s) {
@@ -91,6 +100,11 @@ public final class SpellActions {
 			case TITANS_RISE -> {
 				Vec3 at = s.target != null ? s.target.position() : lookPoint(caster, Spell.TITANS_RISE.range);
 				level.addFreshEntity(new PillarEntity(level, caster, s.target, ground(level, at, 8), Spell.TITANS_RISE.windup, s.empoweredCast));
+				// Two more either side, a beat later, to catch whoever steps the obvious way.
+				Vec3 across = at.subtract(pos).multiply(1, 0, 1).normalize().cross(new Vec3(0, 1, 0)).scale(2.9);
+				for (int side : new int[] {-1, 1}) {
+					level.addFreshEntity(new PillarEntity(level, caster, null, ground(level, at.add(across.scale(side)), 8), Spell.TITANS_RISE.windup + 5, s.empoweredCast));
+				}
 				MagusSounds.play(level, at, MagusSounds.TITAN_RUMBLE, 1.4F, 1);
 			}
 			case METEOR_DIVE -> {
@@ -108,6 +122,11 @@ public final class SpellActions {
 			case SPECTRAL_BLADES -> MagusSounds.play(level, pos, MagusSounds.BLADE_SUMMON, 1.2F, 1);
 			case EMERALD_FIST -> MagusSounds.play(level, pos, MagusSounds.FIST_FORM, 1.3F, 1);
 			case STASIS -> MagusSounds.play(level, pos, MagusSounds.STASIS_OPEN, 1.1F, 1.25F);
+			case REAPERS_CRESCENT -> MagusSounds.play(level, pos, MagusSounds.CRESCENT_SWING, 1.1F, 0.8F);
+			case SUNSPEAR -> MagusSounds.play(level, pos, MagusSounds.SPEAR_FORM, 1.3F, 1);
+			case ASTRAL_PALM -> MagusSounds.play(level, pos, MagusSounds.PALM_CHARGE, 1.1F, 1);
+			case GRAVE_HANDS -> MagusSounds.play(level, pos, MagusSounds.GRAVE_STIR, 1.0F, 1.2F);
+			case BORROWED_TIME -> MagusSounds.play(level, pos, MagusSounds.REWIND, 1.2F, 1);
 			case WYRMFIRE -> {
 				MagusSounds.play(level, pos, MagusSounds.WYRM_RISE, 1.5F, 1);
 				level.addFreshEntity(new DragonEntity(level, caster));
@@ -121,12 +140,12 @@ public final class SpellActions {
 	static void windup(CasterState s) {
 		LivingEntity caster = s.caster;
 		ServerLevel level = level(s);
-		if (s.casting == Spell.SOUL_SWARM && s.castTick % 2 == 0 && s.souls.size() < SOUL_COUNT) {
+		while (s.casting == Spell.SOUL_SWARM && due(s.castTick, Spell.SOUL_SWARM.windup - 4, SOUL_COUNT, s.souls.size())) {
 			SoulEntity soul = new SoulEntity(level, caster, s.target, s.souls.size());
 			level.addFreshEntity(soul);
 			s.souls.add(soul);
 		}
-		if (s.casting == Spell.SPECTRAL_BLADES && s.castTick % 2 == 0 && s.blades.size() < BLADE_COUNT) {
+		while (s.casting == Spell.SPECTRAL_BLADES && due(s.castTick, Spell.SPECTRAL_BLADES.windup, BLADE_COUNT, s.blades.size())) {
 			BladeEntity blade = new BladeEntity(level, caster, s.blades.size());
 			level.addFreshEntity(blade);
 			s.blades.add(blade);
@@ -195,6 +214,33 @@ public final class SpellActions {
 				MagusNetworking.effect(level, FxKind.STASIS_OPEN, null, at, Vec3.ZERO, 1);
 			}
 			case WYRMFIRE -> MagusSounds.play(level, caster.position(), MagusSounds.WYRM_BREATH, 1.8F, 1);
+			case REAPERS_CRESCENT -> {
+				Vec3 dir = aimAt(s, look);
+				Vec3 flat = new Vec3(dir.x, 0, dir.z).normalize();
+				Vec3 at = caster.position().add(0, 0.85, 0).add(flat.scale(1.1));
+				MagusSounds.play(level, at, MagusSounds.CRESCENT_SWING, 1.5F, 1.1F);
+				level.addFreshEntity(new CrescentEntity(level, caster, at, flat, s.empoweredCast));
+			}
+			case SUNSPEAR -> {
+				Vec3 dir = aimAt(s, look);
+				level.addFreshEntity(new SpearEntity(level, caster, caster.getEyePosition().add(dir.scale(1.0)), dir, s.empoweredCast));
+				MagusSounds.play(level, caster.position(), MagusSounds.SPEAR_THROW, 1.6F, 1);
+			}
+			case ASTRAL_PALM -> palm(s);
+			case GRAVE_HANDS -> {
+				Vec3 at = s.target != null && s.target.isAlive() ? s.target.position() : lookPoint(caster, Spell.GRAVE_HANDS.range);
+				level.addFreshEntity(new GraveEntity(level, caster, s.target, ground(level, at, 8)));
+				MagusSounds.play(level, at, MagusSounds.GRAVE_STIR, 1.5F, 1);
+			}
+			case RAVEN_FORM -> {
+				level.addFreshEntity(new RavenEntity(level, caster));
+				s.landed = true;
+				loosen(s);
+				SpellEngine.hover(caster, true);
+				MagusSounds.play(level, caster.position(), MagusSounds.RAVEN_BURST, 1.4F, 1);
+				MagusNetworking.effect(level, FxKind.RAVEN_BURST, caster, caster.getBoundingBox().getCenter(), look, 1);
+			}
+			case BORROWED_TIME -> rewind(s);
 			default -> {
 			}
 		}
@@ -207,7 +253,7 @@ public final class SpellActions {
 		int t = s.castTick;
 		switch (s.casting) {
 			case SOUL_SWARM -> {
-				if (t % 2 == 0 && !s.souls.isEmpty()) {
+				while (!s.souls.isEmpty() && due(t - s.casting.windup, s.casting.active, SOUL_COUNT, SOUL_COUNT - s.souls.size())) {
 					SoulEntity soul = s.souls.removeFirst();
 					soul.release(s.target, caster.getLookAngle(), s.empoweredCast);
 					MagusSounds.play(level, soul.position(), MagusSounds.SOUL_RELEASE, 0.8F, 0.85F + s.souls.size() * 0.04F);
@@ -217,7 +263,7 @@ public final class SpellActions {
 			case RIFT_STRIKE -> kick(s, t);
 			case METEOR_DIVE -> dive(s, t);
 			case SPECTRAL_BLADES -> {
-				if (t % 3 == 0 && !s.blades.isEmpty()) {
+				while (!s.blades.isEmpty() && due(t - s.casting.windup, s.casting.active, BLADE_COUNT, BLADE_COUNT - s.blades.size())) {
 					BladeEntity blade = s.blades.removeFirst();
 					Vec3 at = s.target != null && s.target.isAlive() ? lead(s.target, blade.position()) : caster.getEyePosition().add(caster.getLookAngle().scale(24));
 					blade.fly(at.subtract(blade.position()).normalize(), s.empoweredCast);
@@ -225,6 +271,12 @@ public final class SpellActions {
 				}
 			}
 			case WYRMFIRE -> breathe(s, t);
+			case RAVEN_FORM -> {
+				// Untouchable, and going wherever they look.
+				s.invulnerable = Math.max(s.invulnerable, 2);
+				s.featherFall = Math.max(s.featherFall, 30);
+				SpellEngine.impulse(caster, caster.getLookAngle().scale(0.85));
+			}
 			case DAWNFLARE -> snuff(level, caster); // the light hangs in the air for a moment
 			default -> {
 			}
@@ -242,6 +294,12 @@ public final class SpellActions {
 	static void end(CasterState s) {
 		if (s.casting == Spell.METEOR_DIVE) {
 			SpellEngine.hover(s.caster, false);
+		}
+		if (s.casting == Spell.RAVEN_FORM) {
+			SpellEngine.hover(s.caster, false);
+			SpellEngine.impulse(s.caster, s.caster.getDeltaMovement().scale(0.4));
+			MagusSounds.play(level(s), s.caster.position(), MagusSounds.RAVEN_RETURN, 1.1F, 1);
+			MagusNetworking.effect(level(s), FxKind.RAVEN_BURST, s.caster, s.caster.getBoundingBox().getCenter(), Vec3.ZERO, 0.6F);
 		}
 		if (s.casting == Spell.SOUL_SWARM || s.casting == Spell.SPECTRAL_BLADES) {
 			// Cancelling early lets go of whatever is still circling.
@@ -341,7 +399,7 @@ public final class SpellActions {
 				SpellEngine.stagger(caster, 25);
 				return;
 			}
-			if (SpellEngine.strike(caster, hit, caster, "rift_strike", 9, s.aim.scale(1.55).add(0, 0.5, 0))) {
+			if (SpellEngine.strike(caster, hit, caster, "rift_strike", 9, s.aim.scale(1.75).add(0, 0.5, 0))) {
 				SpellEngine.stagger(hit, 16);
 				MagusNetworking.animate(hit, "launched");
 			}
@@ -431,6 +489,7 @@ public final class SpellActions {
 			Vec3 at = ground(level, caster.position(), 2);
 			MagusSounds.play(level, at, MagusSounds.DIVE_IMPACT, 1.9F, 1);
 			MagusNetworking.effect(level, FxKind.DIVE_IMPACT, caster, at, s.aim, 1);
+			Rubble.crater(caster, at, 1.9, 0.45);
 			MagusNetworking.animate(caster, "dive_land");
 			for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, caster.getBoundingBox().inflate(3.2, 1.2, 3.2), e -> SpellEngine.canHarm(caster, e))) {
 				Vec3 away = victim.position().subtract(at);
@@ -442,7 +501,7 @@ public final class SpellActions {
 					continue;
 				}
 				Vec3 out = distance < 0.1 ? s.aim.multiply(1, 0, 1) : new Vec3(away.x, 0, away.z).normalize();
-				if (SpellEngine.strike(caster, victim, caster, "meteor_dive", (float) (8 - distance * 1.1), out.scale(0.45).add(0, 0.62, 0))) {
+				if (SpellEngine.strike(caster, victim, caster, "meteor_dive", (float) Math.max(3, 8 - distance * 1.1), out.scale(0.45).add(0, 0.62, 0))) {
 					SpellEngine.stagger(victim, 12);
 				}
 			}
@@ -460,8 +519,15 @@ public final class SpellActions {
 		SpellEngine.setRooted(caster, 0);
 		SpellEngine.hover(caster, false);
 		MagusSounds.play(level, centre, MagusSounds.DAWN_BURST, 2.0F, 1);
-		MagusNetworking.effect(level, FxKind.DAWN, caster, caster.position(), Vec3.ZERO, 1);
+		MagusNetworking.effect(level, FxKind.DAWN, caster, caster.position(), Vec3.ZERO, (float) (DAWN_RADIUS / 5.5));
 		snuff(level, caster);
+		caster.heal(4);
+		for (var effect : java.util.List.copyOf(caster.getActiveEffects())) {
+			if (!effect.getEffect().value().isBeneficial()) {
+				caster.removeEffect(effect.getEffect());
+			}
+		}
+		caster.clearFire();
 		for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, caster.getBoundingBox().inflate(DAWN_RADIUS), e -> SpellEngine.canHarm(caster, e))) {
 			Vec3 away = victim.getBoundingBox().getCenter().subtract(centre);
 			if (away.length() < DAWN_RADIUS + 0.5) {
@@ -502,6 +568,9 @@ public final class SpellActions {
 		Vec3 eye = caster.getEyePosition();
 		// The fire takes a moment to reach full length, which is the time to get behind something.
 		double range = Math.min(Spell.WYRMFIRE.range, 3 + (t - Spell.WYRMFIRE.windup) * 0.75);
+		if (t % 6 == 0) {
+			Rubble.scorch(caster, eye.add(look.scale(range * (0.4 + 0.5 * level.getRandom().nextFloat()))), 1.8, 2);
+		}
 		SkullWallEntity wall = Wards.wallBetween(level, eye, eye.add(look.scale(range)), caster);
 		if (wall != null) {
 			wall.absorb(wall.position().add(0, 1.4, 0).add(wall.facing().scale(0.3)), 1);
@@ -532,24 +601,25 @@ public final class SpellActions {
 		LivingEntity caster = s.caster;
 		ServerLevel level = level(s);
 		Vec3 look = caster.getLookAngle();
+		double range = Spell.EMBER_LASH.range;
 		Vec3 eye = caster.getEyePosition();
 		MagusSounds.play(level, eye.add(look.scale(4)), MagusSounds.LASH_CRACK, 1.4F, 0.95F + level.getRandom().nextFloat() * 0.1F);
 		MagusNetworking.effect(level, FxKind.LASH, caster, eye, look, 1);
 		// The whip is the answer to a skull wall: it tears the whole thing down.
-		for (SkullWallEntity wall : level.getEntitiesOfClass(SkullWallEntity.class, caster.getBoundingBox().inflate(Spell.EMBER_LASH.range), w -> w.isSolid() && w.getOwner() != caster)) {
-			if (wall.crosses(eye, eye.add(look.scale(Spell.EMBER_LASH.range)))) {
+		for (SkullWallEntity wall : level.getEntitiesOfClass(SkullWallEntity.class, caster.getBoundingBox().inflate(range), w -> w.isSolid() && w.getOwner() != caster)) {
+			if (wall.crosses(eye, eye.add(look.scale(range)))) {
 				wall.shatter();
 				return;
 			}
 		}
-		for (VoidStarEntity star : level.getEntitiesOfClass(VoidStarEntity.class, caster.getBoundingBox().inflate(Spell.EMBER_LASH.range), v -> v.getOwner() != caster)) {
-			if (inCone(eye, look, star.position(), Spell.EMBER_LASH.range, 0.6)) {
+		for (VoidStarEntity star : level.getEntitiesOfClass(VoidStarEntity.class, caster.getBoundingBox().inflate(range), v -> v.getOwner() != caster)) {
+			if (inCone(eye, look, star.position(), range, 0.6)) {
 				star.collapse();
 			}
 		}
-		for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, caster.getBoundingBox().inflate(Spell.EMBER_LASH.range), e -> SpellEngine.canHarm(caster, e))) {
+		for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, caster.getBoundingBox().inflate(range), e -> SpellEngine.canHarm(caster, e))) {
 			Vec3 centre = victim.getBoundingBox().getCenter();
-			if (!inCone(eye, look, centre, Spell.EMBER_LASH.range, 0.62) || !caster.hasLineOfSight(victim)) {
+			if (!inCone(eye, look, centre, range, 0.62) || !caster.hasLineOfSight(victim)) {
 				continue;
 			}
 			if (Wards.isParrying(victim, eye)) {
@@ -599,6 +669,10 @@ public final class SpellActions {
 						return;
 					}
 					CasterState other = SpellEngine.state(victim);
+					if (other.casting == Spell.RAVEN_FORM) {
+						other.invulnerable = 0; // feathers don't do well in a gale
+						SpellEngine.interrupt(other, 20);
+					}
 					if (other.casting == Spell.SKYBREAKER) {
 						// Swat a flying caster out of the sky before the bolt lands.
 						SpellEngine.interrupt(other, 20);
@@ -637,17 +711,91 @@ public final class SpellActions {
 		}
 		s.invulnerable = 7;
 		s.landed = true;
-		if (s.rooted > 0) {
-			SpellEngine.setRooted(caster, 0);
-			SpellEngine.hover(caster, false);
-			for (ChainEntity chain : level.getEntitiesOfClass(ChainEntity.class, caster.getBoundingBox().inflate(2), c -> c.isHolding(caster))) {
-				chain.snap();
-			}
-		}
+		loosen(s);
 		MagusSounds.play(level, from, MagusSounds.BLINK, 1.0F, 1);
 		MagusNetworking.effect(level, FxKind.BLINK, caster, from, best.subtract(from), 1);
 		teleport(caster, best, caster.getYRot(), caster.getXRot());
 		SpellEngine.impulse(caster, dir.scale(0.25));
+	}
+
+	/** Slips out of chains and dead hands. */
+	private static void loosen(CasterState s) {
+		if (s.rooted > 0) {
+			SpellEngine.setRooted(s.caster, 0);
+			SpellEngine.hover(s.caster, false);
+			for (ChainEntity chain : level(s).getEntitiesOfClass(ChainEntity.class, s.caster.getBoundingBox().inflate(2), c -> c.isHolding(s.caster))) {
+				chain.snap();
+			}
+		}
+	}
+
+	// ------------------------------------------------------------------ Astral Palm
+
+	/** A grab, not a strike: a raised Mirror Ward does nothing to stop it. Being somewhere else does. */
+	private static void palm(CasterState s) {
+		LivingEntity caster = s.caster;
+		ServerLevel level = level(s);
+		Vec3 look = caster.getLookAngle();
+		Vec3 eye = caster.getEyePosition();
+		double range = Spell.ASTRAL_PALM.range;
+		LivingEntity hit = null;
+		for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, caster.getBoundingBox().inflate(range), e -> SpellEngine.canHarm(caster, e))) {
+			Vec3 centre = victim.getBoundingBox().getCenter();
+			if (inCone(eye, look, centre, range, 0.72) && caster.hasLineOfSight(victim) && Wards.wallBetween(level, eye, centre, caster) == null
+					&& (hit == null || victim.distanceToSqr(caster) < hit.distanceToSqr(caster))) {
+				hit = victim;
+			}
+		}
+		SpellEngine.impulse(caster, new Vec3(look.x, 0, look.z).normalize().scale(0.3).add(0, caster.getDeltaMovement().y, 0));
+		MagusSounds.play(level, caster.position(), MagusSounds.PALM_STRIKE, hit == null ? 0.7F : 1.5F, hit == null ? 1.4F : 1);
+		if (hit == null || !SpellEngine.strike(caster, hit, caster, "astral_palm", 4, Vec3.ZERO)) {
+			return;
+		}
+		SpellEngine.impulse(hit, new Vec3(0, 0.08, 0));
+		SpellEngine.stagger(hit, 28);
+		MagusNetworking.animate(hit, "astral");
+		CasterState theirs = SpellEngine.state(hit);
+		// With the soul knocked loose, magic comes back slower, and some of it changes hands.
+		for (int i = 0; i < theirs.cooldowns.length; i++) {
+			theirs.cooldowns[i] = Math.max(theirs.cooldowns[i], Math.min(theirs.cooldowns[i] + 30, 400));
+		}
+		float taken = Math.min(20, theirs.mana);
+		theirs.mana -= taken;
+		s.mana = Math.min(s.maxMana, s.mana + taken);
+		theirs.dirty = true;
+		MagusNetworking.effect(level, FxKind.ASTRAL_OUT, hit, hit.position(), new Vec3(look.x, 0, look.z).normalize(), 1);
+	}
+
+	// ------------------------------------------------------------------ Borrowed Time
+
+	private static void rewind(CasterState s) {
+		LivingEntity caster = s.caster;
+		ServerLevel level = level(s);
+		int back = 80;
+		CasterState.Moment then = null;
+		int i = 0;
+		for (CasterState.Moment moment : s.past) {
+			if (i++ > back || moment.position().distanceTo(caster.position()) > 48) {
+				break; // a portal or a teleport is as far back as it goes
+			}
+			then = moment;
+		}
+		if (then == null) {
+			return;
+		}
+		Vec3 from = caster.position();
+		loosen(s);
+		s.invulnerable = 6;
+		MagusSounds.play(level, from, MagusSounds.REWIND, 1.4F, 1.2F);
+		MagusNetworking.effect(level, FxKind.REWIND, caster, from, then.position().subtract(from), 1);
+		teleport(caster, then.position(), caster.getYRot(), caster.getXRot());
+		SpellEngine.impulse(caster, Vec3.ZERO);
+		caster.resetFallDistance();
+		float lost = then.health() - caster.getHealth();
+		if (lost > 0) {
+			caster.heal(lost);
+		}
+		s.past.clear();
 	}
 
 	// ------------------------------------------------------------------ helpers

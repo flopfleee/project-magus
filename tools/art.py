@@ -438,6 +438,64 @@ def dragon():
     m.save()
 
 
+def grave_hand():
+    """A forearm and a clutching hand, all bone and old earth."""
+    m = Model("grave_hand", 64, 64)
+    pale, dark, soil = (206, 204, 168), (112, 108, 84), (70, 56, 42)
+
+    def bone(face, x, y, w, h, rng):
+        c = lerp(pale, dark, rng.random() * 0.45 + 0.25 * (y / max(1, h - 1)))
+        return {"base": c if rng.random() > 0.14 else soil}
+
+    def sleeve(face, x, y, w, h, rng):
+        return {"base": shade(lerp(soil, dark, rng.random() * 0.5), 0.9)} if y < h - 1 or x % 2 else {}
+
+    m.bone("arm", (0, 0, 0))
+    m.cube("arm", (-1.5, 0, -0.5), (1, 9, 1), bone)
+    m.cube("arm", (0.5, 0, -0.5), (1, 9, 1), bone)
+    m.cube("arm", (-2, -1, -1.5), (4, 4, 3), sleeve)
+    m.bone("hand", (0, 9, 0), "arm")
+    m.cube("hand", (-2, 9, -1), (4, 3, 2), bone)
+    for i in range(4):
+        m.bone(f"finger{i}", (-1.5 + i, 12, 0), "hand", (0, 0, (i - 1.5) * 7))
+        m.cube(f"finger{i}", (-2 + i, 12, -0.5), (1, 3, 1), bone)
+        m.bone(f"tip{i}", (-1.5 + i, 15, 0.5), f"finger{i}")
+        m.cube(f"tip{i}", (-2 + i, 15, -0.5), (1, 2 + (i in (1, 2)), 1), bone)
+    m.bone("thumb", (2, 10, 0), "hand", (0, 0, -48))
+    m.cube("thumb", (1.5, 10, -0.5), (1, 3, 1), bone)
+    m.save()
+
+
+def raven():
+    m = Model("raven", 64, 32)
+
+    def plume(face, x, y, w, h, rng):
+        sheen = (x + y) % 3 == 0
+        return {"base": lerp((22, 22, 34), (74, 72, 118), (0.5 if sheen else 0.1) + rng.random() * 0.25)}
+
+    def wing(face, x, y, w, h, rng):
+        if face in ("up", "down"):
+            ragged = y >= h - 1 and x % 2 == 0
+            return {} if ragged else {"base": lerp((18, 18, 30), (66, 64, 108), 0.15 + 0.5 * (x % 3 == 0) + rng.random() * 0.2)}
+        return plume(face, x, y, w, h, rng)
+
+    def head(face, x, y, w, h, rng):
+        if face in ("left", "right") and y == 1 and x == 1:
+            return {"base": (190, 170, 255), "glow": (200, 180, 255)}
+        return plume(face, x, y, w, h, rng)
+
+    m.bone("body", (0, 2, 0))
+    m.cube("body", (-1.5, 1, -3), (3, 3, 6), plume)
+    m.cube("body", (-1.5, 2, 3), (3, 1, 4), wing)
+    m.bone("head", (0, 3, -3), "body")
+    m.cube("head", (-1, 2.5, -6), (2, 3, 3), head)
+    m.cube("head", (-0.5, 3, -8), (1, 1, 2), lambda *a: {"base": (54, 50, 60)})
+    for side, x in (("right", -8), ("left", 1.5)):
+        m.bone("wing_" + side, (-1.5 if side == "right" else 1.5, 3.5, 0), "body")
+        m.cube("wing_" + side, (x if side == "right" else 1.5, 3.2, -2.5), (6.5, 1, 5), wing)
+    m.save()
+
+
 # ---------------------------------------------------------------- effect textures
 
 def grid(size):
@@ -576,6 +634,14 @@ def effects():
     sharp = image.resize((256, 256), Image.LANCZOS)
     glow = np.asarray(sharp.filter(ImageFilter.GaussianBlur(6)), float) / 255
     save_alpha("cracks", np.asarray(sharp, float) / 255 + glow * 0.9)
+    # A scythe's edge, lying flat: bright outside, torn away behind.
+    x, y, r, a = grid(256)
+    outer = np.sqrt(x ** 2 + (y - 0.1) ** 2)
+    inner = np.sqrt(x ** 2 + (y - 0.42) ** 2)
+    blade = (1 - smooth(0.86, 0.9, outer)) * smooth(0.78, 0.94, inner) * (y < 0.36)
+    edge = np.exp(-((outer - 0.86) / 0.03) ** 2) * (y < 0.1) + 0.6 * np.exp(-((outer - 0.84) / 0.1) ** 2) * (y < 0.2)
+    torn = 0.45 + 0.75 * fbm(256, 7, 77)
+    save_alpha("crescent", np.clip(blade * torn * 0.8 + edge, 0, 1) * (1 - smooth(0.7, 0.98, np.abs(x))))
     # Honeycomb, for the walls of a time dome.
     gx, gy = np.meshgrid(np.arange(128) / 128 * 4, np.arange(128) / 128 * 4 * 2 / math.sqrt(3) * 0.866)
     best, second = np.full((128, 128), 9.0), np.full((128, 128), 9.0)
@@ -673,7 +739,8 @@ def particles():
 
 SPELLS = dict(soul_swarm=0x5CF2D6, ossuary_wall=0xD9E8B0, skybreaker=0x7FB4FF, zenith_aegis=0xFFC94A, rift_strike=0xB45CFF, mirror_ward=0xFF8A3C,
               scarlet_chains=0xFF3048, ember_lash=0xFF6A1F, gale_burst=0xC9FFE9, frost_fangs=0x9BE4FF, void_star=0x7A3CFF, blink=0xE6D8FF, titans_rise=0xD08A3E, meteor_dive=0xFFAE2B, spectral_blades=0xDCE4FF, emerald_fist=0x35E070,
-              dawnflare=0xFFF8DC, phantom_double=0x8FA6D8, stasis=0xB8FF3A, wyrmfire=0xFF3D8C)
+              dawnflare=0xFFF8DC, phantom_double=0x8FA6D8, stasis=0xB8FF3A, wyrmfire=0xFF3D8C,
+              reapers_crescent=0xD4143C, sunspear=0xFFE45C, astral_palm=0x9AD0FF, grave_hands=0xA8C090, raven_form=0x8A90C8, borrowed_time=0xE08BFF)
 
 
 def emblem(name, d, s):
@@ -778,6 +845,36 @@ def emblem(name, d, s):
         d.polygon(p(0.5, 0.36, 0.64, 0.36, 0.58, 0.46), fill=0)
         for k in range(3):
             d.line(p(0.04 + k * 0.03, 0.62 + k * 0.1, 0.26 + k * 0.04, 0.62 + k * 0.1), fill=255, width=int(w * 0.8))
+    elif name == "reapers_crescent":
+        d.pieslice(p(0.02, 0.08, 0.98, 1.04), 170, 330, fill=255)
+        d.ellipse(p(0.1, 0.28, 1.06, 1.2), fill=0)
+        d.line(p(0.24, 0.94, 0.74, 0.3), fill=255, width=int(w * 1.1))
+    elif name == "sunspear":
+        d.polygon(p(0.98, 0.02, 0.8, 0.34, 0.66, 0.2), fill=255)
+        d.line(p(0.08, 0.92, 0.8, 0.2), fill=255, width=int(w * 1.4))
+        for k in (0.3, 0.5):
+            d.line(p(k - 0.16, 1 - k - 0.02, k + 0.02, 1 - k - 0.06, k + 0.04, 1 - k + 0.16), fill=200, width=int(w * 0.8))
+    elif name == "astral_palm":
+        d.rounded_rectangle(p(0.26, 0.42, 0.7, 0.9), radius=s * 0.1, fill=255)
+        for k, top in enumerate((0.2, 0.08, 0.1, 0.22)):
+            d.rounded_rectangle(p(0.26 + k * 0.115, top, 0.35 + k * 0.115, 0.56), radius=s * 0.04, fill=255)
+        d.line(p(0.7, 0.72, 0.88, 0.48), fill=255, width=int(w * 1.7))
+        d.ellipse(p(0.39, 0.54, 0.57, 0.72), fill=0)
+        d.ellipse(p(0.44, 0.59, 0.52, 0.67), fill=255)
+    elif name == "grave_hands":
+        for x, top in ((0.22, 0.36), (0.5, 0.12), (0.78, 0.36)):
+            d.rectangle(p(x - 0.04, top + 0.26, x + 0.04, 0.82), fill=255)
+            d.rectangle(p(x - 0.1, top + 0.17, x + 0.1, top + 0.3), fill=255)
+            for k in (-1, 0, 1):
+                d.line(p(x + k * 0.07, top + 0.2, x + k * 0.11, top), fill=255, width=int(w * 0.75))
+        d.pieslice(p(0.02, 0.7, 0.98, 1.2), 180, 360, fill=255)
+    elif name == "raven_form":
+        d.polygon(p(0.5, 0.34, 0.62, 0.42, 0.98, 0.14, 0.92, 0.42, 0.8, 0.5, 0.82, 0.6, 0.66, 0.62, 0.58, 0.72, 0.64, 0.92, 0.5, 0.84, 0.36, 0.92, 0.42, 0.72, 0.34, 0.62, 0.18, 0.6, 0.2, 0.5, 0.08, 0.42, 0.02, 0.14, 0.38, 0.42), fill=255)
+        d.polygon(p(0.42, 0.34, 0.5, 0.12, 0.58, 0.34), fill=255)
+    elif name == "borrowed_time":
+        d.arc(p(0.12, 0.12, 0.88, 0.88), -60, 230, fill=255, width=int(w * 1.2))
+        d.polygon(p(0.5, 0.0, 0.5, 0.32, 0.24, 0.16), fill=255)
+        d.line(p(0.5, 0.28, 0.5, 0.52, 0.34, 0.62), fill=255, width=w)
     elif name == "blink":
         for x, k in ((0.22, 0.5), (0.45, 0.75), (0.7, 1.0)):
             d.polygon(p(x - 0.12, 0.5 - 0.36 * k, x + 0.16, 0.5, x - 0.12, 0.5 + 0.36 * k, x - 0.02, 0.5), fill=int(255 * k))
@@ -962,6 +1059,6 @@ def skins():
 
 if __name__ == "__main__":
     os.makedirs(BB, exist_ok=True)
-    for build in (skull, soul, aegis, ice_fang, chain, light_fist, titan_fist, blade, dragon, effects, particles, icons, skins):
+    for build in (skull, soul, aegis, ice_fang, chain, light_fist, titan_fist, blade, dragon, grave_hand, raven, effects, particles, icons, skins):
         build()
     print("art done")

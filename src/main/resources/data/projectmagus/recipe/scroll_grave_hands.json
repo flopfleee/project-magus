@@ -1,0 +1,14 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:paper",
+		"minecraft:lapis_lazuli",
+		"minecraft:gold_ingot",
+		"minecraft:rotten_flesh",
+		"minecraft:soul_soil",
+		"minecraft:bone"
+	],
+	"result": {
+		"id": "projectmagus:scroll_grave_hands"
+	}
+}

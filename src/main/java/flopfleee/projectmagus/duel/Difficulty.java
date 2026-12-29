@@ -10,10 +10,11 @@ import net.minecraft.network.chat.Component;
 public enum Difficulty {
 	/** Slow, forgetful and gentle, with a short list of spells that are easy to read. Never follows up. */
 	EASY(110, 70, 0.2F, 5, 0.5F, 1.0F, 0, EnumSet.of(Spell.EMBER_LASH, Spell.SOUL_SWARM, Spell.FROST_FANGS, Spell.SPECTRAL_BLADES, Spell.VOID_STAR,
-			Spell.MIRROR_WARD, Spell.OSSUARY_WALL, Spell.ZENITH_AEGIS)),
+			Spell.REAPERS_CRESCENT, Spell.GRAVE_HANDS, Spell.MIRROR_WARD, Spell.OSSUARY_WALL, Spell.ZENITH_AEGIS)),
 	/** Answers about half of what you throw and sometimes strings two hits together. */
 	MEDIUM(75, 50, 0.45F, 3, 0.75F, 1.4F, 0.3F, EnumSet.of(Spell.EMBER_LASH, Spell.SOUL_SWARM, Spell.FROST_FANGS, Spell.SPECTRAL_BLADES, Spell.VOID_STAR,
 			Spell.SKYBREAKER, Spell.RIFT_STRIKE, Spell.GALE_BURST, Spell.SCARLET_CHAINS, Spell.TITANS_RISE, Spell.EMERALD_FIST,
+			Spell.REAPERS_CRESCENT, Spell.GRAVE_HANDS, Spell.SUNSPEAR, Spell.ASTRAL_PALM,
 			Spell.MIRROR_WARD, Spell.OSSUARY_WALL, Spell.ZENITH_AEGIS, Spell.BLINK)),
 	/** Every spell, quick answers, real combos, and mana that comes back faster than yours. */
 	HARD(42, 36, 0.72F, 1, 1.0F, 2.5F, 1, EnumSet.allOf(Spell.class));

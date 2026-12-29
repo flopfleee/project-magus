@@ -67,6 +67,7 @@ final class VanillaDefence {
 		// A blast set off by a command can have no known source, so only the all-round shield can take it.
 		SkullWallEntity wall = origin == null ? null : Wards.wallBetween(level, origin, centre, attacker);
 		if (wall != null) {
+			Mastery.earn(wall.getOwner(), 3);
 			wall.absorb(origin.lerp(centre, 0.5), blast ? Math.clamp(Math.round(amount / 3), 3, 9) : amount >= 10 ? 3 : 1);
 			brace(victim, blast);
 			return true;
@@ -74,6 +75,7 @@ final class VanillaDefence {
 
 		AegisEntity aegis = Wards.aegisAbove(level, centre);
 		if (aegis != null && (attacker == null || aegis.getOwner() != attacker) && (blast || origin.y > aegis.getY() - 0.3)) {
+			Mastery.earn(aegis.getOwner(), 3);
 			aegis.absorbBlast();
 			MagusSounds.play(level, aegis.position(), MagusSounds.AEGIS_ABSORB, 1.5F, 1);
 			MagusNetworking.effect(level, FxKind.AEGIS_ABSORB, aegis.getOwner(), aegis.position(), Vec3.ZERO, 1);

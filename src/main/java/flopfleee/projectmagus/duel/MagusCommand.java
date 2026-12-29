@@ -1,10 +1,12 @@
 package flopfleee.projectmagus.duel;
 
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import flopfleee.projectmagus.MagusConfig;
 import flopfleee.projectmagus.magic.CasterState;
+import flopfleee.projectmagus.magic.Mastery;
 import flopfleee.projectmagus.magic.Spell;
 import flopfleee.projectmagus.magic.SpellEngine;
 import flopfleee.projectmagus.magic.Spellbook;
@@ -51,13 +53,20 @@ public final class MagusCommand {
 										})
 										.executes(c -> learn(c, List.of(c.getSource().getPlayerOrException())))
 										.then(Commands.argument("targets", EntityArgument.players()).executes(c -> learn(c, EntityArgument.getPlayers(c, "targets"))))))
+						.then(Commands.literal("points")
+								.then(Commands.argument("amount", IntegerArgumentType.integer(-1000, 1000)).executes(c -> points(c, List.of(c.getSource().getPlayerOrException())))
+										.then(Commands.argument("targets", EntityArgument.players()).executes(c -> points(c, EntityArgument.getPlayers(c, "targets"))))))
+						.then(Commands.literal("respec").executes(c -> respec(c, List.of(c.getSource().getPlayerOrException())))
+								.then(Commands.argument("targets", EntityArgument.players()).executes(c -> respec(c, EntityArgument.getPlayers(c, "targets")))))
 						.then(Commands.literal("reload").executes(c -> {
 							MagusConfig.load();
 							c.getSource().sendSuccess(() -> Component.translatable("commands.projectmagus.reloaded"), true);
 							return 1;
 						}))
-						// Dev feature: free casting for testing. Safe to delete this branch for a release.
-						.then(Commands.literal("dev").then(Commands.literal("nocooldowns").executes(MagusCommand::noCooldowns)))));
+						// Dev features: free casting, and everything unlocked. Safe to delete this branch for a release.
+						.then(Commands.literal("dev")
+								.then(Commands.literal("nocooldowns").executes(MagusCommand::noCooldowns))
+								.then(Commands.literal("unlockall").executes(MagusCommand::unlockAll)))));
 	}
 
 	private static int watch(CommandContext<CommandSourceStack> c, boolean cinematic) throws CommandSyntaxException {
@@ -105,6 +114,31 @@ public final class MagusCommand {
 		}
 		c.getSource().sendSuccess(() -> Component.translatable("commands.projectmagus.learnt", name, targets.size()), true);
 		return targets.size();
+	}
+
+	private static int points(CommandContext<CommandSourceStack> c, Collection<ServerPlayer> targets) {
+		int amount = IntegerArgumentType.getInteger(c, "amount");
+		targets.forEach(player -> Mastery.set(player, Mastery.of(player).grant(amount)));
+		c.getSource().sendSuccess(() -> Component.translatable("commands.projectmagus.points", amount, targets.size()), true);
+		return targets.size();
+	}
+
+	private static int respec(CommandContext<CommandSourceStack> c, Collection<ServerPlayer> targets) {
+		targets.forEach(player -> Mastery.set(player, Mastery.of(player).refund()));
+		c.getSource().sendSuccess(() -> Component.translatable("commands.projectmagus.respec", targets.size()), true);
+		return targets.size();
+	}
+
+	private static int unlockAll(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+		ServerPlayer player = c.getSource().getPlayerOrException();
+		Spellbook book = Spellbook.of(player);
+		for (Spell spell : Spell.ALL) {
+			book = book.learn(spell);
+		}
+		Spellbook.set(player, book);
+		Mastery.set(player, Mastery.of(player).everything());
+		c.getSource().sendSuccess(() -> Component.translatable("commands.projectmagus.unlockall"), true);
+		return 1;
 	}
 
 	private static int noCooldowns(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {

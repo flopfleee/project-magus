@@ -1,6 +1,6 @@
 # Project Magus
 
-Fluid magic PvP for Minecraft 26.3 (Fabric), by flopfleee. Twenty spells, each with a tell you can read and a counter you can land. Hits flow into each other, so good reads turn into combos.
+Fluid magic PvP for Minecraft 26.3 (Fabric), by flopfleee. Twenty-six spells, each with a tell you can read and a counter you can land. Hits flow into each other, so good reads turn into combos.
 
 **Needs:** Fabric Loader 0.19.5+, Fabric API, on both client and server. Player Animation Library and Bendable Cuboids are bundled.
 
@@ -10,6 +10,35 @@ Fluid magic PvP for Minecraft 26.3 (Fabric), by flopfleee. Twenty spells, each w
 3. Cast with **R G V B Z X C H**. Press **K** to rearrange spells and read their tells and counters. All keys are rebindable.
 
 When a spell is aimed at you, an arrow points at the danger and shows which of your spells answer it. Defences and Blink cancel your own casts, so you can always react.
+
+## Rarity
+Every spell has a rarity. Rarer ones hit harder and do more to the world, and cost more mana, longer cooldowns and dearer scrolls. They're also harder to find in chests.
+
+| Rarity | Damage and mana | Extra scroll cost | Spells |
+|---|---|---|---|
+| Common | x1 | none | Blink, Mirror Ward, Ember Lash, Gale Burst, Frost Fangs, Ossuary Wall, Zenith Aegis, Reaper's Crescent |
+| Rare | x1.1 | gold ingot | Meteor Dive, Spectral Blades, Scarlet Chains, Grave Hands, Phantom Double, Astral Palm |
+| Epic | x1.25 | diamond | Soul Swarm, Rift Strike, Emerald Fist, Titan's Rise, Sunspear, Stasis, Dawnflare, Raven Form |
+| Legendary | x1.5 | diamond, netherite scrap | Skybreaker, Void Star, Wyrmfire, Borrowed Time |
+
+Meteor Dive, Rift Strike, Emerald Fist, Titan's Rise, Sunspear, Skybreaker, Void Star and Wyrmfire can break blocks or start fires. Only for players, only where they could break blocks by hand, and never chests or obsidian. Turn it off with `spellsBreakBlocks` in the config.
+
+## Skill tree
+Landing hits, parrying, blocking and killing with magic earns magus levels, and each level is a point. Spend them on the **Skill tree** page of the grimoire (**K**). Right-click a skill you own to switch it off.
+
+| Path | Skills |
+|---|---|
+| Wellspring I to III | Mana comes back 20% faster each |
+| Reservoir I to III | 20 more maximum mana each |
+| Quickening I to III | Cooldowns 6% shorter each |
+| Ferocity I to III | 5% more damage each |
+| Flow, Relentless, Riposte | Longer cancel window, combos lose less damage, parries charge your next attack |
+| Featherfall, Sure-Footed, Double Step | No fall damage, casting doesn't slow you, two Blinks in a row |
+| Soul Harvest, Blood Pact, Siphon | Mana from kills, pay for spells with health, heal for 8% of your damage |
+| Stoneskin, Second Wind, Last Breath | Harder to interrupt, faster mana when hurt, survive a killing blow every 5 minutes |
+
+## Frame data
+The grimoire's **Frame data** page shows startup, active and recovery ticks for every spell, when it hits, its damage and stun, whether you're ahead or behind afterwards, and which attacks are **guaranteed** if you cancel into them. Click **Live meter** there to see your casts and your opponent's play out on screen. A tick is 1/20 of a second. The game tests check the numbers against the real spells.
 
 ## Combos
 - **A hit lets you cancel** the rest of that spell straight into another attack. Whiffing doesn't.
@@ -46,6 +75,12 @@ Wards stop things that aren't spells too, and stop explosions throwing you.
 | Meteor Dive | Zenith Aegis, Mirror Ward, or Blink |
 | Spectral Blades | Mirror Ward sends them back, or Ossuary Wall |
 | Emerald Fist | Mirror Ward sends it back, Ossuary Wall, or sidestep |
+| Reaper's Crescent | Jump it, or Mirror Ward |
+| Sunspear | Mirror Ward, Ossuary Wall, or keep moving sideways |
+| Astral Palm | Stay out of reach, Blink, or Gale Burst. **Mirror Ward doesn't stop it** |
+| Grave Hands | Step out, or jump as they rise. Blink and Raven Form slip free |
+| Raven Form | Wait for them to land, or Gale Burst |
+| Borrowed Time | Leave something waiting where they were four seconds ago |
 | Dawnflare | Bait it out: 20 second cooldown |
 | Phantom Double | Hit it from range |
 | Stasis | Step out as the clock spreads, Blink, or Dawnflare |
@@ -58,7 +93,8 @@ Wards stop things that aren't spells too, and stop explosions throwing you.
 - `/magus duel play` puts you in as Player 2 against it.
 - `/magus duel players <player1> <player2>` walks two real players through it (stand 7 to 18 blocks apart).
 - `/magus learn <spell|all> [players]`, `/magus reload`
-- `/magus dev nocooldowns` *(dev feature)*
+- `/magus points <amount> [players]` hands out skill points, `/magus respec [players]` gives them all back
+- `/magus dev nocooldowns`, `/magus dev unlockall` *(dev features)*
 
 Balance settings are in `config/projectmagus.json`. Spell timings and costs are one table in `Spell.java`.
 

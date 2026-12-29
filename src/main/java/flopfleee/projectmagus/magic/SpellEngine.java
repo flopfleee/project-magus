@@ -42,6 +42,7 @@ import net.minecraft.util.Mth;
  */
 public final class SpellEngine {
 	private static final int BUFFER_TICKS = 8;
+	private static final int LAST_BREATH_TICKS = 20 * 300;
 	private static final float INTERRUPT_DAMAGE = 3.0F;
 	private static final Identifier CAST_SLOW = ProjectMagus.id("cast_slow");
 	private static final Identifier ROOT = ProjectMagus.id("root");
@@ -86,15 +87,40 @@ public final class SpellEngine {
 			if (state == null || state.caster != entity) {
 				return true;
 			}
-			if (state.featherFall > 0 && source.is(net.minecraft.tags.DamageTypeTags.IS_FALL)) {
+			if ((state.featherFall > 0 || Mastery.has(entity, MagusTree.FEATHERFALL)) && source.is(net.minecraft.tags.DamageTypeTags.IS_FALL)) {
 				return false;
 			}
 			return state.invulnerable <= 0 || source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY);
 		});
 
+		ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> {
+			CasterState state = STATES.get(entity.getUUID());
+			if (state == null || state.lastBreath > 0 || source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY) || !Mastery.has(entity, MagusTree.LAST_BREATH)) {
+				return true;
+			}
+			state.lastBreath = LAST_BREATH_TICKS;
+			state.invulnerable = 24;
+			state.stagger = 0;
+			entity.setHealth(6);
+			MagusSounds.play((ServerLevel) entity.level(), entity.position(), MagusSounds.DAWN_BURST, 1.2F, 1.4F);
+			MagusNetworking.effect((ServerLevel) entity.level(), FxKind.AEGIS_PULSE, entity, entity.position(), Vec3.ZERO, 1);
+			return false;
+		});
+
+		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+			if (source.getEntity() instanceof ServerPlayer killer && source.typeHolder().unwrapKey().filter(key -> key.identifier().getNamespace().equals(ProjectMagus.MOD_ID)).isPresent()) {
+				Mastery.earn(killer, entity instanceof Player || entity instanceof Mannequin ? 25 : 8);
+				if (Mastery.has(killer, MagusTree.SOUL_HARVEST)) {
+					CasterState state = state(killer);
+					state.mana = Math.min(state.maxMana, state.mana + 25);
+					state.dirty = true;
+				}
+			}
+		});
+
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
 			CasterState state = STATES.get(entity.getUUID());
-			if (state != null && taken >= INTERRUPT_DAMAGE && MagusConfig.get().damageInterruptsCasts
+			if (state != null && taken >= INTERRUPT_DAMAGE * (Mastery.has(entity, MagusTree.STONESKIN) ? 2 : 1) && MagusConfig.get().damageInterruptsCasts
 					&& state.casting != null && state.casting.kind == SpellKind.ASSAULT
 					&& (state.inWindup() || state.casting == Spell.WYRMFIRE && !state.inRecovery() || state.casting == Spell.SKYBREAKER && state.castTick < SpellActions.SKY_STRIKE_TICK)) {
 				interrupt(state, 8);
@@ -109,6 +135,7 @@ public final class SpellEngine {
 			if (state != null) {
 				// Same player in a new body (respawn or dimension change): keep cooldowns, so dying isn't a reset button.
 				System.arraycopy(state.cooldowns, 0, fresh.cooldowns, 0, fresh.cooldowns.length);
+				fresh.lastBreath = state.lastBreath;
 			}
 			state = fresh;
 			refreshMaxMana(state);
@@ -126,7 +153,7 @@ public final class SpellEngine {
 
 	private static void refreshMaxMana(CasterState state) {
 		if (state.caster instanceof Player player) {
-			state.maxMana = Spellbook.of(player).maxMana();
+			state.maxMana = Spellbook.of(player).maxMana() + 20 * Mastery.count(player, MagusTree.RESERVOIR_1, MagusTree.RESERVOIR_2, MagusTree.RESERVOIR_3);
 		}
 	}
 
@@ -157,12 +184,29 @@ public final class SpellEngine {
 			buffer(state, spell, moveInput);
 			return false;
 		}
-		if (!state.freeCasting && state.mana < spell.mana) {
+		if (!state.freeCasting && !canPay(state, spell.mana)) {
 			fizzle(state);
 			return false;
 		}
 		start(state, spell, moveInput);
 		return true;
+	}
+
+	/** Blood Pact lets a mage who is short of mana pay the rest with their own health. It will never quite kill them. */
+	private static boolean canPay(CasterState state, int mana) {
+		return state.mana >= mana || Mastery.has(state.caster, MagusTree.BLOOD_PACT) && state.caster.getHealth() > bloodPrice(state, mana) + 2;
+	}
+
+	private static float bloodPrice(CasterState state, int mana) {
+		return Math.max(0, mana - state.mana) / 6;
+	}
+
+	private static void pay(CasterState state, int mana) {
+		float blood = bloodPrice(state, mana);
+		state.mana = Math.max(0, state.mana - mana);
+		if (blood > 0) {
+			state.caster.setHealth(Math.max(1, state.caster.getHealth() - blood));
+		}
 	}
 
 	private static boolean canStart(CasterState state, Spell next) {
@@ -216,6 +260,7 @@ public final class SpellEngine {
 			}
 		}
 		state.casting = spell;
+		state.castLevel = spell.tier.level;
 		state.castTick = 0;
 		state.landed = false;
 		state.buffered = null;
@@ -224,8 +269,13 @@ public final class SpellEngine {
 		state.anchor = caster.position();
 		state.target = spell.range <= 0 ? null : state.forcedTarget != null ? Decoys.seenAs(state.forcedTarget) : Targeting.find(caster, spell.range);
 		if (!state.freeCasting) {
-			state.mana -= spell.mana;
-			state.cooldowns[spell.ordinal()] = Math.max(1, Math.round(spell.cooldown * MagusConfig.get().cooldownMultiplier));
+			pay(state, spell.mana);
+			float haste = 1 - 0.06F * Mastery.count(caster, MagusTree.QUICKENING_1, MagusTree.QUICKENING_2, MagusTree.QUICKENING_3);
+			state.cooldowns[spell.ordinal()] = Math.max(1, Math.round(spell.cooldown * MagusConfig.get().cooldownMultiplier * haste));
+			if (spell == Spell.BLINK && state.spareBlink <= 0 && Mastery.has(caster, MagusTree.DOUBLE_STEP)) {
+				state.cooldowns[spell.ordinal()] = 6; // the spare one is ready almost at once
+				state.spareBlink = 120;
+			}
 		}
 		if (spell == Spell.DAWNFLARE) {
 			state.stagger = 0;
@@ -260,6 +310,10 @@ public final class SpellEngine {
 		MagusNetworking.effect((ServerLevel) state.caster.level(), FxKind.INTERRUPTED, state.caster, state.caster.getBoundingBox().getCenter(), Vec3.ZERO, 1);
 	}
 
+	static int scaledStun(int ticks, float comboWeight) {
+		return Math.max(4, Math.round(ticks * Math.max(0.35F, 1 - 0.13F * comboWeight)));
+	}
+
 	public static void stagger(LivingEntity entity, int ticks) {
 		CasterState state = state(entity);
 		if (state.casting != null) {
@@ -267,7 +321,7 @@ public final class SpellEngine {
 			endCast(state);
 		}
 		// Long combos stun for less and less, so there is always a way out.
-		ticks = Math.max(4, Math.round(ticks * Math.max(0.35F, 1 - 0.13F * state.comboWeight)));
+		ticks = scaledStun(ticks, state.comboWeight);
 		state.stagger = Math.max(state.stagger, ticks);
 		state.dirty = true;
 		MagusNetworking.animate(entity, "stagger");
@@ -322,6 +376,16 @@ public final class SpellEngine {
 		if (state.blastProof > 0 && --state.blastProof == 0) {
 			setBlastProof(state, 0);
 		}
+		if (state.spareBlink > 0) {
+			state.spareBlink--;
+		}
+		if (state.lastBreath > 0) {
+			state.lastBreath--;
+		}
+		state.past.addFirst(new CasterState.Moment(state.caster.position(), state.caster.getHealth()));
+		while (state.past.size() > 100) {
+			state.past.removeLast();
+		}
 		if (state.hitConfirm > 0) {
 			state.hitConfirm--;
 		}
@@ -340,14 +404,17 @@ public final class SpellEngine {
 		if (state.caster.tickCount % 20 == 0) {
 			refreshMaxMana(state);
 		}
-		float regen = MagusConfig.get().manaPerSecond / 20.0F * state.manaRegen;
+		float regen = MagusConfig.get().manaPerSecond / 20.0F * state.manaRegen * (1 + 0.2F * Mastery.count(state.caster, MagusTree.WELLSPRING_1, MagusTree.WELLSPRING_2, MagusTree.WELLSPRING_3));
+		if (state.caster.getHealth() < state.caster.getMaxHealth() * 0.4F && Mastery.has(state.caster, MagusTree.SECOND_WIND)) {
+			regen *= 2;
+		}
 		state.mana = Math.min(state.maxMana, state.mana + (state.casting == null ? regen : regen * 0.4F));
 
 		if (state.casting != null) {
 			Spell spell = state.casting;
 			state.castTick++;
 			if (state.castTick <= spell.windup) {
-				if (state.castTick == 1 && spell.kind == SpellKind.ASSAULT) {
+				if (state.castTick == 1 && spell.kind == SpellKind.ASSAULT && !Mastery.has(state.caster, MagusTree.SURE_FOOTED)) {
 					setModifier(state.caster, Attributes.MOVEMENT_SPEED, CAST_SLOW, -0.35);
 				}
 				SpellActions.windup(state);
@@ -414,12 +481,21 @@ public final class SpellEngine {
 		Holder<DamageType> type = level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE)
 				.getOrThrow(ResourceKey.create(Registries.DAMAGE_TYPE, ProjectMagus.id(damageType)));
 		if (caster != null) {
-			scale *= state(caster).power;
+			scale *= state(caster).power * (1 + 0.05F * Mastery.count(caster, MagusTree.FEROCITY_1, MagusTree.FEROCITY_2, MagusTree.FEROCITY_3));
+
+		}
+		Spell spell = Spell.byId(damageType);
+		if (spell != null) {
+			scale *= spell.tier.power;
 		}
 		scale *= comboScale(caster, victim);
 		boolean hurt = victim.hurtServer(level, new DamageSource(type, direct == null ? caster : direct, caster), amount * scale);
 		if (hurt) {
 			countCombo(caster, victim, amount * scale);
+			if (Mastery.has(caster, MagusTree.SIPHON)) {
+				caster.heal(amount * scale * 0.08F);
+			}
+			Mastery.earn(caster, Math.min(amount * scale, 20) * (Decoys.isDecoy(victim) ? 0 : 1));
 			if (knockback.lengthSqr() > 0) {
 				launch(caster, victim, knockback);
 			}
@@ -430,7 +506,7 @@ public final class SpellEngine {
 	/** Every hit in a row hurts a little less, so a long combo is stylish rather than unfair. */
 	private static float comboScale(LivingEntity caster, LivingEntity victim) {
 		CasterState state = state(victim);
-		return caster != null && state.comboBy == caster ? Math.max(0.45F, 1 - 0.11F * state.comboWeight) : 1;
+		return caster != null && state.comboBy == caster ? Math.max(Mastery.has(caster, MagusTree.RELENTLESS) ? 0.6F : 0.45F, 1 - 0.11F * state.comboWeight) : 1;
 	}
 
 	private static void countCombo(LivingEntity caster, LivingEntity victim, float damage) {
@@ -448,7 +524,7 @@ public final class SpellEngine {
 		state.comboWeight += Mth.clamp(damage / 6, 0.25F, 1); // a soul's nibble counts for less than a dropkick
 		state.comboDamage += damage;
 		state.comboTimer = COMBO_TICKS;
-		state(caster).hitConfirm = 14;
+		state(caster).hitConfirm = Mastery.has(caster, MagusTree.FLOW) ? 20 : 14;
 		if (caster instanceof ServerPlayer player) {
 			MagusNetworking.send(player, new MagusNetworking.Combo(state.comboHits, state.comboDamage));
 		}
@@ -463,6 +539,7 @@ public final class SpellEngine {
 			CasterState state = state(victim);
 			state.hurled = 26;
 			state.hurledBy = by;
+			state.hurledLevel = by == null ? 1 : state(by).castLevel;
 			state.hurlMotion = velocity;
 			state.lastPos = victim.position();
 		}
@@ -505,6 +582,9 @@ public final class SpellEngine {
 			impulse(victim, floor ? new Vec3(0, 0.42, 0) : new Vec3(-dir.x * 0.28, 0.3, -dir.z * 0.28));
 			stagger(victim, 14);
 			MagusNetworking.animate(victim, "launched");
+		}
+		if (state.hurledLevel >= 3) {
+			Rubble.crater(by, at.add(dir.scale(0.5)), 1.7, 0);
 		}
 		MagusSounds.play(level, at, MagusSounds.WALL_SLAM, 1.6F, 0.95F + level.getRandom().nextFloat() * 0.1F);
 		MagusNetworking.effect(level, FxKind.SLAM, victim, at, dir, (float) Math.min(1.5, speed));

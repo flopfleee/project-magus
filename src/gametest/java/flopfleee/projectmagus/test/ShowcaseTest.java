@@ -158,6 +158,9 @@ public class ShowcaseTest implements FabricClientGameTest {
 			if (wanted.contains("combo")) {
 				combo(world);
 			}
+			if (wanted.contains("mastery")) {
+				mastery(world);
+			}
 			if (wanted.contains("live")) {
 				live(world);
 			}
@@ -381,6 +384,64 @@ public class ShowcaseTest implements FabricClientGameTest {
 		return new Beat(tick, (a, b) -> SpellEngine.tryCast(a, spell, Vec3.ZERO));
 	}
 
+	/** The grimoire's pages, the skill tree, the frame meter, and what the big spells do to the ground. */
+	private void mastery(TestSingleplayerContext world) {
+		var server = world.getServer();
+		server.runCommand("gamemode survival @a");
+		server.runCommand("magus learn all @a");
+		server.runCommand("magus points 14 @a");
+		context.waitTicks(140);
+		on(world, player -> {
+			var m = flopfleee.projectmagus.magic.Mastery.of(player);
+			for (String id : new String[] {"wellspring_1", "wellspring_2", "flow", "relentless", "featherfall", "ferocity_1"}) {
+				m = m.unlock(flopfleee.projectmagus.magic.MagusTree.byId(id));
+			}
+			flopfleee.projectmagus.magic.Mastery.set(player, m.toggle(flopfleee.projectmagus.magic.MagusTree.FEATHERFALL));
+			SpellEngine.state(player).freeCasting = true;
+		});
+		for (Spell spell : new Spell[] {Spell.SKYBREAKER, Spell.ASTRAL_PALM, Spell.WYRMFIRE, Spell.BLINK}) {
+			for (boolean frames : new boolean[] {false, true}) {
+				context.runOnClient(minecraft -> GrimoireScreen.show(spell, frames));
+				context.waitTicks(3);
+				shot("mastery", "page_" + spell.id() + (frames ? "_frames" : ""), 0);
+			}
+		}
+		context.runOnClient(minecraft -> minecraft.gui.setScreen(new flopfleee.projectmagus.client.hud.SkillTreeScreen()));
+		context.waitTicks(3);
+		context.getInput().setCursorPos(width / 2.0 + 12, height / 2.0 - 78);
+		context.waitTicks(3);
+		shot("mastery", "tree", 0);
+		context.runOnClient(minecraft -> {
+			minecraft.gui.setScreen(null);
+			flopfleee.projectmagus.client.hud.ClientMagic.showMeter = true;
+			minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+		});
+		// Something to knock down.
+		server.runCommand("fill -30 -63 0 30 -61 40 stone");
+		server.runCommand("fill -30 -60 0 30 -60 40 grass_block");
+		server.runCommand("fill -6 -59 15 6 -54 15 stone_bricks");
+		Spell[] loud = {Spell.EMERALD_FIST, Spell.METEOR_DIVE, Spell.VOID_STAR, Spell.SKYBREAKER, Spell.RAVEN_FORM, Spell.WYRMFIRE};
+		for (Spell spell : loud) {
+			server.runCommand("tp @a 0.5 -59 2.5 0 6");
+			context.waitTicks(25);
+			on(world, player -> SpellEngine.tryCast(player, spell, new Vec3(0, 0, 1)));
+			int[] at = spell == Spell.SKYBREAKER ? new int[] {30, 38, 44, 70} : spell == Spell.VOID_STAR ? new int[] {20, 60, 82, 100} : new int[] {8, 15, 22, 50};
+			int now = 0;
+			for (int i = 0; i < 4; i++) {
+				context.waitTicks(at[i] - now);
+				now = at[i];
+				shot("mastery", spell.id() + i, 0);
+			}
+		}
+		context.runOnClient(minecraft -> minecraft.options.setCameraType(CameraType.FIRST_PERSON));
+		server.runCommand("tp @a 0.5 -59 2.5 0 -10");
+		context.waitTicks(20);
+		on(world, player -> SpellEngine.tryCast(player, Spell.RAVEN_FORM, Vec3.ZERO));
+		context.waitTicks(6);
+		shot("mastery", "ravens_first_person", 0);
+		context.waitTicks(30);
+	}
+
 	/** An unscripted duel, filmed until someone wins. Never the same twice. */
 	private void live(TestSingleplayerContext world) {
 		stage(world);
@@ -448,7 +509,7 @@ public class ShowcaseTest implements FabricClientGameTest {
 			if (!only.isEmpty() && !List.of(only.split(",")).contains(spell.id())) {
 				continue;
 			}
-			double distance = spell == Spell.EMBER_LASH || spell == Spell.GALE_BURST ? 5 : 8;
+			double distance = spell == Spell.ASTRAL_PALM ? 2.4 : spell == Spell.EMBER_LASH || spell == Spell.GALE_BURST ? 5 : 8;
 			world.getServer().runOnServer(server -> {
 				var level = server.overworld();
 				Mannequin caster = DuelManager.spawnMage(level, new Vec3(-distance / 2, -60, 9), -90, "storm_caller", Component.literal("Caster"));

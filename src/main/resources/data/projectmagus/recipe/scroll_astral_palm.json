@@ -1,0 +1,14 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:paper",
+		"minecraft:lapis_lazuli",
+		"minecraft:gold_ingot",
+		"minecraft:phantom_membrane",
+		"minecraft:amethyst_shard",
+		"minecraft:slime_ball"
+	],
+	"result": {
+		"id": "projectmagus:scroll_astral_palm"
+	}
+}

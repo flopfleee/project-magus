@@ -21,9 +21,9 @@ import net.minecraft.world.phys.Vec3;
 /** Phantom Double: a false self stands where you stood while you slip away unseen. Hit it and it bursts. */
 public final class Decoys {
 	private static final String TAG = "projectmagus.decoy";
-	private static final int LIFETIME = 80;
-	private static final int UNSEEN_TICKS = 45;
-	private static final double BURST_RADIUS = 2.8;
+	private static final int LIFETIME = 100;
+	private static final int UNSEEN_TICKS = 55;
+	private static final double BURST_RADIUS = 3.2;
 
 	private Decoys() {
 	}

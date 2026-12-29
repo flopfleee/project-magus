@@ -1,5 +1,6 @@
 package flopfleee.projectmagus.entity;
 
+import flopfleee.projectmagus.magic.SpellEngine;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.function.Consumer;
@@ -29,6 +30,8 @@ public abstract class MagicEntity extends Entity {
 	private static final EntityDataAccessor<Integer> SEED = SynchedEntityData.defineId(MagicEntity.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Float> POWER = SynchedEntityData.defineId(MagicEntity.class, EntityDataSerializers.FLOAT);
 
+	private static final EntityDataAccessor<Integer> LEVEL = SynchedEntityData.defineId(MagicEntity.class, EntityDataSerializers.INT);
+
 	/** Set by the client so entities can spawn particles without common code touching client classes. */
 	public static Consumer<MagicEntity> clientTicker = entity -> {
 	};
@@ -51,6 +54,7 @@ public abstract class MagicEntity extends Entity {
 	protected void setup(LivingEntity owner, LivingEntity target, Vec3 pos, float yaw) {
 		this.owner = owner;
 		this.entityData.set(OWNER, owner == null ? -1 : owner.getId());
+		this.entityData.set(LEVEL, owner == null ? 1 : SpellEngine.state(owner).castLevel);
 		setTarget(target);
 		this.entityData.set(SEED, this.random.nextInt(1 << 20));
 		this.snapTo(pos.x, pos.y, pos.z, yaw, 0);
@@ -63,6 +67,7 @@ public abstract class MagicEntity extends Entity {
 		data.define(STAGE, 0);
 		data.define(SEED, 0);
 		data.define(POWER, 0F);
+		data.define(LEVEL, 1);
 	}
 
 	@Override
@@ -123,6 +128,16 @@ public abstract class MagicEntity extends Entity {
 
 	protected void setPower(float power) {
 		this.entityData.set(POWER, power);
+	}
+
+	/** The {@link flopfleee.projectmagus.magic.SpellTier#level} of the spell that made it. */
+	public int spellLevel() {
+		return this.entityData.get(LEVEL);
+	}
+
+	/** How much bigger than a common spell it is, both for hitting things and for drawing. Most spells grow; some just get more. */
+	public float size() {
+		return 1;
 	}
 
 	protected abstract void serverTick(ServerLevel level);

@@ -35,7 +35,11 @@ public final class MagusItems {
 
 	static {
 		for (Spell spell : Spell.ALL) {
-			SCROLLS.put(spell, register("scroll_" + spell.id(), p -> new SpellScrollItem(spell, p), new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
+			SCROLLS.put(spell, register("scroll_" + spell.id(), p -> new SpellScrollItem(spell, p), new Item.Properties().stacksTo(16).rarity(switch (spell.tier) {
+				case COMMON -> Rarity.UNCOMMON;
+				case RARE -> Rarity.RARE;
+				default -> Rarity.EPIC;
+			})));
 		}
 	}
 
@@ -53,14 +57,14 @@ public final class MagusItems {
 				.icon(() -> new ItemStack(GRIMOIRE))
 				.displayItems((parameters, output) -> {
 					output.accept(GRIMOIRE);
-					SCROLLS.values().forEach(output::accept);
+					Spell.BY_TIER.forEach(spell -> output.accept(SCROLLS.get(spell)));
 				}).build();
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, ProjectMagus.id("main"), tab);
 
 		LootTableEvents.MODIFY.register((key, table, source, registries) -> {
 			if (source.isBuiltin() && MagusConfig.get().scrollsInLoot && SCROLL_CHESTS.contains(key)) {
 				LootPool.Builder pool = LootPool.lootPool().when(LootItemRandomChanceCondition.randomChance(0.3F));
-				SCROLLS.values().forEach(scroll -> pool.add(LootItem.lootTableItem(scroll)));
+				SCROLLS.values().forEach(scroll -> pool.add(LootItem.lootTableItem(scroll).setWeight(((SpellScrollItem) scroll).spell.tier.lootWeight)));
 				table.withPool(pool);
 			}
 		});

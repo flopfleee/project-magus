@@ -1,6 +1,7 @@
 package flopfleee.projectmagus.entity;
 
 import flopfleee.projectmagus.MagusSounds;
+import flopfleee.projectmagus.magic.SpellActions;
 import flopfleee.projectmagus.magic.SpellEngine;
 import flopfleee.projectmagus.magic.Wards;
 import flopfleee.projectmagus.net.FxKind;
@@ -31,7 +32,7 @@ public class SoulEntity extends MagicEntity {
 	public SoulEntity(ServerLevel level, LivingEntity owner, LivingEntity target, int index) {
 		this(MagusEntities.SOUL, level);
 		this.index = index;
-		double angle = index * Math.PI * 2 / 8;
+		double angle = index * Math.PI * 2 / SpellActions.SOUL_COUNT;
 		setup(owner, target, owner.position().add(Math.cos(angle) * 1.8, -0.6, Math.sin(angle) * 1.8), 0);
 	}
 
@@ -80,7 +81,7 @@ public class SoulEntity extends MagicEntity {
 					disperse();
 					return;
 				}
-				double angle = this.index * Math.PI * 2 / 8 + this.stageTick * 0.24;
+				double angle = this.index * Math.PI * 2 / SpellActions.SOUL_COUNT + this.stageTick * 0.24;
 				double rise = Mth.clamp(this.stageTick / 14.0, 0, 1);
 				rise = rise * rise * (3 - 2 * rise);
 				Vec3 at = owner.position().add(Math.cos(angle) * (1.9 - rise * 0.35), -0.6 + rise * (2.0 + 0.35 * Math.sin(this.index * 2.1 + this.stageTick * 0.2)), Math.sin(angle) * (1.9 - rise * 0.35));
@@ -140,6 +141,9 @@ public class SoulEntity extends MagicEntity {
 				return;
 			}
 			if (SpellEngine.strike(owner, victim, this, "soul_swarm", this.empowered ? 2.0F : 1.5F, Vec3.ZERO)) {
+				if (owner != null) {
+					owner.heal(0.5F); // the dead bring a little life back with them
+				}
 				victim.setDeltaMovement(victim.getDeltaMovement().add(heading.scale(0.08)));
 			}
 			MagusSounds.play(level, to, MagusSounds.SOUL_HIT, 0.9F, 0.85F + this.random.nextFloat() * 0.3F);

@@ -1,10 +1,12 @@
 package flopfleee.projectmagus.entity;
 
 import flopfleee.projectmagus.MagusSounds;
+import flopfleee.projectmagus.magic.Rubble;
 import flopfleee.projectmagus.magic.SpellEngine;
 import flopfleee.projectmagus.magic.Wards;
 import flopfleee.projectmagus.net.FxKind;
 import flopfleee.projectmagus.net.MagusNetworking;
+import flopfleee.projectmagus.magic.Spell;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -53,6 +55,11 @@ public class VoidStarEntity extends MagicEntity {
 	}
 
 	@Override
+	public float size() {
+		return Spell.size(spellLevel());
+	}
+
+	@Override
 	protected void serverTick(ServerLevel level) {
 		LivingEntity owner = getOwner();
 		if (stage() == COLLAPSING) {
@@ -84,11 +91,11 @@ public class VoidStarEntity extends MagicEntity {
 				return;
 			}
 		}
-		for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(PULL_RADIUS), e -> SpellEngine.canHarm(owner, e))) {
+		for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(PULL_RADIUS * size()), e -> SpellEngine.canHarm(owner, e))) {
 			Vec3 centre = victim.getBoundingBox().getCenter();
 			Vec3 pull = position().subtract(centre);
 			double distance = pull.length();
-			if (distance > PULL_RADIUS || SpellEngine.state(victim).invulnerable > 0) {
+			if (distance > PULL_RADIUS * size() || SpellEngine.state(victim).invulnerable > 0) {
 				continue;
 			}
 			if (distance < 1.7) {
@@ -102,17 +109,18 @@ public class VoidStarEntity extends MagicEntity {
 			}
 			// Every other tick keeps the packet count down; strong enough to feel, weak enough to sprint out of.
 			if (this.tickCount % 2 == 0) {
-				double strength = 0.11 * (1 - distance / PULL_RADIUS) + 0.035;
+				double strength = 0.11 * (1 - distance / (PULL_RADIUS * size())) + 0.035;
 				SpellEngine.impulse(victim, victim.getDeltaMovement().add(pull.scale(strength / distance).multiply(1, 0.5, 1)));
 			}
 		}
 	}
 
 	private void blast(ServerLevel level, LivingEntity owner) {
-		MagusNetworking.effect(level, FxKind.VOID_COLLAPSE, null, position(), Vec3.ZERO, 1);
-		for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(BLAST_RADIUS), e -> SpellEngine.canHarm(owner, e))) {
+		MagusNetworking.effect(level, FxKind.VOID_COLLAPSE, null, position(), Vec3.ZERO, size());
+		Rubble.crater(owner, position(), 3.7, 0.35);
+		for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(BLAST_RADIUS * size()), e -> SpellEngine.canHarm(owner, e))) {
 			Vec3 away = victim.getBoundingBox().getCenter().subtract(position());
-			if (away.length() < BLAST_RADIUS + 0.5 && Wards.wallBetween(level, position(), victim.getBoundingBox().getCenter(), owner) == null) {
+			if (away.length() < BLAST_RADIUS * size() + 0.5 && Wards.wallBetween(level, position(), victim.getBoundingBox().getCenter(), owner) == null) {
 				SpellEngine.strike(owner, victim, this, "void_star", 8, away.normalize().scale(0.7).add(0, 0.35, 0));
 			}
 		}

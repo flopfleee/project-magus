@@ -49,6 +49,10 @@ public final class Wards {
 			state.mana = Math.min(state.maxMana, state.mana + Spell.MIRROR_WARD.mana + 10);
 			state.cooldowns[Spell.MIRROR_WARD.ordinal()] = 10;
 			state.dirty = true;
+			if (Mastery.has(victim, MagusTree.RIPOSTE)) {
+				state.empowered = true;
+			}
+			Mastery.earn(victim, 5);
 			MagusNetworking.animate(victim, "parry");
 		}
 		MagusSounds.play(level, at, MagusSounds.MIRROR_PARRY, 1.2F, 0.95F + level.getRandom().nextFloat() * 0.1F);

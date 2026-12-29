@@ -2,9 +2,14 @@ package flopfleee.projectmagus.client.hud;
 
 import flopfleee.projectmagus.client.MagusKeys;
 import flopfleee.projectmagus.client.fx.Draw;
+import flopfleee.projectmagus.magic.FrameData;
+import flopfleee.projectmagus.magic.Mastery;
 import flopfleee.projectmagus.magic.Spell;
+import flopfleee.projectmagus.magic.SpellKind;
 import flopfleee.projectmagus.magic.Spellbook;
 import flopfleee.projectmagus.net.MagusNetworking;
+import java.util.List;
+import java.util.Locale;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -13,19 +18,28 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 
-/** The grimoire: read a spell's tell and counter, then click a slot (or press its key) to equip it. */
+/**
+ * The grimoire: read a spell's tell and counter, or its frame data, then click a slot (or press its key) to equip it.
+ * The third tab is {@link SkillTreeScreen}.
+ */
 public class GrimoireScreen extends Screen {
-	private static final int WIDTH = 320;
-	private static final int HEIGHT = 216;
-	private static final int CELL = 25;
-	private static final int COLUMNS = 4;
-	private static Spell selected = Spell.SOUL_SWARM;
+	private static final int WIDTH = 330;
+	private static final int HEIGHT = 222;
+	private static final int CELL = 21;
+	private static final int COLUMNS = 5;
+	private static Spell selected = Spell.BLINK;
 
+	private final GrimoireTabs tab;
 	private int left;
 	private int top;
 
 	public GrimoireScreen() {
+		this(GrimoireTabs.SPELLS);
+	}
+
+	GrimoireScreen(GrimoireTabs tab) {
 		super(Component.translatable("screen.projectmagus.grimoire"));
+		this.tab = tab;
 	}
 
 	@Override
@@ -43,11 +57,19 @@ public class GrimoireScreen extends Screen {
 	}
 
 	private int slotX(int slot) {
-		return left + 12 + slot * 38;
+		return left + 16 + slot * 38;
 	}
 
 	private int slotY() {
 		return top + HEIGHT - 42;
+	}
+
+	private int columnX() {
+		return left + 126;
+	}
+
+	private int columnWidth() {
+		return WIDTH - 136;
 	}
 
 	@Override
@@ -57,36 +79,37 @@ public class GrimoireScreen extends Screen {
 		graphics.fill(left - 2, top - 2, left + WIDTH + 2, top + HEIGHT + 2, 0xFF6B4A23);
 		graphics.fill(left - 1, top - 1, left + WIDTH + 1, top + HEIGHT + 1, 0xFFC79A4B);
 		graphics.fillGradient(left, top, left + WIDTH, top + HEIGHT, 0xFF1B1428, 0xFF0D0A16);
-		graphics.fill(left + 113, top + 24, left + 114, top + HEIGHT - 50, 0x60C79A4B);
+		graphics.fill(left + 119, top + 24, left + 120, top + HEIGHT - 50, 0x60C79A4B);
 		graphics.fill(left + 10, top + HEIGHT - 50, left + WIDTH - 10, top + HEIGHT - 49, 0x60C79A4B);
-		graphics.text(font, title, left + 12, top + 9, 0xFFF0D59A);
-		Component known = Component.translatable("screen.projectmagus.known", book.learnt().size(), Spell.ALL.length);
-		graphics.text(font, known, left + WIDTH - 12 - font.width(known), top + 9, 0xFF9C8FB8);
+		graphics.text(font, title, left + 12, top + 8, 0xFFF0D59A);
+		GrimoireTabs.draw(graphics, font, tab, left + WIDTH - 10, top + 5, mouseX, mouseY);
 
-		for (int i = 0; i < Spell.ALL.length; i++) {
-			Spell spell = Spell.ALL[i];
+		for (int i = 0; i < Spell.BY_TIER.size(); i++) {
+			Spell spell = Spell.BY_TIER.get(i);
 			int x = spellX(i);
 			int y = spellY(i);
+			int size = CELL - 2;
 			boolean knows = book.knows(spell);
-			boolean hovered = inside(mouseX, mouseY, x, y, 23, 23);
-			graphics.fill(x, y, x + 23, y + 23, spell == selected ? 0xFF3A2C58 : hovered ? 0xFF2A2140 : 0xFF17112A);
-			graphics.blit(RenderPipelines.GUI_TEXTURED, spell.icon(), x + 2, y + 2, 0, 0, 19, 19, 32, 32, 32, 32, knows ? 0xFFFFFFFF : 0xFF2E2A3A);
+			boolean hovered = inside(mouseX, mouseY, x, y, size, size);
+			graphics.fill(x, y, x + size, y + size, spell == selected ? 0xFF3A2C58 : hovered ? 0xFF2A2140 : 0xFF17112A);
+			graphics.blit(RenderPipelines.GUI_TEXTURED, spell.icon(), x + 2, y + 2, 0, 0, size - 4, size - 4, 32, 32, 32, 32, knows ? 0xFFFFFFFF : 0xFF2E2A3A);
+			// A coloured foot says how rare it is.
+			graphics.fill(x, y + size - 1, x + size, y + size, knows ? 0xFF000000 | spell.tier.colour : Draw.alpha(spell.tier.colour, 0.35F));
 			if (spell == selected) {
-				frame(graphics, x, y, 23, 23, 0xFF000000 | spell.colour);
+				frame(graphics, x, y, size, size, 0xFF000000 | spell.tier.colour);
 			}
 		}
+		Mastery mastery = Mastery.of(minecraft.player);
+		int barY = top + HEIGHT - 58;
+		graphics.text(font, Component.translatable("screen.projectmagus.known", book.learnt().size(), Spell.ALL.length), left + 10, top + 25 + 6 * CELL + 1, 0xFF9C8FB8);
+		graphics.fill(left + 10, barY + 2, left + 113, barY + 4, 0xFF2A2140);
+		graphics.fill(left + 10, barY + 2, left + 10 + 103 * mastery.xp() / mastery.needed(), barY + 4, 0xFFB08CFF);
 
-		int x = left + 121;
-		int y = top + 26;
-		int textWidth = WIDTH - 132;
-		graphics.text(font, selected.title(), x, y, 0xFF000000 | selected.colour);
-		Component cost = Component.translatable("screen.projectmagus.cost", selected.mana, String.format(java.util.Locale.ROOT, "%.1f", selected.cooldown / 20F));
-		graphics.text(font, cost, x, y + 11, 0xFF9C8FB8);
-		y += 25;
-		graphics.textWithWordWrap(font, selected.text("desc"), x, y, textWidth, 0xFFE6DFF5);
-		y += font.split(selected.text("desc"), textWidth).size() * 9 + 5;
-		y = section(graphics, "screen.projectmagus.tell", selected.text("tell"), x, y, textWidth, 0xFFFFC46B);
-		section(graphics, "screen.projectmagus.counter", selected.text("counter"), x, y, textWidth, 0xFF7FE0B0);
+		if (tab == GrimoireTabs.FRAMES) {
+			frames(graphics, mouseX, mouseY);
+		} else {
+			lore(graphics);
+		}
 
 		for (int slot = 0; slot < Spellbook.SLOTS; slot++) {
 			int sx = slotX(slot);
@@ -96,11 +119,120 @@ public class GrimoireScreen extends Screen {
 			if (spell != null) {
 				graphics.blit(RenderPipelines.GUI_TEXTURED, spell.icon(), sx + 4, sy + 4, 0, 0, 20, 20, 32, 32, 32, 32, 0xFFFFFFFF);
 			}
-			frame(graphics, sx, sy, 28, 28, spell == null ? 0x50FFFFFF : Draw.alpha(spell.colour, 0.9F));
+			frame(graphics, sx, sy, 28, 28, spell == null ? 0x50FFFFFF : 0xFF000000 | spell.tier.colour);
 			graphics.text(font, MagusKeys.SLOTS[slot].getTranslatedKeyMessage(), sx + 2, sy + 2, 0xFFF0D59A);
 		}
 		Component hint = Component.translatable(book.knows(selected) ? "screen.projectmagus.hint" : "screen.projectmagus.unknown");
 		graphics.centeredText(font, hint, left + WIDTH / 2, top + HEIGHT - 11, 0xFF8A7FA6);
+	}
+
+	/** The spell's name, with its rarity on the right. @return the y position below */
+	private int heading(GuiGraphicsExtractor graphics) {
+		int x = columnX();
+		graphics.text(font, selected.title(), x, top + 26, 0xFF000000 | selected.colour);
+		Component tier = selected.tier.title();
+		graphics.text(font, tier, x + columnWidth() - font.width(tier), top + 26, 0xFFFFFFFF);
+		return top + 37;
+	}
+
+	private void lore(GuiGraphicsExtractor graphics) {
+		int x = columnX();
+		int y = heading(graphics);
+		int textWidth = columnWidth();
+		graphics.text(font, Component.translatable("screen.projectmagus.cost", selected.mana, String.format(Locale.ROOT, "%.1f", selected.cooldown / 20F)), x, y, 0xFF9C8FB8);
+		y += 13;
+		graphics.textWithWordWrap(font, selected.text("desc"), x, y, textWidth, 0xFFE6DFF5);
+		y += font.split(selected.text("desc"), textWidth).size() * 9 + 4;
+		y = section(graphics, "screen.projectmagus.tell", selected.text("tell"), x, y, textWidth, 0xFFFFC46B);
+		section(graphics, "screen.projectmagus.counter", selected.text("counter"), x, y, textWidth, 0xFF7FE0B0);
+	}
+
+	// ------------------------------------------------------------------ frame data
+
+	private void frames(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+		int x = columnX();
+		int y = heading(graphics);
+		int wide = columnWidth();
+		FrameData data = FrameData.of(selected);
+		boolean attack = selected.kind == SpellKind.ASSAULT || data.damage() > 0;
+
+		// The whole cast as a strip, one block a tick, with a mark where it first hits.
+		int total = Math.max(1, selected.totalTicks());
+		float step = Math.min(6, (float) wide / Math.max(total, attack ? selected.ticksToImpact() + 1 : 0));
+		for (int tick = 0; tick < total; tick++) {
+			int from = x + Math.round(tick * step);
+			graphics.fill(from, y + 1, Math.max(from + 1, x + Math.round((tick + 1) * step) - (step > 3 ? 1 : 0)), y + 10, MagusHud.phase(selected, tick));
+		}
+		if (attack) {
+			int at = x + Math.round(selected.ticksToImpact() * step);
+			graphics.fill(at, y - 1, at + 1, y + 12, 0xFFFFFFFF);
+		}
+		y += 16;
+		String ticks = "%d";
+		cell(graphics, 0, y, "startup", String.format(ticks, selected.windup), MagusHud.STARTUP);
+		cell(graphics, 1, y, "active", String.format(ticks, selected.active), MagusHud.ACTIVE);
+		cell(graphics, 2, y, "recovery", String.format(ticks, selected.recovery), MagusHud.RECOVERY);
+		if (attack) {
+			cell(graphics, 3, y, "hits", String.format(ticks, selected.ticksToImpact()), 0xFFFFFFFF);
+			y += 21;
+			String damage = String.format(Locale.ROOT, "%.1f", data.damage()).replace(".0", "");
+			cell(graphics, 0, y, "damage", data.damage() == 0 ? "-" : data.hits() > 1 ? damage + " x" + data.hits() : damage, 0xFFFFC46B);
+			cell(graphics, 1, y, data.hold() > 0 ? "hold" : "stun", String.valueOf(data.hold() > 0 ? data.hold() : data.openingStun()), 0xFFFFC46B);
+			int advantage = FrameData.advantage(selected);
+			boolean measured = data.stun() > 0;
+			cell(graphics, 2, y, "advantage", !measured ? "-" : advantage > 0 ? "+" + advantage : String.valueOf(advantage), !measured ? 0xFF9C8FB8 : advantage >= 0 ? 0xFF7FE0B0 : 0xFFFF7A7A);
+			cell(graphics, 3, y, "whiff", "-" + FrameData.whiff(selected), 0xFFFF7A7A);
+		}
+		y += 22;
+		int tx = x;
+		for (FrameData.Trait trait : data.traits()) {
+			Component name = trait.title();
+			int w = font.width(name) + 6;
+			if (tx + w > x + wide) {
+				tx = x;
+				y += 13;
+			}
+			graphics.fill(tx, y, tx + w, y + 11, 0xFF241B3A);
+			graphics.fill(tx, y + 10, tx + w, y + 11, trait.colour);
+			graphics.text(font, name, tx + 3, y + 2, trait.colour);
+			tx += w + 3;
+		}
+		y += data.traits().isEmpty() ? 0 : 15;
+		if (selected.kind == SpellKind.ASSAULT) {
+			List<Spell> links = FrameData.links(selected);
+			Component label = Component.translatable(links.isEmpty() ? "screen.projectmagus.frames.nolinks" : "screen.projectmagus.frames.links");
+			graphics.textWithWordWrap(font, label, x, y, wide, 0xFF9C8FB8);
+			y += 11;
+			Spell over = null;
+			for (int i = 0; i < links.size(); i++) {
+				int lx = x + i % 13 * 15;
+				int ly = y + i / 13 * 15;
+				graphics.blit(RenderPipelines.GUI_TEXTURED, links.get(i).icon(), lx, ly, 0, 0, 13, 13, 32, 32, 32, 32, 0xFFFFFFFF);
+				if (inside(mouseX, mouseY, lx, ly, 14, 14)) {
+					over = links.get(i);
+				}
+			}
+			if (over != null) {
+				graphics.setTooltipForNextFrame(font, over.title(), mouseX, mouseY);
+			}
+		} else {
+			graphics.textWithWordWrap(font, Component.translatable("screen.projectmagus.frames.any"), x, y, wide, 0xFF9C8FB8);
+		}
+		int my = meterY();
+		boolean hover = inside(mouseX, mouseY, x, my, wide, 11);
+		graphics.text(font, Component.translatable("screen.projectmagus.frames.meter", Component.translatable(ClientMagic.showMeter ? "options.projectmagus.on" : "options.projectmagus.off")), x, my + 1, hover ? 0xFFFFFFFF : ClientMagic.showMeter ? 0xFF7FE0B0 : 0xFFF0D59A);
+		Component unit = Component.translatable("screen.projectmagus.frames.unit");
+		graphics.text(font, unit, x + wide - font.width(unit), my + 1, 0xFF6A6084);
+	}
+
+	private int meterY() {
+		return top + HEIGHT - 62;
+	}
+
+	private void cell(GuiGraphicsExtractor graphics, int column, int y, String label, String value, int colour) {
+		int x = columnX() + new int[] {0, 50, 92, 150}[column];
+		graphics.text(font, Component.translatable("screen.projectmagus.frames." + label), x, y, 0xFF8A7FA6);
+		graphics.text(font, value, x, y + 9, colour);
 	}
 
 	/** @return the y position below the text that was drawn */
@@ -108,7 +240,7 @@ public class GrimoireScreen extends Screen {
 		graphics.text(font, Component.translatable(heading), x, y, colour);
 		int lines = font.split(body, textWidth).size();
 		graphics.textWithWordWrap(font, body, x, y + 10, textWidth, 0xFFC9C0DC);
-		return y + 10 + lines * 9 + 5;
+		return y + 10 + lines * 9 + 4;
 	}
 
 	private static void frame(GuiGraphicsExtractor graphics, int x, int y, int w, int h, int colour) {
@@ -124,9 +256,20 @@ public class GrimoireScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-		for (int i = 0; i < Spell.ALL.length; i++) {
-			if (inside(event.x(), event.y(), spellX(i), spellY(i), 23, 23)) {
-				selected = Spell.ALL[i];
+		GrimoireTabs clicked = GrimoireTabs.at(left + WIDTH - 10, top + 5, event.x(), event.y());
+		if (clicked != null) {
+			if (clicked != tab) {
+				clicked.open();
+			}
+			return true;
+		}
+		if (tab == GrimoireTabs.FRAMES && inside(event.x(), event.y(), columnX(), meterY(), columnWidth(), 11)) {
+			ClientMagic.showMeter = !ClientMagic.showMeter;
+			return true;
+		}
+		for (int i = 0; i < Spell.BY_TIER.size(); i++) {
+			if (inside(event.x(), event.y(), spellX(i), spellY(i), CELL - 2, CELL - 2)) {
+				selected = Spell.BY_TIER.get(i);
 				return true;
 			}
 		}
@@ -162,6 +305,12 @@ public class GrimoireScreen extends Screen {
 		if (Spellbook.of(minecraft.player).knows(selected)) {
 			ClientPlayNetworking.send(new MagusNetworking.Bind(slot, selected.ordinal()));
 		}
+	}
+
+	/** Dev feature: lets the capture test photograph a particular page. */
+	public static void show(Spell spell, boolean frames) {
+		selected = spell;
+		(frames ? GrimoireTabs.FRAMES : GrimoireTabs.SPELLS).open();
 	}
 
 	@Override

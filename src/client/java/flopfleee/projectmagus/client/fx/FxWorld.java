@@ -6,21 +6,27 @@ import flopfleee.projectmagus.MagusParticles;
 import flopfleee.projectmagus.client.render.MagusRenderers;
 import flopfleee.projectmagus.entity.AegisEntity;
 import flopfleee.projectmagus.entity.BladeEntity;
+import flopfleee.projectmagus.entity.CrescentEntity;
 import flopfleee.projectmagus.entity.DragonEntity;
 import flopfleee.projectmagus.entity.FistEntity;
 import flopfleee.projectmagus.entity.FrostEntity;
 import flopfleee.projectmagus.entity.MagicEntity;
+import flopfleee.projectmagus.entity.GraveEntity;
 import flopfleee.projectmagus.entity.PillarEntity;
+import flopfleee.projectmagus.entity.RavenEntity;
 import flopfleee.projectmagus.entity.RiftEntity;
 import flopfleee.projectmagus.entity.SkullWallEntity;
 import flopfleee.projectmagus.entity.SoulEntity;
+import flopfleee.projectmagus.entity.SpearEntity;
 import flopfleee.projectmagus.entity.StasisEntity;
 import flopfleee.projectmagus.entity.StormEntity;
 import flopfleee.projectmagus.entity.VoidStarEntity;
 import flopfleee.projectmagus.magic.Spell;
 import flopfleee.projectmagus.net.MagusNetworking;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.Minecraft;
@@ -57,6 +63,8 @@ public final class FxWorld {
 
 	private static final List<Effect> EFFECTS = new ArrayList<>();
 	private static final RandomSource RANDOM = RandomSource.create();
+	/** Mages who are currently a flock of ravens, and when that was last true. */
+	private static final Map<Integer, Long> FLOCKS = new HashMap<>();
 	private static final int BONE = 0xE4DCC0;
 
 	private FxWorld() {
@@ -66,6 +74,7 @@ public final class FxWorld {
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
 			if (minecraft.level == null) {
 				EFFECTS.clear();
+				FLOCKS.clear();
 				return;
 			}
 			if (!minecraft.isPaused()) {
@@ -88,6 +97,12 @@ public final class FxWorld {
 			}
 		});
 		MagicEntity.clientTicker = FxWorld::shed;
+	}
+
+	/** Whether someone's body should be hidden because they are birds at the moment. */
+	public static boolean isFlock(Entity entity) {
+		Long seen = FLOCKS.get(entity.getId());
+		return seen != null && entity.level().getGameTime() - seen <= 1;
 	}
 
 	private static void add(Vec3 pos, int life, Painter painter) {
@@ -311,9 +326,9 @@ public final class FxWorld {
 			case VOID_COLLAPSE -> {
 				ScreenFx.flash(pos, 0xB48CFF, 0.35F, 24);
 				ScreenFx.shake(pos, 3.6F, 28);
-				flare(pos, 9, 3.4F, Spell.VOID_STAR.colour);
+				flare(pos, 9, 3.4F * fx.power(), Spell.VOID_STAR.colour);
 				add(pos, 13, (poses, out, t, age, camera, facing) -> {
-					Draw.sprite(poses, out, MagusRenderTypes.glow("ring"), facing, Vec3.ZERO, 4.2F * Draw.easeOut(t), 0, Draw.alpha(0xD9B8FF, 1 - t));
+					Draw.sprite(poses, out, MagusRenderTypes.glow("ring"), facing, Vec3.ZERO, 4.2F * fx.power() * Draw.easeOut(t), 0, Draw.alpha(0xD9B8FF, 1 - t));
 					Draw.sprite(poses, out, MagusRenderTypes.glow("ring"), facing, Vec3.ZERO, 2.8F * Draw.easeOut(t), 0, Draw.alpha(0xFF8FE0, 1 - t));
 				});
 				for (int i = 0; i < 60; i++) {
@@ -414,7 +429,7 @@ public final class FxWorld {
 			case DAWN -> {
 				ScreenFx.flash(pos, 0xFFFBEA, 0.7F, 26);
 				ScreenFx.shake(pos, 3.0F, 26);
-				float reach = 5.9F;
+				float reach = 5.9F * fx.power();
 				add(pos, 16, (poses, out, t, age, camera, facing) -> {
 					float k = Draw.easeOut(t);
 					Draw.dome(poses, out, MagusRenderTypes.glow("fade_up"), reach * k, 0, 6, Draw.alpha(0xFFF4C8, 0.75F * (1 - t)), Draw.alpha(0xFFFFFF, 0.25F * (1 - t)));
@@ -458,6 +473,108 @@ public final class FxWorld {
 			case STASIS_OPEN -> {
 				shockwave(pos, 12, 5.0F, 0, Spell.STASIS.colour);
 				ScreenFx.shake(pos, 0.8F, 14);
+			}
+			case FORK -> {
+				long seed = RANDOM.nextLong();
+				add(pos, 8, (poses, out, t, age, camera, facing) -> Draw.bolt(poses, out, Vec3.ZERO, dir, camera, 0.07F * (1 - t * 0.5F), 3, Spell.SKYBREAKER.colour, 1 - t, seed + (int) age));
+				flare(pos.add(dir), 7, 1.4F, Spell.SKYBREAKER.colour);
+			}
+			case AEGIS_PULSE -> {
+				ScreenFx.flash(pos, 0xFFE9A8, 0.4F, 16);
+				shockwave(pos, 12, 5.5F, 1.8F, Spell.ZENITH_AEGIS.colour);
+				flare(pos.add(0, 1, 0), 10, 2.4F, 0xFFF1C0);
+				for (int i = 0; i < 36; i++) {
+					double a = RANDOM.nextFloat() * Mth.TWO_PI;
+					MagusParticle.of(MagusParticles.SPARK, pos.add(onRing(a, 0.6, RANDOM.nextFloat() * 1.8))).speed(onRing(a, 0.2, 0.08)).tint(0xFFFFFF, Spell.ZENITH_AEGIS.colour).size(0.15F, 0).life(18).drag(0.92F).spawn();
+				}
+			}
+			case CRESCENT_HIT -> {
+				Vec3 across = dir.normalize();
+				add(pos, 7, (poses, out, t, age, camera, facing) -> {
+					Draw.ribbon(poses, out, MagusRenderTypes.glow("streak"), List.of(across.scale(-2 * (0.5F + t)), across.scale(2 * (0.5F + t))), camera, 0.26F * (1 - t), 0.26F * (1 - t), Draw.alpha(0xFF3A50, 1 - t), Draw.alpha(0xFF3A50, 1 - t));
+					Draw.ribbon(poses, out, MagusRenderTypes.glow("streak"), List.of(across.scale(-1.8 * (0.5F + t)), across.scale(1.8 * (0.5F + t))), camera, 0.08F * (1 - t), 0.08F * (1 - t), Draw.alpha(0xFFFFFF, 1 - t), Draw.alpha(0xFFFFFF, 1 - t));
+				});
+				for (int i = 0; i < 20; i++) {
+					MagusParticle.of(MagusParticles.SHARD, pos).speed(across.scale(RANDOM.triangle(0, 0.35)).add(scatter(0.07))).tint(0xFFC8C8, 0x8A0A24).size(0.17F, 0).life(12 + RANDOM.nextInt(10)).gravity(0.5F).spin(0.3F).spawn();
+				}
+				ScreenFx.shake(pos, 1.6F, 14);
+			}
+			case SPEAR_HIT -> {
+				ScreenFx.flash(pos, 0xFFF0A0, 0.35F, 22);
+				ScreenFx.shake(pos, 3.0F, 24);
+				flare(pos, 9, 2.6F * fx.power(), Spell.SUNSPEAR.colour);
+				blastRing(pos, dir, 9, 2.2F * fx.power(), 0xFFF6C8);
+				long seed = RANDOM.nextLong();
+				add(pos, 9, (poses, out, t, age, camera, facing) -> {
+					RandomSource arcs = RandomSource.create(seed);
+					for (int i = 0; i < 9; i++) {
+						Vec3 way = new Vec3(arcs.nextGaussian(), arcs.nextGaussian(), arcs.nextGaussian()).normalize().scale(1.8 + arcs.nextFloat() * 1.8);
+						Draw.bolt(poses, out, Vec3.ZERO, way.scale(0.5 + 0.5 * t), camera, 0.05F * (1 - t), 1, Spell.SUNSPEAR.colour, 1 - t, seed + i + (int) age * 13L);
+					}
+				});
+				for (int i = 0; i < 40; i++) {
+					MagusParticle.of(MagusParticles.SPARK, pos).speed(scatter(0.2)).tint(0xFFFFFF, 0xFFB020).size(0.17F, 0).life(14 + RANDOM.nextInt(14)).gravity(0.4F).drag(0.95F).bounce().spawn();
+				}
+			}
+			case ASTRAL_OUT -> {
+				// The soul flies out of their back, hangs there, and is dragged home.
+				int blue = Spell.ASTRAL_PALM.colour;
+				add(pos.add(0, 0.95, 0), 30, (poses, out, t, age, camera, facing) -> {
+					float away = t < 0.25F ? Draw.easeOut(t * 4) : 1 - Mth.clamp((t - 0.6F) / 0.4F, 0, 1);
+					for (int i = 0; i < 4; i++) {
+						float lag = Math.max(0, away - i * 0.28F);
+						poses.pushPose();
+						Vec3 at = dir.scale(2.3 * lag);
+						poses.translate(at.x, at.y + 0.35 * lag, at.z);
+						poses.rotateDegrees(Axis.YP, (float) (Mth.atan2(camera.x, camera.z) * Mth.RAD_TO_DEG));
+						Draw.panel(poses, out, MagusRenderTypes.glow("silhouette"), 0.95F, 0.95F, 0, Draw.alpha(i == 0 ? 0xA8DCFF : blue, (i == 0 ? 0.75F : 0.13F) * (1 - t * 0.4F)));
+						poses.popPose();
+					}
+					Draw.ribbon(poses, out, MagusRenderTypes.glow("wisp_trail"), List.of(Vec3.ZERO, dir.scale(2.3 * away).add(0, 0.35 * away, 0)), camera, 0.3F, 0.3F, Draw.alpha(blue, 0.6F * (1 - t)), Draw.alpha(0xFFFFFF, 0.6F * (1 - t)));
+				});
+				blastRing(pos.add(0, 1.1, 0), dir, 10, 1.9F, 0xDDF2FF);
+				flare(pos.add(0, 1.1, 0), 8, 1.8F, blue);
+				ScreenFx.shake(pos, 2.4F, 14);
+			}
+			case GRAVE_RISE -> {
+				BlockState ground = blockNear(pos.add(0, 0.2, 0), new Vec3(0, -1, 0));
+				for (int i = 0; i < (ground == null ? 0 : 60); i++) {
+					double a = RANDOM.nextFloat() * Mth.TWO_PI;
+					Vec3 at = pos.add(onRing(a, Math.sqrt(RANDOM.nextFloat()) * 2.3 * fx.power(), 0.15));
+					minecraft.level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, ground), at.x, at.y, at.z, 0, 2 + RANDOM.nextFloat() * 3, 0);
+				}
+				for (int i = 0; i < 22; i++) {
+					double a = RANDOM.nextFloat() * Mth.TWO_PI;
+					MagusParticle.of(MagusParticles.WISP, pos.add(onRing(a, RANDOM.nextFloat() * 2, 0.1))).speed(new Vec3(0, 0.05 + RANDOM.nextFloat() * 0.07, 0)).tint(0xE8F0C0, 0x4A6A38).size(0.3F, 0.1F).alpha(0.6F).life(22).spawn();
+				}
+				ScreenFx.shake(pos, 1.8F, 16);
+			}
+			case RAVEN_BURST -> {
+				for (int i = 0; i < (int) (44 * fx.power()); i++) {
+					MagusParticle.of(MagusParticles.SHARD, pos.add(scatter(0.35))).solid().speed(scatter(0.13).add(0, 0.05, 0)).tint(i % 4 == 0 ? 0x6A6F9A : 0x16161F).size(0.2F, 0.1F).life(24 + RANDOM.nextInt(20)).gravity(0.12F).drag(0.9F).spin(0.18F).spawn();
+				}
+				for (int i = 0; i < (int) (20 * fx.power()); i++) {
+					MagusParticle.of(MagusParticles.SMOKE, pos.add(scatter(0.4))).solid().speed(scatter(0.05)).tint(0x14141E).size(0.4F, 1.0F).alpha(0.7F).life(16).spin(0.05F).spawn();
+				}
+			}
+			case REWIND -> {
+				int violet = Spell.BORROWED_TIME.colour;
+				for (Vec3 end : List.of(pos, pos.add(dir))) {
+					add(end.add(0, 0.06, 0), 20, (poses, out, t, age, camera, facing) -> {
+						Draw.disc(poses, out, MagusRenderTypes.glow("mandala_clock"), 1.7F, age * 16, Draw.alpha(violet, 1 - t));
+						Draw.disc(poses, out, MagusRenderTypes.glow("clock_hand"), 1.3F, age * 44, Draw.alpha(0xFFFFFF, 1 - t));
+					});
+				}
+				int steps = Mth.clamp((int) (dir.length() / 0.9), 3, 16);
+				for (int i = 0; i <= steps; i++) {
+					double along = (double) i / steps;
+					int life = 8 + (int) (12 * along);
+					add(pos.add(dir.scale(along)).add(0, 0.95, 0), life, (poses, out, t, age, camera, facing) -> {
+						poses.rotateDegrees(Axis.YP, (float) (Mth.atan2(camera.x, camera.z) * Mth.RAD_TO_DEG));
+						Draw.panel(poses, out, MagusRenderTypes.glow("silhouette"), 0.95F, 0.95F, 0, Draw.alpha(violet, (float) (0.25 + 0.5 * along) * (1 - t)));
+					});
+				}
+				flare(pos.add(dir).add(0, 1, 0), 9, 1.9F, violet);
 			}
 			case INTERRUPTED -> {
 				for (int i = 0; i < 16; i++) {
@@ -556,7 +673,10 @@ public final class FxWorld {
 				case STASIS -> "mandala_clock";
 				case DAWNFLARE -> "mandala_dawn";
 				case TITANS_RISE, METEOR_DIVE -> "cracks";
-				case SPECTRAL_BLADES, WYRMFIRE -> "mandala_soul";
+				case SPECTRAL_BLADES, WYRMFIRE, REAPERS_CRESCENT, RAVEN_FORM -> "mandala_soul";
+				case SUNSPEAR -> "mandala_dawn";
+				case GRAVE_HANDS -> "mandala_bone";
+				case BORROWED_TIME -> "mandala_clock";
 				default -> "mandala_mirror";
 			};
 			int life = Math.max(10, spell.windup + 6);
@@ -630,6 +750,34 @@ public final class FxWorld {
 						MagusParticle.of(MagusParticles.SHARD, pos.add(scatter(0.4)).add(0, 0.3, 0)).speed(scatter(0.05).add(0, 0.16, 0)).tint(0xFFFFFF, 0x5BB8EC).size(0.13F, 0.02F).life(14).gravity(0.9F).spin(0.25F).spawn();
 					}
 					MagusParticle.of(MagusParticles.SMOKE, pos.add(0, 0.3, 0)).solid().speed(scatter(0.04)).tint(0xD9F2FF).size(0.6F, 1.3F).alpha(0.35F).life(20).spin(0.03F).spawn();
+				}
+			}
+			case CrescentEntity crescent -> {
+				if (crescent.stage() == CrescentEntity.FLYING) {
+					Vec3 across = Vec3.directionFromRotation(0, crescent.getYRot() + 90);
+					for (int i = 0; i < 4; i++) {
+						MagusParticle.of(MagusParticles.SHARD, pos.add(across.scale(RANDOM.triangle(0, CrescentEntity.HALF_WIDTH)))).speed(scatter(0.03)).tint(0xFFB0B0, 0x7A0A22).size(0.13F, 0).life(12).gravity(0.2F).spin(0.2F).spawn();
+					}
+				}
+			}
+			case SpearEntity spear -> {
+				for (int i = 0; i < 5; i++) {
+					Vec3 back = spear.trail.size() > 1 ? pos.lerp(spear.trail.stream().skip(1).findFirst().orElse(pos), RANDOM.nextFloat()) : pos;
+					MagusParticle.of(MagusParticles.SPARK, back.add(scatter(0.08))).speed(scatter(0.04)).tint(0xFFFFFF, Spell.SUNSPEAR.colour).size(0.14F, 0).life(10 + RANDOM.nextInt(6)).spawn();
+				}
+			}
+			case GraveEntity grave -> {
+				if (grave.stage() != GraveEntity.SINKING && RANDOM.nextBoolean()) {
+					double a = RANDOM.nextFloat() * Mth.TWO_PI;
+					MagusParticle.of(MagusParticles.WISP, pos.add(onRing(a, RANDOM.nextFloat() * GraveEntity.RADIUS, 0.1))).speed(new Vec3(0, 0.03, 0)).tint(0xD8E0B0, 0x40582E).size(0.22F, 0.05F).alpha(0.5F).life(18).spawn();
+				}
+			}
+			case RavenEntity ravens -> {
+				if (ravens.stage() == RavenEntity.FLOCKING && ravens.getOwner() != null) {
+					FLOCKS.put(ravens.getOwner().getId(), ravens.level().getGameTime());
+					for (int i = 0; i < 2; i++) {
+						MagusParticle.of(MagusParticles.SHARD, pos.add(scatter(0.45))).solid().speed(scatter(0.03)).tint(0x16161F).size(0.14F, 0.08F).life(20 + RANDOM.nextInt(14)).gravity(0.1F).drag(0.92F).spin(0.15F).spawn();
+					}
 				}
 			}
 			case PillarEntity pillar -> {

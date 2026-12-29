@@ -1,7 +1,10 @@
 package flopfleee.projectmagus.net;
 
 import flopfleee.projectmagus.ProjectMagus;
+import flopfleee.projectmagus.MagusSounds;
 import flopfleee.projectmagus.magic.CasterState;
+import flopfleee.projectmagus.magic.MagusTree;
+import flopfleee.projectmagus.magic.Mastery;
 import flopfleee.projectmagus.magic.Spell;
 import flopfleee.projectmagus.magic.SpellEngine;
 import flopfleee.projectmagus.magic.Spellbook;
@@ -47,6 +50,20 @@ public final class MagusNetworking {
 
 		@Override
 		public Type<Bind> type() {
+			return TYPE;
+		}
+	}
+
+	/** Client to server: buy a skill tree node, or switch one you own on or off. */
+	public record Study(int node, boolean toggle) implements CustomPacketPayload {
+		public static final Type<Study> TYPE = new Type<>(ProjectMagus.id("study"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Study> CODEC = StreamCodec.of((buf, p) -> {
+			buf.writeVarInt(p.node);
+			buf.writeBoolean(p.toggle);
+		}, buf -> new Study(buf.readVarInt(), buf.readBoolean()));
+
+		@Override
+		public Type<Study> type() {
 			return TYPE;
 		}
 	}
@@ -162,6 +179,7 @@ public final class MagusNetworking {
 	public static void init() {
 		PayloadTypeRegistry.serverboundPlay().register(Cast.TYPE, Cast.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Bind.TYPE, Bind.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Study.TYPE, Study.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(CastStarted.TYPE, CastStarted.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Animate.TYPE, Animate.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Effect.TYPE, Effect.CODEC);
@@ -182,6 +200,21 @@ public final class MagusNetworking {
 				move = move.lengthSqr() > 1.0E-4 ? move.normalize() : Vec3.ZERO;
 			}
 			SpellEngine.tryCast(player, spell, move);
+		});
+		ServerPlayNetworking.registerGlobalReceiver(Study.TYPE, (payload, context) -> {
+			ServerPlayer player = context.player();
+			if (!Spellbook.of(player).awakened()) {
+				return;
+			}
+			Mastery before = Mastery.of(player);
+			MagusTree node = payload.node() >= 0 && payload.node() < MagusTree.ALL.size() ? MagusTree.ALL.get(payload.node()) : null;
+			Mastery after = payload.toggle() ? before.toggle(node) : before.unlock(node);
+			if (after != before) {
+				Mastery.set(player, after);
+				if (!payload.toggle()) {
+					MagusSounds.play(player.level(), player.position(), MagusSounds.LEARN, 0.8F, 1.2F);
+				}
+			}
 		});
 		ServerPlayNetworking.registerGlobalReceiver(Bind.TYPE, (payload, context) -> {
 			ServerPlayer player = context.player();

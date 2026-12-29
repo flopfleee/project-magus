@@ -23,9 +23,10 @@ import net.minecraft.world.phys.Vec3;
 final class MageMind {
 	/** Spells worth throwing from close up, and from further off. Listing one twice makes it likelier. */
 	private static final List<Spell> CLOSE = List.of(Spell.EMBER_LASH, Spell.EMBER_LASH, Spell.GALE_BURST, Spell.FROST_FANGS, Spell.TITANS_RISE, Spell.TITANS_RISE,
-			Spell.EMERALD_FIST, Spell.WYRMFIRE, Spell.WYRMFIRE, Spell.METEOR_DIVE, Spell.SCARLET_CHAINS);
+			Spell.EMERALD_FIST, Spell.WYRMFIRE, Spell.WYRMFIRE, Spell.METEOR_DIVE, Spell.SCARLET_CHAINS,
+			Spell.REAPERS_CRESCENT, Spell.ASTRAL_PALM, Spell.ASTRAL_PALM, Spell.ASTRAL_PALM);
 	private static final List<Spell> FAR = List.of(Spell.SOUL_SWARM, Spell.SKYBREAKER, Spell.RIFT_STRIKE, Spell.SCARLET_CHAINS, Spell.FROST_FANGS, Spell.VOID_STAR,
-			Spell.SPECTRAL_BLADES, Spell.EMERALD_FIST, Spell.METEOR_DIVE, Spell.TITANS_RISE, Spell.STASIS);
+			Spell.SPECTRAL_BLADES, Spell.EMERALD_FIST, Spell.METEOR_DIVE, Spell.TITANS_RISE, Spell.STASIS, Spell.SUNSPEAR, Spell.REAPERS_CRESCENT, Spell.GRAVE_HANDS);
 	private static final int SIDESTEP = -1;
 	private static final int JUMP = -2;
 
@@ -98,13 +99,18 @@ final class MageMind {
 		boolean comboing = theirs.comboBy == self && theirs.comboTimer > 25 && state.hitConfirm > 0;
 		if (comboing && answerIn < 0 && random.nextFloat() < 0.2F * skill.combos) {
 			List<Spell> next = new ArrayList<>(foe.onGround()
-					? List.of(Spell.EMBER_LASH, Spell.TITANS_RISE, Spell.EMERALD_FIST, Spell.SCARLET_CHAINS, Spell.RIFT_STRIKE)
-					: List.of(Spell.METEOR_DIVE, Spell.SPECTRAL_BLADES, Spell.EMERALD_FIST, Spell.RIFT_STRIKE));
+					? List.of(Spell.EMBER_LASH, Spell.TITANS_RISE, Spell.EMERALD_FIST, Spell.SCARLET_CHAINS, Spell.RIFT_STRIKE, Spell.REAPERS_CRESCENT, Spell.SUNSPEAR)
+					: List.of(Spell.METEOR_DIVE, Spell.SPECTRAL_BLADES, Spell.EMERALD_FIST, Spell.RIFT_STRIKE, Spell.SUNSPEAR));
 			next.removeIf(spell -> !can(state, spell) || spell.range + 1 < self.distanceTo(foe));
 			if (!next.isEmpty() && cast(next.get(random.nextInt(next.size())))) {
 				nextAttack = skill.gap;
 				return;
 			}
+		}
+		if (time % 10 == 0 && can(state, Spell.BORROWED_TIME) && !state.past.isEmpty()
+				&& state.past.stream().limit(60).mapToDouble(CasterState.Moment::health).max().orElse(0) - self.getHealth() > 9 && random.nextFloat() < skill.reaction) {
+			cast(Spell.BORROWED_TIME); // that went badly: take it back
+			return;
 		}
 		if (--nextAttack > 0 || state.casting != null || state.stagger > 0 || answerIn >= 0) {
 			return;
@@ -168,10 +174,10 @@ final class MageMind {
 			options.remove(Spell.DAWNFLARE); // too dear for something you can step out of
 		}
 		options.removeIf(spell -> !can(state, spell) || spell == Spell.EMBER_LASH);
-		if (attack == Spell.FROST_FANGS && random.nextBoolean()) {
+		if ((attack == Spell.FROST_FANGS || attack == Spell.REAPERS_CRESCENT || attack == Spell.GRAVE_HANDS) && random.nextBoolean()) {
 			plan(JUMP, lands - 3);
 		} else if (options.isEmpty()) {
-			plan(attack == Spell.FROST_FANGS ? JUMP : SIDESTEP, lands - 5);
+			plan(attack == Spell.FROST_FANGS || attack == Spell.REAPERS_CRESCENT ? JUMP : SIDESTEP, lands - 5);
 		} else {
 			// Usually the best answer, now and then the second best.
 			Spell counter = options.get(options.size() > 1 && random.nextInt(4) == 0 ? 1 : 0);
@@ -195,6 +201,8 @@ final class MageMind {
 			case VOID_STAR -> attack.windup + (int) (distance / 0.27);
 			case METEOR_DIVE -> 10;
 			case WYRMFIRE -> attack.windup + 3;
+			case REAPERS_CRESCENT -> attack.windup + (int) (distance / 1.05);
+			case SUNSPEAR -> attack.windup + (int) (distance / 2.1);
 			default -> attack.ticksToImpact();
 		};
 	}
@@ -219,6 +227,8 @@ final class MageMind {
 		if (theirs.chain != null && theirs.chain.isHolding(self) && random.nextFloat() < 0.07F * skill.reaction) {
 			if (can(state, Spell.BLINK)) {
 				cast(Spell.BLINK);
+			} else if (can(state, Spell.RAVEN_FORM)) {
+				cast(Spell.RAVEN_FORM);
 			} else if (can(state, Spell.DAWNFLARE)) {
 				cast(Spell.DAWNFLARE);
 			}

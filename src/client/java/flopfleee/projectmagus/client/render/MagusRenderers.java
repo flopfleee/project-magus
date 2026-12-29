@@ -9,12 +9,16 @@ import flopfleee.projectmagus.client.fx.MagusRenderTypes;
 import flopfleee.projectmagus.entity.AegisEntity;
 import flopfleee.projectmagus.entity.BladeEntity;
 import flopfleee.projectmagus.entity.ChainEntity;
+import flopfleee.projectmagus.entity.CrescentEntity;
 import flopfleee.projectmagus.entity.DragonEntity;
 import flopfleee.projectmagus.entity.FistEntity;
 import flopfleee.projectmagus.entity.FrostEntity;
 import flopfleee.projectmagus.entity.MagusEntities;
 import flopfleee.projectmagus.entity.MirrorEntity;
+import flopfleee.projectmagus.entity.GraveEntity;
 import flopfleee.projectmagus.entity.PillarEntity;
+import flopfleee.projectmagus.entity.RavenEntity;
+import flopfleee.projectmagus.entity.SpearEntity;
 import flopfleee.projectmagus.entity.RiftEntity;
 import flopfleee.projectmagus.entity.SkullWallEntity;
 import flopfleee.projectmagus.entity.SoulEntity;
@@ -53,6 +57,9 @@ public final class MagusRenderers {
 	private static final Identifier FIST = ProjectMagus.id("textures/entity/light_fist.png");
 	private static final Identifier DRAGON = ProjectMagus.id("textures/entity/dragon.png");
 	private static final Identifier DRAGON_GLOW = ProjectMagus.id("textures/entity/dragon_glow.png");
+	private static final Identifier GRAVE_HAND = ProjectMagus.id("textures/entity/grave_hand.png");
+	private static final Identifier RAVEN = ProjectMagus.id("textures/entity/raven.png");
+	private static final Identifier RAVEN_GLOW = ProjectMagus.id("textures/entity/raven_glow.png");
 	private static final Identifier CHAIN = ProjectMagus.id("textures/entity/chain.png");
 
 	private MagusRenderers() {
@@ -73,6 +80,10 @@ public final class MagusRenderers {
 		EntityRendererRegistry.register(MagusEntities.FIST, FistRenderer::new);
 		EntityRendererRegistry.register(MagusEntities.STASIS, StasisRenderer::new);
 		EntityRendererRegistry.register(MagusEntities.DRAGON, DragonRenderer::new);
+		EntityRendererRegistry.register(MagusEntities.CRESCENT, CrescentRenderer::new);
+		EntityRendererRegistry.register(MagusEntities.SPEAR, SpearRenderer::new);
+		EntityRendererRegistry.register(MagusEntities.GRAVE, GraveRenderer::new);
+		EntityRendererRegistry.register(MagusEntities.RAVENS, RavenRenderer::new);
 	}
 
 	private static void model(SubmitNodeCollector out, PoseStack poses, String model, RenderType type, int light, int tint, Consumer<GeoModel> pose) {
@@ -772,8 +783,8 @@ public final class MagusRenderers {
 			float fade = s.stage == DragonEntity.SINKING ? 1 - Mth.clamp(s.stageAge / 8, 0, 1) : Mth.clamp(s.age / 7, 0, 1);
 			// The caster would otherwise be looking at the inside of its skull.
 			Minecraft minecraft = Minecraft.getInstance();
-			if (s.entity.getOwner() == minecraft.player && minecraft.options.getCameraType().isFirstPerson()) {
-				fade *= 0.22F;
+			if (s.entity.getOwner() == minecraft.player) {
+				fade *= minecraft.options.getCameraType().isFirstPerson() ? 0.22F : 0.4F;
 			}
 			float rise = Draw.easeOutBack(s.age / 10);
 			poses.translate(0, 0.55 * rise - 0.35 + 0.04 * Mth.sin(s.age * 0.25F), 0);
@@ -795,6 +806,152 @@ public final class MagusRenderers {
 			poses.popPose();
 			if (breathing || s.stage == DragonEntity.RISING && s.age > 7) {
 				Draw.sprite(poses, out, MagusRenderTypes.glow("glow"), new Quaternionf(), new Vec3(0, 0.05, 1.5), breathing ? 0.9F : 0.45F, 0, Draw.alpha(0xFFD0E4, fade));
+			}
+		}
+	}
+
+	// ------------------------------------------------------------------ Reaper's Crescent
+
+	static class CrescentRenderer extends MagicRenderer<CrescentEntity> {
+		CrescentRenderer(EntityRendererProvider.Context context) {
+			super(context);
+		}
+
+		@Override
+		protected void draw(State<CrescentEntity> s, PoseStack poses, SubmitNodeCollector out, Vec3 camera, Quaternionf facing) {
+			int red = Spell.REAPERS_CRESCENT.colour;
+			float fade = s.stage == CrescentEntity.SPENT ? 1 - Mth.clamp(s.stageAge / 6, 0, 1) : Mth.clamp(s.age / 2 + 0.3F, 0, 1);
+			poses.rotateDegrees(Axis.YP, 180 - s.entity.getYRot(s.partial));
+			poses.rotateDegrees(Axis.ZP, 7 * Mth.sin(s.age * 0.5F));
+			float radius = (float) CrescentEntity.HALF_WIDTH * 1.22F * (0.55F + 0.45F * Draw.easeOut(s.age / 4));
+			// The blade, thickened by stacking it, and the after-images it drags behind.
+			for (int i = 0; i < 3; i++) {
+				poses.pushPose();
+				poses.translate(0, (i - 1) * 0.045, 0.9);
+				Draw.disc(poses, out, MagusRenderTypes.glow("crescent"), radius, 0, Draw.alpha(i == 1 ? 0xFFE8E4 : red, (i == 1 ? 0.95F : 0.8F) * fade));
+				poses.popPose();
+			}
+			for (int i = 1; i < 5; i++) {
+				poses.pushPose();
+				poses.translate(0, 0, 0.9 + i * 0.5);
+				Draw.disc(poses, out, MagusRenderTypes.glow("crescent"), radius * (1 - i * 0.05F), 0, Draw.alpha(i % 2 == 0 ? 0x6A0A2C : red, (0.42F - i * 0.08F) * fade));
+				poses.popPose();
+			}
+		}
+	}
+
+	// ------------------------------------------------------------------ Sunspear
+
+	static class SpearRenderer extends MagicRenderer<SpearEntity> {
+		SpearRenderer(EntityRendererProvider.Context context) {
+			super(context);
+		}
+
+		@Override
+		protected void draw(State<SpearEntity> s, PoseStack poses, SubmitNodeCollector out, Vec3 camera, Quaternionf facing) {
+			int gold = Spell.SUNSPEAR.colour;
+			float fade = s.stage == SpearEntity.SPENT ? 1 - Mth.clamp(s.stageAge / 4, 0, 1) : 1;
+			Vec3 way = Vec3.directionFromRotation(s.entity.getXRot(s.partial), s.entity.getYRot(s.partial));
+			Vec3 tip = way.scale(0.9);
+			Vec3 tail = way.scale(-1.7);
+			Draw.ribbon(poses, out, MagusRenderTypes.glow("streak"), List.of(tip, tail), camera, 0.3F, 0.1F, Draw.alpha(gold, 0.85F * fade), Draw.alpha(0xFF9A20, 0.6F * fade));
+			Draw.ribbon(poses, out, MagusRenderTypes.glow("streak"), List.of(tip, tail), camera, 0.11F, 0.05F, Draw.alpha(0xFFFFFF, fade), Draw.alpha(0xFFF6C8, fade));
+			// Sparks crawl over it, redrawn every tick.
+			for (int i = 0; i < 2; i++) {
+				Draw.bolt(poses, out, tail, tip, camera, 0.035F, 2, gold, 0.8F * fade, s.entity.seed() + (int) s.age * 7L + i * 31L);
+			}
+			Draw.sprite(poses, out, MagusRenderTypes.glow("star"), facing, tip, 0.9F, s.age * 40, Draw.alpha(0xFFF3B8, fade));
+			Draw.sprite(poses, out, MagusRenderTypes.glow("glow"), facing, Vec3.ZERO, 1.5F, 0, Draw.alpha(gold, 0.45F * fade));
+		}
+	}
+
+	// ------------------------------------------------------------------ Grave Hands
+
+	static class GraveRenderer extends MagicRenderer<GraveEntity> {
+		GraveRenderer(EntityRendererProvider.Context context) {
+			super(context);
+		}
+
+		@Override
+		protected void draw(State<GraveEntity> s, PoseStack poses, SubmitNodeCollector out, Vec3 camera, Quaternionf facing) {
+			int moss = Spell.GRAVE_HANDS.colour;
+			float radius = (float) GraveEntity.RADIUS;
+			boolean stirring = s.stage == GraveEntity.STIRRING;
+			float up = stirring ? 0.16F * Mth.clamp(s.stageAge / 12, 0, 1) : s.stage == GraveEntity.GRASPING ? 0.16F + 0.84F * Draw.easeOutBack(s.stageAge / 5) : 1 - Mth.clamp(s.stageAge / 9, 0, 1);
+			float fade = s.stage == GraveEntity.SINKING ? up : Mth.clamp(s.age / 6, 0, 1);
+			poses.pushPose();
+			poses.translate(0, 0.05, 0);
+			Draw.disc(poses, out, MagusRenderTypes.haze("smoke"), radius * 1.15F, s.age * 0.6F, Draw.alpha(0x2A2418, 0.75F * fade));
+			Draw.disc(poses, out, MagusRenderTypes.glow("mandala_bone"), radius * (stirring ? 0.6F + 0.4F * Mth.clamp(s.stageAge / 10, 0, 1) : 1), s.age * 1.4F, Draw.alpha(moss, 0.75F * fade));
+			poses.popPose();
+			RandomSource random = RandomSource.create(s.entity.seed());
+			for (int i = 0; i < 13; i++) {
+				float angle = i * 2.4F + random.nextFloat() * 0.5F;
+				float out_ = radius * Mth.sqrt((i + 0.6F) / 13.5F) * 0.94F;
+				float lean = random.nextFloat() * 26 - 13;
+				float scale = 1.15F + random.nextFloat() * 0.55F;
+				float sway = Mth.sin(s.age * (0.22F + random.nextFloat() * 0.15F) + i * 2);
+				float mine = Mth.clamp(up * 1.25F - random.nextFloat() * 0.25F, 0, 1.1F);
+				if (mine <= 0) {
+					continue;
+				}
+				poses.pushPose();
+				poses.translate(Mth.cos(angle) * out_, -1.25 * scale * (1 - mine), Mth.sin(angle) * out_);
+				poses.rotateDegrees(Axis.YP, random.nextFloat() * 360);
+				poses.rotateDegrees(Axis.XP, lean + sway * 7);
+				poses.scale(-scale, -scale, scale);
+				float clutch = s.stage == GraveEntity.GRASPING ? 0.55F + 0.35F * sway : 0.2F;
+				model(out, poses, "grave_hand", RenderTypes.entityCutout(GRAVE_HAND), s.lightCoords, 0xFFFFFFFF, m -> {
+					m.bone("hand").xRot = -0.2F - 0.25F * clutch;
+					for (int f = 0; f < 4; f++) {
+						m.bone("finger" + f).xRot = -clutch * 0.7F;
+						m.bone("tip" + f).xRot = -clutch * 1.1F;
+					}
+				});
+				poses.popPose();
+			}
+		}
+	}
+
+	// ------------------------------------------------------------------ Raven Form
+
+	static class RavenRenderer extends MagicRenderer<RavenEntity> {
+		RavenRenderer(EntityRendererProvider.Context context) {
+			super(context);
+		}
+
+		@Override
+		protected void draw(State<RavenEntity> s, PoseStack poses, SubmitNodeCollector out, Vec3 camera, Quaternionf facing) {
+			boolean leaving = s.stage == RavenEntity.SCATTERING;
+			float gone = leaving ? Mth.clamp(s.stageAge / 10, 0, 1) : 0;
+			// Your own flock is smaller and spreads wider, so you can see where you are going.
+			Minecraft minecraft = Minecraft.getInstance();
+			boolean own = s.entity.getOwner() == minecraft.player;
+			RandomSource random = RandomSource.create(s.entity.seed());
+			float yaw = s.entity.getYRot(s.partial);
+			for (int i = 0; i < 16; i++) {
+				float speed = 0.35F + random.nextFloat() * 0.3F;
+				float phase = random.nextFloat() * Mth.TWO_PI;
+				float reach = (0.35F + random.nextFloat() * 0.75F) * (0.4F + 0.6F * Mth.clamp(s.age / 4, 0, 1)) + gone * 2.8F + (own ? 1.1F : 0);
+				float turn = phase + s.age * speed * (i % 2 == 0 ? 1 : -1);
+				double height = (random.nextFloat() - 0.5) * 1.5 + 0.2 * Mth.sin(s.age * 0.5F + phase) + gone * 1.6;
+				float size = (own ? 0.4F : 0.62F + random.nextFloat() * 0.3F) * (1 - gone);
+				if (size < 0.05F) {
+					continue;
+				}
+				poses.pushPose();
+				poses.translate(Mth.cos(turn) * reach, height, Mth.sin(turn) * reach);
+				poses.rotateDegrees(Axis.YP, 180 - yaw + 24 * Mth.sin(turn));
+				poses.rotateDegrees(Axis.ZP, 26 * Mth.cos(turn));
+				poses.scale(-size, -size, size);
+				float flap = Mth.sin(s.age * 1.5F + phase) * 0.85F;
+				Consumer<GeoModel> beat = m -> {
+					m.bone("wing_right").zRot = flap;
+					m.bone("wing_left").zRot = -flap;
+				};
+				model(out, poses, "raven", RenderTypes.entityCutout(RAVEN), s.lightCoords, 0xFFFFFFFF, beat);
+				model(out, poses, "raven", RenderTypes.eyes(RAVEN_GLOW), Draw.FULL_BRIGHT, 0xFFFFFFFF, beat);
+				poses.popPose();
 			}
 		}
 	}

@@ -27,6 +27,13 @@ public class MagusConfig {
 	/** Whether spell scrolls can be found in structure chests. */
 	public boolean scrollsInLoot = true;
 
+	/** Whether powerful spells can break blocks and start fires. Turn off to protect a server's builds. */
+	public boolean spellsBreakBlocks = true;
+	/** Whether skill tree nodes do anything. Turn off for duels on an even footing. */
+	public boolean skillTree = true;
+	/** Multiplies how fast players earn magus levels. */
+	public float experienceMultiplier = 1.0F;
+
 	public static MagusConfig get() {
 		return instance;
 	}

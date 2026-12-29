@@ -100,7 +100,7 @@ public class ExhibitionBout implements DuelManager.Bout {
 	public static Set<Spell> randomBook(Random random) {
 		Set<Spell> book = EnumSet.noneOf(Spell.class);
 		pick(book, random, 2, List.of(Spell.OSSUARY_WALL, Spell.ZENITH_AEGIS, Spell.MIRROR_WARD, Spell.DAWNFLARE));
-		pick(book, random, 1, List.of(Spell.BLINK, Spell.BLINK, Spell.PHANTOM_DOUBLE));
+		pick(book, random, 1, List.of(Spell.BLINK, Spell.RAVEN_FORM, Spell.PHANTOM_DOUBLE, Spell.BORROWED_TIME));
 		pick(book, random, 1, List.of(Spell.EMBER_LASH, Spell.FROST_FANGS, Spell.TITANS_RISE)); // one cheap, quick spell
 		List<Spell> rest = new ArrayList<>(List.of(Spell.ALL));
 		rest.removeIf(spell -> spell.kind != SpellKind.ASSAULT);

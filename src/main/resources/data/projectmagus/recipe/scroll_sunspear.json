@@ -1,0 +1,14 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:paper",
+		"minecraft:lapis_lazuli",
+		"minecraft:diamond",
+		"minecraft:lightning_rod",
+		"minecraft:sunflower",
+		"minecraft:glowstone_dust"
+	],
+	"result": {
+		"id": "projectmagus:scroll_sunspear"
+	}
+}

@@ -4,6 +4,7 @@ import flopfleee.projectmagus.duel.DuelManager;
 import flopfleee.projectmagus.duel.MagusCommand;
 import flopfleee.projectmagus.entity.MagusEntities;
 import flopfleee.projectmagus.item.MagusItems;
+import flopfleee.projectmagus.magic.Mastery;
 import flopfleee.projectmagus.magic.SpellEngine;
 import flopfleee.projectmagus.magic.Spellbook;
 import flopfleee.projectmagus.net.MagusNetworking;
@@ -27,6 +28,7 @@ public class ProjectMagus implements ModInitializer {
 		MagusParticles.init();
 		MagusEntities.init();
 		Spellbook.init();
+		Mastery.init();
 		MagusItems.init();
 		MagusNetworking.init();
 		SpellEngine.init();

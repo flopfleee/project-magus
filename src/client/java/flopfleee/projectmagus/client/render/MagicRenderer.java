@@ -52,6 +52,8 @@ public abstract class MagicRenderer<T extends MagicEntity> extends EntityRendere
 	public void submit(State<T> state, PoseStack poses, SubmitNodeCollector out, CameraRenderState camera) {
 		Draw.begin(new Vec3(state.x, state.y + state.boundingBoxHeight / 2, state.z), camera.pos);
 		poses.pushPose();
+		float size = state.entity.size();
+		poses.scale(size, size, size);
 		draw(state, poses, out, camera.pos.subtract(state.x, state.y, state.z), new Quaternionf(camera.orientation));
 		poses.popPose();
 	}

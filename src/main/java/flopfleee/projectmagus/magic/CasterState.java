@@ -4,8 +4,10 @@ import flopfleee.projectmagus.entity.BladeEntity;
 import flopfleee.projectmagus.entity.ChainEntity;
 import flopfleee.projectmagus.entity.SoulEntity;
 import flopfleee.projectmagus.entity.StormEntity;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Deque;
 import java.util.List;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.Mannequin;
@@ -26,6 +28,8 @@ public class CasterState {
 	public Vec3 anchor = Vec3.ZERO;
 	public Vec3 moveInput = Vec3.ZERO;
 	public boolean landed;
+	/** The level of the spell being cast, or the last one cast. See {@link SpellTier#level}. */
+	public int castLevel = 1;
 	public final List<SoulEntity> souls = new ArrayList<>();
 	public StormEntity storm;
 
@@ -78,8 +82,22 @@ public class CasterState {
 	public int slamCooldown;
 	public int stasis;
 
+	/** Where they were and how healthy, once a tick, newest first. For Borrowed Time. */
+	public final Deque<Moment> past = new ArrayDeque<>();
+	/** Level of the spell that threw them. At 3, the wall they hit gives way. */
+	public int hurledLevel = 1;
+	/** Ticks until the spare Blink from Double Step is back. */
+	public int spareBlink;
+	/** Ticks until Last Breath can save them again. */
+	public int lastBreath;
+	public float unbankedXp;
+
 	public boolean freeCasting;
 	public boolean dirty = true;
+
+	/** One tick of someone's past. */
+	public record Moment(Vec3 position, float health) {
+	}
 
 	public CasterState(LivingEntity caster) {
 		this.caster = caster;

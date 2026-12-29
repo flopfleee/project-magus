@@ -13,7 +13,7 @@ def save(path, data):
 
 # id: name, description, tell, counter, scroll ingredients, death message
 SPELLS = {
-    "soul_swarm": ("Soul Swarm", "Eight restless dead circle you, then hunt your target from every side.",
+    "soul_swarm": ("Soul Swarm", "Ten restless dead circle you, then hunt your target from every side.",
                    "Arms rise and ghosts spiral up for a full second.",
                    "Raise an Ossuary Wall and it eats them. They turn slowly, so a late sidestep works too.",
                    ["minecraft:soul_sand", "minecraft:ghast_tear", "minecraft:soul_lantern"], "was dragged under by %2$s's restless dead", "was dragged under by the restless dead"),
@@ -21,7 +21,7 @@ SPELLS = {
                      "Both fists slam into the floor.",
                      "It has no roof and no back: strike from above, step behind it, or tear it down with Ember Lash.",
                      ["minecraft:bone_block", "minecraft:skeleton_skull", "minecraft:bone_meal"], "", ""),
-    "skybreaker": ("Skybreaker", "Leap into the air and pull a thunderbolt out of the sky.",
+    "skybreaker": ("Skybreaker", "Leap up and pull a thunderbolt out of the sky. It forks to anyone near by and leaves a burning crater.",
                    "A circle follows you, then stops and turns white. The bolt lands 0.6 seconds later.",
                    "Hold a Zenith Aegis overhead, leave the circle once it locks, or swat them down with Gale Burst.",
                    ["minecraft:lightning_rod", "minecraft:wind_charge", "minecraft:diamond"], "was struck from the sky by %2$s", "was struck from the sky"),
@@ -53,11 +53,11 @@ SPELLS = {
                     "A knee lifts high before the stomp.",
                     "Jump as it reaches you. Walls stop it as well.",
                     ["minecraft:blue_ice", "minecraft:prismarine_shard", "minecraft:pointed_dripstone"], "was impaled on %2$s's ice", "was impaled on ice"),
-    "void_star": ("Void Star", "A slow, hungry star that drags people in and then collapses.",
+    "void_star": ("Void Star", "A slow, hungry star that drags people in, then collapses and takes the ground with it.",
                   "Hands roll a dark orb for most of a second.",
                   "Sprint out early, set it off with an arrow or Ember Lash, or send it back with Gale Burst.",
                   ["minecraft:nether_star", "minecraft:crying_obsidian", "minecraft:echo_shard"], "was swallowed by %2$s's star", "was swallowed by a dying star"),
-    "titans_rise": ("Titan's Rise", "A stone fist punches up through the floor and pops its target into the air, ready for a combo.",
+    "titans_rise": ("Titan's Rise", "Three stone fists burst from the ground, throwing people into the air and tearing up the floor.",
                     "The ground cracks and glows under your feet.",
                     "It locks on early, so step or Blink off the cracks.",
                     ["minecraft:mossy_cobblestone", "minecraft:clay_ball", "minecraft:piston"], "was uppercut by %2$s's titan", "was uppercut by a titan"),
@@ -65,11 +65,11 @@ SPELLS = {
                     "A leap with one burning fist raised.",
                     "Raise a Zenith Aegis and they bounce off it, or Mirror Ward them out of the air.",
                     ["minecraft:fire_charge", "minecraft:heavy_core", "minecraft:gunpowder"], "was flattened by %2$s", "was flattened"),
-    "spectral_blades": ("Spectral Blades", "Five swords fan out behind you and fly one after another. They keep a falling target up.",
+    "spectral_blades": ("Spectral Blades", "Six swords fan out behind you and fly one after another. They keep a falling target up.",
                         "Swords appear one by one behind the shoulders.",
                         "Mirror Ward bats them back, faster each time. Walls and Stasis stop them too.",
                         ["minecraft:iron_sword", "minecraft:quartz", "minecraft:spectral_arrow"], "was skewered by %2$s's blades", "was skewered by spectral blades"),
-    "emerald_fist": ("Emerald Fist", "A giant fist of solid light that carries people off, ideally into a wall.",
+    "emerald_fist": ("Emerald Fist", "A giant fist of solid light that carries people off, and goes straight through walls.",
                      "A long wind-up punch, glowing green at the hip.",
                      "Mirror Ward sends the whole fist back. An Ossuary Wall stops it, but only just.",
                      ["minecraft:emerald_block", "minecraft:slime_ball", "minecraft:lantern"], "met %2$s's fist", "met a very large fist"),
@@ -89,6 +89,30 @@ SPELLS = {
                  "A dragon's head rises and draws breath.",
                  "Get behind an Ossuary Wall, circle round, or Mirror Ward the fire back down its throat. A solid hit stops it.",
                  ["minecraft:dragon_breath", "minecraft:blaze_powder", "minecraft:magma_block"], "was devoured by %2$s's wyrmfire", "was devoured by wyrmfire"),
+    "reapers_crescent": ("Reaper's Crescent", "A wide scythe stroke that leaves the blade and keeps flying, cutting everyone it meets.",
+                         "A big sideways wind-up, scythe low.",
+                         "It flies at waist height, so jump it. Mirror Ward sends it back.",
+                         ["minecraft:iron_hoe", "minecraft:wither_rose", "minecraft:flint"], "was reaped by %2$s", "was reaped"),
+    "sunspear": ("Sunspear", "A bolt of raw sunlight, thrown like a javelin. The fastest shot in the book, and it explodes.",
+                 "One arm back, light gathering in the fist.",
+                 "It flies dead straight. Mirror Ward it, or be moving sideways.",
+                 ["minecraft:lightning_rod", "minecraft:sunflower", "minecraft:glowstone_dust"], "was run through by %2$s's sunspear", "was run through by sunlight"),
+    "astral_palm": ("Astral Palm", "Strike the soul out of someone. It ignores Mirror Ward, steals mana and leaves them wide open.",
+                    "A step in with a glowing open hand.",
+                    "It's a grab: a ward won't help. Back off, Blink or Gale Burst. A miss leaves them open.",
+                    ["minecraft:phantom_membrane", "minecraft:amethyst_shard", "minecraft:slime_ball"], "had their soul knocked out by %2$s", "lost their soul"),
+    "grave_hands": ("Grave Hands", "Dead hands come up through the floor and hold on. They can still fight, but not walk away.",
+                    "The ground stirs in a circle.",
+                    "Step out, or jump as they rise. Blink and Raven Form slip free.",
+                    ["minecraft:rotten_flesh", "minecraft:soul_soil", "minecraft:bone"], "was dragged under by %2$s", "was dragged under"),
+    "raven_form": ("Raven Form", "Become a flock of ravens and fly where you look. Nothing can touch you, and you peck whoever you pass.",
+                   "They come apart into black wings.",
+                   "Wait for them to land, or scatter them with Gale Burst.",
+                   ["minecraft:feather", "minecraft:black_dye", "minecraft:ender_eye"], "was pecked apart by %2$s", "was pecked apart"),
+    "borrowed_time": ("Borrowed Time", "Step back to where you were four seconds ago, as healthy as you were then.",
+                      "They freeze, and a clock runs backwards.",
+                      "You know where they'll be. Leave something nasty waiting there.",
+                      ["minecraft:clock", "minecraft:echo_shard", "minecraft:chorus_fruit"], "", ""),
     "blink": ("Blink", "Dash six blocks the way you are moving. Nothing can touch you on the way.",
               "None. It is gone before you see it.",
               "It never passes through walls and needs a breath after, so aim where they will land.",
@@ -101,7 +125,9 @@ SUBTITLES = dict(soul_summon="Souls wail", soul_release="A soul hunts", soul_hit
                  chain_cast="Chains rattle", chain_bind="Chains bind", lash_crack="Whip cracks", gale_burst="Gale howls", frost_creep="Ice tears forth", frost_shatter="Ice shatters",
                  void_hum="A star hungers", void_collapse="A star collapses", blink="Someone blinks", fizzle="Spell fizzles", learn="Magic awakens", wall_slam="Someone hits a wall", chain_hurl="Chains hurl", titan_rumble="Ground cracks", titan_erupt="Stone erupts", dive_fall="Something falls fast",
                  dive_impact="Meteor lands", blade_summon="Blades ring out", blade_throw="Blade flies", blade_hit="Blade strikes", fist_form="Light takes shape", fist_punch="Giant fist flies",
-                 dawn_burst="Dawn breaks", double_veil="Smoke swirls", double_burst="Double shatters", stasis_open="Time slows", wyrm_rise="Wyrm stirs", wyrm_breath="Wyrm breathes fire")
+                 dawn_burst="Dawn breaks", double_veil="Smoke swirls", double_burst="Double shatters", stasis_open="Time slows", wyrm_rise="Wyrm stirs", wyrm_breath="Wyrm breathes fire", crescent_swing="Scythe sweeps", crescent_hit="Scythe cuts", spear_form="Sunlight gathers", spear_throw="Sunspear flies",
+                 spear_strike="Sunspear strikes", palm_charge="Palm hums", palm_strike="Soul is struck loose", grave_stir="Soil stirs", grave_grab="Dead hands grasp",
+                 raven_burst="Ravens burst out", raven_return="Ravens gather", rewind="Time runs back")
 
 lang = {
     "itemGroup.projectmagus": "Project Magus",
@@ -137,6 +163,53 @@ lang = {
     "difficulty.projectmagus.easy": "easy",
     "difficulty.projectmagus.medium": "medium",
     "difficulty.projectmagus.hard": "hard",
+    "commands.projectmagus.points": "Gave %s skill point(s) to %s player(s)",
+    "commands.projectmagus.respec": "Gave %s player(s) all their points back",
+    "commands.projectmagus.unlockall": "[Dev] Every spell and skill unlocked",
+    "hud.projectmagus.level_up": "Magus level %s! %s point(s) to spend: press K",
+    "screen.projectmagus.tab.spells": "Spells",
+    "screen.projectmagus.tab.frames": "Frame data",
+    "screen.projectmagus.tab.skills": "Skill tree",
+    "screen.projectmagus.points": "%s points",
+    "screen.projectmagus.level": "Level %s",
+    "screen.projectmagus.cost.one": "1 point",
+    "screen.projectmagus.cost.many": "%s points",
+    "screen.projectmagus.skill.on": "Unlocked and on. Right-click to switch off.",
+    "screen.projectmagus.skill.off": "Switched off. Right-click to switch on.",
+    "screen.projectmagus.skill.buy": "Click to unlock (%s)",
+    "screen.projectmagus.skill.poor": "Not enough points (%s)",
+    "screen.projectmagus.skill.locked": "Unlock %s first",
+    "screen.projectmagus.skill.help": "Earn points by landing hits, parrying and winning fights.",
+    "screen.projectmagus.frames.startup": "Startup",
+    "screen.projectmagus.frames.active": "Active",
+    "screen.projectmagus.frames.recovery": "Recovery",
+    "screen.projectmagus.frames.hits": "Hits on",
+    "screen.projectmagus.frames.damage": "Damage",
+    "screen.projectmagus.frames.stun": "Stun",
+    "screen.projectmagus.frames.hold": "Holds",
+    "screen.projectmagus.frames.advantage": "On hit",
+    "screen.projectmagus.frames.whiff": "On miss",
+    "screen.projectmagus.frames.cancel": "Cancels on hit",
+    "screen.projectmagus.frames.any": "Can be cast at any time, cutting short whatever attack you're in the middle of.",
+    "screen.projectmagus.frames.links": "Guaranteed after it",
+    "screen.projectmagus.frames.nolinks": "Nothing guaranteed: they can act straight away",
+    "screen.projectmagus.frames.unit": "1 tick = 1/20 second",
+    "screen.projectmagus.frames.meter": "Live meter: %s",
+    "tier.projectmagus.common": "Common",
+    "tier.projectmagus.rare": "Rare",
+    "tier.projectmagus.epic": "Epic",
+    "tier.projectmagus.legendary": "Legendary",
+    "options.projectmagus.on": "on",
+    "options.projectmagus.off": "off",
+    "trait.projectmagus.parry": "Parryable",
+    "trait.projectmagus.wall": "Walls stop it",
+    "trait.projectmagus.shield": "Aegis stops it",
+    "trait.projectmagus.grab": "Beats Mirror Ward",
+    "trait.projectmagus.low": "Jumpable",
+    "trait.projectmagus.launch": "Launches",
+    "trait.projectmagus.slam": "Wall slam",
+    "trait.projectmagus.untouchable": "Untouchable",
+    "trait.projectmagus.breaker": "Combo breaker",
     "commands.projectmagus.players_distance": "The two players need to be 7 to 18 blocks apart in the same world",
     "commands.projectmagus.unknown_spell": "There is no spell called %s",
     "commands.projectmagus.learnt": "Taught %s to %s player(s)",
@@ -159,15 +232,47 @@ def recipe(name, ingredients, unlock):
         "rewards": {"recipes": [f"projectmagus:{name}"]}})
 
 
+# Rarer scrolls cost more to make. Keep in step with Spell.java.
+EXTRA = dict(common=[], rare=["minecraft:gold_ingot"], epic=["minecraft:diamond"], legendary=["minecraft:diamond", "minecraft:netherite_scrap"])
+TIER = {spell: tier for tier, spells in dict(
+    rare="meteor_dive spectral_blades scarlet_chains grave_hands phantom_double astral_palm",
+    epic="soul_swarm rift_strike emerald_fist titans_rise sunspear stasis dawnflare raven_form",
+    legendary="skybreaker void_star wyrmfire borrowed_time").items() for spell in spells.split()}
+
 recipe("grimoire", ["minecraft:book", "minecraft:amethyst_shard", "minecraft:lapis_lazuli", "minecraft:glowstone_dust"], "minecraft:book")
 for spell, (name, desc, tell, counter, ingredients, by, alone) in SPELLS.items():
     base = f"spell.projectmagus.{spell}"
     lang.update({base: name, base + ".desc": desc, base + ".tell": tell, base + ".counter": counter, f"item.projectmagus.scroll_{spell}": f"Scroll of {name}"})
-    recipe("scroll_" + spell, ["minecraft:paper", "minecraft:lapis_lazuli", *ingredients], "projectmagus:grimoire")
+    recipe("scroll_" + spell, ["minecraft:paper", "minecraft:lapis_lazuli", *EXTRA[TIER.get(spell, "common")], *ingredients], "projectmagus:grimoire")
     if by:
         save(f"data/projectmagus/damage_type/{spell}.json", {"message_id": f"projectmagus.{spell}", "exhaustion": 0.1, "scaling": "when_caused_by_living_non_player"})
         lang[f"death.attack.projectmagus.{spell}"] = "%1$s " + (by if "%2$s" in by else alone)
         lang[f"death.attack.projectmagus.{spell}.item"] = "%1$s " + by
+SKILLS = {
+    "wellspring": ("Wellspring", "Mana comes back 20%% faster."),
+    "reservoir": ("Reservoir", "20 more maximum mana."),
+    "quickening": ("Quickening", "Spells are ready 6%% sooner."),
+    "ferocity": ("Ferocity", "Your magic hits 5%% harder."),
+}
+for key, (name, text) in SKILLS.items():
+    for i in range(1, 4):
+        lang[f"skill.projectmagus.{key}_{i}"] = name + " " + "I" * i
+        lang[f"skill.projectmagus.{key}_{i}.desc"] = text.replace("%%", "%")
+for key, name, text in [
+    ("featherfall", "Featherfall", "You never take fall damage."),
+    ("sure_footed", "Sure-Footed", "Casting no longer slows you down."),
+    ("double_step", "Double Step", "Blink can be used twice in a row. The spare takes 6 seconds to come back."),
+    ("flow", "Flow", "You have longer to cancel into your next spell after a hit."),
+    ("relentless", "Relentless", "Long combos lose less damage: down to 60% instead of 45%."),
+    ("riposte", "Riposte", "A parry charges your next attack, like a full Aegis does."),
+    ("soul_harvest", "Soul Harvest", "Killing with magic gives back 25 mana."),
+    ("blood_pact", "Blood Pact", "Short of mana? Pay the rest in health. Switch it off if you'd rather not."),
+    ("siphon", "Siphon", "Your magic heals you for 8% of the damage it does."),
+    ("stoneskin", "Stoneskin", "It takes twice as hard a hit to break your concentration."),
+    ("second_wind", "Second Wind", "Below 40% health, your mana comes back twice as fast."),
+    ("last_breath", "Last Breath", "A killing blow leaves you on 3 hearts instead. Once every 5 minutes."),
+]:
+    lang[f"skill.projectmagus.{key}"], lang[f"skill.projectmagus.{key}.desc"] = name, text
 save("data/projectmagus/damage_type/slam.json", {"message_id": "projectmagus.slam", "exhaustion": 0.1, "scaling": "when_caused_by_living_non_player"})
 lang["death.attack.projectmagus.slam"] = "%1$s was thrown into a wall"
 lang["death.attack.projectmagus.slam.item"] = lang["death.attack.projectmagus.slam.player"] = "%1$s was thrown into a wall by %2$s"

@@ -365,5 +365,104 @@
 				"attenuation_distance": 36
 			}
 		]
+	},
+	"crescent_swing": {
+		"subtitle": "subtitles.projectmagus.crescent_swing",
+		"sounds": [
+			{
+				"name": "projectmagus:crescent_swing",
+				"attenuation_distance": 24
+			}
+		]
+	},
+	"crescent_hit": {
+		"subtitle": "subtitles.projectmagus.crescent_hit",
+		"sounds": [
+			{
+				"name": "projectmagus:crescent_hit"
+			}
+		]
+	},
+	"spear_form": {
+		"subtitle": "subtitles.projectmagus.spear_form",
+		"sounds": [
+			{
+				"name": "projectmagus:spear_form"
+			}
+		]
+	},
+	"spear_throw": {
+		"subtitle": "subtitles.projectmagus.spear_throw",
+		"sounds": [
+			{
+				"name": "projectmagus:spear_throw"
+			}
+		]
+	},
+	"spear_strike": {
+		"subtitle": "subtitles.projectmagus.spear_strike",
+		"sounds": [
+			{
+				"name": "projectmagus:spear_strike",
+				"attenuation_distance": 40
+			}
+		]
+	},
+	"palm_charge": {
+		"subtitle": "subtitles.projectmagus.palm_charge",
+		"sounds": [
+			{
+				"name": "projectmagus:palm_charge"
+			}
+		]
+	},
+	"palm_strike": {
+		"subtitle": "subtitles.projectmagus.palm_strike",
+		"sounds": [
+			{
+				"name": "projectmagus:palm_strike",
+				"attenuation_distance": 24
+			}
+		]
+	},
+	"grave_stir": {
+		"subtitle": "subtitles.projectmagus.grave_stir",
+		"sounds": [
+			{
+				"name": "projectmagus:grave_stir"
+			}
+		]
+	},
+	"grave_grab": {
+		"subtitle": "subtitles.projectmagus.grave_grab",
+		"sounds": [
+			{
+				"name": "projectmagus:grave_grab"
+			}
+		]
+	},
+	"raven_burst": {
+		"subtitle": "subtitles.projectmagus.raven_burst",
+		"sounds": [
+			{
+				"name": "projectmagus:raven_burst"
+			}
+		]
+	},
+	"raven_return": {
+		"subtitle": "subtitles.projectmagus.raven_return",
+		"sounds": [
+			{
+				"name": "projectmagus:raven_return"
+			}
+		]
+	},
+	"rewind": {
+		"subtitle": "subtitles.projectmagus.rewind",
+		"sounds": [
+			{
+				"name": "projectmagus:rewind"
+			}
+		]
 	}
 }

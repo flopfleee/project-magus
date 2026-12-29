@@ -332,6 +332,67 @@ anim("wyrmfire", 54, [
     (54, "inoutquad", REST),
 ])
 
+# Coil the whole body round the haft, then unwind.
+anim("reapers_crescent", 24, [
+    (0, "linear", REST),
+    (8, "outcubic", dict(b=dict(r=[14, 74, 0], p=[0, -4, 0]), h=[-6, -58, 0], ra=dict(r=[-58, 50, 40], b=-20), la=dict(r=[-62, 78, 0], b=-30), **legs(38, 12, -8))),
+    (10, "insine", dict(b=dict(r=[15, 80, 0], p=[0, -4.4, 0]), ra=dict(r=[-56, 56, 44], b=-20))),
+    (13, "outexpo", dict(b=dict(r=[14, -84, 0], p=[0, -4, -3]), h=[-8, 60, 0], ra=dict(r=[-84, -44, 0], b=0), la=dict(r=[-70, -40, -40], b=-20), **legs(36, 14, 22))),
+    (18, "inoutsine", dict(b=dict(r=[13, -92, 0], p=[0, -4, -3]), ra=dict(r=[-78, -54, 0], b=-4))),
+    (24, "inoutquad", REST),
+])
+
+# Javelin.
+anim("sunspear", 22, [
+    (0, "linear", REST),
+    (7, "outcubic", dict(b=dict(r=[-22, 48, 0], p=[0, 0.4, 3]), h=[4, -44, 0], ra=dict(r=[-148, 30, 36], b=-52), la=dict(r=[-94, -14, 0], b=0), rl=dict(r=[14, 0, 6], b=34), ll=dict(r=[-34, 0, -6], b=20))),
+    (10, "outexpo", dict(b=dict(r=[30, -38, 0], p=[0, -2, -5]), h=[-22, 34, 0], ra=dict(r=[-72, -26, 0], b=0), la=dict(r=[40, 0, -30], b=-30), rl=dict(r=[-46, 0, 6], b=40), ll=dict(r=[34, 0, -6], b=18))),
+    (14, "inoutsine", dict(b=dict(r=[33, -44, 0], p=[0, -2.4, -5]), ra=dict(r=[-40, -30, 0], b=-6))),
+    (22, "inoutquad", REST),
+])
+
+# Draw the palm back to the ribs, one long step, and strike with the heel of the hand.
+anim("astral_palm", 26, [
+    (0, "linear", REST),
+    (6, "outcubic", dict(b=dict(r=[-4, -44, 0], p=[0, -2, 2]), h=[0, 40, 0], ra=dict(r=[34, 0, 14], b=-124), la=dict(r=[-92, 26, 0], b=-10), **legs(26, 6, -14))),
+    (9, "outexpo", dict(b=dict(r=[16, 34, 0], p=[0, -4, -6]), h=[-12, -30, 0], ra=dict(r=[-90, -24, 0], b=0), la=dict(r=[20, 0, -40], b=-90), **legs(40, 5, 36))),
+    (17, "inoutsine", dict(b=dict(r=[15, 32, 0], p=[0, -4, -6]), ra=dict(r=[-88, -24, 0], b=-4))),
+    (26, "inoutquad", REST),
+])
+
+# What is left of someone whose soul has just been knocked out of them.
+anim("astral", 32, [
+    (0, "linear", REST),
+    (2, "outexpo", dict(b=dict(r=[-26, 0, 0], p=[0, 1, 2]), h=[44, 0, 0], ra=dict(r=[-46, 0, 40], b=-10), la=dict(r=[-46, 0, -40], b=-10), rl=dict(r=[-10, 0, 4], b=24), ll=dict(r=[-10, 0, -4], b=24))),
+    (12, "inoutsine", dict(b=dict(r=[-18, 6, 4], p=[0, 1.6, 2]), h=[50, 0, 8], ra=dict(r=[-20, 0, 26], b=-6), la=dict(r=[-14, 0, -30], b=-6), rl=dict(r=[-4, 0, 4], b=30), ll=dict(r=[-16, 0, -4], b=36))),
+    (24, "inoutsine", dict(b=dict(r=[-14, -6, -4], p=[0, 1.2, 2]), h=[42, 0, -8], ra=dict(r=[-26, 0, 30], b=-8), la=dict(r=[-20, 0, -24], b=-8))),
+    (32, "outexpo", REST),
+])
+
+# Call them up: a slow lift with clawed hands.
+anim("grave_hands", 18, [
+    (0, "linear", REST),
+    (4, "outcubic", dict(b=dict(r=[30, 0, 0], p=[0, -3, 0]), h=[-26, 0, 0], ra=dict(r=[-30, 0, 30], b=-30), la=dict(r=[-30, 0, -30], b=-30), **legs(34, 10))),
+    (9, "outback", dict(b=dict(r=[-4, 0, 0], p=[0, -1, 0]), h=[-4, 0, 0], ra=dict(r=[-92, -10, 26], b=-54), la=dict(r=[-92, 10, -26], b=-54), **legs(18, 10))),
+    (13, "inoutsine", dict(b=dict(r=[-2, 0, 0], p=[0, -1, 0]), ra=dict(r=[-88, -16, 20], b=-70), la=dict(r=[-88, 16, -20], b=-70))),
+    (18, "inoutquad", REST),
+])
+
+# Arms wide, and gone.
+anim("raven_form", 18, [
+    (0, "linear", dict(b=dict(r=[-10, 0, 0], p=[0, 1, 0]), h=[-10, 0, 0], ra=dict(r=[-10, 0, 100], b=0), la=dict(r=[-10, 0, -100], b=0), **legs(10, 5))),
+    (13, "linear", dict(b=dict(r=[30, 0, 0], p=[0, 0, 0]), h=[-26, 0, 0], ra=dict(r=[30, 0, 84], b=0), la=dict(r=[30, 0, -84], b=0), **legs(30, 8))),
+    (18, "outback", REST),
+])
+
+# Two fingers to the temple, and the world runs the other way.
+anim("borrowed_time", 14, [
+    (0, "linear", REST),
+    (3, "outexpo", dict(b=dict(r=[-6, 14, 0], p=[0, 0, 0]), h=[16, 0, 0], ra=dict(r=[-122, -34, 0], b=-76), la=dict(r=[-20, 0, -62], b=-30), **legs(10, 8))),
+    (7, "inoutsine", dict(b=dict(r=[6, -10, 0], p=[0, -1, 0]), h=[-8, 0, 0], ra=dict(r=[-70, 0, 50], b=-10), la=dict(r=[-60, 0, -50], b=-10), **legs(18, 9))),
+    (14, "inoutquad", REST),
+])
+
 # Leaning back against the weight on the other end.
 anim("chain_hold", 44, [
     (0, "linear", dict(b=dict(r=[10, 20, 0], p=[0, -2, -2]), ra=dict(r=[-86, -16, 0], b=0), la=dict(r=[-60, 20, 0], b=-40), h=[0, -16, 0], **legs(20, 7, 14))),

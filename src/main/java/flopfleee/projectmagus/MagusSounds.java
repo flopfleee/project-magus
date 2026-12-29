@@ -55,6 +55,19 @@ public final class MagusSounds {
 	public static final SoundEvent WYRM_RISE = register("wyrm_rise");
 	public static final SoundEvent WYRM_BREATH = register("wyrm_breath");
 
+	public static final SoundEvent CRESCENT_SWING = register("crescent_swing");
+	public static final SoundEvent CRESCENT_HIT = register("crescent_hit");
+	public static final SoundEvent SPEAR_FORM = register("spear_form");
+	public static final SoundEvent SPEAR_THROW = register("spear_throw");
+	public static final SoundEvent SPEAR_STRIKE = register("spear_strike");
+	public static final SoundEvent PALM_CHARGE = register("palm_charge");
+	public static final SoundEvent PALM_STRIKE = register("palm_strike");
+	public static final SoundEvent GRAVE_STIR = register("grave_stir");
+	public static final SoundEvent GRAVE_GRAB = register("grave_grab");
+	public static final SoundEvent RAVEN_BURST = register("raven_burst");
+	public static final SoundEvent RAVEN_RETURN = register("raven_return");
+	public static final SoundEvent REWIND = register("rewind");
+
 	/** Dev feature: the capture test listens here so it can rebuild the duel's soundtrack. */
 	public static Consumer<Played> devListener;
 

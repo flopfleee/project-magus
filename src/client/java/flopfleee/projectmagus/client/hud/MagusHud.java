@@ -5,6 +5,8 @@ import flopfleee.projectmagus.client.MagusKeys;
 import flopfleee.projectmagus.client.fx.Draw;
 import flopfleee.projectmagus.client.fx.DuelCamera;
 import flopfleee.projectmagus.client.fx.ScreenFx;
+import flopfleee.projectmagus.magic.MagusTree;
+import flopfleee.projectmagus.magic.Mastery;
 import flopfleee.projectmagus.magic.Spell;
 import flopfleee.projectmagus.magic.Spellbook;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -34,8 +36,48 @@ public final class MagusHud {
 			}
 		});
 		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, ProjectMagus.id("spells"), MagusHud::spells);
+		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, ProjectMagus.id("meter"), MagusHud::meter);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, ProjectMagus.id("combo"), MagusHud::combo);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, ProjectMagus.id("threats"), MagusHud::threats);
+	}
+
+	static final int STARTUP = 0xFF4FC987;
+	static final int ACTIVE = 0xFFFF5A5A;
+	static final int RECOVERY = 0xFF5A8CFF;
+
+	/** What a given tick of a cast is: which is what fighting game players call frames. */
+	static int phase(Spell spell, int tick) {
+		return tick < spell.windup ? STARTUP : tick < spell.windup + Math.max(1, spell.active) ? ACTIVE : RECOVERY;
+	}
+
+	private static void meter(GuiGraphicsExtractor graphics, DeltaTracker delta) {
+		Minecraft minecraft = Minecraft.getInstance();
+		if (!ClientMagic.showMeter || minecraft.player == null || DuelCamera.active()) {
+			return;
+		}
+		int width = 180;
+		int left = (graphics.guiWidth() - width) / 2;
+		int top = graphics.guiHeight() - 82;
+		ClientMagic.Meter[] meters = {ClientMagic.foeMeter, ClientMagic.ownMeter};
+		for (int row = 0; row < 2; row++) {
+			ClientMagic.Meter meter = meters[row];
+			int y = top + row * 12;
+			graphics.fill(left - 13, y - 1, left + width + 1, y + 10, 0xA0100C18);
+			if (meter == null) {
+				continue;
+			}
+			icon(graphics, meter.spell, left - 12, y - 1, 11, 0xFFFFFFFF);
+			int total = Math.max(1, meter.spell.totalTicks());
+			for (int tick = 0; tick < Math.min(60, total); tick++) {
+				boolean done = tick < meter.tick;
+				int colour = meter.broken && tick >= meter.tick ? 0xFF3A3444 : phase(meter.spell, tick);
+				graphics.fill(left + tick * 3, y, left + tick * 3 + 2, y + 9, done ? colour : Draw.alpha(colour, 0.28F));
+			}
+			// Whether it's over, in the one number that matters.
+			if (meter.tick >= total) {
+				graphics.fill(left + Math.min(60, total) * 3 + 1, y, left + Math.min(60, total) * 3 + 2, y + 9, 0xFFFFFFFF);
+			}
+		}
 	}
 
 	private static void icon(GuiGraphicsExtractor graphics, Spell spell, int x, int y, int size, int tint) {
@@ -61,7 +103,7 @@ public final class MagusHud {
 			graphics.fill(x, y, x + SLOT - 2, y + SLOT - 2, 0x90100C18);
 			if (spell != null) {
 				int cooldown = ClientMagic.cooldowns[spell.ordinal()];
-				boolean affordable = ClientMagic.mana >= spell.mana;
+				boolean affordable = ClientMagic.mana >= spell.mana || Mastery.has(minecraft.player, MagusTree.BLOOD_PACT);
 				icon(graphics, spell, x + 2, y + 2, 16, cooldown > 0 ? 0xFF6A6A78 : affordable ? 0xFFFFFFFF : 0xFF8A5A66);
 				if (cooldown > 0) {
 					int height = Mth.ceil((SLOT - 2) * Mth.clamp((float) cooldown / spell.cooldown, 0, 1));
@@ -77,6 +119,7 @@ public final class MagusHud {
 					edge = 0xFFFFFFFF;
 				}
 				outline(graphics, x, y, SLOT - 2, SLOT - 2, edge);
+				graphics.fill(x + SLOT - 6, y + SLOT - 6, x + SLOT - 3, y + SLOT - 3, 0xFF000000 | spell.tier.colour);
 			} else {
 				outline(graphics, x, y, SLOT - 2, SLOT - 2, 0x40FFFFFF);
 			}

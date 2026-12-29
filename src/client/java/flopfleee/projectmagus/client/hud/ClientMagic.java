@@ -27,6 +27,17 @@ public final class ClientMagic {
 		}
 	}
 
+	/** One cast, played back tick by tick on the frame meter. */
+	public static final class Meter {
+		public final Spell spell;
+		public int tick;
+		public boolean broken;
+
+		Meter(Spell spell) {
+			this.spell = spell;
+		}
+	}
+
 	private static final class Aura {
 		final int caster;
 		final Spell spell;
@@ -50,6 +61,11 @@ public final class ClientMagic {
 	public static int comboAge = 1000;
 	public static int[] cooldowns = new int[Spell.ALL.length];
 	public static final List<Threat> THREATS = new ArrayList<>();
+	/** The live frame meter: switched on from the grimoire, and forgotten when you close the game. */
+	public static boolean showMeter;
+	public static Meter ownMeter;
+	public static Meter foeMeter;
+	private static int foe;
 	private static final List<Aura> AURAS = new ArrayList<>();
 	/** Ticks since each slot's spell became ready again, for a small flash. */
 	public static final int[] READY_FLASH = new int[Spell.ALL.length];
@@ -72,6 +88,11 @@ public final class ClientMagic {
 			return;
 		}
 		manaOld = mana;
+		for (Meter meter : new Meter[] {ownMeter, foeMeter}) {
+			if (meter != null && !(meter.broken && meter.tick < meter.spell.totalTicks())) {
+				meter.tick++;
+			}
+		}
 		comboAge++;
 		for (int i = 0; i < cooldowns.length; i++) {
 			if (READY_FLASH[i] > 0) {
@@ -119,6 +140,12 @@ public final class ClientMagic {
 			return;
 		}
 		Entity caster = minecraft.level.getEntity(cast.caster());
+		if (minecraft.player != null && cast.caster() == minecraft.player.getId()) {
+			ownMeter = new Meter(spell);
+		} else if (caster != null && minecraft.player != null && caster.distanceTo(minecraft.player) < 40) {
+			foeMeter = new Meter(spell);
+			foe = cast.caster();
+		}
 		if (caster != null) {
 			MagusAnimations.play(caster, spell.id());
 			// A new cast replaces the old one, along with whatever it was threatening.
@@ -133,6 +160,11 @@ public final class ClientMagic {
 
 	/** A broken cast is no longer a threat. */
 	public static void onInterrupted(int caster) {
+		if (ownMeter != null && Minecraft.getInstance().player != null && caster == Minecraft.getInstance().player.getId()) {
+			ownMeter.broken = true;
+		} else if (foeMeter != null && caster == foe) {
+			foeMeter.broken = true;
+		}
 		THREATS.removeIf(threat -> threat.caster == caster);
 		AURAS.removeIf(aura -> aura.caster == caster);
 	}

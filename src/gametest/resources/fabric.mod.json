@@ -5,7 +5,7 @@
 	"name": "Project Magus Tests",
 	"environment": "*",
 	"entrypoints": {
-		"fabric-gametest": ["flopfleee.projectmagus.test.CounterTests","flopfleee.projectmagus.test.VanillaDefenceTests","flopfleee.projectmagus.test.DuelTests"],
+		"fabric-gametest": ["flopfleee.projectmagus.test.CounterTests","flopfleee.projectmagus.test.VanillaDefenceTests","flopfleee.projectmagus.test.DuelTests", "flopfleee.projectmagus.test.MasteryTests"],
 		"fabric-client-gametest": ["flopfleee.projectmagus.test.ShowcaseTest"]
 	},
 	"depends": { "projectmagus": "*" }
