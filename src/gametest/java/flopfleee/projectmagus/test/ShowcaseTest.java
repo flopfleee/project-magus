@@ -146,6 +146,12 @@ public class ShowcaseTest implements FabricClientGameTest {
 			if (wanted.contains("gui")) {
 				gui(world);
 			}
+			if (wanted.contains("relics")) {
+				relics(world);
+			}
+			if (wanted.contains("ritual")) {
+				ritual(world);
+			}
 			if (wanted.contains("spells")) {
 				spells(world);
 			}
@@ -515,6 +521,9 @@ public class ShowcaseTest implements FabricClientGameTest {
 				Mannequin caster = DuelManager.spawnMage(level, new Vec3(-distance / 2, -60, 9), -90, "storm_caller", Component.literal("Caster"));
 				Mannequin dummy = DuelManager.spawnMage(level, new Vec3(distance / 2, -60, 9), 90, "bone_warden", Component.literal("Dummy"));
 				SpellEngine.state(caster).forcedTarget = dummy;
+				if (spell.needsRelic()) {
+					caster.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(flopfleee.projectmagus.item.MagusItems.RELICS.get(spell)));
+				}
 			});
 			world.getServer().runCommand("tp @a " + System.getProperty("magus.camera", "0.5 -58.6 0.5 0 12"));
 			context.waitTicks(10);
@@ -523,7 +532,7 @@ public class ShowcaseTest implements FabricClientGameTest {
 					SpellEngine.tryCast(m, spell, new Vec3(1, 0, 0));
 				}
 			}));
-			int length = Math.min(76, spell.totalTicks() + (spell.kind == flopfleee.projectmagus.magic.SpellKind.WARD ? 30 : 34));
+			int length = spell.needsRelic() ? 112 : Math.min(76, spell.totalTicks() + (spell.kind == flopfleee.projectmagus.magic.SpellKind.WARD ? 30 : 34));
 			int frame = 0;
 			for (int tick = 0; tick < length; tick++) {
 				if (tick % step == 0) {
@@ -533,6 +542,119 @@ public class ShowcaseTest implements FabricClientGameTest {
 			}
 			world.getServer().runCommand("kill @e[type=!player]");
 			context.waitTicks(10);
+		}
+	}
+
+	/** Films a whole imbuing ritual, led by the player, who parries two lashes out of three. */
+	private void ritual(TestSingleplayerContext world) {
+		stage(world);
+		resize();
+		Spell spell = Spell.byId(System.getProperty("magus.spell", "worldsplitter"));
+		var altar = new net.minecraft.core.BlockPos(0, -60, 9);
+		world.getServer().runCommand("gamemode survival @a");
+		world.getServer().runCommand("magus learn all @a");
+		on(world, player -> {
+			var level = player.level();
+			level.setBlockAndUpdate(altar, flopfleee.projectmagus.ritual.MagusBlocks.ALTAR.defaultBlockState());
+			((flopfleee.projectmagus.ritual.PlinthBlockEntity) level.getBlockEntity(altar)).put(new net.minecraft.world.item.ItemStack(flopfleee.projectmagus.item.MagusItems.VESSELS.get(spell)));
+			for (int i = 0; i < 4; i++) {
+				var at = flopfleee.projectmagus.ritual.RitualEntity.pedestal(altar, i);
+				level.setBlockAndUpdate(at, flopfleee.projectmagus.ritual.MagusBlocks.PEDESTAL.defaultBlockState());
+				((flopfleee.projectmagus.ritual.PlinthBlockEntity) level.getBlockEntity(at)).put(new net.minecraft.world.item.ItemStack(flopfleee.projectmagus.ritual.Offerings.of(spell).get(i)));
+			}
+		});
+		world.getServer().runCommand("tp @a 4.5 -60 4.5 45 8");
+		world.getServer().runCommand("clear @a");
+		world.getServer().runCommand("give @a projectmagus:grimoire");
+		String view = System.getProperty("magus.view", "THIRD_PERSON_BACK");
+		context.runOnClient(minecraft -> minecraft.options.setCameraType(net.minecraft.client.CameraType.valueOf(view)));
+		context.waitTicks(110);
+		shot("ritual", "ready", 0);
+		on(world, player -> {
+			var hit = new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(altar), net.minecraft.core.Direction.UP, altar, false);
+			player.gameMode.useItemOn(player, player.level(), player.getMainHandItem(), net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+		});
+		int frame = 0;
+		for (int tick = 0; tick < 385; tick++) {
+			if (tick == 110 + 24 - 4 || tick == 235 + 24 - 4) {
+				on(world, player -> SpellEngine.tryCast(player, Spell.MIRROR_WARD, Vec3.ZERO));
+			}
+			if (tick % step == 0) {
+				frame = film("ritual", frame, 1);
+			}
+			context.waitTick();
+		}
+	}
+
+	/** The relics as you own them: in the bag, in the hand, in the book, and seen through your own eyes. */
+	private void relics(TestSingleplayerContext world) {
+		stage(world);
+		var server = world.getServer();
+		server.runCommand("gamemode survival @a");
+		server.runCommand("magus learn all @a");
+		context.waitTicks(140);
+		context.runOnClient(minecraft -> GrimoireScreen.show(Spell.WORLDSPLITTER, false));
+		context.waitTicks(3);
+		shot("relics", "page_missing", 0);
+		context.runOnClient(minecraft -> GrimoireScreen.show(Spell.STANDSTILL, true));
+		context.waitTicks(3);
+		shot("relics", "page_frames", 0);
+		context.runOnClient(minecraft -> minecraft.gui.setScreen(null));
+		server.runCommand("clear @a");
+		on(world, player -> {
+			int slot = 0;
+			for (Spell spell : Spell.ALL) {
+				if (spell.needsRelic()) {
+					player.getInventory().setItem(slot, new net.minecraft.world.item.ItemStack(flopfleee.projectmagus.item.MagusItems.RELICS.get(spell)));
+					player.getInventory().setItem(9 + slot++, new net.minecraft.world.item.ItemStack(flopfleee.projectmagus.item.MagusItems.VESSELS.get(spell)));
+				}
+			}
+			player.getInventory().setItem(5, new net.minecraft.world.item.ItemStack(flopfleee.projectmagus.ritual.MagusBlocks.ALTAR));
+			player.getInventory().setItem(6, new net.minecraft.world.item.ItemStack(flopfleee.projectmagus.ritual.MagusBlocks.PEDESTAL));
+			SpellEngine.state(player).freeCasting = true;
+			player.level().setBlockAndUpdate(new net.minecraft.core.BlockPos(-1, -60, 5), flopfleee.projectmagus.ritual.MagusBlocks.ALTAR.defaultBlockState());
+			player.level().setBlockAndUpdate(new net.minecraft.core.BlockPos(1, -60, 5), flopfleee.projectmagus.ritual.MagusBlocks.PEDESTAL.defaultBlockState());
+			((flopfleee.projectmagus.ritual.PlinthBlockEntity) player.level().getBlockEntity(new net.minecraft.core.BlockPos(-1, -60, 5))).put(new net.minecraft.world.item.ItemStack(flopfleee.projectmagus.item.MagusItems.RELICS.get(Spell.COLOSSUS)));
+			((flopfleee.projectmagus.ritual.PlinthBlockEntity) player.level().getBlockEntity(new net.minecraft.core.BlockPos(1, -60, 5))).put(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.NETHER_STAR));
+		});
+		server.runCommand("tp @a 0.5 -60 2.5 0 14");
+		context.waitTicks(20);
+		context.runOnClient(minecraft -> GrimoireScreen.show(Spell.COLOSSUS, false));
+		context.waitTicks(3);
+		shot("relics", "page_owned", 0);
+		context.runOnClient(minecraft -> minecraft.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(minecraft.player)));
+		context.waitTicks(3);
+		shot("relics", "bag", 0);
+		context.runOnClient(minecraft -> minecraft.gui.setScreen(null));
+		int slot = 0;
+		int[][] times = {{24, 38}, {24, 34}, {24, 44}, {20, 60}, {18, 44}};
+		for (Spell spell : Spell.ALL) {
+			if (!spell.needsRelic()) {
+				continue;
+			}
+			int hold = slot;
+			context.runOnClient(minecraft -> minecraft.player.getInventory().setSelectedSlot(hold));
+			for (CameraType view : new CameraType[] {CameraType.THIRD_PERSON_FRONT, CameraType.FIRST_PERSON}) {
+				context.runOnClient(minecraft -> minecraft.options.setCameraType(view));
+				context.waitTicks(25);
+				String name = spell.id() + "_" + view.name().toLowerCase(Locale.ROOT);
+				shot("relics", name + "_held", 0);
+				on(world, player -> {
+					player.getCooldowns().removeCooldown(player.getCooldowns().getCooldownGroup(player.getMainHandItem()));
+					java.util.Arrays.fill(SpellEngine.state(player).cooldowns, 0);
+					SpellEngine.tryCast(player, spell, new Vec3(0, 0, 1));
+				});
+				context.waitTicks(times[slot][0]);
+				shot("relics", name + "0", 0);
+				context.waitTicks(times[slot][1] - times[slot][0]);
+				if (spell == Spell.COLOSSUS) {
+					on(world, player -> player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true));
+					context.waitTicks(7);
+				}
+				shot("relics", name + "1", 0);
+				context.waitTicks(spell == Spell.COLOSSUS ? 200 : 90);
+			}
+			slot++;
 		}
 	}
 

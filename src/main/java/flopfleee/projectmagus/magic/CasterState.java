@@ -83,6 +83,10 @@ public class CasterState {
 	public int stasis;
 	/** Ticks left in which they can't start an attack. */
 	public int hush;
+	/** Ticks left of being stuck in stopped time, who stopped it, and what they have done meanwhile. */
+	public int frozen;
+	public LivingEntity frozenBy;
+	public float banked;
 	/** Standing in an enemy's Inner Sanctum, where mana doesn't come back. */
 	public boolean smothered;
 

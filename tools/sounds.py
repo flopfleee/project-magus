@@ -294,6 +294,28 @@ S["unmaking_hit"] = reverb(mix((env(band(noise(1.3), 60, 12000), 0.0004, 0.8), 0
 S["inner_sanctum"] = reverb(mix((swell(tone([55, 110], 1.0, "saw", 0.01, 5), 0.9), 0, 0.3), (swell(moan([110, 165], 1.0, (400, 750, 2200)), 0.9), 0, 0.7), (swell(sweep(noise(1.0), 200, 3000, 0.6), 0.95), 0, 0.8)), 1.0, 0.4)
 S["inner_sanctum_hit"] = reverb(mix((modes([65, 131, 196, 311, 466, 622], 2.6, 2.2, 0.003), 0, 0.9), (boom(80, 26, 1.4, 1.1), 0, 1.7), (env(sweep(noise(1.6), 5000, 150, 0.7), 0.004, 1.3), 0, 0.8), (env(moan([131, 131], 2.2, (450, 900, 2400)), 0.2, 1.8), 0, 0.5)), 2.4, 0.55, 6000)
 
+# ---- Mythics and the ritual
+choir = lambda fs, sec, v=(500, 950, 2500): mix(*[(moan([f, f * 1.004], sec, v), 0, 1 / len(fs) ** 0.5) for f in fs])
+S["worldsplitter"] = reverb(mix((swell(tone([55, 220], 1.5, "saw", 0.01, 6), 0.9), 0, 0.3), (swell(choir([147, 220, 294, 440], 1.5), 0.9), 0, 0.5), (swell(sweep(noise(1.5), 400, 7000, 0.5), 0.95), 0, 0.7), (modes([880, 1320, 2640], 1.5, 1.4, 0.001), 0.1, 0.25)), 1.4, 0.45, 9000)
+S["worldsplitter_hit"] = reverb(mix((boom(150, 24, 1.8, 1.2), 0, 2.2), (env(band(noise(1.6), 50, 9000), 0.0005, 0.9), 0, 1.5), (modes([196, 392, 587, 1174, 2349], 2.2, 1.6, 0.002), 0, 0.5), (bones(1.2, 60, 1.0, 120, 1200), 0.08, 0.7), (env(sweep(noise(0.3), 9000, 800, 0.4), 0.001, 0.2), 0, 1.0)), 2.0, 0.4, 9000)
+horn = lambda f, sec: band(drive(tone([f * 0.97, f, f], sec, "saw", 0.006, 5) + 0.4 * tone([f * 1.5, f * 1.5], sec, "saw", 0.006, 5), 2.2), 90, 1700)
+S["wild_hunt"] = reverb(mix((swell(horn(147, 0.55), 0.3), 0, 0.6), (swell(horn(196, 1.1), 0.35), 0.42, 0.9), (swell(sweep(noise(1.4), 200, 900), 0.8), 0, 0.5)), 2.2, 0.55, 4000)
+gallop = mix(*[(env(band(noise(0.07), 90, 1400), 0.001, 0.05), 0.31 * k + o, g) for k in range(3) for o, g in ((0, 1.2), (0.09, 0.9), (0.17, 1.4))])
+S["wild_hunt_hit"] = reverb(mix((gallop, 0, 1.1), (boom(140, 50, 0.4, 0.25), 0, 1.5), (env(modes([1320, 2210], 0.4, 0.2, 0.01), 0.002), 0, 0.3), (env(moan([420, 260], 0.6, (700, 1300, 2700)), 0.03, 0.5), 0, 0.4)), 1.0, 0.35, 5000)
+toll = lambda f, sec, d: modes([f, f * 2.0, f * 2.4, f * 3.0, f * 4.5, f * 5.33, f * 6.7], sec, d, 0.0015)
+S["death_knell"] = reverb(mix((swell(toll(110, 1.0, 1.4), 0.9), 0, 0.5), (crackle(0.8, 30, 200, 1500), 0.1, 0.3), (swell(choir([82, 123], 1.0, (380, 700, 2100)), 0.9), 0, 0.6)), 1.6, 0.5, 4000)
+S["death_knell_hit"] = reverb(mix((toll(98, 3.0, 2.4), 0, 1.4), (boom(70, 38, 0.9, 0.6), 0, 1.5), (env(band(noise(0.08), 300, 4000), 0.0005, 0.04), 0, 1.0)), 2.6, 0.5, 5000)
+S["colossus"] = reverb(mix((swell(tone([38, 62], 1.3, "saw", 0.01, 4), 0.85), 0, 0.45), (swell(grind(1.3), 0.8), 0, 1.4), (swell(choir([62, 93, 124], 1.3, (350, 650, 2000)), 0.85), 0, 1.0), (boom(60, 30, 0.8, 0.5), 0.95, 1.6)), 1.4, 0.4, 3000)
+S["colossus_hit"] = reverb(mix((boom(120, 26, 1.1, 0.8), 0, 2.2), (env(grind(0.8), 0.001, 0.5), 0, 1.6), (bones(0.7, 36, 1.2, 150, 1400), 0.03, 0.6)), 1.0, 0.3, 3500)
+S["standstill"] = reverb(mix(*[(click(2600 if k % 2 else 1900, 0.03), 1.15 * (1 - (1 - k / 11) ** 0.6), 0.9) for k in range(11)], (swell(crackle(1.1, 400, 3000, 11000), 0.6), 0, 0.35), (swell(tone([440, 220], 1.1), 0.7), 0, 0.2)), 0.8, 0.35, 10000)
+S["standstill_hit"] = mix((boom(90, 24, 1.0, 0.7), 0, 1.6), (env(sweep(noise(1.2), 6000, 70, 0.7, 0.4), 0.002, 1.0), 0, 1.3), (env(tone([330, 30], 1.2, "saw"), 0.002, 1.0), 0, 0.3), (click(1400, 0.05), 0, 1.6), (click(1400, 0.05), 1.7, 0.5))
+S["ritual_chant"] = reverb(mix((swell(choir([73, 110, 147], 2.6, (400, 800, 2300)), 0.3), 0, 1.0), (swell(choir([82, 123, 165], 2.4, (520, 900, 2400)), 0.4), 1.6, 0.8), (swell(tone([37, 55], 3.6), 0.4), 0, 0.5), (thud, 0.4, 1.2), (thud, 1.6, 1.2), (thud, 2.8, 1.3)), 2.6, 0.55, 5000)
+S["ritual_offering"] = reverb(mix((env(sweep(noise(0.9), 300, 5000, 0.5), 0.02, 0.7), 0, 1.0), (modes([294, 588, 882, 1470], 1.5, 1.1, 0.002), 0, 0.6), (boom(110, 45, 0.6, 0.4), 0.02, 1.2)), 1.6, 0.5)
+S["ritual_warning"] = reverb(mix((swell(tone([130, 520], 1.15, "saw", 0.03, 15), 0.95), 0, 0.3), (swell(crackle(1.15, 200, 800, 7000), 0.95), 0, 0.8), (swell(sweep(noise(1.15), 300, 4500, 0.5), 0.95), 0, 0.7)), 0.4, 0.25)
+S["ritual_binding"] = reverb(mix((swell(choir([110, 165, 220, 330], 3.8), 0.9), 0, 1.0), (swell(tone([45, 180], 3.8, "saw", 0.01, 6), 0.92), 0, 0.35), (swell(sweep(noise(3.8), 150, 8000, 0.5), 0.95), 0, 0.9), *[(thud, 3.6 * (1 - (1 - k / 14) ** 0.55), 1.1) for k in range(14)]), 1.0, 0.45, 9000)
+S["ritual_done"] = reverb(mix((boom(130, 24, 2.0, 1.4), 0, 2.2), (env(band(noise(1.5), 60, 11000), 0.0005, 0.7), 0, 1.4), (modes([131, 262, 392, 523, 784, 1046, 1568], 3.4, 2.8, 0.0015), 0.02, 0.9), (env(choir([262, 330, 392, 523], 3.0, (700, 1250, 2900)), 0.1, 2.4), 0.05, 0.8)), 3.0, 0.5, 9000)
+S["ritual_fail"] = reverb(mix((boom(140, 26, 1.4, 1.0), 0, 2.0), (env(tone([620, 40], 1.4, "saw", 0.04, 13), 0.003, 1.1), 0, 0.35), (env(sweep(noise(1.4), 7000, 120, 0.6), 0.002, 1.0), 0, 1.2), (bones(1.0, 50, 0.9, 600, 5000), 0.03, 0.5)), 1.8, 0.45, 6000)
+
 SUBTITLES = {k: f"subtitles.projectmagus.{k}" for k in S}
 
 
@@ -317,7 +339,7 @@ def main():
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", path, "-c:a", "libvorbis", "-q:a", "5", os.path.join(folder, name + ".ogg")], check=True)
         os.unlink(path)
     # Big sounds carry further than the default 16 blocks.
-    far = dict(storm_strike=64, storm_charge=40, aegis_absorb=48, void_collapse=40, kick_impact=32, wall_rise=32, soul_summon=32, storm_leap=32, dawn_burst=40, dive_impact=36, titan_erupt=30, wyrm_breath=36, wyrm_rise=28, wall_slam=28, fist_punch=28, spear_strike=40, palm_strike=24, crescent_swing=24, unmaking=48, unmaking_hit=64, inner_sanctum=32, inner_sanctum_hit=48, starfall=32, starfall_hit=32, damocles_hit=32, sanctuary_hit=32, tidebreaker=24, upside_down_hit=28, shadow_hounds=28, trading_places_hit=28)
+    far = dict(storm_strike=64, storm_charge=40, aegis_absorb=48, void_collapse=40, kick_impact=32, wall_rise=32, soul_summon=32, storm_leap=32, dawn_burst=40, dive_impact=36, titan_erupt=30, wyrm_breath=36, wyrm_rise=28, wall_slam=28, fist_punch=28, spear_strike=40, palm_strike=24, crescent_swing=24, unmaking=48, unmaking_hit=64, inner_sanctum=32, inner_sanctum_hit=48, starfall=32, starfall_hit=32, damocles_hit=32, sanctuary_hit=32, tidebreaker=24, upside_down_hit=28, shadow_hounds=28, trading_places_hit=28, worldsplitter=40, worldsplitter_hit=72, wild_hunt=96, wild_hunt_hit=32, death_knell=40, death_knell_hit=72, colossus=48, colossus_hit=48, standstill=40, standstill_hit=48, ritual_chant=48, ritual_offering=32, ritual_binding=48, ritual_done=96, ritual_fail=48)
     json.dump({n: {"subtitle": SUBTITLES[n], "sounds": [{"name": f"projectmagus:{n}", **({"attenuation_distance": far[n]} if n in far else {})}]} for n in S},
               open(os.path.join(ASSETS, "sounds.json"), "w"), indent="\t")
     print(len(S), "sounds")

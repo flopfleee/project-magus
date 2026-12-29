@@ -1,0 +1,42 @@
+package flopfleee.projectmagus.ritual;
+
+import flopfleee.projectmagus.ProjectMagus;
+import java.util.Set;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+
+public final class MagusBlocks {
+	public static final PlinthBlock ALTAR = register("imbuing_altar", true);
+	public static final PlinthBlock PEDESTAL = register("offering_pedestal", false);
+	public static final Item ALTAR_ITEM = item("imbuing_altar", ALTAR, Rarity.RARE);
+	public static final Item PEDESTAL_ITEM = item("offering_pedestal", PEDESTAL, Rarity.UNCOMMON);
+	public static final BlockEntityType<PlinthBlockEntity> PLINTH = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ProjectMagus.id("plinth"),
+			new BlockEntityType<>(PlinthBlockEntity::new, Set.of(ALTAR, PEDESTAL)));
+
+	private MagusBlocks() {
+	}
+
+	private static PlinthBlock register(String name, boolean altar) {
+		ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, ProjectMagus.id(name));
+		return Registry.register(BuiltInRegistries.BLOCK, key, new PlinthBlock(altar, BlockBehaviour.Properties.of().setId(key)
+				.mapColor(MapColor.COLOR_BLACK).strength(4, 12).requiresCorrectToolForDrops().sound(SoundType.DEEPSLATE_TILES).noOcclusion().lightLevel(state -> altar ? 7 : 3)));
+	}
+
+	private static Item item(String name, Block block, Rarity rarity) {
+		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, ProjectMagus.id(name));
+		return Registry.register(BuiltInRegistries.ITEM, key, new BlockItem(block, new Item.Properties().setId(key).useBlockDescriptionPrefix().rarity(rarity)));
+	}
+
+	public static void init() {
+	}
+}

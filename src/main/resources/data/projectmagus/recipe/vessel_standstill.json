@@ -1,0 +1,12 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:clock",
+		"minecraft:netherite_scrap",
+		"minecraft:glass",
+		"minecraft:gold_ingot"
+	],
+	"result": {
+		"id": "projectmagus:vessel_standstill"
+	}
+}

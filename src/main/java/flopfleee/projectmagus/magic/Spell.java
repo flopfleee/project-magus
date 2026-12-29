@@ -61,10 +61,17 @@ public enum Spell {
 	DOORWAYS     (SpellKind.MOTION,  SpellTier.EPIC, 0xFF9A30, 35, 300, 6, 0, 5, 26),
 	STARFALL     (SpellKind.ASSAULT, SpellTier.EPIC, 0xFFC0F0, 45, 320, 14, 0, 10, 22),
 	UNMAKING     (SpellKind.ASSAULT, SpellTier.LEGENDARY, 0xF4FFFF, 45, 360, 24, 4, 16, 40),
-	INNER_SANCTUM(SpellKind.ASSAULT, SpellTier.LEGENDARY, 0x9A5CFF, 50, 700, 20, 0, 8, 0);
+	INNER_SANCTUM(SpellKind.ASSAULT, SpellTier.LEGENDARY, 0x9A5CFF, 50, 700, 20, 0, 8, 0),
+	WORLDSPLITTER(SpellKind.ASSAULT, SpellTier.MYTHIC, 0xFFE27A, 40, 600, 30, 6, 22, 26),
+	WILD_HUNT    (SpellKind.ASSAULT, SpellTier.MYTHIC, 0x8FE8FF, 40, 640, 24, 0, 14, 30),
+	DEATH_KNELL  (SpellKind.ASSAULT, SpellTier.MYTHIC, 0x9CCB8A, 45, 760, 20, 0, 10, 15),
+	COLOSSUS     (SpellKind.ASSAULT, SpellTier.MYTHIC, 0xFF7B3A, 40, 900, 26, 0, 6, 10),
+	STANDSTILL   (SpellKind.ASSAULT, SpellTier.MYTHIC, 0xE6C878, 45, 1000, 24, 0, 4, 0);
 
 	public static final Spell[] ALL = values();
 	/** Commonest first, for lists. */
+	/** The ones that can be learnt from a scroll: everything but the Mythics. */
+	public static final List<Spell> LEARNABLE = java.util.Arrays.stream(ALL).filter(spell -> !spell.needsRelic()).toList();
 	public static final List<Spell> BY_TIER = java.util.Arrays.stream(ALL).sorted(java.util.Comparator.comparing(spell -> spell.tier)).toList();
 
 	public final SpellKind kind;
@@ -87,6 +94,11 @@ public enum Spell {
 		this.active = active;
 		this.recovery = recovery;
 		this.range = range;
+	}
+
+	/** Whether it can only be cast from a relic. */
+	public boolean needsRelic() {
+		return tier == SpellTier.MYTHIC;
 	}
 
 	public int totalTicks() {
@@ -124,6 +136,11 @@ public enum Spell {
 			case UPSIDE_DOWN -> windup + 15;
 			case SHADOW_HOUNDS -> windup + 18;
 			case STARFALL -> windup + 11;
+			case WORLDSPLITTER -> windup + 4;
+			case WILD_HUNT -> windup + 12;
+			case DEATH_KNELL -> windup + 17;
+			case COLOSSUS -> windup + 11;
+			case STANDSTILL -> windup + 1;
 			default -> windup;
 		};
 	}
@@ -179,6 +196,11 @@ public enum Spell {
 			case STARFALL -> List.of(ZENITH_AEGIS, SHADOW_SWIM, BLINK);
 			case UNMAKING -> List.of(BLINK, RAVEN_FORM, COUNTERSPELL);
 			case INNER_SANCTUM -> List.of(COUNTERSPELL, HUSH, BLINK);
+			case WORLDSPLITTER -> List.of(ZENITH_AEGIS, BLINK, COUNTERSPELL);
+			case WILD_HUNT -> List.of(OSSUARY_WALL, MIRROR_WARD, BLINK);
+			case DEATH_KNELL -> List.of(DAWNFLARE, MIRROR_WARD, RAVEN_FORM);
+			case COLOSSUS -> List.of(UNMAKING, ZENITH_AEGIS, BLINK);
+			case STANDSTILL -> List.of(MIRROR_WARD, COUNTERSPELL, HUSH);
 		};
 	}
 

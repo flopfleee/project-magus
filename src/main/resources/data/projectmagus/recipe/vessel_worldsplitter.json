@@ -1,0 +1,12 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:golden_sword",
+		"minecraft:netherite_scrap",
+		"minecraft:quartz_block",
+		"minecraft:amethyst_shard"
+	],
+	"result": {
+		"id": "projectmagus:vessel_worldsplitter"
+	}
+}

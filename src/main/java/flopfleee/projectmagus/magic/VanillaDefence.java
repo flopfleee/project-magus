@@ -42,7 +42,7 @@ final class VanillaDefence {
 		if (amount <= 0 || returning || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || source.is(DamageTypes.THORNS) || source.typeHolder().unwrapKey().filter(key -> key.identifier().getNamespace().equals(ProjectMagus.MOD_ID)).isPresent()) {
 			return false; // the mod's own spells ask the wards themselves
 		}
-		if ((source.getEntity() != null || source.is(DamageTypeTags.IS_EXPLOSION)) && Arcana.guards(level, source.getEntity() instanceof LivingEntity living ? living : null, victim, "vanilla")) {
+		if ((source.getEntity() != null || source.is(DamageTypeTags.IS_EXPLOSION)) && Arcana.guards(level, source.getEntity() instanceof LivingEntity living ? living : null, victim, "vanilla", amount)) {
 			brace(victim, true);
 			return true;
 		}

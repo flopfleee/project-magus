@@ -41,5 +41,7 @@ public enum FxKind {
 	RAVEN_BURST,
 	REWIND,
 	/** Any spell in Arcana. The power is the spell's number. */
-	ARCANA
+	ARCANA,
+	/** A moment in an imbuing ritual. The power says which: see RitualFx. */
+	RITUAL
 }

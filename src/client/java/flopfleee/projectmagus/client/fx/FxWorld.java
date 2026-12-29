@@ -63,6 +63,7 @@ public final class FxWorld {
 	}
 
 	private static final List<Effect> EFFECTS = new ArrayList<>();
+	private static final List<Delayed> DELAYED = new ArrayList<>();
 	static final RandomSource RANDOM = RandomSource.create();
 	/** Mages who are currently a flock of ravens, and when that was last true. */
 	private static final Map<Integer, Long> FLOCKS = new HashMap<>();
@@ -75,11 +76,15 @@ public final class FxWorld {
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
 			if (minecraft.level == null) {
 				EFFECTS.clear();
+				DELAYED.clear();
 				FLOCKS.clear();
 				return;
 			}
 			if (!minecraft.isPaused()) {
 				ScreenFx.tick();
+				List<Delayed> due = DELAYED.stream().filter(delayed -> --delayed.ticks <= 0).toList();
+				DELAYED.removeAll(due);
+				due.forEach(delayed -> delayed.action.run());
 				EFFECTS.removeIf(effect -> ++effect.age >= effect.life);
 			}
 		});
@@ -109,6 +114,21 @@ public final class FxWorld {
 	public static boolean isFlock(Entity entity) {
 		Long seen = FLOCKS.get(entity.getId());
 		return seen != null && entity.level().getGameTime() - seen <= 1;
+	}
+
+	/** Runs something a few ticks from now. Never do this from a painter: effects can't be added while they are being drawn. */
+	static void later(int ticks, Runnable action) {
+		DELAYED.add(new Delayed(ticks, action));
+	}
+
+	private static final class Delayed {
+		int ticks;
+		final Runnable action;
+
+		Delayed(int ticks, Runnable action) {
+			this.ticks = ticks;
+			this.action = action;
+		}
 	}
 
 	static void add(Vec3 pos, int life, Painter painter) {
@@ -582,6 +602,7 @@ public final class FxWorld {
 				}
 				flare(pos.add(dir).add(0, 1, 0), 9, 1.9F, violet);
 			}
+			case RITUAL -> MythicFx.ritual((int) fx.power(), pos, dir, entity);
 			case ARCANA -> {
 				Spell spell = Spell.byIndex((int) fx.power());
 				if (spell != null) {
@@ -719,6 +740,8 @@ public final class FxWorld {
 		Vec3 pos = magic.position();
 		switch (magic) {
 			case ConjuredEntity conjured -> ArcanaFx.shed(conjured);
+			case flopfleee.projectmagus.entity.MythicEntity mythic -> MythicFx.shed(mythic);
+			case flopfleee.projectmagus.ritual.RitualEntity ritual -> MythicFx.shedRitual(ritual);
 			case SoulEntity soul -> {
 				if (soul.tickCount == 1) {
 					for (int i = 0; i < 8; i++) {

@@ -8,6 +8,7 @@ import flopfleee.projectmagus.magic.Mastery;
 import flopfleee.projectmagus.magic.SpellEngine;
 import flopfleee.projectmagus.magic.Spellbook;
 import flopfleee.projectmagus.net.MagusNetworking;
+import flopfleee.projectmagus.ritual.MagusBlocks;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
@@ -29,6 +30,7 @@ public class ProjectMagus implements ModInitializer {
 		MagusEntities.init();
 		Spellbook.init();
 		Mastery.init();
+		MagusBlocks.init();
 		MagusItems.init();
 		MagusNetworking.init();
 		SpellEngine.init();

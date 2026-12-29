@@ -161,6 +161,10 @@ public abstract class MagicEntity extends Entity {
 				this.stageTick--; // caught in slowed time: only one tick in three counts
 				return;
 			}
+			if (slowable() && MythicEntity.stops(serverLevel, this)) {
+				this.stageTick--;
+				return;
+			}
 			serverTick(serverLevel);
 		} else {
 			if (this.trailLength > 0) {

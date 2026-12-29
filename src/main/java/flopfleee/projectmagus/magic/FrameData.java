@@ -111,6 +111,11 @@ public record FrameData(float damage, int hits, int stun, int hold, Set<Trait> t
 		row(Spell.STARFALL, 3.5, 14, 6, 0, Trait.SHIELD);
 		row(Spell.UNMAKING, 9, 1, 14, 0, Trait.GRAB);
 		row(Spell.INNER_SANCTUM, 0, 0, 0, 0);
+		row(Spell.WORLDSPLITTER, 9, 1, 18, 0, Trait.GRAB, Trait.SHIELD);
+		row(Spell.WILD_HUNT, 4, 2, 12, 0, Trait.PARRY, Trait.WALL, Trait.SLAM);
+		row(Spell.DEATH_KNELL, 2.5, 3, 6, 0, Trait.PARRY, Trait.LOW);
+		row(Spell.COLOSSUS, 4, 1, 12, 0, Trait.PARRY, Trait.SHIELD, Trait.LAUNCH);
+		row(Spell.STANDSTILL, 0, 0, 0, 50, Trait.PARRY);
 	}
 
 	public static FrameData of(Spell spell) {
@@ -137,7 +142,7 @@ public record FrameData(float damage, int hits, int stun, int hold, Set<Trait> t
 		int stun = of(spell).openingStun();
 		List<Spell> links = new ArrayList<>();
 		for (Spell next : Spell.ALL) {
-			if (next != spell && next.kind == SpellKind.ASSAULT && of(next).damage > 0 && next.ticksToImpact() <= stun) {
+			if (next != spell && !next.needsRelic() && next.kind == SpellKind.ASSAULT && of(next).damage > 0 && next.ticksToImpact() <= stun) {
 				links.add(next);
 			}
 		}

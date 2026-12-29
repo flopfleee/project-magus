@@ -1,0 +1,12 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:bell",
+		"minecraft:netherite_scrap",
+		"minecraft:iron_chain",
+		"minecraft:crying_obsidian"
+	],
+	"result": {
+		"id": "projectmagus:vessel_death_knell"
+	}
+}

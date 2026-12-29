@@ -1,0 +1,12 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:goat_horn",
+		"minecraft:netherite_scrap",
+		"minecraft:bone_block",
+		"minecraft:leather"
+	],
+	"result": {
+		"id": "projectmagus:vessel_wild_hunt"
+	}
+}

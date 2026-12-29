@@ -2,12 +2,14 @@ package flopfleee.projectmagus.client.hud;
 
 import flopfleee.projectmagus.client.MagusKeys;
 import flopfleee.projectmagus.client.fx.Draw;
+import flopfleee.projectmagus.item.MagusItems;
 import flopfleee.projectmagus.magic.FrameData;
 import flopfleee.projectmagus.magic.Mastery;
 import flopfleee.projectmagus.magic.Spell;
 import flopfleee.projectmagus.magic.SpellKind;
 import flopfleee.projectmagus.magic.Spellbook;
 import flopfleee.projectmagus.net.MagusNetworking;
+import flopfleee.projectmagus.ritual.Offerings;
 import java.util.List;
 import java.util.Locale;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -17,6 +19,9 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * The grimoire: read a spell's tell and counter, or its frame data, then click a slot (or press its key) to equip it.
@@ -25,8 +30,8 @@ import net.minecraft.network.chat.Component;
 public class GrimoireScreen extends Screen {
 	private static final int WIDTH = 396;
 	private static final int HEIGHT = 222;
-	private static final int CELL = 19;
-	private static final int COLUMNS = 9;
+	private static final int CELL = 17;
+	private static final int COLUMNS = 10;
 	private static Spell selected = Spell.BLINK;
 
 	private final GrimoireTabs tab;
@@ -99,7 +104,7 @@ public class GrimoireScreen extends Screen {
 			int x = spellX(i);
 			int y = spellY(i);
 			int size = CELL - 2;
-			boolean knows = book.knows(spell);
+			boolean knows = book.knows(spell) || spell.needsRelic() && carries(spell);
 			boolean hovered = inside(mouseX, mouseY, x, y, size, size);
 			graphics.fill(x, y, x + size, y + size, spell == selected ? 0xFF3A2C58 : hovered ? 0xFF2A2140 : 0xFF17112A);
 			graphics.blit(RenderPipelines.GUI_TEXTURED, spell.icon(), x + 2, y + 2, 0, 0, size - 4, size - 4, 32, 32, 32, 32, knows ? 0xFFFFFFFF : 0xFF2E2A3A);
@@ -111,7 +116,7 @@ public class GrimoireScreen extends Screen {
 		}
 		Mastery mastery = Mastery.of(minecraft.player);
 		int barY = top + HEIGHT - 58;
-		graphics.text(font, Component.translatable("screen.projectmagus.known", book.learnt().size(), Spell.ALL.length), left + 10, top + 25 + 6 * CELL + 5, 0xFF9C8FB8);
+		graphics.text(font, Component.translatable("screen.projectmagus.known", book.learnt().size(), Spell.LEARNABLE.size()), left + 10, top + 25 + 6 * CELL + 5, 0xFF9C8FB8);
 		graphics.fill(left + 10, barY + 2, left + 180, barY + 4, 0xFF2A2140);
 		graphics.fill(left + 10, barY + 2, left + 10 + 170 * mastery.xp() / mastery.needed(), barY + 4, 0xFFB08CFF);
 
@@ -121,6 +126,10 @@ public class GrimoireScreen extends Screen {
 			lore(graphics);
 		}
 
+		if (selected.needsRelic()) {
+			relic(graphics);
+			return;
+		}
 		for (int slot = 0; slot < Spellbook.SLOTS; slot++) {
 			int sx = slotX(slot);
 			int sy = slotY();
@@ -134,6 +143,29 @@ public class GrimoireScreen extends Screen {
 		}
 		Component hint = Component.translatable(book.knows(selected) ? "screen.projectmagus.hint" : "screen.projectmagus.unknown");
 		graphics.centeredText(font, hint, left + WIDTH / 2, top + HEIGHT - 11, 0xFF8A7FA6);
+	}
+
+	private boolean carries(Spell spell) {
+		return minecraft.player.getInventory().contains(stack -> stack.is(MagusItems.RELICS.get(spell)));
+	}
+
+	/** Mythic spells have no use for the slots, so that space says how to get hold of one. */
+	private void relic(GuiGraphicsExtractor graphics) {
+		ItemStack relic = new ItemStack(MagusItems.RELICS.get(selected));
+		int y = top + HEIGHT - 45;
+		graphics.item(relic, left + 14, y + 10);
+		graphics.text(font, Component.translatable("screen.projectmagus.relic", relic.getHoverName()), left + 40, y, 0xFF000000 | selected.tier.colour);
+		Component how;
+		if (carries(selected)) {
+			how = Component.translatable("screen.projectmagus.relic.hint");
+		} else {
+			MutableComponent list = Component.empty();
+			for (Item offering : Offerings.of(selected)) {
+				list.append(list.getSiblings().isEmpty() ? "" : ", ").append(new ItemStack(offering).getHoverName());
+			}
+			how = Component.translatable("screen.projectmagus.relic.how", new ItemStack(MagusItems.VESSELS.get(selected)).getHoverName(), list);
+		}
+		graphics.textWithWordWrap(font, how, left + 40, y + 10, WIDTH - 52, 0xFFB8ACD0);
 	}
 
 	/** The spell's name, with its rarity on the right. @return the y position below */
@@ -285,7 +317,7 @@ public class GrimoireScreen extends Screen {
 				return true;
 			}
 		}
-		for (int slot = 0; slot < Spellbook.SLOTS; slot++) {
+		for (int slot = 0; slot < Spellbook.SLOTS && !selected.needsRelic(); slot++) {
 			if (inside(mx, my, slotX(slot), slotY(), 28, 28)) {
 				if (event.button() == 1) {
 					ClientPlayNetworking.send(new MagusNetworking.Bind(slot, -1));

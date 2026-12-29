@@ -8,7 +8,9 @@ public enum SpellTier {
 	COMMON(0xC9C0DC, 1, 1, 1, 10),
 	RARE(0x5AA8FF, 1.1F, 1.1F, 2, 5),
 	EPIC(0xB86BFF, 1.25F, 1.2F, 3, 2),
-	LEGENDARY(0xFFB03A, 1.5F, 1.35F, 3, 1);
+	LEGENDARY(0xFFB03A, 1.5F, 1.35F, 3, 1),
+	/** Too strong for human hands. Cast only from a relic: see {@link Mythics}. */
+	MYTHIC(0xFF4D6D, 1.75F, 1.5F, 3, 0);
 
 	public final int colour;
 	/** Multiplies damage and mana cost alike. */

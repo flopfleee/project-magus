@@ -43,7 +43,7 @@ public class DuelTests {
 			everSeen.addAll(book);
 		}
 		everSeen.add(Spell.DOORWAYS); // needs a plan, so computer mages leave it alone
-		check(helper, everSeen.size() == Spell.ALL.length, "every spell should turn up sooner or later");
+		check(helper, everSeen.containsAll(Spell.LEARNABLE), "every spell should turn up sooner or later");
 		helper.succeed();
 	}
 

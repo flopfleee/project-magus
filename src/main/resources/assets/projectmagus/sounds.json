@@ -860,5 +860,148 @@
 				"attenuation_distance": 48
 			}
 		]
+	},
+	"worldsplitter": {
+		"subtitle": "subtitles.projectmagus.worldsplitter",
+		"sounds": [
+			{
+				"name": "projectmagus:worldsplitter",
+				"attenuation_distance": 40
+			}
+		]
+	},
+	"worldsplitter_hit": {
+		"subtitle": "subtitles.projectmagus.worldsplitter_hit",
+		"sounds": [
+			{
+				"name": "projectmagus:worldsplitter_hit",
+				"attenuation_distance": 72
+			}
+		]
+	},
+	"wild_hunt": {
+		"subtitle": "subtitles.projectmagus.wild_hunt",
+		"sounds": [
+			{
+				"name": "projectmagus:wild_hunt",
+				"attenuation_distance": 96
+			}
+		]
+	},
+	"wild_hunt_hit": {
+		"subtitle": "subtitles.projectmagus.wild_hunt_hit",
+		"sounds": [
+			{
+				"name": "projectmagus:wild_hunt_hit",
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"death_knell": {
+		"subtitle": "subtitles.projectmagus.death_knell",
+		"sounds": [
+			{
+				"name": "projectmagus:death_knell",
+				"attenuation_distance": 40
+			}
+		]
+	},
+	"death_knell_hit": {
+		"subtitle": "subtitles.projectmagus.death_knell_hit",
+		"sounds": [
+			{
+				"name": "projectmagus:death_knell_hit",
+				"attenuation_distance": 72
+			}
+		]
+	},
+	"colossus": {
+		"subtitle": "subtitles.projectmagus.colossus",
+		"sounds": [
+			{
+				"name": "projectmagus:colossus",
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"colossus_hit": {
+		"subtitle": "subtitles.projectmagus.colossus_hit",
+		"sounds": [
+			{
+				"name": "projectmagus:colossus_hit",
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"standstill": {
+		"subtitle": "subtitles.projectmagus.standstill",
+		"sounds": [
+			{
+				"name": "projectmagus:standstill",
+				"attenuation_distance": 40
+			}
+		]
+	},
+	"standstill_hit": {
+		"subtitle": "subtitles.projectmagus.standstill_hit",
+		"sounds": [
+			{
+				"name": "projectmagus:standstill_hit",
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"ritual_chant": {
+		"subtitle": "subtitles.projectmagus.ritual_chant",
+		"sounds": [
+			{
+				"name": "projectmagus:ritual_chant",
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"ritual_offering": {
+		"subtitle": "subtitles.projectmagus.ritual_offering",
+		"sounds": [
+			{
+				"name": "projectmagus:ritual_offering",
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"ritual_warning": {
+		"subtitle": "subtitles.projectmagus.ritual_warning",
+		"sounds": [
+			{
+				"name": "projectmagus:ritual_warning"
+			}
+		]
+	},
+	"ritual_binding": {
+		"subtitle": "subtitles.projectmagus.ritual_binding",
+		"sounds": [
+			{
+				"name": "projectmagus:ritual_binding",
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"ritual_done": {
+		"subtitle": "subtitles.projectmagus.ritual_done",
+		"sounds": [
+			{
+				"name": "projectmagus:ritual_done",
+				"attenuation_distance": 96
+			}
+		]
+	},
+	"ritual_fail": {
+		"subtitle": "subtitles.projectmagus.ritual_fail",
+		"sounds": [
+			{
+				"name": "projectmagus:ritual_fail",
+				"attenuation_distance": 48
+			}
+		]
 	}
 }

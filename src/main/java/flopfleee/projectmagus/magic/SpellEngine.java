@@ -48,6 +48,7 @@ public final class SpellEngine {
 	private static final Identifier ROOT = ProjectMagus.id("root");
 	private static final Identifier BLAST_PROOF = ProjectMagus.id("blast_proof");
 	private static final Identifier HOVER = ProjectMagus.id("hover");
+	private static final Identifier FROZEN = ProjectMagus.id("frozen");
 	private static final Identifier STASIS = ProjectMagus.id("stasis");
 	/** How long a combo stays open between hits. */
 	private static final int COMBO_TICKS = 45;
@@ -77,6 +78,9 @@ public final class SpellEngine {
 
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
 			CasterState state = STATES.get(entity.getUUID());
+			if (Mythics.frozen(source)) {
+				return false;
+			}
 			if (entity instanceof Mannequin decoy && Decoys.isDecoy(decoy)) {
 				Decoys.burst(decoy);
 				return false;
@@ -166,7 +170,14 @@ public final class SpellEngine {
 		if (!caster.isAlive() || caster.isSpectator() || !(caster.level() instanceof ServerLevel)) {
 			return false;
 		}
-		if (caster instanceof Player player && !Spellbook.of(player).knows(spell) && !state(caster).freeCasting) {
+		if (spell.needsRelic()) {
+			if (Mythics.relic(caster, spell).isEmpty()) {
+				if (state(caster).frozen <= 0) {
+					Mythics.burn(state(caster));
+				}
+				return false;
+			}
+		} else if (caster instanceof Player player && !Spellbook.of(player).knows(spell) && !state(caster).freeCasting) {
 			return false;
 		}
 		CasterState state = state(caster);
@@ -213,6 +224,9 @@ public final class SpellEngine {
 	}
 
 	private static boolean canStart(CasterState state, Spell next) {
+		if (state.frozen > 0) {
+			return false;
+		}
 		if (next == Spell.DAWNFLARE) {
 			return state.casting != Spell.DAWNFLARE; // the combo breaker works even while staggered
 		}
@@ -285,6 +299,9 @@ public final class SpellEngine {
 			if (spell == Spell.BLINK && state.spareBlink <= 0 && Mastery.has(caster, MagusTree.DOUBLE_STEP)) {
 				state.cooldowns[spell.ordinal()] = 6; // the spare one is ready almost at once
 				state.spareBlink = 120;
+			}
+			if (spell.needsRelic() && caster instanceof Player player) {
+				player.getCooldowns().addCooldown(Mythics.relic(caster, spell), state.cooldowns[spell.ordinal()]);
 			}
 		}
 		if (spell == Spell.DAWNFLARE) {
@@ -371,6 +388,13 @@ public final class SpellEngine {
 				state.cooldowns[i]--;
 			}
 		}
+		if (state.frozen > 0) {
+			if (--state.frozen == 0) {
+				thaw(state);
+			} else {
+				return;
+			}
+		}
 		if (state.stagger > 0) {
 			state.stagger--;
 		}
@@ -430,6 +454,9 @@ public final class SpellEngine {
 		}
 		state.mana = Math.min(state.maxMana, state.mana + (state.casting == null ? regen : regen * 0.4F));
 
+		if (state.casting != null && state.casting.needsRelic() && !state.inRecovery() && Mythics.relic(state.caster, state.casting).isEmpty()) {
+			Mythics.burn(state); // let go of it half way
+		}
 		if (state.casting != null) {
 			Spell spell = state.casting;
 			state.castTick++;
@@ -494,7 +521,7 @@ public final class SpellEngine {
 		if (!canHarm(caster, victim) || !(victim.level() instanceof ServerLevel level) || state(victim).invulnerable > 0) {
 			return false;
 		}
-		if (Arcana.guards(level, caster, victim, damageType)) {
+		if (Arcana.guards(level, caster, victim, damageType, amount)) {
 			return false;
 		}
 		float scale = MagusConfig.get().damageMultiplier;
@@ -624,6 +651,34 @@ public final class SpellEngine {
 			setModifier(victim, Attributes.GRAVITY, STASIS, -0.7);
 		}
 		state.stasis = 4;
+	}
+
+	/** Holds someone perfectly still for a moment. Keep calling it to keep them there. Whatever hits them lands when it ends. */
+	public static void freeze(LivingEntity victim, LivingEntity by) {
+		CasterState state = state(victim);
+		if (state.frozen <= 0) {
+			setModifier(victim, Attributes.MOVEMENT_SPEED, FROZEN, -1);
+			setModifier(victim, Attributes.JUMP_STRENGTH, FROZEN, -1);
+			setModifier(victim, Attributes.GRAVITY, FROZEN, -1);
+			state.banked = 0;
+		}
+		state.frozen = 3;
+		state.frozenBy = by;
+		victim.resetFallDistance();
+		if (victim instanceof Player || victim.getDeltaMovement().lengthSqr() > 0) {
+			impulse(victim, Vec3.ZERO);
+		}
+	}
+
+	private static void thaw(CasterState state) {
+		setModifier(state.caster, Attributes.MOVEMENT_SPEED, FROZEN, 0);
+		setModifier(state.caster, Attributes.JUMP_STRENGTH, FROZEN, 0);
+		setModifier(state.caster, Attributes.GRAVITY, FROZEN, 0);
+		if (state.banked > 0 && strike(state.frozenBy, state.caster, state.frozenBy, "standstill", Math.min(7, state.banked * 0.6F), new Vec3(0, 0.4, 0))) {
+			stagger(state.caster, 12);
+		}
+		state.banked = 0;
+		state.frozenBy = null;
 	}
 
 	/** Sets an entity's velocity and makes sure a player's own client hears about it. */

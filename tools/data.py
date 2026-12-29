@@ -1,7 +1,7 @@
 """Builds language, recipes, damage types and tags. Run from the project root: python tools/data.py"""
 import json, os
 
-from arcana import SPELLS as ARCANA
+from arcana import MYTHICS, SPELLS as ARCANA
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RES = os.path.join(ROOT, "src/main/resources")
@@ -135,7 +135,26 @@ SUBTITLES = dict(soul_summon="Souls wail", soul_release="A soul hunts", soul_hit
 for spell, words in ARCANA.items():
     SUBTITLES[spell], SUBTITLES[spell + "_hit"] = words[7:]
 
+for spell, words in MYTHICS.items():
+    SUBTITLES[spell], SUBTITLES[spell + "_hit"] = words[7:9]
+SUBTITLES.update(ritual_chant="A ritual begins", ritual_offering="An offering is taken", ritual_warning="The spell strains", ritual_binding="The spell is forced down", ritual_done="A relic is made", ritual_fail="A ritual breaks")
+
 lang = {
+    "tier.projectmagus.mythic": "Mythic",
+    "block.projectmagus.imbuing_altar": "Imbuing Altar",
+    "block.projectmagus.offering_pedestal": "Offering Pedestal",
+    "item.projectmagus.relic.use": "Use to cast. %s mana. Let go too soon and it burns you.",
+    "item.projectmagus.vessel.tooltip": "Fit to hold %s. Its ritual asks for:",
+    "message.projectmagus.ritual.begin": "Something is being bound: %s",
+    "message.projectmagus.ritual.running": "The ritual is already under way",
+    "message.projectmagus.ritual.pedestals": "Four Offering Pedestals are needed, one each way with %s blocks between them and the altar",
+    "message.projectmagus.ritual.vessel": "The altar only accepts an empty vessel, such as a Silent Horn",
+    "message.projectmagus.ritual.offerings": "Still needed on the pedestals: %s",
+    "message.projectmagus.ritual.done": "It is done. You hold the %s.",
+    "message.projectmagus.ritual.fail": "The ritual breaks. What was taken is gone, but the vessel holds.",
+    "screen.projectmagus.relic": "Held in the %s",
+    "screen.projectmagus.relic.how": "Set the %1$s on an Imbuing Altar with four Offering Pedestals and use your grimoire on it. Offerings: %2$s.",
+    "screen.projectmagus.relic.hint": "Mythic spells can't go in a slot: hold the relic and use it",
     "itemGroup.projectmagus": "Project Magus",
     "item.projectmagus.grimoire": "Magus Grimoire",
     "item.projectmagus.grimoire.tooltip": "Use to awaken your magic and arrange your spells",
@@ -256,6 +275,18 @@ for spell, (name, desc, tell, counter, ingredients, by, alone) in SPELLS.items()
         save(f"data/projectmagus/damage_type/{spell}.json", {"message_id": f"projectmagus.{spell}", "exhaustion": 0.1, "scaling": "when_caused_by_living_non_player"})
         lang[f"death.attack.projectmagus.{spell}"] = "%1$s " + (by if "%2$s" in by else alone)
         lang[f"death.attack.projectmagus.{spell}.item"] = "%1$s " + by
+for spell, (name, desc, tell, counter, ingredients, by, alone, _, _, vessel, relic) in MYTHICS.items():
+    base = f"spell.projectmagus.{spell}"
+    lang.update({base: name, base + ".desc": desc, base + ".tell": tell, base + ".counter": counter, f"item.projectmagus.vessel_{spell}": vessel, f"item.projectmagus.relic_{spell}": relic})
+    recipe("vessel_" + spell, ingredients, "projectmagus:grimoire")
+    save(f"data/projectmagus/damage_type/{spell}.json", {"message_id": f"projectmagus.{spell}", "exhaustion": 0.1, "scaling": "when_caused_by_living_non_player"})
+    lang[f"death.attack.projectmagus.{spell}"] = "%1$s " + alone
+    lang[f"death.attack.projectmagus.{spell}.player"] = lang[f"death.attack.projectmagus.{spell}.item"] = "%1$s " + by
+recipe("imbuing_altar", ["minecraft:enchanting_table", "minecraft:crying_obsidian", "minecraft:netherite_scrap", "minecraft:amethyst_block"], "projectmagus:grimoire")
+recipe("offering_pedestal", ["minecraft:polished_deepslate", "minecraft:polished_deepslate", "minecraft:gold_ingot", "minecraft:amethyst_shard"], "projectmagus:grimoire")
+for block in ("imbuing_altar", "offering_pedestal"):
+    save(f"data/projectmagus/loot_table/blocks/{block}.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"projectmagus:{block}"}], "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+save("data/minecraft/tags/block/mineable/pickaxe.json", {"values": ["projectmagus:imbuing_altar", "projectmagus:offering_pedestal"]})
 SKILLS = {
     "wellspring": ("Wellspring", "Mana comes back 20%% faster."),
     "reservoir": ("Reservoir", "20 more maximum mana."),
@@ -284,7 +315,9 @@ for key, name, text in [
 save("data/projectmagus/damage_type/slam.json", {"message_id": "projectmagus.slam", "exhaustion": 0.1, "scaling": "when_caused_by_living_non_player"})
 lang["death.attack.projectmagus.slam"] = "%1$s was thrown into a wall"
 lang["death.attack.projectmagus.slam.item"] = lang["death.attack.projectmagus.slam.player"] = "%1$s was thrown into a wall by %2$s"
-DAMAGING = [s for s, v in SPELLS.items() if v[5]] + ["slam"]
+save("data/projectmagus/damage_type/backlash.json", {"message_id": "projectmagus.backlash", "exhaustion": 0.1, "scaling": "never"})
+lang["death.attack.projectmagus.backlash"] = lang["death.attack.projectmagus.backlash.player"] = "%1$s held more than human hands can hold"
+DAMAGING = [s for s, v in SPELLS.items() if v[5]] + list(MYTHICS) + ["slam", "backlash"]
 save("assets/projectmagus/lang/en_us.json", lang)
 save("assets/projectmagus/lang/en_gb.json", lang)
 

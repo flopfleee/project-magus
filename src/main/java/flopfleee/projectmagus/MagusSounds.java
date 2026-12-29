@@ -71,6 +71,13 @@ public final class MagusSounds {
 	public static final SoundEvent RAVEN_RETURN = register("raven_return");
 	public static final SoundEvent REWIND = register("rewind");
 
+	public static final SoundEvent RITUAL_CHANT = register("ritual_chant");
+	public static final SoundEvent RITUAL_OFFERING = register("ritual_offering");
+	public static final SoundEvent RITUAL_WARNING = register("ritual_warning");
+	public static final SoundEvent RITUAL_BINDING = register("ritual_binding");
+	public static final SoundEvent RITUAL_DONE = register("ritual_done");
+	public static final SoundEvent RITUAL_FAIL = register("ritual_fail");
+
 	private static final Map<String, SoundEvent> BY_SPELL = new HashMap<>();
 
 	static {

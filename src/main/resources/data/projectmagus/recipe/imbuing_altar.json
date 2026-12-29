@@ -1,0 +1,12 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:enchanting_table",
+		"minecraft:crying_obsidian",
+		"minecraft:netherite_scrap",
+		"minecraft:amethyst_block"
+	],
+	"result": {
+		"id": "projectmagus:imbuing_altar"
+	}
+}

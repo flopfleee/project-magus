@@ -28,6 +28,10 @@ public final class MagusItems {
 	public static final Item GRIMOIRE = register("grimoire", GrimoireItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
 	public static final Map<Spell, Item> SCROLLS = new EnumMap<>(Spell.class);
 
+	/** What holds each Mythic spell, before and after the ritual. */
+	public static final Map<Spell, Item> VESSELS = new EnumMap<>(Spell.class);
+	public static final Map<Spell, Item> RELICS = new EnumMap<>(Spell.class);
+
 	private static final Set<ResourceKey<LootTable>> SCROLL_CHESTS = Set.of(
 			BuiltInLootTables.SIMPLE_DUNGEON, BuiltInLootTables.ABANDONED_MINESHAFT, BuiltInLootTables.STRONGHOLD_LIBRARY,
 			BuiltInLootTables.DESERT_PYRAMID, BuiltInLootTables.WOODLAND_MANSION, BuiltInLootTables.ANCIENT_CITY,
@@ -35,6 +39,11 @@ public final class MagusItems {
 
 	static {
 		for (Spell spell : Spell.ALL) {
+			if (spell.needsRelic()) {
+				VESSELS.put(spell, register("vessel_" + spell.id(), p -> new VesselItem(spell, p), new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
+				RELICS.put(spell, register("relic_" + spell.id(), p -> new RelicItem(spell, p), new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
+				continue;
+			}
 			SCROLLS.put(spell, register("scroll_" + spell.id(), p -> new SpellScrollItem(spell, p), new Item.Properties().stacksTo(16).rarity(switch (spell.tier) {
 				case COMMON -> Rarity.UNCOMMON;
 				case RARE -> Rarity.RARE;
@@ -57,7 +66,11 @@ public final class MagusItems {
 				.icon(() -> new ItemStack(GRIMOIRE))
 				.displayItems((parameters, output) -> {
 					output.accept(GRIMOIRE);
-					Spell.BY_TIER.forEach(spell -> output.accept(SCROLLS.get(spell)));
+					output.accept(flopfleee.projectmagus.ritual.MagusBlocks.ALTAR_ITEM);
+					output.accept(flopfleee.projectmagus.ritual.MagusBlocks.PEDESTAL_ITEM);
+					RELICS.values().forEach(output::accept);
+					VESSELS.values().forEach(output::accept);
+					Spell.BY_TIER.stream().filter(SCROLLS::containsKey).forEach(spell -> output.accept(SCROLLS.get(spell)));
 				}).build();
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, ProjectMagus.id("main"), tab);
 

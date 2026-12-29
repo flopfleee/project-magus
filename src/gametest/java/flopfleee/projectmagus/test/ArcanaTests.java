@@ -98,8 +98,8 @@ public class ArcanaTests {
 	// ---------------------------------------------------------------- the book as a whole
 
 	@GameTest(structure = ARENA)
-	public void thereAreFiftySpellsAndEachHasWords(GameTestHelper helper) {
-		check(helper, Spell.ALL.length == 50, "expected 50 spells, found " + Spell.ALL.length);
+	public void everySpellHasWordsAndCounters(GameTestHelper helper) {
+		check(helper, Spell.LEARNABLE.size() == 50 && Spell.ALL.length == 55, "expected 50 spells to learn and 5 Mythics, found " + Spell.ALL.length);
 		for (Spell spell : Spell.ALL) {
 			for (String part : new String[] {"desc", "tell", "counter"}) {
 				String key = "spell.projectmagus." + spell.id() + "." + part;
@@ -123,7 +123,7 @@ public class ArcanaTests {
 	@GameTest(structure = ARENA)
 	public void everyScrollCanBeCrafted(GameTestHelper helper) {
 		var recipes = helper.getLevel().getServer().getRecipeManager();
-		for (Spell spell : Spell.ALL) {
+		for (Spell spell : Spell.LEARNABLE) {
 			check(helper, recipes.getRecipes().stream().anyMatch(r -> r.id().identifier().toString().equals("projectmagus:scroll_" + spell.id())), "no working recipe for " + spell);
 		}
 		helper.succeed();
@@ -402,6 +402,18 @@ public class ArcanaTests {
 	}
 
 	// ---------------------------------------------------------------- epic
+
+	/** Used to crash the server: being staggered by a guard ended the uppercut while it was still going. */
+	@GameTest(maxTicks = 100, skyAccess = true, structure = ARENA)
+	public void guardsCanInterruptAnUppercut(GameTestHelper helper) {
+		Bout t = new Bout(helper, 1.6);
+		t.cast(t.b, 0, Spell.STONE_FORM);
+		t.cast(t.a, 8, Spell.PHOENIX_RISE);
+		t.end(40, () -> {
+			t.safe(t.b);
+			check(helper, t.state(t.a).casting == null, "the uppercut should be over");
+		});
+	}
 
 	@GameTest(maxTicks = 100, skyAccess = true, structure = ARENA)
 	public void sympathySharesHarm(GameTestHelper helper) {

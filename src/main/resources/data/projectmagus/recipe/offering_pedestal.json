@@ -1,0 +1,12 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:polished_deepslate",
+		"minecraft:polished_deepslate",
+		"minecraft:gold_ingot",
+		"minecraft:amethyst_shard"
+	],
+	"result": {
+		"id": "projectmagus:offering_pedestal"
+	}
+}

@@ -1,6 +1,6 @@
 # Project Magus
 
-Fluid magic PvP for Minecraft 26.3 (Fabric), by flopfleee. Fifty spells, each with a tell you can read and a counter you can land. Hits flow into each other, so good reads turn into combos.
+Fluid magic PvP for Minecraft 26.3 (Fabric), by flopfleee. Fifty-five spells, each with a tell you can read and a counter you can land. Hits flow into each other, so good reads turn into combos.
 
 **Needs:** Fabric Loader 0.19.5+, Fabric API, on both client and server. Player Animation Library and Bendable Cuboids are bundled.
 
@@ -20,8 +20,30 @@ Every spell has a rarity. Rarer ones hit harder and do more to the world, and co
 | Rare | x1.1 | gold ingot | Meteor Dive, Spectral Blades, Scarlet Chains, Grave Hands, Phantom Double, Astral Palm, Trading Places, Hush, Thorn Circle, Damocles, Thousand Hands, Counterspell, Shadow Swim, Echo of Pain |
 | Epic | x1.25 | diamond | Soul Swarm, Rift Strike, Emerald Fist, Titan's Rise, Sunspear, Stasis, Dawnflare, Raven Form, Sympathy, Upside Down, Puppet Strings, Sanctuary, Shadow Hounds, Doorways, Starfall |
 | Legendary | x1.5 | diamond, netherite scrap | Skybreaker, Void Star, Wyrmfire, Borrowed Time, The Unmaking, Inner Sanctum |
+| Mythic | x1.75 | can't be learnt, see below | Worldsplitter, The Wild Hunt, Death Knell, Colossus, Standstill |
 
-Meteor Dive, Rift Strike, Emerald Fist, Titan's Rise, Sunspear, Skybreaker, Void Star, Wyrmfire, Starfall and The Unmaking can break blocks or start fires. Only for players, only where they could break blocks by hand, and never chests or obsidian. Turn it off with `spellsBreakBlocks` in the config.
+Meteor Dive, Rift Strike, Emerald Fist, Titan's Rise, Sunspear, Skybreaker, Void Star, Wyrmfire, Starfall, The Unmaking, Worldsplitter and Colossus can break blocks or start fires. Only for players, only where they could break blocks by hand, and never chests or obsidian. Turn it off with `spellsBreakBlocks` in the config.
+
+## Mythic relics
+Mythic spells are too much for human hands. No scroll teaches them and they don't go in a slot. Each one lives in a relic: hold it and right-click. Cast one bare-handed, or let go halfway through, and it burns you instead.
+
+| Relic | Spell | What it does | Vessel to craft | Offerings |
+|---|---|---|---|---|
+| Hilt of the First Dawn | Worldsplitter | A sword of light over twenty blocks long comes down in front of you and leaves the ground burning | **Empty Hilt:** golden sword, netherite scrap, quartz block, amethyst shard | Glowstone, end crystal, golden apple, dragon's breath |
+| Horn of the Wild Hunt | The Wild Hunt | Seven dead riders charge out of the mist behind you, carrying off whoever they hit | **Silent Horn:** goat horn, netherite scrap, bone block, leather | Saddle, soul lantern, echo shard, spectral arrow |
+| The Last Bell | Death Knell | Three tolls. The last hits harder for each one that touched you | **Mute Bell:** bell, netherite scrap, iron chain, crying obsidian | Wither skeleton skull, soul sand, totem of undying, clock |
+| Mask of the Colossus | Colossus | Wear a giant for ten seconds. It soaks up 30 damage, and each swing of your arm brings down a fist | **Blank Mask:** carved pumpkin, netherite scrap, gold block, terracotta | Heavy core, iron block, crying obsidian, ghast tear |
+| Hourglass of the Still King | Standstill | Stops time around you for two and a half seconds. Everything you do to people lands when it starts again | **Unturned Hourglass:** clock, netherite scrap, glass, gold ingot | Nether star, eye of ender, chorus fruit, block of amethyst |
+
+**The ritual**
+1. Craft an **Imbuing Altar** (enchanting table, crying obsidian, netherite scrap, amethyst block) and four **Offering Pedestals** (two polished deepslate, gold ingot, amethyst shard).
+2. Put the pedestals north, east, south and west of the altar, with two empty blocks between each and the altar.
+3. Craft the empty vessel and put it on the altar. Put one offering on each pedestal, in any order. Right-click puts things down and picks them up.
+4. Use your **grimoire** on the altar. It takes 17 seconds, and you have to stay within nine blocks.
+5. The spell fights back. Three times it lashes out at you, with a red warning first. Answer with **Mirror Ward** or **Ossuary Wall**. If all three land, the ritual breaks.
+6. The binding drains your mana, and then the relic is yours.
+
+If you die, leave or lose a pedestal, it fails too. You keep the vessel, but offerings already taken are gone. Other people can see and hear it from a long way off, so expect company.
 
 ## Skill tree
 Landing hits, parrying, blocking and killing with magic earns magus levels, and each level is a point. Spend them on the **Skill tree** page of the grimoire (**K**). Right-click a skill you own to switch it off.
@@ -113,6 +135,11 @@ Wards stop things that aren't spells too, and stop explosions throwing you.
 | Starfall | Read the shadows, or Zenith Aegis |
 | The Unmaking | **No ward stops it.** Blink once the line freezes, or Counterspell |
 | Inner Sanctum | Interrupt it, or leave the circle |
+| Worldsplitter | Step off the line once it goes white, or Zenith Aegis |
+| The Wild Hunt | Ossuary Wall, parry the rider in front of you, or Blink through |
+| Death Knell | Jump each ring, Mirror Ward one, or Dawnflare |
+| Colossus | Step out of the shadows, wear down its 30 health, or parry a fist to hurt it |
+| Standstill | Mirror Ward as the hourglass turns, interrupt it, or be 14 blocks away |
 
 ## Commands (operators)
 - `/magus duel watch` puts on a live fight: two mages with random spells, health bars and no script. Add `freecam` to walk around it yourself.
@@ -120,11 +147,11 @@ Wards stop things that aren't spells too, and stop explosions throwing you.
 - `/magus duel showcase` plays the choreographed fight with a film camera, also with `freecam`.
 - `/magus duel play` puts you in as Player 2 against it.
 - `/magus duel players <player1> <player2>` walks two real players through it (stand 7 to 18 blocks apart).
-- `/magus learn <spell|all> [players]`, `/magus reload`
+- `/magus learn <spell|all> [players]`, `/magus reload`. For a Mythic spell, `learn` hands over its relic
 - `/magus points <amount> [players]` hands out skill points, `/magus respec [players]` gives them all back
-- `/magus dev nocooldowns`, `/magus dev unlockall` *(dev features)*
+- `/magus dev nocooldowns`, `/magus dev unlockall` *(dev features)*. `unlockall` gives you all five relics too
 
-Balance settings are in `config/projectmagus.json`. Spell timings and costs are one table in `Spell.java`. What the first 26 spells do is in `SpellActions.java`, and the rest are in `Arcana.java`.
+Balance settings are in `config/projectmagus.json`. Spell timings and costs are one table in `Spell.java`. What the first 26 spells do is in `SpellActions.java`, the next 24 are in `Arcana.java`, and the Mythics are in `Mythics.java` and `MythicEntity.java`. The ritual is in the `ritual` package.
 
 ## Working on it
 - `./gradlew build` makes the jar in `build/libs`. Needs Java 25.

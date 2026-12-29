@@ -26,11 +26,12 @@ final class MageMind {
 			Spell.EMERALD_FIST, Spell.WYRMFIRE, Spell.WYRMFIRE, Spell.METEOR_DIVE, Spell.SCARLET_CHAINS,
 			Spell.REAPERS_CRESCENT, Spell.ASTRAL_PALM, Spell.ASTRAL_PALM, Spell.ASTRAL_PALM,
 			Spell.PHOENIX_RISE, Spell.PHOENIX_RISE, Spell.PHOENIX_RISE, Spell.THOUSAND_HANDS, Spell.THOUSAND_HANDS, Spell.THOUSAND_HANDS, Spell.HUSH, Spell.MOON_CHAKRAM, Spell.TIDEBREAKER,
-			Spell.WILL_O_WISPS, Spell.THORN_CIRCLE, Spell.ECHO_OF_PAIN, Spell.UPSIDE_DOWN);
+			Spell.WILL_O_WISPS, Spell.THORN_CIRCLE, Spell.ECHO_OF_PAIN, Spell.UPSIDE_DOWN, Spell.COLOSSUS, Spell.STANDSTILL);
 	private static final List<Spell> FAR = List.of(Spell.SOUL_SWARM, Spell.SKYBREAKER, Spell.RIFT_STRIKE, Spell.SCARLET_CHAINS, Spell.FROST_FANGS, Spell.VOID_STAR,
 			Spell.SPECTRAL_BLADES, Spell.EMERALD_FIST, Spell.METEOR_DIVE, Spell.TITANS_RISE, Spell.STASIS, Spell.SUNSPEAR, Spell.REAPERS_CRESCENT, Spell.GRAVE_HANDS,
 			Spell.MOON_CHAKRAM, Spell.TIDEBREAKER, Spell.WILL_O_WISPS, Spell.THORN_CIRCLE, Spell.DAMOCLES, Spell.DAMOCLES, Spell.ECHO_OF_PAIN, Spell.SYMPATHY, Spell.UPSIDE_DOWN,
-			Spell.PUPPET_STRINGS, Spell.SHADOW_HOUNDS, Spell.SHADOW_HOUNDS, Spell.STARFALL, Spell.UNMAKING, Spell.INNER_SANCTUM);
+			Spell.PUPPET_STRINGS, Spell.SHADOW_HOUNDS, Spell.SHADOW_HOUNDS, Spell.STARFALL, Spell.UNMAKING, Spell.INNER_SANCTUM,
+			Spell.WORLDSPLITTER, Spell.WORLDSPLITTER, Spell.WILD_HUNT, Spell.WILD_HUNT, Spell.DEATH_KNELL, Spell.DEATH_KNELL, Spell.COLOSSUS, Spell.COLOSSUS, Spell.STANDSTILL, Spell.STANDSTILL);
 	private static final int SIDESTEP = -1;
 	private static final int JUMP = -2;
 
@@ -199,7 +200,7 @@ final class MageMind {
 			}
 		}
 		options.removeIf(spell -> !can(state, spell) || spell.kind == SpellKind.ASSAULT && spell != Spell.GALE_BURST || spell == Spell.GOLDEN_THREAD);
-		if ((attack == Spell.FROST_FANGS || attack == Spell.REAPERS_CRESCENT || attack == Spell.GRAVE_HANDS || attack == Spell.TIDEBREAKER) && random.nextBoolean()) {
+		if ((attack == Spell.FROST_FANGS || attack == Spell.REAPERS_CRESCENT || attack == Spell.GRAVE_HANDS || attack == Spell.TIDEBREAKER || attack == Spell.DEATH_KNELL) && random.nextBoolean()) {
 			plan(JUMP, lands - 3);
 		} else if (options.isEmpty()) {
 			plan(attack == Spell.FROST_FANGS || attack == Spell.REAPERS_CRESCENT ? JUMP : SIDESTEP, lands - 5);
@@ -229,6 +230,8 @@ final class MageMind {
 			case WYRMFIRE -> attack.windup + 3;
 			case REAPERS_CRESCENT -> attack.windup + (int) (distance / 1.05);
 			case SUNSPEAR -> attack.windup + (int) (distance / 2.1);
+			case WILD_HUNT -> attack.windup + (int) ((distance + 2.6) / 0.85);
+			case DEATH_KNELL -> attack.windup + 8 + (int) (distance / 0.7);
 			case MOON_CHAKRAM -> attack.windup + (int) (distance / 1.1);
 			case TIDEBREAKER -> attack.windup + (int) (Math.max(0, distance - 2.5) / 0.62);
 			default -> attack.ticksToImpact();

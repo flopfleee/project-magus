@@ -1,0 +1,12 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:carved_pumpkin",
+		"minecraft:netherite_scrap",
+		"minecraft:gold_block",
+		"minecraft:terracotta"
+	],
+	"result": {
+		"id": "projectmagus:vessel_colossus"
+	}
+}

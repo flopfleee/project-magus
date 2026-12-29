@@ -85,6 +85,9 @@ public final class MagusRenderers {
 		EntityRendererRegistry.register(MagusEntities.GRAVE, GraveRenderer::new);
 		EntityRendererRegistry.register(MagusEntities.RAVENS, RavenRenderer::new);
 		EntityRendererRegistry.register(MagusEntities.CONJURED, ArcanaRenderer::new);
+		EntityRendererRegistry.register(MagusEntities.MYTHIC, MythicRenderer::new);
+		EntityRendererRegistry.register(MagusEntities.RITUAL, RitualRenderer::new);
+		net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(flopfleee.projectmagus.ritual.MagusBlocks.PLINTH, PlinthRenderer::new);
 	}
 
 	private static void model(SubmitNodeCollector out, PoseStack poses, String model, RenderType type, int light, int tint, Consumer<GeoModel> pose) {

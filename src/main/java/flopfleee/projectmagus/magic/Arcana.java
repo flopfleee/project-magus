@@ -26,7 +26,7 @@ public final class Arcana {
 	/** Attacks that come up through the floor, which is no place to be when you are a shadow on it. */
 	private static final Set<String> GROUND = Set.of("frost_fangs", "grave_hands", "titans_rise", "tidebreaker", "meteor_dive", "unmaking");
 	/** Things no ward gets a say in. */
-	private static final Set<String> UNSTOPPABLE = Set.of("unmaking", "slam", "sympathy", "echo_of_pain");
+	private static final Set<String> UNSTOPPABLE = Set.of("unmaking", "slam", "sympathy", "echo_of_pain", "standstill");
 	private static final int UNMAKING_LOCK = 5;
 	private static final double UNMAKING_WIDTH = 0.75;
 
@@ -56,6 +56,9 @@ public final class Arcana {
 	// ------------------------------------------------------------------ the cast itself
 
 	static void start(CasterState s) {
+		if (s.casting.needsRelic()) {
+			Mythics.start(s);
+		}
 		MagusSounds.play(level(s), s.caster.position(), MagusSounds.of(s.casting, false), 1.2F, 1);
 		if (s.casting == Spell.PHOENIX_RISE) {
 			s.invulnerable = Math.max(s.invulnerable, Spell.PHOENIX_RISE.windup + 1); // beats whatever was about to hit you
@@ -129,6 +132,9 @@ public final class Arcana {
 			case DOORWAYS -> doorways(s, look);
 			case UNMAKING -> unmake(s);
 			default -> {
+				if (s.casting.needsRelic()) {
+					Mythics.release(s);
+				}
 			}
 		}
 	}
@@ -155,7 +161,7 @@ public final class Arcana {
 						SpellEngine.stagger(victim, 16);
 						MagusNetworking.animate(victim, "juggled");
 					}
-					MagusSounds.play(level, caster.position(), MagusSounds.of(s.casting, true), 1.4F, 1);
+					MagusSounds.play(level, caster.position(), MagusSounds.of(Spell.PHOENIX_RISE, true), 1.4F, 1);
 				}
 			}
 			case THOUSAND_HANDS -> pummel(s, t);
@@ -430,9 +436,10 @@ public final class Arcana {
 	/**
 	 * Whether one of these spells stops a hit.
 	 *
+	 * @param amount how hard it would have hit
 	 * @param type the mod's damage type, or "vanilla" for anything that isn't a spell
 	 */
-	static boolean guards(ServerLevel level, LivingEntity attacker, LivingEntity victim, String type) {
+	static boolean guards(ServerLevel level, LivingEntity attacker, LivingEntity victim, String type, float amount) {
 		if (UNSTOPPABLE.contains(type)) {
 			return false;
 		}
@@ -441,6 +448,9 @@ public final class Arcana {
 			return !GROUND.contains(type);
 		}
 		if (truce(victim) != null) {
+			return true;
+		}
+		if (Mythics.guards(attacker, victim, type, amount)) {
 			return true;
 		}
 		if (state == null || type.equals("astral_palm")) {
@@ -465,7 +475,7 @@ public final class Arcana {
 
 	/** Whether someone is in no position to attack, for reasons other than being hit. */
 	static boolean forbidsAttack(CasterState state) {
-		return state.hush > 0 || truce(state.caster) != null;
+		return state.hush > 0 || Mythics.colossus(state.caster) != null || truce(state.caster) != null;
 	}
 
 	/** Attacking under a hanging sword brings it down. */

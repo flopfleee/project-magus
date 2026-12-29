@@ -70,6 +70,8 @@ public class ExhibitionBout implements DuelManager.Bout {
 		Mannequin b = spawn(level, centre.add(side.scale(5.5)), names.get(1), skins.get(1));
 		Set<Spell> bookA = randomBook(random);
 		Set<Spell> bookB = randomBook(random);
+		arm(a, bookA, random);
+		arm(b, bookB, random);
 		ExhibitionBout bout = new ExhibitionBout(level, centre, new MageMind(a, b, bookA, Difficulty.HARD, centre, RING), new MageMind(b, a, bookB, Difficulty.HARD, centre, RING), viewer, cinematic);
 		for (Mannequin mage : List.of(a, b)) {
 			// Even footing, and mana that runs out now and then, so there are lulls.
@@ -103,9 +105,19 @@ public class ExhibitionBout implements DuelManager.Bout {
 		pick(book, random, 1, List.of(Spell.BLINK, Spell.RAVEN_FORM, Spell.PHANTOM_DOUBLE, Spell.BORROWED_TIME, Spell.TRADING_PLACES, Spell.SHADOW_SWIM, Spell.GOLDEN_THREAD));
 		pick(book, random, 1, List.of(Spell.EMBER_LASH, Spell.FROST_FANGS, Spell.PHOENIX_RISE, Spell.MOON_CHAKRAM, Spell.REAPERS_CRESCENT)); // one cheap, quick spell
 		List<Spell> rest = new ArrayList<>(List.of(Spell.ALL));
-		rest.removeIf(spell -> spell.kind != SpellKind.ASSAULT);
+		rest.removeIf(spell -> spell.kind != SpellKind.ASSAULT || spell.needsRelic());
 		pick(book, random, 4, rest);
 		return book;
+	}
+
+	/** One mage in four turns up carrying a relic. */
+	private static void arm(Mannequin mage, Set<Spell> book, Random random) {
+		if (random.nextInt(4) == 0) {
+			List<Spell> mythics = new ArrayList<>(flopfleee.projectmagus.item.MagusItems.RELICS.keySet());
+			Spell spell = mythics.get(random.nextInt(mythics.size()));
+			book.add(spell);
+			mage.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(flopfleee.projectmagus.item.MagusItems.RELICS.get(spell)));
+		}
 	}
 
 	private static void pick(Set<Spell> book, Random random, int count, Collection<Spell> from) {

@@ -216,7 +216,7 @@ public final class MagusHud {
 			graphics.fill(cx - 34, y + 11, cx + 26, y + 14, 0xA0100C18);
 			graphics.fill(cx - 34, y + 11, cx - 34 + (int) (60 * left), y + 14, colour);
 			int x = cx + 32;
-			for (Spell counter : threat.spell.counters()) {
+			for (Spell counter : threat.answers) {
 				if (book.knows(counter)) {
 					boolean ready = ClientMagic.cooldowns[counter.ordinal()] <= 0 && ClientMagic.mana >= counter.mana;
 					icon(graphics, counter, x, y + 1, 16, ready ? 0xFFFFFFFF : 0x60808080);

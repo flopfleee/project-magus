@@ -101,3 +101,28 @@ SPELLS = {
                       ["minecraft:enchanting_table", "minecraft:crying_obsidian", "minecraft:nether_star"], "", "", "A world folds in", "The Sanctum opens"),
 }
 SPELLS["unmaking"][4][1] = "minecraft:beacon"
+
+# Mythic spells: no scroll. Each has a vessel (its recipe) and a relic instead.
+# id: the same first four, vessel ingredients, death by someone, death alone, casting subtitle, landing subtitle, vessel name, relic name
+MYTHICS = {
+    "worldsplitter": ("Worldsplitter", "A sword of light twenty blocks long, brought down in front of you. It cleaves the ground and leaves it burning.",
+                      "It is slow to raise. A line on the floor shows where it will fall, and goes white when it is set.",
+                      "Step off the line once it goes white, or catch it on a Zenith Aegis.",
+                      ["minecraft:golden_sword", "minecraft:netherite_scrap", "minecraft:quartz_block", "minecraft:amethyst_shard"], "was split in two by %2$s, along with the scenery", "was split in two", "A great sword rises", "The world splits", "Empty Hilt", "Hilt of the First Dawn"),
+    "wild_hunt": ("The Wild Hunt", "Sound the horn, and seven dead riders charge out of the mist behind you, sweeping the whole field.",
+                  "A horn blast, and shapes in the fog at their back.",
+                  "An Ossuary Wall breaks the charge where you stand. A parry unseats one rider. Or Blink through the line.",
+                  ["minecraft:goat_horn", "minecraft:netherite_scrap", "minecraft:bone_block", "minecraft:leather"], "was ridden down by %2$s's hunt", "was ridden down by the hunt", "A horn sounds", "Rider strikes", "Silent Horn", "Horn of the Wild Hunt"),
+    "death_knell": ("Death Knell", "A bell that tolls three times. Each toll sends out a ring, and the third hits harder for every one that already touched you.",
+                    "A great bell fades in over their head.",
+                    "Jump each ring as it reaches you. Parry one and the bell forgets you. Dawnflare silences it.",
+                    ["minecraft:bell", "minecraft:netherite_scrap", "minecraft:iron_chain", "minecraft:crying_obsidian"], "heard %2$s's bell toll for them", "heard the bell toll for them", "A bell stirs", "The bell tolls", "Mute Bell", "The Last Bell"),
+    "colossus": ("Colossus", "Wear a giant for ten seconds. It soaks up 30 damage for you, and every time you swing your arm it brings down a fist. No other attacks meanwhile.",
+                 "The mask goes on, and something enormous stands up behind them.",
+                 "Step out of each fist's shadow, stay over ten blocks away, or parry a fist to hurt it.",
+                 ["minecraft:carved_pumpkin", "minecraft:netherite_scrap", "minecraft:gold_block", "minecraft:terracotta"], "was crushed under %2$s's colossus", "was crushed by a colossus", "A giant wakes", "A giant strikes", "Blank Mask", "Mask of the Colossus"),
+    "standstill": ("Standstill", "Turn the hourglass and stop time around you for two and a half seconds. Whatever you do to people lands when it starts again.",
+                   "An hourglass turns over their head, and a wide ring marks its reach.",
+                   "Raise a Mirror Ward just as it turns and you keep your moment. Otherwise interrupt it, or be 14 blocks away.",
+                   ["minecraft:clock", "minecraft:netherite_scrap", "minecraft:glass", "minecraft:gold_ingot"], "ran out of time against %2$s", "ran out of time", "Sand begins to fall", "Time stops", "Unturned Hourglass", "Hourglass of the Still King"),
+}

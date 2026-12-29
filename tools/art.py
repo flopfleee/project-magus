@@ -565,6 +565,249 @@ def statue():
     m.save()
 
 
+def huntsman():
+    """A dead rider on a dead horse, both mostly mist."""
+    m = Model("huntsman", 128, 96)
+
+    def mist(bright, dark):
+        def paint(face, x, y, w, h, rng):
+            low = y / max(1, h - 1) if face not in ("up", "down") else 0.3
+            c = lerp(bright, dark, low * 0.7 + rng.random() * 0.3)
+            return {"base": (*c, 235), **({"glow": shade(c, 0.45)} if rng.random() < 0.25 or face == "up" else {})}
+        return paint
+
+    hide, bone, cloak = mist((150, 214, 232), (44, 84, 112)), mist((232, 248, 250), (150, 196, 206)), mist((70, 112, 140), (22, 38, 58))
+
+    def leg(face, x, y, w, h, rng):
+        if y > h * 0.6 and rng.random() < (y / h - 0.5):
+            return {}
+        return hide(face, x, y, w, h, rng)
+
+    def skull_(face, x, y, w, h, rng):
+        if face in ("left", "right") and y in (1, 2) and 2 <= (x if face == "left" else w - 1 - x) <= 3:
+            return {"base": (255, 255, 255, 255), "glow": (255, 255, 255)}
+        return bone(face, x, y, w, h, rng)
+
+    def hood(face, x, y, w, h, rng):
+        if face == "front" and 0 < x < w - 1 and y > 0:
+            eye = y == 2 and x in (1, w - 2)
+            return {"base": (255, 255, 255, 255) if eye else (10, 18, 28, 255), **({"glow": (255, 255, 255)} if eye else {})}
+        return cloak(face, x, y, w, h, rng)
+
+    m.bone("body", (0, 14, 0))
+    m.cube("body", (-3.5, 11, -8), (7, 7, 16), hide)
+    m.bone("neck", (0, 17, -7), "body", (28, 0, 0))
+    m.cube("neck", (-1.5, 15, -10), (3, 11, 5), hide)
+    m.cube("neck", (-0.5, 17, -5.5), (1, 10, 2), bone)
+    m.bone("head", (0, 25, -8), "neck", (22, 0, 0))
+    m.cube("head", (-2, 22, -16), (4, 4, 9), skull_)
+    m.bone("tail", (0, 17, 8), "body", (-30, 0, 0))
+    m.cube("tail", (-1, 6, 7.5), (2, 11, 2), leg)
+    for name, x, z in (("front_left", 1, -7), ("front_right", -3.5, -7), ("back_left", 1, 5), ("back_right", -3.5, 5)):
+        m.bone("leg_" + name, (x + 1.2, 12, z + 1.2), "body")
+        m.cube("leg_" + name, (x, 0, z), (2, 12, 2), leg)
+    m.bone("rider", (0, 18, 1), "body")
+    m.cube("rider", (-3, 18, -1), (6, 10, 4), cloak)
+    m.cube("rider", (-4, 10, 0), (8, 9, 6), leg)
+    m.bone("rider_head", (0, 28, 1), "rider")
+    m.cube("rider_head", (-2.5, 28, -1.5), (5, 5, 5), hood)
+    for side in (-1, 1):
+        m.cube("rider_head", (side * 3 - 0.5, 32, 0), (1, 6, 1), bone)
+        m.cube("rider_head", (side * 4.5 - 1, 35, 0), (2, 1, 1), bone)
+        m.cube("rider_head", (side * 5.5 - 0.5, 35, 0), (1, 4, 1), bone)
+    m.bone("lance", (-4, 25, 1), "rider", (12, 0, 0))
+    m.cube("lance", (-5, 23, -4), (2, 2, 6), cloak)
+    m.cube("lance", (-4.5, 23.5, -24), (1, 1, 30), bone)
+    m.save()
+
+
+def great_bell():
+    m = Model("great_bell", 128, 96)
+
+    def bronze(face, x, y, w, h, rng):
+        c = lerp((150, 132, 78), (62, 70, 52), y / max(1, h - 1) * 0.5 + rng.random() * 0.4)
+        if rng.random() < 0.2:
+            c = (84, 128, 104)
+        crack = face not in ("up", "down") and (x * 5 + y * 7 + w) % 19 == 0
+        return {"base": (164, 255, 176) if crack else c, **({"glow": (120, 240, 150)} if crack else {})}
+
+    def lip(face, x, y, w, h, rng):
+        rune_ = face not in ("up", "down") and y == 1 and x % 3 != 0
+        return {"base": (190, 255, 196) if rune_ else shade(bronze(face, x, y, w, h, rng)["base"], 0.85), **({"glow": (130, 250, 160)} if rune_ else {})}
+
+    m.bone("bell", (0, 24, 0))
+    m.cube("bell", (-1.5, 21, -1.5), (3, 4, 3), bronze)
+    m.cube("bell", (-4, 18, -4), (8, 3, 8), bronze)
+    m.cube("bell", (-5, 9, -5), (10, 9, 10), bronze)
+    m.cube("bell", (-6, 4, -6), (12, 5, 12), bronze)
+    m.cube("bell", (-7.5, 1, -7.5), (15, 3, 15), lip)
+    m.bone("clapper", (0, 18, 0), "bell")
+    m.cube("clapper", (-0.5, 1, -0.5), (1, 12, 1), bronze)
+    m.cube("clapper", (-1.5, -2, -1.5), (3, 3, 3), lip)
+    m.save()
+
+
+def hourglass():
+    m = Model("hourglass", 64, 64)
+
+    def gold(face, x, y, w, h, rng):
+        return {"base": lerp((255, 224, 130), (140, 92, 34), y / max(1, h - 1) * 0.5 + rng.random() * 0.4), "glow": (70, 46, 14)}
+
+    def glass(face, x, y, w, h, rng):
+        edge = x in (0, w - 1) or y in (0, h - 1)
+        return {"base": (222, 240, 255, 150 if edge else 46)}
+
+    def sand(face, x, y, w, h, rng):
+        c = lerp((255, 232, 160), (214, 160, 70), rng.random())
+        return {"base": c, "glow": shade(c, 0.7)}
+
+    m.bone("frame", (0, 8, 0))
+    m.cube("frame", (-4, 15, -4), (8, 2, 8), gold)
+    m.cube("frame", (-4, -1, -4), (8, 2, 8), gold)
+    for x in (-3.5, 2.5):
+        for z in (-3.5, 2.5):
+            m.cube("frame", (x, 1, z), (1, 14, 1), gold)
+    m.bone("sand", (0, 8, 0), "frame")
+    m.cube("sand", (-2, 1, -2), (4, 3, 4), sand)
+    m.cube("sand", (-1.5, 10.5, -1.5), (3, 2, 3), sand)
+    m.cube("sand", (-0.25, 3, -0.25), (1, 8, 1), sand, inflate=-0.25)
+    m.cube("frame", (-2.5, 1, -2.5), (5, 5, 5), glass)
+    m.cube("frame", (-2.5, 10, -2.5), (5, 5, 5), glass)
+    m.cube("frame", (-1, 6, -1), (2, 4, 2), glass)
+    m.save()
+
+
+def colossus():
+    """From the waist up. The rest is smoke."""
+    m = Model("colossus", 128, 128)
+
+    def rock(face, x, y, w, h, rng):
+        c = lerp((118, 86, 70), (44, 30, 30), 0.25 + rng.random() * 0.45 + 0.2 * (y / max(1, h - 1)))
+        crack = (x * 3 + y * 5 + (x // 3) * 7) % 17 == 0
+        return {"base": (255, 196, 96, 255) if crack else (*c, 255), **({"glow": (255, 140, 44)} if crack else {})}
+
+    def fade(face, x, y, w, h, rng):
+        if face == "down" or face != "up" and rng.random() < (y / h - 0.35) * 1.4:
+            return {}
+        return rock(face, x, y, w, h, rng)
+
+    def mask(face, x, y, w, h, rng):
+        if face != "front":
+            return rock(face, x, y, w, h, rng)
+        eye = y in (3, 4) and x in (1, 2, w - 3, w - 2)
+        mouth = y == h - 2 and 1 < x < w - 2
+        if eye or mouth:
+            return {"base": (255, 240, 190, 255), "glow": (255, 214, 130)}
+        gold = lerp((236, 186, 84), (150, 92, 36), rng.random() * 0.5 + 0.3 * y / h)
+        return {"base": (*shade(gold, 0.7 if y == 2 or x in (w // 2 - 1, w // 2) and 2 < y < 6 else 1), 255), "glow": (54, 34, 10)}
+
+    m.bone("body", (0, 12, 0))
+    m.cube("body", (-5, 4, -3), (10, 9, 6), fade)
+    m.cube("body", (-8, 13, -4), (16, 11, 8), rock)
+    m.bone("head", (0, 24, 0), "body")
+    m.cube("head", (-4, 24, -4.5), (8, 9, 8), mask)
+    for side in (-1, 1):
+        m.cube("head", (side * 5 - 1, 29, -1), (2, 3, 2), rock)
+        m.cube("head", (side * 6.5 - 1, 31, -1), (2, 6, 2), rock)
+    for name, side in (("left", 1), ("right", -1)):
+        x = side * 11
+        m.bone("arm_" + name, (side * 9, 22, 0), "body")
+        m.cube("arm_" + name, (x - 3, 18, -4), (6, 7, 8), rock)
+        m.cube("arm_" + name, (x - 2, 9, -2), (4, 9, 4), rock)
+        m.bone("fore_" + name, (x, 9, 0), "arm_" + name)
+        m.cube("fore_" + name, (x - 2.5, 0, -2.5), (5, 9, 5), rock)
+        m.cube("fore_" + name, (x - 3.5, -6, -3.5), (7, 6, 7), rock)
+    m.save()
+
+
+# ---------------------------------------------------------------- relics, held in the hand
+
+INK = dict(gold=(236, 190, 92), dgold=(150, 104, 44), steel=(204, 212, 226), dark=(52, 46, 62), wood=(96, 64, 46), bone=(226, 216, 190), glass=(206, 230, 244), sand=(236, 196, 112),
+           bronze=(140, 122, 74), verd=(86, 130, 106), clay=(176, 98, 66), void=(20, 16, 26))
+RELICS = {
+    # name: (glow colour, boxes of (from, to, ink or "glow", optional rotation (axis, angle)))
+    "worldsplitter": ((255, 236, 150), [((7, 1, 7), (9, 8, 9), "wood"), ((6.5, 2.5, 6.5), (9.5, 3.5, 9.5), "gold"), ((6.5, 5, 6.5), (9.5, 6, 9.5), "gold"), ((6, -1, 6), (10, 1, 10), "gold"), ((7, -2, 7), (9, -1, 9), "glow"),
+                       ((2.5, 8, 6.5), (13.5, 10, 9.5), "gold"), ((1.5, 9, 7), (3.5, 12, 9), "dgold"), ((12.5, 9, 7), (14.5, 12, 9), "dgold"), ((6.5, 7.5, 6), (9.5, 10.5, 10), "glow"),
+                       ((6.5, 10, 7.4), (9.5, 14, 8.6), "steel"), ((6.5, 14, 7.4), (8.5, 15.5, 8.6), "steel"), ((7.6, 10.5, 7.2), (8.4, 17, 8.8), "glow")]),
+    "wild_hunt": ((150, 236, 255), [((12, 9, 6), (15, 14, 10), "bone", ("z", -22.5)), ((14, 9, 5.5), (15.5, 14.5, 10.5), "dgold", ("z", -22.5)), ((9.5, 6, 6.2), (13, 10, 9.8), "bone", ("z", 22.5)), ((6.5, 4.6, 6.6), (10.5, 7.8, 9.4), "bone"),
+                   ((8, 4.3, 6.3), (9.2, 8.1, 9.7), "gold"), ((3.4, 5.2, 7), (7.2, 7.6, 9), "bone", ("z", -22.5)), ((1.4, 7.4, 7.3), (4, 9, 8.7), "bone", ("z", -45)), ((0.8, 9.2, 7.4), (2.2, 10.8, 8.6), "gold", ("z", -45)),
+                   ((13.6, 10, 6.6), (15.7, 13.4, 9.4), "glow", ("z", -22.5)), ((9.8, 6.8, 6), (12, 7.6, 10), "glow", ("z", 22.5))]),
+    "death_knell": ((150, 255, 170), [((7.2, 12, 7.2), (8.8, 16, 8.8), "wood"), ((6.5, 11, 6.5), (9.5, 12.4, 9.5), "dgold"), ((5.5, 9.4, 5.5), (10.5, 11, 10.5), "bronze"), ((4.8, 5.4, 4.8), (11.2, 9.4, 11.2), "bronze"),
+                     ((4, 3, 4), (12, 5.4, 12), "verd"), ((3.2, 1.6, 3.2), (12.8, 3, 12.8), "bronze"), ((7, 0, 7), (9, 2.4, 9), "glow"), ((4.6, 7, 6.5), (11.4, 7.7, 9.5), "glow"), ((6.5, 7, 4.6), (9.5, 7.7, 11.4), "glow")]),
+    "colossus": ((255, 170, 70), [((3.5, 3, 7), (12.5, 13, 9), "clay"), ((4.5, 1.4, 7), (11.5, 3, 8.8), "clay"), ((3, 10, 6.2), (13, 11.6, 9), "gold"), ((7.2, 5.6, 5.6), (8.8, 10, 7.2), "gold"), ((4.6, 7.6, 6.7), (6.8, 9, 7.2), "glow"), ((9.2, 7.6, 6.7), (11.4, 9, 7.2), "glow"),
+                  ((5.4, 3.2, 6.7), (10.6, 4.4, 7.2), "glow"), ((6.6, 11.6, 6.6), (9.4, 14.4, 8.6), "gold"), ((2, 11, 7), (3.8, 13.4, 9), "bone"), ((1, 13, 7), (2.8, 16.4, 9), "bone"), ((12.2, 11, 7), (14, 13.4, 9), "bone"), ((13.2, 13, 7), (15, 16.4, 9), "bone")]),
+    "standstill": ((255, 220, 130), [((4, 13.6, 4), (12, 15.2, 12), "gold"), ((4, 0.8, 4), (12, 2.4, 12), "gold"), ((4.4, 2.4, 4.4), (5.4, 13.6, 5.4), "dgold"), ((10.6, 2.4, 4.4), (11.6, 13.6, 5.4), "dgold"), ((4.4, 2.4, 10.6), (5.4, 13.6, 11.6), "dgold"),
+                    ((10.6, 2.4, 10.6), (11.6, 13.6, 11.6), "dgold"), ((5.6, 2.4, 5.6), (10.4, 5.2, 10.4), "glow"), ((6.4, 5.2, 6.4), (9.6, 6.6, 9.6), "glass"), ((7.4, 6.6, 7.4), (8.6, 9.4, 8.6), "glow"), ((6.4, 9.4, 6.4), (9.6, 10.8, 9.6), "glass"), ((5.8, 10.8, 5.8), (10.2, 13.6, 10.2), "glass")]),
+}
+
+
+def relics():
+    inks = list(INK) + ["glow"]
+    hold = {"thirdperson_righthand": dict(rotation=[0, 0, 0], translation=[0, 3, 1], scale=[0.72] * 3), "firstperson_righthand": dict(rotation=[0, -70, 12], translation=[1.1, 3.8, 0], scale=[0.42] * 3),
+            "ground": dict(translation=[0, 3, 0], scale=[0.5] * 3), "gui": dict(rotation=[18, 205, 0], translation=[0, 0.4, 0], scale=[0.92] * 3), "fixed": dict(rotation=[0, 180, 0], scale=[1] * 3), "head": dict(translation=[0, 8, 0], scale=[1] * 3)}
+    for name, (glow, boxes) in RELICS.items():
+        for kind in ("relic", "vessel"):
+            sheet = Image.new("RGBA", (32, 32))
+            rng = random.Random(name)
+            for i, ink in enumerate(inks):
+                for x in range(8):
+                    for y in range(8):
+                        c = glow if ink == "glow" else INK[ink]
+                        if kind == "vessel":  # nobody home: cold, dull and unlit
+                            grey = sum(c) / 3 if ink != "glow" else 40
+                            c = lerp(c if ink != "glow" else (40, 36, 48), (grey, grey, grey * 1.05), 0.72)
+                        c = shade(c, (0.95 if ink == "glow" and kind == "relic" else 0.78) + rng.random() * (0.05 if ink == "glow" else 0.3) - 0.02 * y)
+                        sheet.putpixel((i % 4 * 8 + x, i // 4 * 8 + y), (*c, 255))
+            sheet.save(out("textures/item", f"{kind}_{name}.png"))
+            elements = []
+            for lo, hi, ink, *turn in boxes:
+                i = inks.index(ink)
+                u, v = i % 4 * 4, i // 4 * 4
+                sx, sy, sz = (min(4, abs(hi[k] - lo[k]) / 2 + 0.5) for k in range(3))
+                face = lambda w, h: {"uv": [u, v, u + w, v + h], "texture": "#all"}
+                e = {"from": list(lo), "to": list(hi), "faces": dict(north=face(sx, sy), south=face(sx, sy), east=face(sz, sy), west=face(sz, sy), up=face(sx, sz), down=face(sx, sz))}
+                if turn:
+                    e["rotation"] = dict(origin=[(lo[k] + hi[k]) / 2 for k in range(3)], axis=turn[0][0], angle=turn[0][1])
+                if ink == "glow" and kind == "relic":
+                    e["light_emission"] = 15
+                elements.append(e)
+            path = f"projectmagus:item/{kind}_{name}"
+            json.dump({"textures": {"all": path, "particle": path}, "elements": elements, "display": hold}, open(out("models/item", f"{kind}_{name}.json"), "w"), indent="\t")
+            json.dump({"model": {"type": "minecraft:model", "model": path}}, open(out("items", f"{kind}_{name}.json"), "w"), indent="\t")
+
+
+def stones():
+    """The Imbuing Altar and the pedestals."""
+    rng = random.Random(77)
+
+    def slab(lit):
+        image = Image.new("RGBA", (16, 16))
+        for x in range(16):
+            for y in range(16):
+                c = shade((58, 52, 70), 0.75 + rng.random() * 0.4)
+                if x in (0, 15) or y in (0, 15):
+                    c = shade((38, 34, 48), 0.9 + rng.random() * 0.2)
+                image.putpixel((x, y), (*lit(x, y, c), 255))
+        return image
+
+    gold, violet = (206, 158, 74), (186, 120, 255)
+    r = lambda x, y: math.hypot(x - 7.5, y - 7.5)
+    slab(lambda x, y, c: gold if 1 <= x <= 14 and 1 <= y <= 14 and (x in (1, 14) or y in (1, 14)) else violet if 4.4 < r(x, y) < 5.6 or r(x, y) < 1.5 or (abs(x - 7.5) == abs(y - 7.5) and r(x, y) < 4.4) else c).save(out("textures/block", "altar_top.png"))
+    slab(lambda x, y, c: gold if y in (1, 4) else violet if y in (8, 9, 10) and (x * 5 + y * 3) % 7 < 2 else c).save(out("textures/block", "altar_side.png"))
+    slab(lambda x, y, c: gold if 4 < r(x, y) < 5.6 else violet if r(x, y) < 1.3 else c).save(out("textures/block", "pedestal_top.png"))
+    slab(lambda x, y, c: gold if y in (2,) else violet if x in (7, 8) and 6 < y < 12 and (y % 2 == 0) else c).save(out("textures/block", "pedestal_side.png"))
+
+    def box(lo, hi, side, top):
+        f = lambda t, *uv: {"uv": list(uv), "texture": t}
+        return {"from": lo, "to": hi, "faces": {**{k: f(side, lo[0], 16 - hi[1], hi[0], 16 - lo[1]) for k in ("north", "south", "east", "west")}, "up": f(top, lo[0], lo[2], hi[0], hi[2]), "down": f(side, lo[0], lo[2], hi[0], hi[2])}}
+
+    for name, short, boxes in (("imbuing_altar", "altar", [([0, 0, 0], [16, 3, 16]), ([3, 3, 3], [13, 9, 13]), ([1, 9, 1], [15, 13, 15])]), ("offering_pedestal", "pedestal", [([3, 0, 3], [13, 2, 13]), ([5, 2, 5], [11, 11, 11]), ([3, 11, 3], [13, 14, 13])])):
+        json.dump({"parent": "minecraft:block/block", "textures": {"side": f"projectmagus:block/{short}_side", "top": f"projectmagus:block/{short}_top", "particle": f"projectmagus:block/{short}_side"},
+                   "elements": [box(lo, hi, "#side", "#top") for lo, hi in boxes]}, open(out("models/block", name + ".json"), "w"), indent="\t")
+        json.dump({"variants": {"": {"model": f"projectmagus:block/{name}"}}}, open(out("blockstates", name + ".json"), "w"), indent="\t")
+        json.dump({"model": {"type": "minecraft:model", "model": f"projectmagus:block/{name}"}}, open(out("items", name + ".json"), "w"), indent="\t")
+
+
 # ---------------------------------------------------------------- effect textures
 
 def grid(size):
@@ -813,6 +1056,28 @@ def effects():
     # A web of cracks in the air, for things that come undone.
     save_alpha("sound_wave", sum(np.exp(-((r - q) / 0.016) ** 2) * w for q, w in ((0.92, 1), (0.8, 0.7), (0.66, 0.45), (0.5, 0.25))))
 
+    # Worldsplitter: a sword of light, point up, tall and narrow.
+    wide, tall = 96, 768
+    gx, gy = np.meshgrid((np.arange(wide) + 0.5) / wide * 2 - 1, (np.arange(tall) + 0.5) / tall)
+    half = np.where(gy < 0.12, 0.42 * (gy / 0.12) ** 0.8, 0.42)
+    inside = 1 - smooth(half - 0.05, half + 0.05, np.abs(gx))
+    fuller = np.exp(-(gx / 0.07) ** 2) * smooth(0.1, 0.2, gy)
+    halo = 0.5 * np.exp(-np.maximum(np.abs(gx) - half, 0) / 0.16) * (1 - smooth(0.75, 1, np.abs(gx)))
+    marks = np.zeros((tall, wide))
+    for k in range(17):
+        cy = 0.17 + k * 0.047
+        marks += np.exp(-((np.abs(gx) - 0.2 + 0.06 * (k % 3)) / 0.05) ** 2 - ((gy - cy) / 0.006) ** 2)
+    save_alpha("great_sword", np.clip(inside * 0.28 + fuller * 0.75 + marks * 0.7 * inside + 0.45 * np.exp(-((np.abs(gx) - half) / 0.04) ** 2) + halo * 0.7, 0, 1) * smooth(0, 0.015, gy))
+    # Light torn upwards out of the cut: uneven streaks, brightest at the floor, with no hard edges.
+    cx, cy = np.meshgrid((np.arange(1024) + 0.5) / 1024, 1 - (np.arange(128) + 0.5) / 128)
+    streak = value_noise(1024, 96, 92)[0][None]
+    tall_here = 0.3 + 0.65 * value_noise(1024, 40, 93)[0][None]
+    save_alpha("curtain", np.clip((1 - cy / tall_here), 0, 1) ** 1.4 * (0.35 + 0.65 * streak ** 2) * smooth(0, 0.05, cx) * (1 - smooth(0.93, 1, cx)))
+    # What it leaves behind: a glowing crack that runs the length of the cut.
+    sx, sy = np.meshgrid(np.arange(512), (np.arange(64) + 0.5) / 64 * 2 - 1)
+    wander = 0.18 * np.sin(sx * 0.049) + 0.12 * np.sin(sx * 0.147 + 1) + 0.16 * (value_noise(512, 32, 91)[0][None] - 0.5)
+    save_alpha("scar", np.clip(np.exp(-((sy - wander) / 0.09) ** 2) + 0.45 * np.exp(-((sy - wander) / 0.35) ** 2), 0, 1))
+
     tau = 2 * math.pi
     mandala("mandala_storm", 1, [(3, 1, 0.62, 9, -tau / 4), (3, 1, 0.62, 9, tau / 4), (12, 5, 0.6, 3, 0)],
             [(0.97, 10), (0.9, 4), (0.72, 5), (0.63, 7), (0.2, 7)], [(0.81, 18, 38)],
@@ -911,7 +1176,8 @@ SPELLS = dict(soul_swarm=0x5CF2D6, ossuary_wall=0xD9E8B0, skybreaker=0x7FB4FF, z
               scarlet_chains=0xFF3048, ember_lash=0xFF6A1F, gale_burst=0xC9FFE9, frost_fangs=0x9BE4FF, void_star=0x7A3CFF, blink=0xE6D8FF, titans_rise=0xD08A3E, meteor_dive=0xFFAE2B, spectral_blades=0xDCE4FF, emerald_fist=0x35E070,
               dawnflare=0xFFF8DC, phantom_double=0x8FA6D8, stasis=0xB8FF3A, wyrmfire=0xFF3D8C,
               reapers_crescent=0xD4143C, sunspear=0xFFE45C, astral_palm=0x9AD0FF, grave_hands=0xA8C090, raven_form=0x8A90C8, borrowed_time=0xE08BFF,
-              phoenix_rise=0xFF7A2A, moon_chakram=0xC8D8FF, tidebreaker=0x3F9BFF, will_o_wisps=0x7FFFD0, stone_form=0xB0A898, orbit_wards=0xFFB347, golden_thread=0xFFD75A, trading_places=0xFF6FB5, hush=0xB0B8C8, thorn_circle=0x5FA83C, damocles=0xBFC8E0, thousand_hands=0xFFC9A0, counterspell=0xB58CFF, shadow_swim=0x7A64C8, echo_of_pain=0xE0407A, sympathy=0xFFB05A, upside_down=0x8C6CFF, puppet_strings=0xD9D0FF, sanctuary=0xFFF3C0, shadow_hounds=0x6A5AC0, doorways=0xFF9A30, starfall=0xFFC0F0, unmaking=0xF4FFFF, inner_sanctum=0x9A5CFF)
+              phoenix_rise=0xFF7A2A, moon_chakram=0xC8D8FF, tidebreaker=0x3F9BFF, will_o_wisps=0x7FFFD0, stone_form=0xB0A898, orbit_wards=0xFFB347, golden_thread=0xFFD75A, trading_places=0xFF6FB5, hush=0xB0B8C8, thorn_circle=0x5FA83C, damocles=0xBFC8E0, thousand_hands=0xFFC9A0, counterspell=0xB58CFF, shadow_swim=0x7A64C8, echo_of_pain=0xE0407A, sympathy=0xFFB05A, upside_down=0x8C6CFF, puppet_strings=0xD9D0FF, sanctuary=0xFFF3C0, shadow_hounds=0x6A5AC0, doorways=0xFF9A30, starfall=0xFFC0F0, unmaking=0xF4FFFF, inner_sanctum=0x9A5CFF,
+              worldsplitter=0xFFE27A, wild_hunt=0x8FE8FF, death_knell=0x9CCB8A, colossus=0xFF7B3A, standstill=0xE6C878)
 
 
 def emblem(name, d, s):
@@ -1197,6 +1463,36 @@ def emblem_two(name, d, s, p, w):
         d.pieslice(p(0.06, 0.1, 0.94, 0.98), 0, 180, fill=120)
         d.polygon(p(0.22, 0.4, 0.5, 0.22, 0.78, 0.4, 0.5, 0.54), fill=255)
         dot(0.5, 0.38, 0.08, 0)
+    elif name == "worldsplitter":
+        d.polygon(p(0.5, 0.0, 0.62, 0.14, 0.58, 0.7, 0.42, 0.7, 0.38, 0.14), fill=255)
+        d.rectangle(p(0.26, 0.68, 0.74, 0.75), fill=255)
+        d.rectangle(p(0.46, 0.75, 0.54, 0.92), fill=255)
+        for side in (-1, 1):
+            d.polygon(p(0.5 + side * 0.14, 1.0, 0.5 + side * 0.5, 0.78, 0.5 + side * 0.44, 1.0), fill=170)
+    elif name == "wild_hunt":
+        d.arc(p(0.02, -0.3, 0.98, 0.82), 20, 165, fill=255, width=int(w * 2.2))
+        d.polygon(p(0.78, 0.36, 1.0, 0.18, 0.98, 0.66, 0.84, 0.62), fill=255)
+        for k in range(3):
+            d.arc(p(0.3 + k * 0.1, 0.02 + k * 0.03, 0.62 + k * 0.1, 0.34 + k * 0.03), -60, 60, fill=200 - k * 40, width=int(w * 0.6))
+    elif name == "death_knell":
+        d.pieslice(p(0.2, 0.08, 0.8, 0.86), 180, 360, fill=255)
+        d.polygon(p(0.2, 0.46, 0.8, 0.46, 0.94, 0.78, 0.06, 0.78), fill=255)
+        dot(0.5, 0.86, 0.1)
+        d.line(p(0.5, 0.2, 0.42, 0.38, 0.56, 0.52, 0.46, 0.76), fill=0, width=int(w * 0.6))
+    elif name == "colossus":
+        d.polygon(p(0.18, 0.2, 0.82, 0.2, 0.86, 0.6, 0.66, 0.96, 0.34, 0.96, 0.14, 0.6), fill=255)
+        for side in (-1, 1):
+            d.polygon(p(0.5 + side * 0.34, 0.26, 0.5 + side * 0.5, 0.0, 0.5 + side * 0.2, 0.2), fill=255)
+            d.polygon(p(0.5 + side * 0.08, 0.5, 0.5 + side * 0.28, 0.4, 0.5 + side * 0.26, 0.52), fill=0)
+        d.rectangle(p(0.36, 0.74, 0.64, 0.8), fill=0)
+        d.line(p(0.5, 0.26, 0.5, 0.64), fill=0, width=int(w * 0.5))
+    elif name == "standstill":
+        d.rectangle(p(0.16, 0.02, 0.84, 0.13), fill=255)
+        d.rectangle(p(0.16, 0.87, 0.84, 0.98), fill=255)
+        d.polygon(p(0.24, 0.15, 0.76, 0.15, 0.54, 0.5, 0.76, 0.85, 0.24, 0.85, 0.46, 0.5), outline=255, width=int(w * 0.8))
+        d.polygon(p(0.34, 0.8, 0.66, 0.8, 0.5, 0.62), fill=255)
+        for y0 in (0.42, 0.5, 0.57):
+            dot(0.5, y0, 0.025)
 
 
 def icons():
@@ -1216,6 +1512,9 @@ def icons():
         full = np.dstack([np.clip(image, 0, 255), np.full((s, s), 255)]).astype(np.uint8)
         icon = Image.fromarray(full).resize((32, 32), Image.LANCZOS)
         icon.save(out("textures/spell", name + ".png"))
+
+        if name in RELICS:
+            continue  # no scroll can hold these
 
         # Scroll: parchment with the spell's symbol pressed into it.
         scroll = Image.new("RGBA", (16, 16))
@@ -1378,6 +1677,6 @@ def skins():
 
 if __name__ == "__main__":
     os.makedirs(BB, exist_ok=True)
-    for build in (skull, soul, aegis, ice_fang, chain, light_fist, titan_fist, blade, dragon, grave_hand, raven, hound, statue, effects, particles, icons, skins):
+    for build in (skull, soul, aegis, ice_fang, chain, light_fist, titan_fist, blade, dragon, grave_hand, raven, hound, statue, huntsman, great_bell, hourglass, colossus, relics, stones, effects, particles, icons, skins):
         build()
     print("art done")

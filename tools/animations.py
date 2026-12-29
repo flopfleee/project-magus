@@ -657,6 +657,77 @@ anim("inner_sanctum", 30, [
 ])
 
 
+# ---------------------------------------------------------------- Mythics: each holds its relic in the right hand
+
+# Both hands on the hilt, all the way up, and all the way down.
+anim("worldsplitter", 58, [
+    (0, "linear", REST),
+    (9, "outcubic", dict(b=dict(r=[-6, 0, 0], p=[0, -1, 1]), h=[-12, 0, 0], ra=dict(r=[-110, -24, 0], b=-30), la=dict(r=[-110, 24, 0], b=-30), **legs(20, 10, 10))),
+    (22, "inoutsine", dict(b=dict(r=[-20, 0, 0], p=[0, 1, 3]), h=[-26, 0, 0], ra=dict(r=[-176, -20, 0], b=-16), la=dict(r=[-176, 20, 0], b=-16), **legs(10, 11, 16))),
+    (30, "inoutsine", dict(b=dict(r=[-26, 0, 0], p=[0, 1.5, 4]), h=[-22, 0, 0], ra=dict(r=[-190, -18, 0], b=-22), la=dict(r=[-190, 18, 0], b=-22))),
+    (34, "inexpo", dict(b=dict(r=[52, 0, 0], p=[0, -7, -6]), h=[-40, 0, 0], ra=dict(r=[-62, -22, 0], b=0), la=dict(r=[-62, 22, 0], b=0), **legs(56, 12, 34))),
+    (46, "inoutsine", dict(b=dict(r=[48, 0, 0], p=[0, -7, -6]), h=[-34, 0, 0], ra=dict(r=[-58, -22, 0], b=-6), la=dict(r=[-58, 22, 0], b=-6))),
+    (58, "inoutquad", REST),
+])
+
+# A lungful, the horn to the lips, and an arm flung forward.
+anim("wild_hunt", 38, [
+    (0, "linear", REST),
+    (6, "outcubic", dict(b=dict(r=[-10, 10, 0], p=[0, 0, 1]), h=[-14, -6, 0], ra=dict(r=[-96, -30, 0], b=-88), la=dict(r=[10, 0, -20], b=-20), **legs(8, 8))),
+    (14, "inoutsine", dict(b=dict(r=[-24, 6, 0], p=[0, 1, 2]), h=[-34, -4, 0], ra=dict(r=[-126, -30, 0], b=-80), la=dict(r=[20, 0, -44], b=-10), **legs(4, 9))),
+    (22, "inoutsine", dict(b=dict(r=[-20, 0, 0], p=[0, 1, 2]), h=[-30, 0, 0], ra=dict(r=[-122, -30, 0], b=-82), la=dict(r=[16, 0, -50], b=-10))),
+    (25, "outexpo", dict(b=dict(r=[18, 30, 0], p=[0, -2, -4]), h=[-14, -26, 0], ra=dict(r=[20, 0, 40], b=-40), la=dict(r=[-96, 8, 0], b=0), **legs(30, 8, 26))),
+    (38, "inoutquad", REST),
+])
+
+# One slow swing of a handbell, held out at arm's length.
+anim("death_knell", 30, [
+    (0, "linear", REST),
+    (7, "outcubic", dict(b=dict(r=[4, 0, 0], p=[0, 0, 0]), h=[26, 0, 0], ra=dict(r=[-118, 0, 14], b=-14), la=dict(r=[-40, 40, 0], b=-94), **legs(4, 4))),
+    (13, "inoutsine", dict(ra=dict(r=[-124, 0, 46], b=-10), h=[28, 0, 0])),
+    (20, "inoutsine", dict(ra=dict(r=[-112, 0, -22], b=-10), h=[-8, 0, 0])),
+    (25, "inoutsine", dict(ra=dict(r=[-112, 0, 16], b=-10))),
+    (30, "inoutquad", REST),
+])
+
+# The mask goes on. The shoulders go back. They are no longer quite the same size.
+anim("colossus", 32, [
+    (0, "linear", REST),
+    (7, "outcubic", dict(b=dict(r=[30, 0, 0], p=[0, -4, 0]), h=[30, 0, 0], ra=dict(r=[-112, -34, 0], b=-96), la=dict(r=[-112, 34, 0], b=-96), **legs(30, 9))),
+    (15, "linear", dict(b=dict(r=[34, 0, 0], p=[0, -5, 0]), h=[34, 0, 0], ra=dict(r=[-116, -36, 0], b=-98), la=dict(r=[-116, 36, 0], b=-98))),
+    (20, "outexpo", dict(b=dict(r=[-22, 0, 0], p=[0, 2, 2]), h=[-34, 0, 0], ra=dict(r=[-30, 0, 78], b=-70), la=dict(r=[-30, 0, -78], b=-70), **legs(18, 16))),
+    (26, "inoutsine", dict(b=dict(r=[-18, 0, 0], p=[0, 1, 2]), ra=dict(r=[-24, 0, 70], b=-84), la=dict(r=[-24, 0, -70], b=-84))),
+    (32, "inoutquad", REST),
+])
+
+# Hold it up, look at it, turn it over.
+anim("standstill", 28, [
+    (0, "linear", REST),
+    (7, "outcubic", dict(b=dict(r=[-4, 14, 0], p=[0, 0, 0]), h=[-16, -10, 0], ra=dict(r=[-122, -14, 0], b=-26), la=dict(r=[20, 0, -10], b=-70), **legs(6, 5))),
+    (17, "inoutsine", dict(b=dict(r=[-6, 10, 0], p=[0, 0, 1]), h=[-24, -8, 0], ra=dict(r=[-140, -10, 0], b=-10))),
+    (23, "inoutexpo", dict(b=dict(r=[0, -10, 0], p=[0, -1, -1]), h=[-6, 8, 0], ra=dict(r=[-96, 0, 30], b=0), **legs(12, 6, 8))),
+    (28, "inoutquad", REST),
+])
+
+
+def _chant():
+    """Arms spread over the stones, rising a little with every breath, for as long as it takes."""
+    keys = [(0, "linear", REST), (14, "outcubic", dict(b=dict(r=[10, 0, 0], p=[0, -1, 0]), h=[18, 0, 0], ra=dict(r=[-50, 0, 40], b=-20), la=dict(r=[-50, 0, -40], b=-20), **legs(12, 8)))]
+    for k in range(9):
+        up = k * 6 + (10 if k % 2 == 0 else 0)
+        keys.append((36 + k * 24, "inoutsine", dict(b=dict(r=[6 - k, 4 if k % 2 else -4, 0], p=[0, -1, 0]), h=[16 - k * 4, 0, 0], ra=dict(r=[-56 - up, 0, 40 - k], b=-24), la=dict(r=[-56 - up, 0, -40 + k], b=-24))))
+    return keys + [(262, "inoutquad", REST)]
+
+
+anim("ritual", 262, _chant())
+# Leaning into it with everything, both palms out, shaking.
+anim("ritual_bind", 82, [
+    (0, "linear", REST),
+    (6, "outexpo", dict(b=dict(r=[26, 0, 0], p=[0, -3, -4]), h=[-16, 0, 0], ra=dict(r=[-92, -12, 0], b=-14), la=dict(r=[-92, 12, 0], b=-14), **legs(34, 9, 26)))]
+    + [(6 + k * 4, "inoutsine", dict(b=dict(r=[27 + k * 0.4, 2 if k % 2 else -2, 0], p=[0, -3 - k * 0.1, -4]), h=[-16, -2 if k % 2 else 2, 0], ra=dict(r=[-92, -12 + (3 if k % 2 else -3), 0], b=-14 - k), la=dict(r=[-92, 12 + (3 if k % 2 else -3), 0], b=-14 - k))) for k in range(1, 17)]
+    + [(74, "outexpo", dict(b=dict(r=[-20, 0, 0], p=[0, 1, 3]), h=[-24, 0, 0], ra=dict(r=[-150, 0, 40], b=0), la=dict(r=[-150, 0, -40], b=0), **legs(4, 9))), (82, "inoutquad", REST)])
+
+
 def write_rig():
     """A player rig with every animation on it, to open in Blockbench."""
     spec = importlib.util.spec_from_file_location("art", os.path.join(ROOT, "tools/art.py"))

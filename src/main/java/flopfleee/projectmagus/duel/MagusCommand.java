@@ -19,6 +19,7 @@ import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 
 public final class MagusCommand {
 	private MagusCommand() {
@@ -110,10 +111,20 @@ public final class MagusCommand {
 			for (Spell each : spell == null ? Spell.ALL : new Spell[] {spell}) {
 				book = book.learn(each);
 			}
+			if (spell != null && spell.needsRelic()) {
+				relic(player, spell); // can't be learnt, so hand over the object instead
+			}
 			Spellbook.set(player, book);
 		}
 		c.getSource().sendSuccess(() -> Component.translatable("commands.projectmagus.learnt", name, targets.size()), true);
 		return targets.size();
+	}
+
+	private static void relic(ServerPlayer player, Spell spell) {
+		ItemStack relic = new ItemStack(flopfleee.projectmagus.item.MagusItems.RELICS.get(spell));
+		if (!player.getInventory().contains(relic) && !player.getInventory().add(relic)) {
+			player.drop(relic, false, net.minecraft.util.Prediction.SERVER_ONLY);
+		}
 	}
 
 	private static int points(CommandContext<CommandSourceStack> c, Collection<ServerPlayer> targets) {
@@ -136,6 +147,7 @@ public final class MagusCommand {
 			book = book.learn(spell);
 		}
 		Spellbook.set(player, book);
+		flopfleee.projectmagus.item.MagusItems.RELICS.keySet().forEach(spell -> relic(player, spell));
 		Mastery.set(player, Mastery.of(player).everything());
 		c.getSource().sendSuccess(() -> Component.translatable("commands.projectmagus.unlockall"), true);
 		return 1;

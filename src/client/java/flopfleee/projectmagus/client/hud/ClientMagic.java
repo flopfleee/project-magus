@@ -18,8 +18,15 @@ public final class ClientMagic {
 		public final Spell spell;
 		public final int total;
 		public int left;
+		/** What to do about it. */
+		public final List<Spell> answers;
 
 		Threat(int caster, Spell spell, int total) {
+			this(caster, spell, total, spell.counters());
+		}
+
+		Threat(int caster, Spell spell, int total, List<Spell> answers) {
+			this.answers = answers;
 			this.caster = caster;
 			this.spell = spell;
 			this.total = Math.max(1, total);
@@ -162,6 +169,11 @@ public final class ClientMagic {
 			THREATS.removeIf(threat -> threat.caster == cast.caster() && threat.spell == spell);
 			THREATS.add(new Threat(cast.caster(), spell, cast.ticksToImpact()));
 		}
+	}
+
+	/** Warns about something that isn't quite a cast, such as a ritual lashing out. */
+	public static void warn(int source, Spell spell, int ticks, List<Spell> answers) {
+		THREATS.add(new Threat(source, spell, ticks, answers));
 	}
 
 	/** A broken cast is no longer a threat. */

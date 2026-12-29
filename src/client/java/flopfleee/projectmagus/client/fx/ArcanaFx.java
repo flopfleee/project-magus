@@ -40,7 +40,7 @@ final class ArcanaFx {
 			case INNER_SANCTUM, UNMAKING, DOORWAYS -> "mandala_sanctum";
 			case ECHO_OF_PAIN, SYMPATHY, PUPPET_STRINGS, DAMOCLES -> "mandala_heart";
 			case HUSH, TIDEBREAKER -> "sound_wave";
-			default -> "mandala_mirror";
+			default -> spell.needsRelic() ? MythicFx.sigil(spell) : "mandala_mirror";
 		};
 	}
 
@@ -55,6 +55,10 @@ final class ArcanaFx {
 	}
 
 	static void play(Spell spell, Vec3 pos, Vec3 dir, Entity entity) {
+		if (spell.needsRelic()) {
+			MythicFx.play(spell, pos, dir, entity);
+			return;
+		}
 		int colour = spell.colour;
 		switch (spell) {
 			case PHOENIX_RISE -> {
@@ -323,7 +327,7 @@ final class ArcanaFx {
 	}
 
 	/** Chunks of whatever the ground is made of. */
-	private static void debris(Vec3 pos, int count, float kick) {
+	static void debris(Vec3 pos, int count, float kick) {
 		BlockState ground = blockNear(pos.add(0, 0.2, 0), new Vec3(0, -1, 0));
 		for (int i = 0; i < (ground == null ? 0 : count); i++) {
 			double a = RANDOM.nextFloat() * Mth.TWO_PI;
@@ -334,6 +338,10 @@ final class ArcanaFx {
 
 	/** Once a tick while a cast is winding up. */
 	static void casting(Entity caster, Spell spell, int tick) {
+		if (spell.needsRelic()) {
+			MythicFx.casting(caster, spell, tick);
+			return;
+		}
 		Vec3 centre = caster.position().add(0, caster.getBbHeight() * 0.6, 0);
 		switch (spell) {
 			case UNMAKING -> {

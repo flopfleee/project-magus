@@ -826,7 +826,7 @@ public final class SpellActions {
 		return caster.position().add(0, caster.getBbHeight() * 0.72, 0).add(flat.scale(0.6));
 	}
 
-	static Vec3 lookPoint(LivingEntity caster, double range) {
+	public static Vec3 lookPoint(LivingEntity caster, double range) {
 		Vec3 eye = caster.getEyePosition();
 		return caster.level().clip(new ClipContext(eye, eye.add(caster.getLookAngle().scale(range)), ClipContext.Block.COLLIDER, caster.isUnderWater() ? ClipContext.Fluid.NONE : ClipContext.Fluid.ANY, caster)).getLocation();
 	}

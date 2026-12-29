@@ -32,6 +32,9 @@ public final class MagusEntities {
 
 	public static final EntityType<ConjuredEntity> CONJURED = register("conjured", ConjuredEntity::new, 0.9F, 0.9F);
 
+	public static final EntityType<MythicEntity> MYTHIC = register("mythic", MythicEntity::new, 1.0F, 2.0F);
+	public static final EntityType<flopfleee.projectmagus.ritual.RitualEntity> RITUAL = register("ritual", flopfleee.projectmagus.ritual.RitualEntity::new, 1.0F, 2.0F);
+
 	private MagusEntities() {
 	}
 
