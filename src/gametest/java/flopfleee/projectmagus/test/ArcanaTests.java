@@ -502,18 +502,31 @@ public class ArcanaTests {
 	@GameTest(maxTicks = 100, skyAccess = true, structure = ARENA)
 	public void doorwaysCarryPeopleAndArrows(GameTestHelper helper) {
 		Bout t = new Bout(helper, 9);
+		// One door straight ahead at their feet, one further on.
+		t.a.setXRot(55);
 		t.cast(t.a, 0, Spell.DOORWAYS);
+		t.at(12, () -> {
+			check(helper, helper.getEntities(MagusEntities.CONJURED).size() == 1, "one cast should place one door");
+			t.state(t.a).mana = 0;
+			t.a.setXRot(12);
+			check(helper, SpellEngine.tryCast(t.a, Spell.DOORWAYS, Vec3.ZERO), "the second door should be free");
+		});
 		Arrow[] arrow = new Arrow[1];
-		t.at(20, () -> {
+		t.at(30, () -> {
+			check(helper, helper.getEntities(MagusEntities.CONJURED).size() == 2, "and now there should be two");
+			check(helper, t.state(t.a).cooldowns[Spell.DOORWAYS.ordinal()] > 200, "only then does it need a rest");
 			ConjuredEntity near = helper.getEntities(MagusEntities.CONJURED).stream().filter(e -> e.distanceTo(t.a) < 4).findFirst().orElseThrow();
 			check(helper, near.end().distanceTo(near.position()) > 4, "the far door should be far");
 			arrow[0] = new Arrow(helper.getLevel(), near.getX() - 0.9, near.getY() + 0.5, near.getZ(), new ItemStack(Items.ARROW), null);
 			arrow[0].setDeltaMovement(0.5, 0, 0);
 			helper.getLevel().addFreshEntity(arrow[0]);
 		});
-		t.at(26, () -> check(helper, arrow[0].getX() > t.startA.x + 5, "the arrow should come out of the far door"));
-		t.at(30, () -> t.a.setPos(t.startA.add(2, 0, 0)));
-		t.end(36, () -> check(helper, t.a.getX() > t.startA.x + 4, "so should the caster, but moved " + (t.a.getX() - t.startA.x)));
+		t.at(36, () -> check(helper, arrow[0].getX() > t.startA.x + 5, "the arrow should come out of the far door"));
+		t.at(42, () -> {
+			ConjuredEntity near = helper.getEntities(MagusEntities.CONJURED).stream().filter(e -> e.distanceTo(t.a) < 4).findFirst().orElseThrow();
+			t.a.setPos(near.getX(), t.a.getY(), near.getZ());
+		});
+		t.end(48, () -> check(helper, t.a.getX() > t.startA.x + 4, "so should the caster, but moved " + (t.a.getX() - t.startA.x)));
 	}
 
 	@GameTest(maxTicks = 140, skyAccess = true, structure = ARENA)

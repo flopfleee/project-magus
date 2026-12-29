@@ -49,6 +49,6 @@ public class SpellScrollItem extends Item {
 	@Override
 	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> lines, TooltipFlag flag) {
 		lines.accept(this.spell.tier.title());
-		lines.accept(this.spell.text("desc").copy().withStyle(ChatFormatting.GRAY));
+		Lore.add(lines, this.spell.text("desc"), ChatFormatting.GRAY);
 	}
 }

@@ -146,6 +146,9 @@ public class ShowcaseTest implements FabricClientGameTest {
 			if (wanted.contains("gui")) {
 				gui(world);
 			}
+			if (wanted.contains("book")) {
+				book(world);
+			}
 			if (wanted.contains("dummy")) {
 				dummy(world);
 			}
@@ -587,6 +590,65 @@ public class ShowcaseTest implements FabricClientGameTest {
 			}
 			context.waitTick();
 		}
+	}
+
+	/** Searching the grimoire, item descriptions, one door at a time, and a crescent aimed upwards. */
+	private void book(TestSingleplayerContext world) {
+		stage(world);
+		var server = world.getServer();
+		server.runCommand("gamemode survival @a");
+		server.runCommand("magus learn all @a");
+		server.runCommand("clear @a");
+		on(world, player -> {
+			player.getInventory().setItem(9, new net.minecraft.world.item.ItemStack(flopfleee.projectmagus.item.MagusItems.RELICS.get(Spell.COLOSSUS)));
+			SpellEngine.state(player).freeCasting = true;
+		});
+		server.runCommand("tp @a 0.5 -60 0.5 0 10");
+		context.waitTicks(140);
+		context.runOnClient(minecraft -> GrimoireScreen.show(Spell.BLINK, false));
+		context.waitTicks(3);
+		shot("book", "all", 0);
+		int gui = context.computeOnClient(minecraft -> (int) minecraft.getWindow().getGuiScale());
+		int[] page = context.computeOnClient(minecraft -> new int[] {minecraft.getWindow().getGuiScaledWidth(), minecraft.getWindow().getGuiScaledHeight()});
+		context.getInput().setCursorPos((page[0] / 2.0 - 120) * gui, (page[1] / 2.0 - 80) * gui);
+		context.waitTicks(1);
+		context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+		context.waitTicks(1);
+		context.getInput().typeChars("cres");
+		context.waitTicks(3);
+		shot("book", "search_name", 0);
+		for (int i = 0; i < 4; i++) {
+			context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_BACKSPACE);
+		}
+		context.getInput().typeChars("legend");
+		context.waitTicks(3);
+		shot("book", "search_rarity", 0);
+		context.runOnClient(minecraft -> minecraft.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(minecraft.player)));
+		context.waitTicks(2);
+		context.getInput().setCursorPos((page[0] / 2.0 - 88 + 16) * gui, (page[1] / 2.0 + 9) * gui);
+		context.waitTicks(3);
+		shot("book", "tooltip", 0);
+		context.runOnClient(minecraft -> minecraft.gui.setScreen(null));
+		server.runCommand("tp @a 0.5 -60 0.5 -30 14");
+		context.waitTicks(20);
+		on(world, player -> SpellEngine.tryCast(player, Spell.DOORWAYS, Vec3.ZERO));
+		context.waitTicks(20);
+		server.runCommand("tp @a 0.5 -60 0.5 0 14");
+		context.waitTicks(5);
+		shot("book", "door_first", 0);
+		server.runCommand("tp @a 0.5 -60 0.5 30 10");
+		context.waitTicks(5);
+		on(world, player -> SpellEngine.tryCast(player, Spell.DOORWAYS, Vec3.ZERO));
+		context.waitTicks(20);
+		server.runCommand("tp @a 0.5 -60 -1.5 0 14");
+		context.waitTicks(8);
+		shot("book", "door_both", 0);
+		server.runCommand("tp @a 0.5 -60 0.5 0 -35");
+		context.waitTicks(25);
+		on(world, player -> SpellEngine.tryCast(player, Spell.REAPERS_CRESCENT, Vec3.ZERO));
+		context.waitTicks(16);
+		shot("book", "crescent_up", 0);
+		context.waitTicks(20);
 	}
 
 	/** The training dummy, standing about and then being comboed by the player. */

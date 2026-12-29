@@ -219,11 +219,23 @@ public final class SpellActions {
 			}
 			case WYRMFIRE -> MagusSounds.play(level, caster.position(), MagusSounds.WYRM_BREATH, 1.8F, 1);
 			case REAPERS_CRESCENT -> {
-				Vec3 dir = aimAt(s, look);
-				Vec3 flat = new Vec3(dir.x, 0, dir.z).normalize();
-				Vec3 at = caster.position().add(0, 0.85, 0).add(flat.scale(1.1));
+				// It leaves from the hands and goes to whatever the crosshair is on, up, down or level.
+				Vec3 hands = caster.position().add(0, caster.getBbHeight() * 0.6, 0);
+				Vec3 goal = caster.getEyePosition().add(look.scale(CrescentEntity.RANGE));
+				HitResult block = level.clip(new ClipContext(caster.getEyePosition(), goal, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
+				if (block.getType() != HitResult.Type.MISS) {
+					goal = block.getLocation();
+				}
+				if (s.target != null && s.target.isAlive()) {
+					Vec3 chest = s.target.getBoundingBox().getCenter();
+					if (s.forcedTarget != null || chest.subtract(caster.getEyePosition()).normalize().dot(look) > 0.985) {
+						goal = chest;
+					}
+				}
+				Vec3 dir = goal.distanceTo(hands) < 1 ? look : goal.subtract(hands).normalize();
+				Vec3 at = hands.add(dir.scale(0.9));
 				MagusSounds.play(level, at, MagusSounds.CRESCENT_SWING, 1.5F, 1.1F);
-				level.addFreshEntity(new CrescentEntity(level, caster, at, flat, s.empoweredCast));
+				level.addFreshEntity(new CrescentEntity(level, caster, at, dir, s.empoweredCast));
 			}
 			case SUNSPEAR -> {
 				Vec3 dir = aimAt(s, look);

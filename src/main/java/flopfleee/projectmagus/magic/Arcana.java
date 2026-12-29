@@ -73,6 +73,11 @@ public final class Arcana {
 		}
 	}
 
+	/** How far apart two doorways can be. */
+	private static final double DOOR_REACH = 64;
+	/** The wait between placing one doorway and the next. */
+	static final int DOOR_PAUSE = 12;
+
 	static void release(CasterState s) {
 		LivingEntity caster = s.caster;
 		ServerLevel level = level(s);
@@ -354,18 +359,31 @@ public final class Arcana {
 		}
 	}
 
+	/** The first of two doorways, if this caster has placed one and not the other. */
+	static ConjuredEntity openDoor(LivingEntity caster) {
+		if (!(caster.level() instanceof ServerLevel level)) {
+			return null;
+		}
+		return near(level, caster.position(), DOOR_REACH, e -> e.spell() == Spell.DOORWAYS && e.getOwner() == caster && e.isLonely()).stream().findFirst().orElse(null);
+	}
+
+	/** One door for each cast, wherever the caster is looking. The second one is free and opens the way between them. */
 	private static void doorways(CasterState s, Vec3 look) {
 		LivingEntity caster = s.caster;
 		ServerLevel level = level(s);
-		near(level, caster.position(), 64, e -> e.spell() == Spell.DOORWAYS && e.getOwner() == caster).forEach(MagicEntity::purge);
-		Vec3 flat = Vec3.directionFromRotation(0, caster.getYRot());
-		Vec3 far = SpellActions.lookPoint(caster, Spell.DOORWAYS.range).subtract(look.scale(0.9));
-		ConjuredEntity near = conjure(s, null, SpellActions.ground(level, caster.position().add(flat.scale(2)), 3).add(0, 0.5, 0), Vec3.ZERO);
-		ConjuredEntity other = conjure(s, null, SpellActions.ground(level, far, 4).add(0, 0.5, 0), Vec3.ZERO);
-		near.setYRot(caster.getYRot() + 180); // each faces outwards, so you leave walking away from it
-		other.setYRot(caster.getYRot());
-		near.pair(other);
-		other.pair(near);
+		ConjuredEntity first = openDoor(caster);
+		if (first == null) {
+			near(level, caster.position(), DOOR_REACH * 2, e -> e.spell() == Spell.DOORWAYS && e.getOwner() == caster).forEach(MagicEntity::purge);
+		}
+		Vec3 at = SpellActions.lookPoint(caster, Spell.DOORWAYS.range).subtract(look.scale(0.9));
+		ConjuredEntity door = conjure(s, null, SpellActions.ground(level, at, 4).add(0, 0.5, 0), Vec3.ZERO);
+		door.setYRot(caster.getYRot() + 180); // you come out of it towards where you stood when you placed it
+		if (first != null) {
+			door.pair(first);
+			first.pair(door);
+		} else if (caster instanceof net.minecraft.server.level.ServerPlayer player) {
+			player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.projectmagus.doorway"));
+		}
 	}
 
 	/** Everything along the line, straight through walls and wards, along with the last few seconds of whoever it finds. */

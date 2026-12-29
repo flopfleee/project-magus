@@ -53,6 +53,6 @@ public class DummyItem extends Item {
 
 	@Override
 	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> lines, TooltipFlag flag) {
-		lines.accept(Component.translatable("item.projectmagus.training_dummy.tooltip").withStyle(ChatFormatting.GRAY));
+		Lore.add(lines, Component.translatable("item.projectmagus.training_dummy.tooltip"), ChatFormatting.GRAY);
 	}
 }

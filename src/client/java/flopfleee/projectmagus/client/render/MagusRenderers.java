@@ -827,6 +827,7 @@ public final class MagusRenderers {
 			int red = Spell.REAPERS_CRESCENT.colour;
 			float fade = s.stage == CrescentEntity.SPENT ? 1 - Mth.clamp(s.stageAge / 6, 0, 1) : Mth.clamp(s.age / 2 + 0.3F, 0, 1);
 			poses.rotateDegrees(Axis.YP, 180 - s.entity.getYRot(s.partial));
+			poses.rotateDegrees(Axis.XP, -s.entity.getXRot(s.partial));
 			poses.rotateDegrees(Axis.ZP, 7 * Mth.sin(s.age * 0.5F));
 			float radius = (float) CrescentEntity.HALF_WIDTH * 1.22F * (0.55F + 0.45F * Draw.easeOut(s.age / 4));
 			// The blade, thickened by stacking it, and the after-images it drags behind.

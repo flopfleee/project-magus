@@ -96,14 +96,25 @@ public class ConjuredEntity extends MagicEntity {
 		return Spell.byIndex(this.entityData.get(SPELL));
 	}
 
+	/** How long the first doorway waits for the second, and how long the two stay open together. */
+	public static final int DOOR_WAITS = 600;
+	private static final int DOOR_LASTS = 300;
+	private int pairedAt;
+
 	/** The other end of a pair of doorways. */
 	public Vec3 end() {
 		Vector3fc end = this.entityData.get(END);
 		return new Vec3(end.x(), end.y(), end.z());
 	}
 
+	/** Whether this is the first of two doorways, still waiting for the second. */
+	public boolean isLonely() {
+		return end().equals(Vec3.ZERO);
+	}
+
 	public void pair(ConjuredEntity other) {
 		this.partner = other;
+		this.pairedAt = this.tickCount;
 		this.entityData.set(END, new Vector3f((float) other.getX(), (float) other.getY(), (float) other.getZ()));
 	}
 
@@ -557,11 +568,17 @@ public class ConjuredEntity extends MagicEntity {
 
 	/** Two holes in the air. Whatever goes in one comes out of the other: people, arrows, and spells. */
 	private void doorway(ServerLevel level) {
-		if (this.partner == null || this.partner.isRemoved() || this.tickCount > 170) {
+		if (this.partner == null) {
+			if (this.tickCount > DOOR_WAITS) {
+				finish(); // the second one never came
+			}
+			return;
+		}
+		if (this.partner.isRemoved() || this.tickCount - this.pairedAt > DOOR_LASTS) {
 			finish();
 			return;
 		}
-		if (this.tickCount < 6) {
+		if (this.tickCount - this.pairedAt < 6) {
 			return;
 		}
 		Vec3 way = Vec3.directionFromRotation(0, this.partner.getYRot());

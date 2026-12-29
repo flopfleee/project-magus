@@ -1,5 +1,6 @@
 package flopfleee.projectmagus.client.hud;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import flopfleee.projectmagus.client.MagusKeys;
 import flopfleee.projectmagus.client.fx.Draw;
 import flopfleee.projectmagus.item.MagusItems;
@@ -10,10 +11,13 @@ import flopfleee.projectmagus.magic.SpellKind;
 import flopfleee.projectmagus.magic.Spellbook;
 import flopfleee.projectmagus.net.MagusNetworking;
 import flopfleee.projectmagus.ritual.Offerings;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Predicate;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -32,7 +36,14 @@ public class GrimoireScreen extends Screen {
 	private static final int HEIGHT = 222;
 	private static final int CELL = 17;
 	private static final int COLUMNS = 10;
+	/** While searching, one row per match, with its name. */
+	private static final int ROW = 14;
+	private static final int ROWS = 7;
 	private static Spell selected = Spell.BLINK;
+	/** Kept between tabs, and until the book is closed. */
+	private static String query = "";
+
+	private EditBox search;
 
 	private final GrimoireTabs tab;
 	/** Shrinks the page to fit in squarer windows. */
@@ -54,6 +65,42 @@ public class GrimoireScreen extends Screen {
 		fit = Math.min(1, (width - 2) / (WIDTH + 4F));
 		left = Math.round((width / fit - WIDTH) / 2);
 		top = Math.round((height / fit - HEIGHT) / 2);
+		search = new EditBox(font, left + 13, top + 28, 160, 10, Component.translatable("screen.projectmagus.search"));
+		search.setBordered(false);
+		search.setMaxLength(32);
+		search.setHint(Component.translatable("screen.projectmagus.search").withStyle(EditBox.SEARCH_HINT_STYLE));
+		search.setValue(query);
+		search.setResponder(text -> {
+			query = text;
+			List<Spell> found = found();
+			if (!text.isBlank() && !found.isEmpty()) {
+				selected = found.getFirst();
+			}
+		});
+		addWidget(search); // drawn with the page, so that it shrinks with it
+	}
+
+	/** Every spell, or the ones that match the search: names first, then rarities, then descriptions. */
+	private static List<Spell> found() {
+		String text = query.strip().toLowerCase(Locale.ROOT);
+		if (text.isEmpty()) {
+			return Spell.BY_TIER;
+		}
+		List<Spell> found = new ArrayList<>();
+		for (Predicate<Spell> matches : List.<Predicate<Spell>>of(
+				spell -> plain(spell.title()).startsWith(text), spell -> plain(spell.title()).contains(text),
+				spell -> plain(spell.tier.title()).startsWith(text), spell -> plain(spell.text("desc")).contains(text))) {
+			Spell.BY_TIER.stream().filter(matches).filter(spell -> !found.contains(spell)).forEach(found::add);
+		}
+		return found;
+	}
+
+	private static String plain(Component text) {
+		return text.getString().toLowerCase(Locale.ROOT).replace('\u2019', '\'');
+	}
+
+	private static boolean searching() {
+		return !query.isBlank();
 	}
 
 	private int spellX(int index) {
@@ -61,7 +108,7 @@ public class GrimoireScreen extends Screen {
 	}
 
 	private int spellY(int index) {
-		return top + 25 + index / COLUMNS * CELL;
+		return top + 42 + index / COLUMNS * CELL;
 	}
 
 	private int slotX(int slot) {
@@ -99,7 +146,13 @@ public class GrimoireScreen extends Screen {
 		graphics.text(font, title, left + 12, top + 8, 0xFFF0D59A);
 		GrimoireTabs.draw(graphics, font, tab, left + WIDTH - 10, top + 5, mouseX, mouseY);
 
-		for (int i = 0; i < Spell.BY_TIER.size(); i++) {
+		graphics.fill(left + 10, top + 25, left + 180, top + 38, 0xFF17112A);
+		frame(graphics, left + 10, top + 25, 170, 13, search.isFocused() ? 0xFFF0D59A : 0xFF4A3D6B);
+		search.extractRenderState(graphics, mouseX, mouseY, 0);
+		if (searching()) {
+			matches(graphics, book, mouseX, mouseY);
+		}
+		for (int i = 0; i < Spell.BY_TIER.size() && !searching(); i++) {
 			Spell spell = Spell.BY_TIER.get(i);
 			int x = spellX(i);
 			int y = spellY(i);
@@ -116,7 +169,7 @@ public class GrimoireScreen extends Screen {
 		}
 		Mastery mastery = Mastery.of(minecraft.player);
 		int barY = top + HEIGHT - 58;
-		graphics.text(font, Component.translatable("screen.projectmagus.known", book.learnt().size(), Spell.LEARNABLE.size()), left + 10, top + 25 + 6 * CELL + 5, 0xFF9C8FB8);
+		graphics.text(font, Component.translatable("screen.projectmagus.known", book.learnt().size(), Spell.LEARNABLE.size()), left + 10, top + 42 + 6 * CELL + 4, 0xFF9C8FB8);
 		graphics.fill(left + 10, barY + 2, left + 180, barY + 4, 0xFF2A2140);
 		graphics.fill(left + 10, barY + 2, left + 10 + 170 * mastery.xp() / mastery.needed(), barY + 4, 0xFFB08CFF);
 
@@ -143,6 +196,27 @@ public class GrimoireScreen extends Screen {
 		}
 		Component hint = Component.translatable(book.knows(selected) ? "screen.projectmagus.hint" : "screen.projectmagus.unknown");
 		graphics.centeredText(font, hint, left + WIDTH / 2, top + HEIGHT - 11, 0xFF8A7FA6);
+	}
+
+	private void matches(GuiGraphicsExtractor graphics, Spellbook book, int mouseX, int mouseY) {
+		List<Spell> found = found();
+		if (found.isEmpty()) {
+			graphics.text(font, Component.translatable("screen.projectmagus.search.none"), left + 13, top + 45, 0xFF8A7FA6);
+			return;
+		}
+		int shown = found.size() > ROWS ? ROWS - 1 : found.size();
+		for (int i = 0; i < shown; i++) {
+			Spell spell = found.get(i);
+			int y = top + 42 + i * ROW;
+			boolean knows = book.knows(spell) || spell.needsRelic() && carries(spell);
+			graphics.fill(left + 10, y, left + 180, y + ROW - 1, spell == selected ? 0xFF3A2C58 : inside(mouseX, mouseY, left + 10, y, 170, ROW - 1) ? 0xFF2A2140 : 0xFF17112A);
+			graphics.blit(RenderPipelines.GUI_TEXTURED, spell.icon(), left + 12, y + 1, 0, 0, 11, 11, 32, 32, 32, 32, knows ? 0xFFFFFFFF : 0xFF4E485E);
+			graphics.text(font, spell.title(), left + 27, y + 3, knows ? 0xFFE6DFF5 : 0xFF8A7FA6);
+			graphics.fill(left + 178, y, left + 180, y + ROW - 1, 0xFF000000 | spell.tier.colour);
+		}
+		if (shown < found.size()) {
+			graphics.text(font, Component.translatable("screen.projectmagus.search.more", found.size() - shown), left + 13, top + 42 + shown * ROW + 3, 0xFF8A7FA6);
+		}
 	}
 
 	private boolean carries(Spell spell) {
@@ -311,7 +385,22 @@ public class GrimoireScreen extends Screen {
 			ClientMagic.showMeter = !ClientMagic.showMeter;
 			return true;
 		}
-		for (int i = 0; i < Spell.BY_TIER.size(); i++) {
+		boolean inBox = inside(mx, my, left + 10, top + 25, 170, 13);
+		setFocused(inBox ? search : null);
+		if (inBox) {
+			if (event.button() == 1) {
+				search.setValue(""); // right-click clears it, as in vanilla's recipe book
+			}
+			return true;
+		}
+		List<Spell> found = found();
+		for (int i = 0; searching() && i < found.size() && i < (found.size() > ROWS ? ROWS - 1 : ROWS); i++) {
+			if (inside(mx, my, left + 10, top + 42 + i * ROW, 170, ROW - 1)) {
+				selected = found.get(i);
+				return true;
+			}
+		}
+		for (int i = 0; i < Spell.BY_TIER.size() && !searching(); i++) {
 			if (inside(mx, my, spellX(i), spellY(i), CELL - 2, CELL - 2)) {
 				selected = Spell.BY_TIER.get(i);
 				return true;
@@ -332,6 +421,18 @@ public class GrimoireScreen extends Screen {
 
 	@Override
 	public boolean keyPressed(KeyEvent event) {
+		if (search.isFocused()) {
+			if (event.isEscape() || event.isConfirmation()) {
+				setFocused(null); // back to the book: the slot keys work again
+				return true;
+			}
+			search.keyPressed(event);
+			return true; // or typing an R would equip something
+		}
+		if (event.hasControlDownWithQuirk() && event.key() == InputConstants.KEY_F) {
+			setFocused(search);
+			return true;
+		}
 		for (int slot = 0; slot < Spellbook.SLOTS; slot++) {
 			if (MagusKeys.SLOTS[slot].matches(event)) {
 				bind(slot);
@@ -343,6 +444,12 @@ public class GrimoireScreen extends Screen {
 			return true;
 		}
 		return super.keyPressed(event);
+	}
+
+	@Override
+	public void onClose() {
+		query = "";
+		super.onClose();
 	}
 
 	private void bind(int slot) {

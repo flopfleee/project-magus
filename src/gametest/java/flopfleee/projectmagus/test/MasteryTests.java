@@ -195,6 +195,23 @@ public class MasteryTests {
 		pair.end(45, () -> check(helper, pair.lost() == 0, "a jump should clear it"));
 	}
 
+	/** It used to fly level whatever you aimed at. */
+	@GameTest(maxTicks = 60, skyAccess = true, structure = ARENA)
+	public void crescentsGoWhereYouLook(GameTestHelper helper) {
+		ServerPlayer up = mage(helper, 5.5);
+		up.setXRot(-40);
+		up.setYRot(-90);
+		up.setYHeadRot(-90);
+		SpellEngine.tryCast(up, Spell.REAPERS_CRESCENT, Vec3.ZERO);
+		helper.runAtTickTime(18, () -> {
+			var blade = helper.getEntities(flopfleee.projectmagus.entity.MagusEntities.CRESCENT).getFirst();
+			check(helper, blade.getY() - up.getY() > 3 && blade.getX() - up.getX() > 3, "aimed up, it should climb, but rose " + (blade.getY() - up.getY()));
+			blade.discard();
+			helper.getLevel().getServer().getPlayerList().remove(up);
+			helper.succeed();
+		});
+	}
+
 	@GameTest(maxTicks = 100, skyAccess = true, structure = ARENA)
 	public void mirrorWardReturnsASunspear(GameTestHelper helper) {
 		Pair pair = Pair.of(helper, 9);

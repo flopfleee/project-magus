@@ -20,7 +20,7 @@ public class CrescentEntity extends MagicEntity {
 	public static final int FLYING = 0;
 	public static final int SPENT = 1;
 	public static final double HALF_WIDTH = 2.0;
-	private static final double RANGE = 18;
+	public static final double RANGE = 18;
 
 	private Vec3 direction = Vec3.ZERO;
 	private double speed = 1.05;
@@ -37,7 +37,13 @@ public class CrescentEntity extends MagicEntity {
 		setup(owner, null, pos, owner.getYRot());
 		this.direction = direction;
 		this.empowered = empowered;
-		setYRot((float) Math.toDegrees(Math.atan2(direction.z, direction.x)) - 90);
+		point();
+	}
+
+	/** Turns the blade to lie along its path. */
+	private void point() {
+		setYRot((float) Math.toDegrees(Math.atan2(this.direction.z, this.direction.x)) - 90);
+		setXRot((float) -Math.toDegrees(Math.atan2(this.direction.y, this.direction.horizontalDistance())));
 	}
 
 	@Override
@@ -73,14 +79,14 @@ public class CrescentEntity extends MagicEntity {
 			setStage(SPENT);
 			return;
 		}
-		Vec3 across = this.direction.cross(new Vec3(0, 1, 0)).normalize();
+		Vec3 across = Vec3.directionFromRotation(0, getYRot() + 90);
 		for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(HALF_WIDTH).expandTowards(step), e -> SpellEngine.canHarm(owner, e))) {
 			Vec3 offset = victim.getBoundingBox().getCenter().subtract(from);
 			double ahead = offset.dot(this.direction);
 			double half = victim.getBbWidth() / 2;
 			boolean inLine = ahead > -half - 0.3 && ahead < this.speed + half + 0.2 && Math.abs(offset.dot(across)) < HALF_WIDTH + half;
 			// A thin blade: feet above it, or head below it, and it passes.
-			boolean inHeight = victim.getY() < to.y + 0.05 && victim.getBoundingBox().maxY > to.y - 0.1;
+			boolean inHeight = victim.getY() < Math.max(from.y, to.y) + 0.05 && victim.getBoundingBox().maxY > Math.min(from.y, to.y) - 0.1;
 			if (!inLine || !inHeight || this.struck.contains(victim.getId())) {
 				continue;
 			}
@@ -88,11 +94,11 @@ public class CrescentEntity extends MagicEntity {
 				Wards.parried(victim, victim.getEyePosition().add(victim.getLookAngle().scale(0.8)));
 				setOwner(victim);
 				Vec3 back = owner.getBoundingBox().getCenter().subtract(from);
-				this.direction = new Vec3(back.x, 0, back.z).normalize();
+				this.direction = back.normalize();
 				this.speed = Math.min(1.7, this.speed * 1.2);
 				this.travelled = 0;
 				this.struck.clear();
-				setYRot((float) Math.toDegrees(Math.atan2(this.direction.z, this.direction.x)) - 90);
+				point();
 				return;
 			}
 			this.struck.add(victim.getId());

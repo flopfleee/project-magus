@@ -42,7 +42,7 @@ public class RelicItem extends Item {
 	@Override
 	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> lines, TooltipFlag flag) {
 		lines.accept(this.spell.tier.title().copy().append(": ").append(this.spell.title().copy().withColor(this.spell.colour)));
-		lines.accept(this.spell.text("desc").copy().withStyle(ChatFormatting.GRAY));
-		lines.accept(Component.translatable("item.projectmagus.relic.use", this.spell.mana).withStyle(ChatFormatting.DARK_PURPLE));
+		Lore.add(lines, this.spell.text("desc"), ChatFormatting.GRAY);
+		Lore.add(lines, Component.translatable("item.projectmagus.relic.use", this.spell.mana), ChatFormatting.DARK_PURPLE);
 	}
 }

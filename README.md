@@ -7,7 +7,7 @@ Fluid magic PvP for Minecraft 26.3 (Fabric), by flopfleee. Fifty-five spells, ea
 ## Playing
 1. Craft a **Magus Grimoire** (book, amethyst shard, lapis, glowstone dust) and use it. You learn Blink and Mirror Ward.
 2. Craft spell scrolls, or find them in structure chests, and use them to learn more. Recipes appear in the recipe book once you own a grimoire.
-3. Cast with **R G V B Z X C H**. Press **K** to rearrange spells and read their tells and counters. All keys are rebindable.
+3. Cast with **R G V B Z X C H**. Press **K** to rearrange spells and read their tells and counters. Search there by name, rarity or what a spell does. All keys are rebindable.
 
 When a spell is aimed at you, an arrow points at the danger and shows which of your spells answer it. Defences and Blink cancel your own casts, so you can always react.
 
@@ -69,6 +69,7 @@ The grimoire's **Frame data** page shows startup, active and recovery ticks for 
 - **Staying up:** Titan's Rise launches, Spectral Blades juggles, Meteor Dive finishes.
 - **Getting out:** Dawnflare works while you're staggered. Blink breaks chains. Every hit in a row does less damage, down to 45%.
 
+- **Doorways** takes two casts: one for each door, wherever you're looking. The second is free, and has to come within 30 seconds.
 - **More ways up:** Phoenix Rise is an uppercut, Upside Down drops the whole room, and surfacing from Shadow Swim throws people.
 - **Setups:** lay Will-o'-Wisps or a Thorn Circle, then push, drag or walk people into them. Mark someone with Echo of Pain before a long string, not after.
 

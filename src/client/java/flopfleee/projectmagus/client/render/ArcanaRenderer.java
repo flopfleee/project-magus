@@ -406,6 +406,11 @@ class ArcanaRenderer extends MagicRenderer<ConjuredEntity> {
 		c.poses.translate(0, 0.62, 0);
 		c.poses.rotateDegrees(Axis.YP, -c.s.entity.getYRot(c.s.partial));
 		c.poses.scale(0.86F, 1.12F, 1);
+		if (c.s.entity.isLonely()) {
+			// Only an outline until there is somewhere for it to go.
+			Draw.panel(c.poses, c.out, MagusRenderTypes.glow("spark_ring"), 1.3F * open, 1.3F * open, c.s.age * -14, Draw.alpha(c.colour, 0.55F * c.fade));
+			return;
+		}
 		Draw.panel(c.poses, c.out, MagusRenderTypes.haze("doorway"), 1.3F * open, 1.3F * open, c.s.age * 2, Draw.alpha(0x3A1A52, 0.7F * c.fade));
 		Draw.panel(c.poses, c.out, MagusRenderTypes.glow("doorway"), 1.25F * open, 1.25F * open, -c.s.age * 3, Draw.alpha(0x9A4AC0, 0.3F * c.fade));
 		for (int i = 0; i < 2; i++) {

@@ -83,7 +83,7 @@ SPELLS = {
                       "Hands make the shape of a dog's head.",
                       "They run along the ground, so put an Ossuary Wall in the way. A parried hound is gone for good.",
                       ["minecraft:bone", "minecraft:sculk_catalyst", "minecraft:leather"], "was run down by %2$s's hounds", "was run down by hounds", "Hounds rise", "Hound bites"),
-    "doorways": ("Doorways", "Open two doors in the air. Anyone who goes in one comes out of the other, and so do arrows and spells.",
+    "doorways": ("Doorways", "Cast once to place a door where you're looking, and again to place the other. Whatever goes in one comes out of the other.",
                  "A hand draws a circle of sparks.",
                  "Doors work for everybody. Follow them through, or leave something waiting on the far side.",
                  ["minecraft:ender_eye", "minecraft:oak_door", "minecraft:copper_ingot"], "", "", "A door is drawn", "Someone comes through"),

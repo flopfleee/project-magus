@@ -199,7 +199,8 @@ public final class SpellEngine {
 			buffer(state, spell, moveInput);
 			return false;
 		}
-		if (!state.freeCasting && !canPay(state, Math.round(spell.mana * Arcana.price(caster)))) {
+		boolean secondDoor = spell == Spell.DOORWAYS && Arcana.openDoor(caster) != null; // paid for with the first
+		if (!state.freeCasting && !secondDoor && !canPay(state, Math.round(spell.mana * Arcana.price(caster)))) {
 			fizzle(state);
 			return false;
 		}
@@ -294,9 +295,15 @@ public final class SpellEngine {
 		state.target = spell.range <= 0 ? null : state.forcedTarget != null ? Decoys.seenAs(state.forcedTarget) : Targeting.find(caster, spell.range);
 		if (!state.freeCasting) {
 			float price = Arcana.price(caster);
-			pay(state, Math.round(spell.mana * price));
+			boolean secondDoor = spell == Spell.DOORWAYS && Arcana.openDoor(caster) != null;
+			if (!secondDoor) {
+				pay(state, Math.round(spell.mana * price));
+			}
 			float haste = 1 - 0.06F * Mastery.count(caster, MagusTree.QUICKENING_1, MagusTree.QUICKENING_2, MagusTree.QUICKENING_3);
 			state.cooldowns[spell.ordinal()] = Math.max(1, Math.round(spell.cooldown * MagusConfig.get().cooldownMultiplier * haste * price));
+			if (spell == Spell.DOORWAYS && !secondDoor) {
+				state.cooldowns[spell.ordinal()] = Arcana.DOOR_PAUSE;
+			}
 			if (spell == Spell.BLINK && state.spareBlink <= 0 && Mastery.has(caster, MagusTree.DOUBLE_STEP)) {
 				state.cooldowns[spell.ordinal()] = 6; // the spare one is ready almost at once
 				state.spareBlink = 120;
