@@ -1,6 +1,8 @@
 """Builds language, recipes, damage types and tags. Run from the project root: python tools/data.py"""
 import json, os
 
+from arcana import SPELLS as ARCANA
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RES = os.path.join(ROOT, "src/main/resources")
 
@@ -119,6 +121,8 @@ SPELLS = {
               ["minecraft:ender_pearl", "minecraft:sugar", "minecraft:amethyst_shard"], "", ""),
 }
 
+SPELLS.update({spell: words[:7] for spell, words in ARCANA.items()})
+
 SUBTITLES = dict(soul_summon="Souls wail", soul_release="A soul hunts", soul_hit="A soul strikes", wall_rise="Skulls erupt", wall_bite="Skull snaps", wall_crumble="Bones scatter",
                  storm_leap="Thunderous leap", storm_charge="Storm gathers", storm_strike="Lightning strikes", aegis_raise="Aegis rises", aegis_absorb="Aegis drinks the blast",
                  rift_open="A rift tears open", rift_step="Someone steps through a rift", kick_impact="Dropkick lands", mirror_raise="Ward spins up", mirror_parry="Spell parried",
@@ -128,6 +132,8 @@ SUBTITLES = dict(soul_summon="Souls wail", soul_release="A soul hunts", soul_hit
                  dawn_burst="Dawn breaks", double_veil="Smoke swirls", double_burst="Double shatters", stasis_open="Time slows", wyrm_rise="Wyrm stirs", wyrm_breath="Wyrm breathes fire", crescent_swing="Scythe sweeps", crescent_hit="Scythe cuts", spear_form="Sunlight gathers", spear_throw="Sunspear flies",
                  spear_strike="Sunspear strikes", palm_charge="Palm hums", palm_strike="Soul is struck loose", grave_stir="Soil stirs", grave_grab="Dead hands grasp",
                  raven_burst="Ravens burst out", raven_return="Ravens gather", rewind="Time runs back")
+for spell, words in ARCANA.items():
+    SUBTITLES[spell], SUBTITLES[spell + "_hit"] = words[7:]
 
 lang = {
     "itemGroup.projectmagus": "Project Magus",
@@ -143,6 +149,7 @@ lang = {
     "hud.projectmagus.hits": "hits",
     "hud.projectmagus.chain": "Look to drag, %1$s to throw, %2$s to reel in",
     "hud.projectmagus.staggered": "Staggered",
+    "hud.projectmagus.hushed": "Silenced: no attacks",
     "screen.projectmagus.grimoire": "Magus Grimoire",
     "screen.projectmagus.known": "%s of %s learnt",
     "screen.projectmagus.cost": "%s mana, %ss cooldown",
@@ -209,6 +216,7 @@ lang = {
     "trait.projectmagus.launch": "Launches",
     "trait.projectmagus.slam": "Wall slam",
     "trait.projectmagus.untouchable": "Untouchable",
+    "trait.projectmagus.trap": "Trap",
     "trait.projectmagus.breaker": "Combo breaker",
     "commands.projectmagus.players_distance": "The two players need to be 7 to 18 blocks apart in the same world",
     "commands.projectmagus.unknown_spell": "There is no spell called %s",
@@ -235,9 +243,9 @@ def recipe(name, ingredients, unlock):
 # Rarer scrolls cost more to make. Keep in step with Spell.java.
 EXTRA = dict(common=[], rare=["minecraft:gold_ingot"], epic=["minecraft:diamond"], legendary=["minecraft:diamond", "minecraft:netherite_scrap"])
 TIER = {spell: tier for tier, spells in dict(
-    rare="meteor_dive spectral_blades scarlet_chains grave_hands phantom_double astral_palm",
-    epic="soul_swarm rift_strike emerald_fist titans_rise sunspear stasis dawnflare raven_form",
-    legendary="skybreaker void_star wyrmfire borrowed_time").items() for spell in spells.split()}
+    rare="meteor_dive spectral_blades scarlet_chains grave_hands phantom_double astral_palm trading_places hush thorn_circle damocles thousand_hands counterspell shadow_swim echo_of_pain",
+    epic="soul_swarm rift_strike emerald_fist titans_rise sunspear stasis dawnflare raven_form sympathy upside_down puppet_strings sanctuary shadow_hounds doorways starfall",
+    legendary="skybreaker void_star wyrmfire borrowed_time unmaking inner_sanctum").items() for spell in spells.split()}
 
 recipe("grimoire", ["minecraft:book", "minecraft:amethyst_shard", "minecraft:lapis_lazuli", "minecraft:glowstone_dust"], "minecraft:book")
 for spell, (name, desc, tell, counter, ingredients, by, alone) in SPELLS.items():
@@ -287,5 +295,5 @@ save("data/minecraft/tags/damage_type/bypasses_cooldown.json", {"values": [f"pro
 save("data/minecraft/tags/damage_type/no_knockback.json", {"values": [f"projectmagus:{s}" for s in DAMAGING]})
 save("data/minecraft/tags/damage_type/is_lightning.json", {"values": ["projectmagus:skybreaker"]})
 save("data/minecraft/tags/damage_type/is_freezing.json", {"values": ["projectmagus:frost_fangs"]})
-save("data/minecraft/tags/damage_type/is_fire.json", {"values": ["projectmagus:ember_lash", "projectmagus:wyrmfire"]})
+save("data/minecraft/tags/damage_type/is_fire.json", {"values": ["projectmagus:ember_lash", "projectmagus:wyrmfire", "projectmagus:phoenix_rise"]})
 print("data done")

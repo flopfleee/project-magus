@@ -399,7 +399,7 @@ public class ShowcaseTest implements FabricClientGameTest {
 			flopfleee.projectmagus.magic.Mastery.set(player, m.toggle(flopfleee.projectmagus.magic.MagusTree.FEATHERFALL));
 			SpellEngine.state(player).freeCasting = true;
 		});
-		for (Spell spell : new Spell[] {Spell.SKYBREAKER, Spell.ASTRAL_PALM, Spell.WYRMFIRE, Spell.BLINK}) {
+		for (Spell spell : new Spell[] {Spell.SKYBREAKER, Spell.UNMAKING, Spell.PHOENIX_RISE, Spell.THOUSAND_HANDS, Spell.COUNTERSPELL, Spell.PUPPET_STRINGS, Spell.INNER_SANCTUM}) {
 			for (boolean frames : new boolean[] {false, true}) {
 				context.runOnClient(minecraft -> GrimoireScreen.show(spell, frames));
 				context.waitTicks(3);
@@ -420,7 +420,7 @@ public class ShowcaseTest implements FabricClientGameTest {
 		server.runCommand("fill -30 -63 0 30 -61 40 stone");
 		server.runCommand("fill -30 -60 0 30 -60 40 grass_block");
 		server.runCommand("fill -6 -59 15 6 -54 15 stone_bricks");
-		Spell[] loud = {Spell.EMERALD_FIST, Spell.METEOR_DIVE, Spell.VOID_STAR, Spell.SKYBREAKER, Spell.RAVEN_FORM, Spell.WYRMFIRE};
+		Spell[] loud = {Spell.UNMAKING, Spell.INNER_SANCTUM, Spell.STARFALL, Spell.STONE_FORM, Spell.SHADOW_SWIM};
 		for (Spell spell : loud) {
 			server.runCommand("tp @a 0.5 -59 2.5 0 6");
 			context.waitTicks(25);
@@ -436,9 +436,9 @@ public class ShowcaseTest implements FabricClientGameTest {
 		context.runOnClient(minecraft -> minecraft.options.setCameraType(CameraType.FIRST_PERSON));
 		server.runCommand("tp @a 0.5 -59 2.5 0 -10");
 		context.waitTicks(20);
-		on(world, player -> SpellEngine.tryCast(player, Spell.RAVEN_FORM, Vec3.ZERO));
-		context.waitTicks(6);
-		shot("mastery", "ravens_first_person", 0);
+		on(world, player -> SpellEngine.tryCast(player, Spell.INNER_SANCTUM, Vec3.ZERO));
+		context.waitTicks(44);
+		shot("mastery", "sanctum_first_person", 0);
 		context.waitTicks(30);
 	}
 
@@ -509,14 +509,14 @@ public class ShowcaseTest implements FabricClientGameTest {
 			if (!only.isEmpty() && !List.of(only.split(",")).contains(spell.id())) {
 				continue;
 			}
-			double distance = spell == Spell.ASTRAL_PALM ? 2.4 : spell == Spell.EMBER_LASH || spell == Spell.GALE_BURST ? 5 : 8;
+			double distance = System.getProperty("magus.gap") != null ? Double.parseDouble(System.getProperty("magus.gap")) : spell == Spell.ASTRAL_PALM ? 2.4 : spell == Spell.PHOENIX_RISE || spell == Spell.THOUSAND_HANDS ? 2.2 : spell == Spell.EMBER_LASH || spell == Spell.GALE_BURST ? 5 : 8;
 			world.getServer().runOnServer(server -> {
 				var level = server.overworld();
 				Mannequin caster = DuelManager.spawnMage(level, new Vec3(-distance / 2, -60, 9), -90, "storm_caller", Component.literal("Caster"));
 				Mannequin dummy = DuelManager.spawnMage(level, new Vec3(distance / 2, -60, 9), 90, "bone_warden", Component.literal("Dummy"));
 				SpellEngine.state(caster).forcedTarget = dummy;
 			});
-			world.getServer().runCommand("tp @a 0.5 -58.6 0.5 0 12");
+			world.getServer().runCommand("tp @a " + System.getProperty("magus.camera", "0.5 -58.6 0.5 0 12"));
 			context.waitTicks(10);
 			world.getServer().runOnServer(server -> server.overworld().getAllEntities().forEach(e -> {
 				if (e instanceof Mannequin m && m.getX() < 0) {

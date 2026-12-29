@@ -1,0 +1,15 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:paper",
+		"minecraft:lapis_lazuli",
+		"minecraft:diamond",
+		"minecraft:netherite_scrap",
+		"minecraft:enchanting_table",
+		"minecraft:crying_obsidian",
+		"minecraft:nether_star"
+	],
+	"result": {
+		"id": "projectmagus:scroll_inner_sanctum"
+	}
+}

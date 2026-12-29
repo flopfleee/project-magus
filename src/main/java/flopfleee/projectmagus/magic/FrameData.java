@@ -30,6 +30,8 @@ public record FrameData(float damage, int hits, int stun, int hold, Set<Trait> t
 		SHIELD(0xFFFFC94A),
 		/** Goes straight through a Mirror Ward. */
 		GRAB(0xFF9AD0FF),
+		/** Left lying about for someone to walk into. */
+		TRAP(0xFF7FFFD0),
 		/** Jump over it. */
 		LOW(0xFF9BE4FF),
 		LAUNCH(0xFFE0A060),
@@ -85,6 +87,30 @@ public record FrameData(float damage, int hits, int stun, int hold, Set<Trait> t
 		row(Spell.GRAVE_HANDS, 3, 1, 0, 36, Trait.LOW);
 		row(Spell.RAVEN_FORM, 3, 1, 10, 0, Trait.UNTOUCHABLE);
 		row(Spell.BORROWED_TIME, 0, 0, 0, 0);
+		row(Spell.PHOENIX_RISE, 6, 1, 16, 0, Trait.PARRY, Trait.LAUNCH, Trait.UNTOUCHABLE);
+		row(Spell.MOON_CHAKRAM, 4, 2, 7, 0, Trait.PARRY, Trait.WALL);
+		row(Spell.TIDEBREAKER, 4, 1, 9, 0, Trait.PARRY, Trait.WALL, Trait.LOW, Trait.SLAM);
+		row(Spell.WILL_O_WISPS, 4.5, 3, 9, 0, Trait.PARRY, Trait.TRAP);
+		row(Spell.STONE_FORM, 0, 0, 0, 0, Trait.UNTOUCHABLE);
+		row(Spell.ORBIT_WARDS, 0, 0, 0, 0);
+		row(Spell.GOLDEN_THREAD, 0, 0, 0, 0);
+		row(Spell.TRADING_PLACES, 0, 0, 7, 0, Trait.PARRY);
+		row(Spell.HUSH, 2, 1, 0, 0, Trait.PARRY, Trait.WALL);
+		row(Spell.THORN_CIRCLE, 3, 1, 8, 0, Trait.TRAP);
+		row(Spell.DAMOCLES, 9, 1, 13, 0, Trait.PARRY, Trait.WALL, Trait.SHIELD);
+		row(Spell.THOUSAND_HANDS, 1.1, 8, 8, 0, Trait.PARRY, Trait.WALL, Trait.SLAM);
+		row(Spell.COUNTERSPELL, 0, 0, 24, 0);
+		row(Spell.SHADOW_SWIM, 4, 1, 14, 0, Trait.UNTOUCHABLE, Trait.LAUNCH);
+		row(Spell.ECHO_OF_PAIN, 2, 1, 0, 0, Trait.PARRY, Trait.WALL);
+		row(Spell.SYMPATHY, 2, 1, 0, 0, Trait.PARRY, Trait.WALL);
+		row(Spell.UPSIDE_DOWN, 4, 1, 10, 0, Trait.LAUNCH, Trait.SLAM);
+		row(Spell.PUPPET_STRINGS, 2, 1, 0, 54, Trait.PARRY, Trait.WALL, Trait.SLAM);
+		row(Spell.SANCTUARY, 0, 0, 0, 0);
+		row(Spell.SHADOW_HOUNDS, 3, 6, 9, 0, Trait.PARRY, Trait.WALL);
+		row(Spell.DOORWAYS, 0, 0, 0, 0);
+		row(Spell.STARFALL, 3.5, 14, 6, 0, Trait.SHIELD);
+		row(Spell.UNMAKING, 9, 1, 14, 0, Trait.GRAB);
+		row(Spell.INNER_SANCTUM, 0, 0, 0, 0);
 	}
 
 	public static FrameData of(Spell spell) {

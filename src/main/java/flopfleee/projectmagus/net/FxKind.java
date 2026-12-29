@@ -39,5 +39,7 @@ public enum FxKind {
 	ASTRAL_OUT,
 	GRAVE_RISE,
 	RAVEN_BURST,
-	REWIND
+	REWIND,
+	/** Any spell in Arcana. The power is the spell's number. */
+	ARCANA
 }

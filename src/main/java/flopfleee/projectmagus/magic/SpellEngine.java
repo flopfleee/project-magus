@@ -119,6 +119,9 @@ public final class SpellEngine {
 		});
 
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
+			if (taken > 0 && entity.level() instanceof ServerLevel && !source.typeHolder().unwrapKey().filter(key -> key.identifier().getPath().equals("sympathy")).isPresent()) {
+				Arcana.suffered(entity, taken);
+			}
 			CasterState state = STATES.get(entity.getUUID());
 			if (state != null && taken >= INTERRUPT_DAMAGE * (Mastery.has(entity, MagusTree.STONESKIN) ? 2 : 1) && MagusConfig.get().damageInterruptsCasts
 					&& state.casting != null && state.casting.kind == SpellKind.ASSAULT
@@ -184,7 +187,7 @@ public final class SpellEngine {
 			buffer(state, spell, moveInput);
 			return false;
 		}
-		if (!state.freeCasting && !canPay(state, spell.mana)) {
+		if (!state.freeCasting && !canPay(state, Math.round(spell.mana * Arcana.price(caster)))) {
 			fizzle(state);
 			return false;
 		}
@@ -216,6 +219,9 @@ public final class SpellEngine {
 		if (state.stagger > 0) {
 			return false;
 		}
+		if (next.kind == SpellKind.ASSAULT && Arcana.forbidsAttack(state)) {
+			return false;
+		}
 		if (state.rooted > 0 && next == Spell.RIFT_STRIKE) {
 			return false;
 		}
@@ -226,10 +232,13 @@ public final class SpellEngine {
 		if (next.kind != SpellKind.ASSAULT) {
 			// Defence and movement can always cut an action short: you should never die watching your own animation.
 			// The exception is a missed parry, whose recovery is the price of guessing wrong.
-			return !(current == Spell.MIRROR_WARD && state.inRecovery() && !state.landed);
+			return !((current == Spell.MIRROR_WARD || current == Spell.COUNTERSPELL) && state.inRecovery() && !state.landed);
 		}
 		if (current == Spell.SKYBREAKER && state.castTick > SpellActions.SKY_STRIKE_TICK) {
 			return true; // the bolt has landed, so chain straight out of the air
+		}
+		if (current == Spell.SHADOW_SWIM && !state.inWindup()) {
+			return true; // surface swinging
 		}
 		if (state.hitConfirm > 0 && (state.inRecovery() || state.landed)) {
 			return true; // a hit that connects flows straight into the next one
@@ -269,9 +278,10 @@ public final class SpellEngine {
 		state.anchor = caster.position();
 		state.target = spell.range <= 0 ? null : state.forcedTarget != null ? Decoys.seenAs(state.forcedTarget) : Targeting.find(caster, spell.range);
 		if (!state.freeCasting) {
-			pay(state, spell.mana);
+			float price = Arcana.price(caster);
+			pay(state, Math.round(spell.mana * price));
 			float haste = 1 - 0.06F * Mastery.count(caster, MagusTree.QUICKENING_1, MagusTree.QUICKENING_2, MagusTree.QUICKENING_3);
-			state.cooldowns[spell.ordinal()] = Math.max(1, Math.round(spell.cooldown * MagusConfig.get().cooldownMultiplier * haste));
+			state.cooldowns[spell.ordinal()] = Math.max(1, Math.round(spell.cooldown * MagusConfig.get().cooldownMultiplier * haste * price));
 			if (spell == Spell.BLINK && state.spareBlink <= 0 && Mastery.has(caster, MagusTree.DOUBLE_STEP)) {
 				state.cooldowns[spell.ordinal()] = 6; // the spare one is ready almost at once
 				state.spareBlink = 120;
@@ -285,6 +295,7 @@ public final class SpellEngine {
 				state.chain.snap(); // letting go keeps their momentum, so a flick upwards leaves them open in the air
 			}
 			Decoys.reveal(state);
+			Arcana.attacked(state);
 			state.empoweredCast = state.empowered;
 			state.empowered = false;
 		}
@@ -376,6 +387,12 @@ public final class SpellEngine {
 		if (state.blastProof > 0 && --state.blastProof == 0) {
 			setBlastProof(state, 0);
 		}
+		if (state.hush > 0) {
+			state.hush--;
+		}
+		if (state.caster.tickCount % 10 == 0) {
+			state.smothered = Arcana.sanctum(state.caster, false);
+		}
 		if (state.spareBlink > 0) {
 			state.spareBlink--;
 		}
@@ -407,6 +424,9 @@ public final class SpellEngine {
 		float regen = MagusConfig.get().manaPerSecond / 20.0F * state.manaRegen * (1 + 0.2F * Mastery.count(state.caster, MagusTree.WELLSPRING_1, MagusTree.WELLSPRING_2, MagusTree.WELLSPRING_3));
 		if (state.caster.getHealth() < state.caster.getMaxHealth() * 0.4F && Mastery.has(state.caster, MagusTree.SECOND_WIND)) {
 			regen *= 2;
+		}
+		if (state.smothered) {
+			regen = 0;
 		}
 		state.mana = Math.min(state.maxMana, state.mana + (state.casting == null ? regen : regen * 0.4F));
 
@@ -474,6 +494,9 @@ public final class SpellEngine {
 		if (!canHarm(caster, victim) || !(victim.level() instanceof ServerLevel level) || state(victim).invulnerable > 0) {
 			return false;
 		}
+		if (Arcana.guards(level, caster, victim, damageType)) {
+			return false;
+		}
 		float scale = MagusConfig.get().damageMultiplier;
 		if (caster != null && state(caster).empoweredCast) {
 			scale *= 1.35F;
@@ -492,6 +515,9 @@ public final class SpellEngine {
 		boolean hurt = victim.hurtServer(level, new DamageSource(type, direct == null ? caster : direct, caster), amount * scale);
 		if (hurt) {
 			countCombo(caster, victim, amount * scale);
+			if (caster != null) {
+				Arcana.dealt(caster, victim, damageType, amount * scale);
+			}
 			if (Mastery.has(caster, MagusTree.SIPHON)) {
 				caster.heal(amount * scale * 0.08F);
 			}

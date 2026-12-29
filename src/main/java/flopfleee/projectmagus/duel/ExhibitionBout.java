@@ -99,9 +99,9 @@ public class ExhibitionBout implements DuelManager.Bout {
 	/** Eight spells, like a player's hotbar: always something to defend with, something to dodge with, and plenty to throw. */
 	public static Set<Spell> randomBook(Random random) {
 		Set<Spell> book = EnumSet.noneOf(Spell.class);
-		pick(book, random, 2, List.of(Spell.OSSUARY_WALL, Spell.ZENITH_AEGIS, Spell.MIRROR_WARD, Spell.DAWNFLARE));
-		pick(book, random, 1, List.of(Spell.BLINK, Spell.RAVEN_FORM, Spell.PHANTOM_DOUBLE, Spell.BORROWED_TIME));
-		pick(book, random, 1, List.of(Spell.EMBER_LASH, Spell.FROST_FANGS, Spell.TITANS_RISE)); // one cheap, quick spell
+		pick(book, random, 2, List.of(Spell.OSSUARY_WALL, Spell.ZENITH_AEGIS, Spell.MIRROR_WARD, Spell.DAWNFLARE, Spell.STONE_FORM, Spell.ORBIT_WARDS, Spell.COUNTERSPELL, Spell.SANCTUARY));
+		pick(book, random, 1, List.of(Spell.BLINK, Spell.RAVEN_FORM, Spell.PHANTOM_DOUBLE, Spell.BORROWED_TIME, Spell.TRADING_PLACES, Spell.SHADOW_SWIM, Spell.GOLDEN_THREAD));
+		pick(book, random, 1, List.of(Spell.EMBER_LASH, Spell.FROST_FANGS, Spell.PHOENIX_RISE, Spell.MOON_CHAKRAM, Spell.REAPERS_CRESCENT)); // one cheap, quick spell
 		List<Spell> rest = new ArrayList<>(List.of(Spell.ALL));
 		rest.removeIf(spell -> spell.kind != SpellKind.ASSAULT);
 		pick(book, random, 4, rest);

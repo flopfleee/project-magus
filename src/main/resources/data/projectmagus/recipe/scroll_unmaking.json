@@ -1,0 +1,15 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:paper",
+		"minecraft:lapis_lazuli",
+		"minecraft:diamond",
+		"minecraft:netherite_scrap",
+		"minecraft:end_crystal",
+		"minecraft:beacon",
+		"minecraft:recovery_compass"
+	],
+	"result": {
+		"id": "projectmagus:scroll_unmaking"
+	}
+}

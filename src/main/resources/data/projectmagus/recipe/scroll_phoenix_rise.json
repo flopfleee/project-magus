@@ -1,0 +1,13 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:paper",
+		"minecraft:lapis_lazuli",
+		"minecraft:feather",
+		"minecraft:blaze_powder",
+		"minecraft:campfire"
+	],
+	"result": {
+		"id": "projectmagus:scroll_phoenix_rise"
+	}
+}

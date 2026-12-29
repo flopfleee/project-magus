@@ -1,0 +1,14 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:paper",
+		"minecraft:lapis_lazuli",
+		"minecraft:gold_ingot",
+		"minecraft:leather",
+		"minecraft:bamboo",
+		"minecraft:bell"
+	],
+	"result": {
+		"id": "projectmagus:scroll_thousand_hands"
+	}
+}

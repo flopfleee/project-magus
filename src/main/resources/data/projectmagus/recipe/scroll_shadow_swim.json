@@ -1,0 +1,14 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:paper",
+		"minecraft:lapis_lazuli",
+		"minecraft:gold_ingot",
+		"minecraft:ink_sac",
+		"minecraft:sculk",
+		"minecraft:black_dye"
+	],
+	"result": {
+		"id": "projectmagus:scroll_shadow_swim"
+	}
+}

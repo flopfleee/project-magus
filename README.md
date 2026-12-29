@@ -1,6 +1,6 @@
 # Project Magus
 
-Fluid magic PvP for Minecraft 26.3 (Fabric), by flopfleee. Twenty-six spells, each with a tell you can read and a counter you can land. Hits flow into each other, so good reads turn into combos.
+Fluid magic PvP for Minecraft 26.3 (Fabric), by flopfleee. Fifty spells, each with a tell you can read and a counter you can land. Hits flow into each other, so good reads turn into combos.
 
 **Needs:** Fabric Loader 0.19.5+, Fabric API, on both client and server. Player Animation Library and Bendable Cuboids are bundled.
 
@@ -16,12 +16,12 @@ Every spell has a rarity. Rarer ones hit harder and do more to the world, and co
 
 | Rarity | Damage and mana | Extra scroll cost | Spells |
 |---|---|---|---|
-| Common | x1 | none | Blink, Mirror Ward, Ember Lash, Gale Burst, Frost Fangs, Ossuary Wall, Zenith Aegis, Reaper's Crescent |
-| Rare | x1.1 | gold ingot | Meteor Dive, Spectral Blades, Scarlet Chains, Grave Hands, Phantom Double, Astral Palm |
-| Epic | x1.25 | diamond | Soul Swarm, Rift Strike, Emerald Fist, Titan's Rise, Sunspear, Stasis, Dawnflare, Raven Form |
-| Legendary | x1.5 | diamond, netherite scrap | Skybreaker, Void Star, Wyrmfire, Borrowed Time |
+| Common | x1 | none | Blink, Mirror Ward, Ember Lash, Gale Burst, Frost Fangs, Ossuary Wall, Zenith Aegis, Reaper's Crescent, Phoenix Rise, Moon Chakram, Tidebreaker, Will-o'-Wisps, Stone Form, Orbit Wards, Golden Thread |
+| Rare | x1.1 | gold ingot | Meteor Dive, Spectral Blades, Scarlet Chains, Grave Hands, Phantom Double, Astral Palm, Trading Places, Hush, Thorn Circle, Damocles, Thousand Hands, Counterspell, Shadow Swim, Echo of Pain |
+| Epic | x1.25 | diamond | Soul Swarm, Rift Strike, Emerald Fist, Titan's Rise, Sunspear, Stasis, Dawnflare, Raven Form, Sympathy, Upside Down, Puppet Strings, Sanctuary, Shadow Hounds, Doorways, Starfall |
+| Legendary | x1.5 | diamond, netherite scrap | Skybreaker, Void Star, Wyrmfire, Borrowed Time, The Unmaking, Inner Sanctum |
 
-Meteor Dive, Rift Strike, Emerald Fist, Titan's Rise, Sunspear, Skybreaker, Void Star and Wyrmfire can break blocks or start fires. Only for players, only where they could break blocks by hand, and never chests or obsidian. Turn it off with `spellsBreakBlocks` in the config.
+Meteor Dive, Rift Strike, Emerald Fist, Titan's Rise, Sunspear, Skybreaker, Void Star, Wyrmfire, Starfall and The Unmaking can break blocks or start fires. Only for players, only where they could break blocks by hand, and never chests or obsidian. Turn it off with `spellsBreakBlocks` in the config.
 
 ## Skill tree
 Landing hits, parrying, blocking and killing with magic earns magus levels, and each level is a point. Spend them on the **Skill tree** page of the grimoire (**K**). Right-click a skill you own to switch it off.
@@ -47,6 +47,9 @@ The grimoire's **Frame data** page shows startup, active and recovery ticks for 
 - **Staying up:** Titan's Rise launches, Spectral Blades juggles, Meteor Dive finishes.
 - **Getting out:** Dawnflare works while you're staggered. Blink breaks chains. Every hit in a row does less damage, down to 45%.
 
+- **More ways up:** Phoenix Rise is an uppercut, Upside Down drops the whole room, and surfacing from Shadow Swim throws people.
+- **Setups:** lay Will-o'-Wisps or a Thorn Circle, then push, drag or walk people into them. Mark someone with Echo of Pain before a long string, not after.
+
 One string to try: Scarlet Chains, throw into a wall, Titan's Rise, Spectral Blades, Meteor Dive.
 
 ## Against ordinary Minecraft
@@ -54,6 +57,7 @@ Wards stop things that aren't spells too, and stop explosions throwing you.
 - **Mirror Ward** parries anything from in front. Melee attackers get knocked back and hurt, a creeper's blast goes to whoever is in front of you, and a warden gets its own boom back.
 - **Ossuary Wall** stops anything with the wall in the way. Big blasts chew through it.
 - **Zenith Aegis** drinks explosions and warden booms from any side, plus anything from above (anvils, lightning, mace smashes), and powers up your next attack.
+- **Stone Form, Orbit Wards and Sanctuary** stop melee, arrows and explosions as well.
 - **Stasis** slows mobs, arrows and burning TNT. **Gale Burst** blows TNT and arrows away. **Phantom Double** draws monsters off you.
 
 ## Counters
@@ -85,6 +89,30 @@ Wards stop things that aren't spells too, and stop explosions throwing you.
 | Phantom Double | Hit it from range |
 | Stasis | Step out as the clock spreads, Blink, or Dawnflare |
 | Wyrmfire | Ossuary Wall, get behind them, or land a solid hit |
+| Phoenix Rise | It wins head-on clashes, so bait it and hit them as they land |
+| Moon Chakram | Mirror Ward makes it yours. Otherwise dodge it twice |
+| Tidebreaker | Jump it, or Ossuary Wall |
+| Will-o'-Wisps | Go round, Blink past, or Dawnflare |
+| Stone Form | Astral Palm goes through it. Or trap them, since they can't move |
+| Orbit Wards | Lots of small hits, one per ward |
+| Golden Thread | You can see where they'll land. Meet them there |
+| Trading Places | Mirror Ward |
+| Hush | Mirror Ward silences them instead. Or step back |
+| Thorn Circle | Stay in, or Blink or fly out |
+| Damocles | Don't attack, then step aside. Or Zenith Aegis |
+| Thousand Hands | Mirror Ward any one palm, or Stone Form |
+| Counterspell | Start a spell and cancel it, and they've wasted theirs |
+| Shadow Swim | Frost Fangs, Grave Hands or Tidebreaker, or jump as it arrives |
+| Echo of Pain | Back off until it goes, or Dawnflare |
+| Sympathy | Stop hitting them, get 20 blocks away, or Dawnflare |
+| Upside Down | Leave the circle, or Blink out of the air |
+| Puppet Strings | Mirror Ward. Once caught: Dawnflare, or hurt the caster |
+| Sanctuary | Wait it out and surround it, or The Unmaking |
+| Shadow Hounds | Ossuary Wall, or parry them one at a time |
+| Doorways | They work for you as well |
+| Starfall | Read the shadows, or Zenith Aegis |
+| The Unmaking | **No ward stops it.** Blink once the line freezes, or Counterspell |
+| Inner Sanctum | Interrupt it, or leave the circle |
 
 ## Commands (operators)
 - `/magus duel watch` puts on a live fight: two mages with random spells, health bars and no script. Add `freecam` to walk around it yourself.
@@ -96,7 +124,7 @@ Wards stop things that aren't spells too, and stop explosions throwing you.
 - `/magus points <amount> [players]` hands out skill points, `/magus respec [players]` gives them all back
 - `/magus dev nocooldowns`, `/magus dev unlockall` *(dev features)*
 
-Balance settings are in `config/projectmagus.json`. Spell timings and costs are one table in `Spell.java`.
+Balance settings are in `config/projectmagus.json`. Spell timings and costs are one table in `Spell.java`. What the first 26 spells do is in `SpellActions.java`, and the rest are in `Arcana.java`.
 
 ## Working on it
 - `./gradlew build` makes the jar in `build/libs`. Needs Java 25.

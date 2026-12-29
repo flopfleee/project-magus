@@ -81,6 +81,10 @@ public class CasterState {
 	public Vec3 lastPos;
 	public int slamCooldown;
 	public int stasis;
+	/** Ticks left in which they can't start an attack. */
+	public int hush;
+	/** Standing in an enemy's Inner Sanctum, where mana doesn't come back. */
+	public boolean smothered;
 
 	/** Where they were and how healthy, once a tick, newest first. For Borrowed Time. */
 	public final Deque<Moment> past = new ArrayDeque<>();

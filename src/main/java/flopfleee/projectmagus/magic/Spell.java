@@ -37,7 +37,31 @@ public enum Spell {
 	ASTRAL_PALM  (SpellKind.ASSAULT, SpellTier.RARE, 0x9AD0FF, 20, 140, 8, 0, 16, 3.4),
 	GRAVE_HANDS  (SpellKind.ASSAULT, SpellTier.RARE, 0xA8C090, 30, 220, 9, 0, 7, 16),
 	RAVEN_FORM   (SpellKind.MOTION, SpellTier.EPIC,  0x6A6F9A, 30, 200, 0, 14, 3, 0),
-	BORROWED_TIME(SpellKind.MOTION, SpellTier.LEGENDARY,  0xE08BFF, 35, 400, 4, 0, 4, 0);
+	BORROWED_TIME(SpellKind.MOTION, SpellTier.LEGENDARY,  0xE08BFF, 35, 400, 4, 0, 4, 0),
+	PHOENIX_RISE (SpellKind.ASSAULT, SpellTier.COMMON, 0xFF7A2A, 20, 100, 5, 8, 14, 3),
+	MOON_CHAKRAM (SpellKind.ASSAULT, SpellTier.COMMON, 0xC8D8FF, 20, 90, 8, 0, 7, 14),
+	TIDEBREAKER  (SpellKind.ASSAULT, SpellTier.COMMON, 0x3F9BFF, 25, 120, 11, 0, 9, 12),
+	WILL_O_WISPS (SpellKind.ASSAULT, SpellTier.COMMON, 0x7FFFD0, 25, 160, 7, 0, 6, 10),
+	STONE_FORM   (SpellKind.WARD,    SpellTier.COMMON, 0xB0A898, 20, 160, 2, 36, 8, 0),
+	ORBIT_WARDS  (SpellKind.WARD,    SpellTier.COMMON, 0xFFB347, 25, 280, 6, 0, 5, 0),
+	GOLDEN_THREAD(SpellKind.MOTION,  SpellTier.COMMON, 0xFFD75A, 15, 70, 3, 14, 3, 0),
+	TRADING_PLACES(SpellKind.MOTION, SpellTier.RARE, 0xFF6FB5, 25, 160, 5, 0, 6, 20),
+	HUSH         (SpellKind.ASSAULT, SpellTier.RARE, 0xB0B8C8, 25, 220, 12, 0, 10, 9),
+	THORN_CIRCLE (SpellKind.ASSAULT, SpellTier.RARE, 0x5FA83C, 30, 260, 10, 0, 7, 14),
+	DAMOCLES     (SpellKind.ASSAULT, SpellTier.RARE, 0xBFC8E0, 30, 220, 12, 0, 8, 20),
+	THOUSAND_HANDS(SpellKind.ASSAULT, SpellTier.RARE, 0xFFC9A0, 30, 170, 9, 24, 12, 3.4),
+	COUNTERSPELL (SpellKind.WARD,    SpellTier.RARE, 0xB58CFF, 30, 200, 0, 2, 14, 20),
+	SHADOW_SWIM  (SpellKind.MOTION,  SpellTier.RARE, 0x7A64C8, 25, 180, 2, 26, 4, 0),
+	ECHO_OF_PAIN (SpellKind.ASSAULT, SpellTier.RARE, 0xE0407A, 25, 220, 9, 0, 7, 16),
+	SYMPATHY     (SpellKind.ASSAULT, SpellTier.EPIC, 0xFFB05A, 35, 320, 11, 0, 8, 16),
+	UPSIDE_DOWN  (SpellKind.ASSAULT, SpellTier.EPIC, 0x8C6CFF, 40, 300, 10, 0, 8, 18),
+	PUPPET_STRINGS(SpellKind.ASSAULT, SpellTier.EPIC, 0xD9D0FF, 35, 320, 12, 0, 6, 14),
+	SANCTUARY    (SpellKind.WARD,    SpellTier.EPIC, 0xFFF3C0, 40, 420, 6, 0, 5, 0),
+	SHADOW_HOUNDS(SpellKind.ASSAULT, SpellTier.EPIC, 0x6A5AC0, 40, 340, 12, 0, 8, 24),
+	DOORWAYS     (SpellKind.MOTION,  SpellTier.EPIC, 0xFF9A30, 35, 300, 6, 0, 5, 26),
+	STARFALL     (SpellKind.ASSAULT, SpellTier.EPIC, 0xFFC0F0, 45, 320, 14, 0, 10, 22),
+	UNMAKING     (SpellKind.ASSAULT, SpellTier.LEGENDARY, 0xF4FFFF, 45, 360, 24, 4, 16, 40),
+	INNER_SANCTUM(SpellKind.ASSAULT, SpellTier.LEGENDARY, 0x9A5CFF, 50, 700, 20, 0, 8, 0);
 
 	public static final Spell[] ALL = values();
 	/** Commonest first, for lists. */
@@ -90,6 +114,16 @@ public enum Spell {
 			case REAPERS_CRESCENT -> windup + 5;
 			case SUNSPEAR -> windup + 3;
 			case GRAVE_HANDS -> windup + 12;
+			case PHOENIX_RISE -> windup + 1;
+			case MOON_CHAKRAM -> windup + 5;
+			case TIDEBREAKER -> windup + 8;
+			case WILL_O_WISPS -> windup + 15;
+			case THORN_CIRCLE -> windup + 13;
+			case DAMOCLES -> windup + 45;
+			case THOUSAND_HANDS -> windup + 3;
+			case UPSIDE_DOWN -> windup + 15;
+			case SHADOW_HOUNDS -> windup + 18;
+			case STARFALL -> windup + 11;
 			default -> windup;
 		};
 	}
@@ -121,7 +155,30 @@ public enum Spell {
 			case ASTRAL_PALM -> List.of(BLINK, GALE_BURST, RAVEN_FORM);
 			case GRAVE_HANDS -> List.of(BLINK, RAVEN_FORM, DAWNFLARE);
 			case RAVEN_FORM -> List.of(GALE_BURST, GRAVE_HANDS);
-			case BORROWED_TIME -> List.of(GRAVE_HANDS, VOID_STAR);
+			case BORROWED_TIME -> List.of(GRAVE_HANDS, WILL_O_WISPS);
+			case PHOENIX_RISE -> List.of(MIRROR_WARD, BLINK);
+			case MOON_CHAKRAM -> List.of(MIRROR_WARD, OSSUARY_WALL, STONE_FORM);
+			case TIDEBREAKER -> List.of(OSSUARY_WALL, MIRROR_WARD, GOLDEN_THREAD);
+			case WILL_O_WISPS -> List.of(DAWNFLARE, BLINK, RAVEN_FORM);
+			case STONE_FORM -> List.of(ASTRAL_PALM, WILL_O_WISPS, UNMAKING);
+			case ORBIT_WARDS -> List.of(SOUL_SWARM, SPECTRAL_BLADES, THOUSAND_HANDS);
+			case GOLDEN_THREAD -> List.of(PHOENIX_RISE, GALE_BURST);
+			case TRADING_PLACES -> List.of(MIRROR_WARD, PHOENIX_RISE);
+			case HUSH -> List.of(MIRROR_WARD, OSSUARY_WALL, BLINK);
+			case THORN_CIRCLE -> List.of(BLINK, RAVEN_FORM, DAWNFLARE);
+			case DAMOCLES -> List.of(ZENITH_AEGIS, BLINK, STONE_FORM);
+			case THOUSAND_HANDS -> List.of(MIRROR_WARD, STONE_FORM, BLINK);
+			case COUNTERSPELL -> List.of(EMBER_LASH, PHOENIX_RISE);
+			case SHADOW_SWIM -> List.of(FROST_FANGS, GRAVE_HANDS, TIDEBREAKER);
+			case ECHO_OF_PAIN, SYMPATHY -> List.of(MIRROR_WARD, OSSUARY_WALL, DAWNFLARE);
+			case UPSIDE_DOWN -> List.of(BLINK, RAVEN_FORM, GOLDEN_THREAD);
+			case PUPPET_STRINGS -> List.of(MIRROR_WARD, OSSUARY_WALL, DAWNFLARE);
+			case SANCTUARY -> List.of(UNMAKING, WILL_O_WISPS, THORN_CIRCLE);
+			case SHADOW_HOUNDS -> List.of(OSSUARY_WALL, MIRROR_WARD, STONE_FORM);
+			case DOORWAYS -> List.of(WILL_O_WISPS, GRAVE_HANDS);
+			case STARFALL -> List.of(ZENITH_AEGIS, SHADOW_SWIM, BLINK);
+			case UNMAKING -> List.of(BLINK, RAVEN_FORM, COUNTERSPELL);
+			case INNER_SANCTUM -> List.of(COUNTERSPELL, HUSH, BLINK);
 		};
 	}
 

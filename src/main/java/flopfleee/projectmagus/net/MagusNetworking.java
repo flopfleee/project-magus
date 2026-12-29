@@ -116,16 +116,17 @@ public final class MagusNetworking {
 	}
 
 	/** Mana and cooldowns, sent only to the player they belong to. */
-	public record Status(float mana, float maxMana, int stagger, boolean empowered, boolean holding, int[] cooldowns) implements CustomPacketPayload {
+	public record Status(float mana, float maxMana, int stagger, int hush, boolean empowered, boolean holding, int[] cooldowns) implements CustomPacketPayload {
 		public static final Type<Status> TYPE = new Type<>(ProjectMagus.id("status"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Status> CODEC = StreamCodec.of((buf, p) -> {
 			buf.writeFloat(p.mana);
 			buf.writeFloat(p.maxMana);
 			buf.writeVarInt(p.stagger);
+			buf.writeVarInt(p.hush);
 			buf.writeBoolean(p.empowered);
 			buf.writeBoolean(p.holding);
 			buf.writeVarIntArray(p.cooldowns);
-		}, buf -> new Status(buf.readFloat(), buf.readFloat(), buf.readVarInt(), buf.readBoolean(), buf.readBoolean(), buf.readVarIntArray(64)));
+		}, buf -> new Status(buf.readFloat(), buf.readFloat(), buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readBoolean(), buf.readVarIntArray(64)));
 
 		@Override
 		public Type<Status> type() {
@@ -245,7 +246,7 @@ public final class MagusNetworking {
 	}
 
 	public static void status(ServerPlayer player, CasterState state) {
-		send(player, new Status(state.mana, state.maxMana, state.stagger, state.empowered, state.chain != null, state.cooldowns.clone()));
+		send(player, new Status(state.mana, state.maxMana, state.stagger, state.hush, state.empowered, state.chain != null, state.cooldowns.clone()));
 	}
 
 	public static void send(ServerPlayer player, CustomPacketPayload payload) {

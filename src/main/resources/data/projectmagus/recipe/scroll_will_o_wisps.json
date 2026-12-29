@@ -1,0 +1,13 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:paper",
+		"minecraft:lapis_lazuli",
+		"minecraft:glowstone_dust",
+		"minecraft:firefly_bush",
+		"minecraft:gunpowder"
+	],
+	"result": {
+		"id": "projectmagus:scroll_will_o_wisps"
+	}
+}

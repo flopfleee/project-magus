@@ -1,0 +1,14 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:paper",
+		"minecraft:lapis_lazuli",
+		"minecraft:diamond",
+		"minecraft:bone",
+		"minecraft:sculk_catalyst",
+		"minecraft:leather"
+	],
+	"result": {
+		"id": "projectmagus:scroll_shadow_hounds"
+	}
+}

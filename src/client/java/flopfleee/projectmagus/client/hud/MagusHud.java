@@ -104,7 +104,7 @@ public final class MagusHud {
 			if (spell != null) {
 				int cooldown = ClientMagic.cooldowns[spell.ordinal()];
 				boolean affordable = ClientMagic.mana >= spell.mana || Mastery.has(minecraft.player, MagusTree.BLOOD_PACT);
-				icon(graphics, spell, x + 2, y + 2, 16, cooldown > 0 ? 0xFF6A6A78 : affordable ? 0xFFFFFFFF : 0xFF8A5A66);
+				icon(graphics, spell, x + 2, y + 2, 16, cooldown > 0 || ClientMagic.hush > 0 && spell.kind == flopfleee.projectmagus.magic.SpellKind.ASSAULT ? 0xFF6A6A78 : affordable ? 0xFFFFFFFF : 0xFF8A5A66);
 				if (cooldown > 0) {
 					int height = Mth.ceil((SLOT - 2) * Mth.clamp((float) cooldown / spell.cooldown, 0, 1));
 					graphics.fill(x, y + SLOT - 2 - height, x + SLOT - 2, y + SLOT - 2, 0x80000000);
@@ -140,6 +140,9 @@ public final class MagusHud {
 		}
 		if (ClientMagic.stagger > 0) {
 			graphics.centeredText(font, net.minecraft.network.chat.Component.translatable("hud.projectmagus.staggered"), graphics.guiWidth() / 2, graphics.guiHeight() / 2 + 18, 0xFFFF7A7A);
+		}
+		if (ClientMagic.hush > 0) {
+			graphics.centeredText(font, net.minecraft.network.chat.Component.translatable("hud.projectmagus.hushed"), graphics.guiWidth() / 2, graphics.guiHeight() / 2 + 28, 0xFFB0B8C8);
 		}
 	}
 

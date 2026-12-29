@@ -496,6 +496,75 @@ def raven():
     m.save()
 
 
+def hound():
+    m = Model("hound", 64, 64)
+
+    def pelt(face, x, y, w, h, rng):
+        # Solid along the back, fraying into nothing underneath.
+        low = y / max(1, h - 1) if face not in ("up", "down") else (0 if face == "up" else 1)
+        if low > 0.7 and rng.random() < (low - 0.6) * 1.5:
+            return {}
+        return {"base": (*lerp((112, 96, 178), (30, 22, 62), low * 0.7 + rng.random() * 0.3), 246), **({"glow": (74, 58, 140)} if face == "up" or low < 0.12 else {})}
+
+    def face_(face, x, y, w, h, rng):
+        if face == "front" and y == 1 and x in (0, w - 1) or face in ("left", "right") and y == 1 and (x if face == "left" else w - 1 - x) == 0:
+            return {"base": (190, 170, 255, 255), "glow": (206, 190, 255)}
+        return {"base": (*lerp((118, 102, 186), (44, 34, 84), rng.random() * 0.7), 250)}
+
+    def teeth(face, x, y, w, h, rng):
+        return {"base": (222, 214, 255, 255), "glow": (120, 104, 190)} if x % 2 == 0 else {}
+
+    m.bone("body", (0, 9, 0))
+    m.cube("body", (-2.5, 7, -6), (5, 5, 6), pelt)
+    m.cube("body", (-2, 7.5, 0), (4, 4, 7), pelt)
+    m.cube("body", (-0.5, 11.5, -5), (1, 2, 9), pelt)      # hackles
+    m.bone("head", (0, 11, -6), "body")
+    m.cube("head", (-2, 9.5, -10), (4, 4, 4), face_)
+    m.cube("head", (-1.5, 10.5, -14), (3, 2, 4), pelt)
+    m.cube("head", (-1.5, 9.5, -14), (3, 1, 3), teeth)
+    m.cube("head", (-2, 13, -8), (1, 3, 1), pelt)
+    m.cube("head", (1, 13, -8), (1, 3, 1), pelt)
+    m.bone("jaw", (0, 10, -10), "head")
+    m.cube("jaw", (-1.5, 8.5, -13), (3, 1, 4), pelt)
+    for name, x, z in (("front_left", 1, -5), ("front_right", -3, -5), ("back_left", 1, 4.5), ("back_right", -3, 4.5)):
+        m.bone("leg_" + name, (x + 1, 8, z + 1), "body")
+        m.cube("leg_" + name, (x, 0, z), (2, 8, 2), pelt)
+    m.bone("tail", (0, 11, 7), "body")
+    m.cube("tail", (-0.5, 10, 7), (1, 1, 7), pelt)
+    m.save()
+
+
+def statue():
+    """A hooded saint with crossed arms, for hiding inside."""
+    m = Model("statue", 128, 64)
+
+    def stone(face, x, y, w, h, rng):
+        c = lerp((168, 164, 154), (96, 94, 92), 0.18 + rng.random() * 0.34 + 0.25 * (y / max(1, h - 1)))
+        if (x * 7 + y * 3) % 23 == 0:
+            c = shade(c, 0.72)
+        if face == "up" and rng.random() < 0.35 or y > h - 3 and rng.random() < 0.16:
+            c = (92, 112, 70)
+        return {"base": c}
+
+    def folds(face, x, y, w, h, rng):
+        c = stone(face, x, y, w, h, rng)["base"]
+        return {"base": shade(c, 1.1 if x % 4 == 0 else 0.78 if x % 4 == 2 else 0.95)}
+
+    def cowl(face, x, y, w, h, rng):
+        if face == "front" and 1 < x < w - 2 and 2 < y < h - 1:
+            return {"base": (34, 32, 36)}
+        return stone(face, x, y, w, h, rng)
+
+    m.bone("root", (0, 0, 0))
+    m.cube("root", (-6, 0, -5), (12, 2, 10), stone)
+    m.cube("root", (-5, 2, -3.5), (10, 11, 7), folds)
+    m.cube("root", (-5, 13, -3), (10, 12, 6), folds)
+    m.cube("root", (-5.5, 24, -5), (11, 9, 10), cowl)
+    m.cube("root", (-6.5, 21, -3.5), (13, 4, 7), stone)
+    m.cube("root", (-6.5, 13.5, -5.5), (13, 4, 4), stone)
+    m.save()
+
+
 # ---------------------------------------------------------------- effect textures
 
 def grid(size):
@@ -573,8 +642,9 @@ def mandala(name, seed, stars, rings, runes, spokes=0, extra=None):
             rune(d, c + r * c * math.cos(a), c + r * c * math.sin(a), a, size, rng, 6)
     if extra:
         extra(d, c)
-    sharp = image.resize((256, 256), Image.LANCZOS)
-    bloom = np.asarray(sharp.filter(ImageFilter.GaussianBlur(5)), float) / 255
+    fine = 1024 if name == "mandala_sanctum" else 256  # that one covers a whole room
+    sharp = image.resize((fine, fine), Image.LANCZOS)
+    bloom = np.asarray(sharp.filter(ImageFilter.GaussianBlur(5 * fine / 256)), float) / 255
     save_alpha(name, np.asarray(sharp, float) / 255 * 0.95 + bloom * 0.75)
 
 
@@ -672,6 +742,77 @@ def effects():
         d.rectangle(box, fill=255)
     save_alpha("silhouette", np.asarray(body.filter(ImageFilter.GaussianBlur(3)), float) / 255)
 
+    # ---- textures for the second half of the book
+    x, y, r, a = grid(256)
+    # Moon Chakram: a thin wheel with four swept blades.
+    swept = np.mod(a * 4 / (2 * math.pi) + r * 1.1, 1)
+    wheel = np.exp(-((r - 0.62) / 0.04) ** 2) + 0.35 * np.exp(-((r - 0.62) / 0.13) ** 2)
+    blades = smooth(0.6, 0.66, r) * (1 - smooth(0.66, 0.7, r + swept * -0.32)) * (r < 0.99) * (0.45 + 0.55 * swept)
+    save_alpha("chakram", np.clip(wheel + blades, 0, 1))
+    # A wing of flame: feathers fanned from one corner, for both sides of Phoenix Rise.
+    u, v = (x + 1) / 2, (y + 1) / 2
+    ang, dist = np.arctan2(1 - v, u + 1e-6), np.hypot(u, 1 - v)
+    feather = np.zeros_like(u)
+    for i in range(9):
+        t = 0.08 + i * 0.165
+        long = 0.55 + 0.42 * math.sin(0.5 + i * 0.27)
+        width = 0.085 * np.clip(1 - (dist / long) ** 3, 0, 1) * (0.5 + dist)
+        feather = np.maximum(feather, np.exp(-((ang - t) / (width + 1e-3)) ** 2) * (dist < long) * (0.35 + 0.65 * dist / long))
+    save_alpha("wing", feather * (0.75 + 0.5 * fbm(256, 8, 41)) * smooth(0.0, 0.12, dist))
+    # Tidebreaker: water streaming up into a curl of foam.
+    n = fbm(256, 5, 52)
+    ragged = 0.2 + 0.1 * value_noise(256, 9, 14)[0][None]
+    foam = np.exp(-((v - ragged) / 0.07) ** 2) * (0.6 + 0.9 * n)
+    lines = (0.5 + 0.5 * np.sin(u * 55 + n * 9)) ** 3
+    save_alpha("wave", np.clip(foam + smooth(0.16, 0.32, v) * (0.28 + 0.45 * lines + 0.2 * n), 0, 1) * (1 - 0.35 * v) * (v > ragged - 0.12))
+    # Briars: tangled stems with hooked thorns, tiling sideways.
+    image = Image.new("L", (1024, 512))
+    d = ImageDraw.Draw(image)
+    rng = random.Random(31)
+    for stem in range(7):
+        phase, turns, base, high = rng.random() * 6.28, rng.choice((1, 2, 3)), 505 - stem * 34, 60 + rng.random() * 70
+        pts = [(px, base - high + high * math.sin(phase + px / 1024 * turns * 2 * math.pi) + 14 * math.sin(phase * 3 + px / 1024 * 8 * 2 * math.pi)) for px in range(0, 1025, 16)]
+        d.line(pts, fill=255 - stem * 14, width=15 - stem, joint="curve")
+        for (px, py) in pts[1::3]:
+            up = rng.choice((-1, 1))
+            d.polygon([(px - 9, py), (px + 9, py), (px + 16, py + up * 38)], fill=240)
+    save_alpha("briar", np.asarray(image.resize((256, 128), Image.LANCZOS), float) / 255)
+    # An open hand, palm on.
+    image = Image.new("L", (256, 256))
+    d = ImageDraw.Draw(image)
+    d.rounded_rectangle([76, 122, 178, 226], radius=30, fill=255)
+    for k, (top, lean) in enumerate(((52, -10), (30, -3), (34, 4), (62, 12))):
+        fx = 88 + k * 26
+        d.line([(fx, 140), (fx + lean, top)], fill=255, width=21)
+        d.ellipse([fx + lean - 10, top - 10, fx + lean + 10, top + 10], fill=255)
+    d.line([(172, 190), (214, 128)], fill=255, width=24)
+    d.ellipse([202, 116, 226, 140], fill=255)
+    solid = np.asarray(image.filter(ImageFilter.GaussianBlur(2)), float) / 255
+    rim = np.asarray(image.filter(ImageFilter.FIND_EDGES).filter(ImageFilter.GaussianBlur(3)), float) / 255
+    save_alpha("palm", solid * 0.45 + np.clip(rim * 3, 0, 1) + 0.3 * np.asarray(image.filter(ImageFilter.GaussianBlur(14)), float) / 255)
+    # A doorway: sparks thrown off a spinning rim.
+    fling = np.zeros_like(r)
+    rng = random.Random(8)
+    for i in range(70):
+        t0, length = rng.random() * 2 * math.pi, 0.08 + rng.random() * 0.22
+        along = np.mod(a - t0, 2 * math.pi)
+        fling += np.exp(-((r - 0.78 - along * (0.25 + 0.2 * rng.random())) / 0.008) ** 2) * (along < length) * (1 - along / length)
+    save_alpha("spark_ring", np.exp(-((r - 0.78) / 0.02) ** 2) + 0.4 * np.exp(-((r - 0.78) / 0.07) ** 2) + np.clip(fling, 0, 1))
+    save_alpha("doorway", (1 - smooth(0.7, 0.78, r)) * (0.55 + 0.45 * fbm(256, 3, 88)))
+    save_alpha("solid", np.ones((8, 8)))
+    night = np.zeros((256, 256))
+    rng = random.Random(5)
+    for i in range(150):
+        cx, cy, k, b = rng.randrange(256), rng.randrange(256), rng.choice((0.8, 0.8, 1.1, 1.8)), 0.4 + rng.random() * 0.6
+        dx, dy = np.minimum(np.abs(np.arange(256) - cx), 256 - np.abs(np.arange(256) - cx)), np.minimum(np.abs(np.arange(256) - cy), 256 - np.abs(np.arange(256) - cy))
+        night = np.maximum(night, b * np.exp(-(dx[None] ** 2 + dy[:, None] ** 2) / k ** 2))
+    save_alpha("night", night + 0.34 * np.clip(fbm(256, 4, 19) * 1.7 - 0.75, 0, 1))
+    # A pool of shadow with reaching edges.
+    reach = 0.6 + 0.16 * np.sin(a * 5 + 1) * np.sin(a * 3) + 0.12 * np.sin(a * 11)
+    save_alpha("shade", 1 - smooth(reach - 0.22, reach + 0.1, r))
+    # A web of cracks in the air, for things that come undone.
+    save_alpha("sound_wave", sum(np.exp(-((r - q) / 0.016) ** 2) * w for q, w in ((0.92, 1), (0.8, 0.7), (0.66, 0.45), (0.5, 0.25))))
+
     tau = 2 * math.pi
     mandala("mandala_storm", 1, [(3, 1, 0.62, 9, -tau / 4), (3, 1, 0.62, 9, tau / 4), (12, 5, 0.6, 3, 0)],
             [(0.97, 10), (0.9, 4), (0.72, 5), (0.63, 7), (0.2, 7)], [(0.81, 18, 38)],
@@ -699,6 +840,35 @@ def effects():
     mandala("mandala_dawn", 7, [(8, 3, 0.36, 5, 0)], [(0.97, 8), (0.4, 7), (0.16, 8)], [(0.27, 8, 26)], extra=sun)
     mandala("mandala_bone", 5, [(6, 2, 0.66, 9, 0), (9, 4, 0.93, 3, 0)],
             [(0.96, 12), (0.68, 6), (0.34, 9)], [(0.81, 12, 48)], 12)
+
+    def eye(d, c):
+        for turn in range(3):
+            t = turn * tau / 6
+            pts = []
+            for k in range(41):
+                q = k / 40 * tau
+                px, py = 0.52 * math.cos(q), 0.2 * math.sin(q) * abs(math.sin(q)) ** 0.4
+                pts.append((c + c * (px * math.cos(t) - py * math.sin(t)), c + c * (px * math.sin(t) + py * math.cos(t))))
+            d.line(pts, fill=255, width=6)
+        d.ellipse([c - 60, c - 60, c + 60, c + 60], fill=255)
+
+    def petals(d, c):
+        for i in range(12):
+            t = i * tau / 12
+            d.ellipse([c + 0.36 * c * math.cos(t) - 0.2 * c, c + 0.36 * c * math.sin(t) - 0.2 * c, c + 0.36 * c * math.cos(t) + 0.2 * c, c + 0.36 * c * math.sin(t) + 0.2 * c], outline=255, width=6)
+
+    def chevrons(d, c):
+        for ring, wide in ((0.3, 0.1), (0.5, 0.13), (0.7, 0.16)):
+            for i in range(8):
+                t = i * tau / 8 + ring
+                tip, back = ring + 0.09, ring - 0.03
+                d.line([(c + back * c * math.cos(t - wide / ring), c + back * c * math.sin(t - wide / ring)), (c + tip * c * math.cos(t), c + tip * c * math.sin(t)),
+                        (c + back * c * math.cos(t + wide / ring), c + back * c * math.sin(t + wide / ring))], fill=255, width=11, joint="curve")
+
+    mandala("mandala_sanctum", 11, [(7, 3, 0.94, 6, -tau / 4), (7, 2, 0.6, 4, tau / 4)], [(0.97, 12), (0.93, 4), (0.62, 6)], [(0.78, 21, 34)], extra=eye)
+    mandala("mandala_truce", 12, [(12, 1, 0.92, 5, 0)], [(0.97, 7), (0.6, 5), (0.12, 7)], [(0.76, 12, 32)], extra=petals)
+    mandala("mandala_flip", 13, [], [(0.97, 12), (0.86, 5), (0.12, 14)], [], extra=chevrons)
+    mandala("mandala_heart", 14, [(6, 1, 0.7, 7, 0), (6, 2, 0.7, 4, 0)], [(0.95, 9), (0.7, 5), (0.24, 12)], [(0.83, 10, 40)])
 
 
 def particles():
@@ -740,7 +910,8 @@ def particles():
 SPELLS = dict(soul_swarm=0x5CF2D6, ossuary_wall=0xD9E8B0, skybreaker=0x7FB4FF, zenith_aegis=0xFFC94A, rift_strike=0xB45CFF, mirror_ward=0xFF8A3C,
               scarlet_chains=0xFF3048, ember_lash=0xFF6A1F, gale_burst=0xC9FFE9, frost_fangs=0x9BE4FF, void_star=0x7A3CFF, blink=0xE6D8FF, titans_rise=0xD08A3E, meteor_dive=0xFFAE2B, spectral_blades=0xDCE4FF, emerald_fist=0x35E070,
               dawnflare=0xFFF8DC, phantom_double=0x8FA6D8, stasis=0xB8FF3A, wyrmfire=0xFF3D8C,
-              reapers_crescent=0xD4143C, sunspear=0xFFE45C, astral_palm=0x9AD0FF, grave_hands=0xA8C090, raven_form=0x8A90C8, borrowed_time=0xE08BFF)
+              reapers_crescent=0xD4143C, sunspear=0xFFE45C, astral_palm=0x9AD0FF, grave_hands=0xA8C090, raven_form=0x8A90C8, borrowed_time=0xE08BFF,
+              phoenix_rise=0xFF7A2A, moon_chakram=0xC8D8FF, tidebreaker=0x3F9BFF, will_o_wisps=0x7FFFD0, stone_form=0xB0A898, orbit_wards=0xFFB347, golden_thread=0xFFD75A, trading_places=0xFF6FB5, hush=0xB0B8C8, thorn_circle=0x5FA83C, damocles=0xBFC8E0, thousand_hands=0xFFC9A0, counterspell=0xB58CFF, shadow_swim=0x7A64C8, echo_of_pain=0xE0407A, sympathy=0xFFB05A, upside_down=0x8C6CFF, puppet_strings=0xD9D0FF, sanctuary=0xFFF3C0, shadow_hounds=0x6A5AC0, doorways=0xFF9A30, starfall=0xFFC0F0, unmaking=0xF4FFFF, inner_sanctum=0x9A5CFF)
 
 
 def emblem(name, d, s):
@@ -878,6 +1049,154 @@ def emblem(name, d, s):
     elif name == "blink":
         for x, k in ((0.22, 0.5), (0.45, 0.75), (0.7, 1.0)):
             d.polygon(p(x - 0.12, 0.5 - 0.36 * k, x + 0.16, 0.5, x - 0.12, 0.5 + 0.36 * k, x - 0.02, 0.5), fill=int(255 * k))
+    else:
+        emblem_two(name, d, s, p, w)
+
+
+def emblem_two(name, d, s, p, w):
+    """Symbols for the second half of the book."""
+    def at(angle, radius, cx=0.5, cy=0.5):
+        return cx + radius * math.cos(math.radians(angle)), cy + radius * math.sin(math.radians(angle))
+
+    def ring(cx, cy, k, width=w, fill=255):
+        d.ellipse(p(cx - k, cy - k, cx + k, cy + k), outline=fill, width=int(width))
+
+    def dot(cx, cy, k, fill=255):
+        d.ellipse(p(cx - k, cy - k, cx + k, cy + k), fill=fill)
+
+    if name == "phoenix_rise":
+        for side in (-1, 1):
+            q = lambda *xy: p(*[0.5 + side * v if i % 2 == 0 else v for i, v in enumerate(xy)])
+            d.polygon(q(0.04, 0.44, 0.2, 0.2, 0.48, 0.04, 0.44, 0.26, 0.4, 0.32, 0.38, 0.46, 0.3, 0.48, 0.24, 0.6, 0.06, 0.62), fill=255)
+        d.polygon(p(0.5, 0.12, 0.6, 0.4, 0.56, 0.66, 0.68, 0.96, 0.5, 0.8, 0.32, 0.96, 0.44, 0.66, 0.4, 0.4), fill=255)
+    elif name == "moon_chakram":
+        dot(0.5, 0.5, 0.46)
+        dot(0.62, 0.42, 0.36, 0)
+        ring(0.66, 0.4, 0.17, w * 0.9)
+    elif name == "tidebreaker":
+        d.pieslice(p(0.02, 0.1, 0.92, 1.1), 180, 338, fill=255)
+        d.ellipse(p(0.36, 0.34, 0.86, 0.84), fill=0)
+        d.arc(p(0.5, 0.3, 0.84, 0.62), 150, 60, fill=255, width=w)
+        d.rectangle(p(0.0, 0.8, 1.0, 0.95), fill=255)
+    elif name == "will_o_wisps":
+        for cx, cy, k in ((0.28, 0.66, 0.15), (0.72, 0.68, 0.13), (0.5, 0.32, 0.17)):
+            dot(cx, cy, k)
+            d.polygon(p(cx - k * 0.9, cy - k * 0.4, cx + k * 0.2, cy - k * 2.1, cx + k * 0.95, cy - k * 0.2), fill=255)
+            dot(cx, cy + k * 0.1, k * 0.4, 0)
+    elif name == "stone_form":
+        d.polygon(p(0.26, 0.86, 0.3, 0.42, 0.7, 0.42, 0.74, 0.86), fill=255)
+        dot(0.5, 0.26, 0.19)
+        d.ellipse(p(0.42, 0.2, 0.58, 0.38), fill=0)
+        d.rectangle(p(0.14, 0.86, 0.86, 0.97), fill=255)
+        d.line(p(0.34, 0.5, 0.52, 0.6, 0.46, 0.74), fill=0, width=int(w * 0.6))
+    elif name == "orbit_wards":
+        dot(0.5, 0.5, 0.12)
+        for t in (-90, 30, 150):
+            cx, cy = at(t, 0.34)
+            d.polygon(p(cx - 0.13, cy - 0.13, cx + 0.13, cy - 0.13, cx + 0.11, cy + 0.05, cx, cy + 0.17, cx - 0.11, cy + 0.05), fill=255)
+    elif name == "golden_thread":
+        d.line(p(0.06, 0.94, 0.3, 0.6, 0.44, 0.7, 0.72, 0.28), fill=255, width=int(w * 0.8), joint="curve")
+        d.polygon(p(0.96, 0.04, 0.86, 0.4, 0.6, 0.2), fill=255)
+    elif name == "trading_places":
+        for flip in (0, 1):
+            q = lambda *xy: p(*[1 - v if flip else v for v in xy])
+            d.line(q(0.12, 0.32, 0.66, 0.32), fill=255, width=int(w * 1.5))
+            d.polygon(q(0.92, 0.32, 0.62, 0.1, 0.62, 0.54), fill=255)
+    elif name == "hush":
+        d.ellipse(p(0.12, 0.12, 0.88, 0.88), outline=255, width=w)
+        d.line(p(0.3, 0.62, 0.7, 0.62), fill=255, width=w)
+        for k in range(4):
+            d.line(p(0.34 + k * 0.105, 0.52, 0.34 + k * 0.105, 0.72), fill=255, width=int(w * 0.7))
+        for e in (0.36, 0.64):
+            d.line(p(e - 0.07, 0.36, e + 0.07, 0.36), fill=255, width=w)
+    elif name == "thorn_circle":
+        ring(0.5, 0.5, 0.32, w * 1.1)
+        for k in range(10):
+            (x0, y0), (x1, y1), (x2, y2) = at(k * 36 - 9, 0.3), at(k * 36 + 9, 0.3), at(k * 36 + 16, 0.49)
+            d.polygon(p(x0, y0, x1, y1, x2, y2), fill=255)
+    elif name == "damocles":
+        d.line(p(0.5, 0.0, 0.5, 0.2), fill=255, width=int(w * 0.4))
+        d.rectangle(p(0.46, 0.14, 0.54, 0.34), fill=255)
+        d.rectangle(p(0.28, 0.32, 0.72, 0.4), fill=255)
+        d.polygon(p(0.41, 0.4, 0.59, 0.4, 0.57, 0.82, 0.5, 0.98, 0.43, 0.82), fill=255)
+    elif name == "thousand_hands":
+        for cx, cy, k, f in ((0.24, 0.36, 0.62, 130), (0.76, 0.36, 0.62, 130), (0.5, 0.56, 1.0, 255)):
+            d.rounded_rectangle(p(cx - 0.18 * k, cy, cx + 0.18 * k, cy + 0.34 * k), radius=s * 0.07 * k, fill=f)
+            for j, top in enumerate((0.24, 0.36, 0.35, 0.22)):
+                fx = cx + (-0.135 + j * 0.09) * k
+                d.line(p(fx, cy + 0.1 * k, fx, cy - top * k), fill=f, width=int(w * 1.0 * k))
+            d.line(p(cx + 0.14 * k, cy + 0.24 * k, cx + 0.32 * k, cy - 0.02 * k), fill=f, width=int(w * 1.1 * k))
+    elif name == "counterspell":
+        ring(0.5, 0.5, 0.42)
+        d.polygon([(x * s, y * s) for x, y in (at(t, 0.3 if i % 2 == 0 else 0.12) for i, t in enumerate(range(-90, 270, 36)))], fill=255)
+        d.line(p(0.14, 0.86, 0.86, 0.14), fill=0, width=int(w * 2.4))
+        d.line(p(0.14, 0.86, 0.86, 0.14), fill=255, width=int(w * 1.1))
+    elif name == "shadow_swim":
+        d.ellipse(p(0.04, 0.62, 0.96, 0.94), fill=255)
+        dot(0.5, 0.46, 0.2)
+        d.rectangle(p(0.3, 0.46, 0.7, 0.72), fill=255)
+        for e in (0.42, 0.58):
+            d.ellipse(p(e - 0.05, 0.42, e + 0.05, 0.54), fill=0)
+        d.arc(p(0.18, 0.68, 0.82, 0.88), 0, 180, fill=0, width=int(w * 0.6))
+    elif name == "echo_of_pain":
+        for k, f in ((0.46, 110), (0.33, 180), (0.2, 255)):
+            ring(0.5, 0.5, k, w * 0.9, f)
+        d.polygon(p(0.5, 0.36, 0.6, 0.5, 0.5, 0.64, 0.4, 0.5), fill=255)
+    elif name in ("sympathy",):
+        for cx, cy, k in ((0.28, 0.32, 0.8), (0.72, 0.62, 0.8)):
+            r0 = 0.13 * k
+            dot(cx - r0 * 0.9, cy, r0)
+            dot(cx + r0 * 0.9, cy, r0)
+            d.polygon(p(cx - r0 * 1.85, cy + r0 * 0.3, cx + r0 * 1.85, cy + r0 * 0.3, cx, cy + r0 * 2.7), fill=255)
+        d.arc(p(0.12, 0.44, 0.72, 0.98), 60, 200, fill=255, width=int(w * 0.6))
+        d.arc(p(0.3, 0.04, 0.9, 0.58), -120, 20, fill=255, width=int(w * 0.6))
+    elif name == "upside_down":
+        for cx, up in ((0.3, True), (0.7, False)):
+            q = lambda *xy: p(*[v if i % 2 == 0 or up else 1 - v for i, v in enumerate(xy)])
+            d.polygon(q(cx, 0.06, cx + 0.22, 0.38, cx + 0.09, 0.38, cx + 0.09, 0.94, cx - 0.09, 0.94, cx - 0.09, 0.38, cx - 0.22, 0.38), fill=255)
+    elif name == "puppet_strings":
+        d.line(p(0.14, 0.14, 0.86, 0.14), fill=255, width=int(w * 1.3))
+        d.line(p(0.5, 0.02, 0.5, 0.26), fill=255, width=int(w * 1.3))
+        dot(0.5, 0.52, 0.1)
+        d.line(p(0.5, 0.58, 0.5, 0.76), fill=255, width=int(w * 1.4))
+        d.line(p(0.2, 0.56, 0.5, 0.66, 0.8, 0.56), fill=255, width=w)
+        d.line(p(0.34, 0.97, 0.5, 0.76, 0.66, 0.97), fill=255, width=w)
+        for x0, x1 in ((0.16, 0.2), (0.84, 0.8)):
+            d.line(p(x0, 0.14, x1, 0.56), fill=200, width=int(w * 0.35))
+    elif name == "sanctuary":
+        for t in range(-150, -29, 30):
+            x1, y1 = at(t, 0.52, 0.5, 0.66)
+            cx, cy = at(t, 0.28, 0.5, 0.66)
+            a0, b0 = at(t + 90, 0.085, cx, cy)
+            a1, b1 = at(t - 90, 0.085, cx, cy)
+            d.polygon(p(0.5, 0.68, a0, b0, x1, y1, a1, b1), fill=255)
+        d.arc(p(0.08, 0.5, 0.92, 0.94), 10, 170, fill=255, width=w)
+    elif name == "shadow_hounds":
+        d.polygon(p(0.3, 0.42, 0.24, 0.04, 0.46, 0.24, 0.62, 0.02, 0.66, 0.34, 0.96, 0.54, 0.94, 0.66, 0.66, 0.68, 0.9, 0.8, 0.82, 0.9, 0.5, 0.86, 0.22, 0.98, 0.1, 0.7), fill=255)
+        d.polygon(p(0.5, 0.42, 0.64, 0.46, 0.52, 0.54), fill=0)
+    elif name == "doorways":
+        for cx in (0.24, 0.76):
+            d.rounded_rectangle(p(cx - 0.2, 0.1, cx + 0.2, 1.2), radius=s * 0.2, outline=255, width=int(w * 1.1))
+        d.rectangle(p(0.0, 0.92, 1.0, 1.0), fill=0)
+        d.line(p(0.16, 0.56, 0.7, 0.56), fill=255, width=w)
+        d.polygon(p(0.88, 0.56, 0.68, 0.42, 0.68, 0.7), fill=255)
+    elif name == "starfall":
+        for cx, cy, k in ((0.72, 0.72, 0.24), (0.3, 0.52, 0.17), (0.66, 0.24, 0.13)):
+            d.polygon(p(cx - k * 0.5, cy - k * 0.2, cx - k * 1.8, cy - k * 2.1, cx + k * 0.1, cy - k * 0.6), fill=120)
+            d.polygon([(x * s, y * s) for x, y in (at(t, k if i % 2 == 0 else k * 0.42, cx, cy) for i, t in enumerate(range(-90, 270, 36)))], fill=255)
+    elif name == "unmaking":
+        d.rectangle(p(0.0, 0.42, 1.0, 0.58), fill=255)
+        dot(0.24, 0.5, 0.2)
+        dot(0.24, 0.5, 0.1, 0)
+        for k in range(5):
+            d.rectangle(p(0.5 + k * 0.1, 0.3 - (k % 3) * 0.08, 0.55 + k * 0.1, 0.36 - (k % 3) * 0.08), fill=220)
+            d.rectangle(p(0.48 + k * 0.1, 0.66 + (k % 2) * 0.1, 0.53 + k * 0.1, 0.72 + (k % 2) * 0.1), fill=220)
+    elif name == "inner_sanctum":
+        d.pieslice(p(0.06, 0.08, 0.94, 0.96), 180, 360, outline=255, width=w)
+        d.rectangle(p(0.04, 0.5, 0.96, 0.58), fill=255)
+        d.pieslice(p(0.06, 0.1, 0.94, 0.98), 0, 180, fill=120)
+        d.polygon(p(0.22, 0.4, 0.5, 0.22, 0.78, 0.4, 0.5, 0.54), fill=255)
+        dot(0.5, 0.38, 0.08, 0)
 
 
 def icons():
@@ -1059,6 +1378,6 @@ def skins():
 
 if __name__ == "__main__":
     os.makedirs(BB, exist_ok=True)
-    for build in (skull, soul, aegis, ice_fang, chain, light_fist, titan_fist, blade, dragon, grave_hand, raven, effects, particles, icons, skins):
+    for build in (skull, soul, aegis, ice_fang, chain, light_fist, titan_fist, blade, dragon, grave_hand, raven, hound, statue, effects, particles, icons, skins):
         build()
     print("art done")

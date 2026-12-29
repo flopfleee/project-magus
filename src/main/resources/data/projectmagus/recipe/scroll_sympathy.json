@@ -1,0 +1,14 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:paper",
+		"minecraft:lapis_lazuli",
+		"minecraft:diamond",
+		"minecraft:lead",
+		"minecraft:honey_bottle",
+		"minecraft:candle"
+	],
+	"result": {
+		"id": "projectmagus:scroll_sympathy"
+	}
+}

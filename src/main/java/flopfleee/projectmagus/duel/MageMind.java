@@ -24,9 +24,13 @@ final class MageMind {
 	/** Spells worth throwing from close up, and from further off. Listing one twice makes it likelier. */
 	private static final List<Spell> CLOSE = List.of(Spell.EMBER_LASH, Spell.EMBER_LASH, Spell.GALE_BURST, Spell.FROST_FANGS, Spell.TITANS_RISE, Spell.TITANS_RISE,
 			Spell.EMERALD_FIST, Spell.WYRMFIRE, Spell.WYRMFIRE, Spell.METEOR_DIVE, Spell.SCARLET_CHAINS,
-			Spell.REAPERS_CRESCENT, Spell.ASTRAL_PALM, Spell.ASTRAL_PALM, Spell.ASTRAL_PALM);
+			Spell.REAPERS_CRESCENT, Spell.ASTRAL_PALM, Spell.ASTRAL_PALM, Spell.ASTRAL_PALM,
+			Spell.PHOENIX_RISE, Spell.PHOENIX_RISE, Spell.PHOENIX_RISE, Spell.THOUSAND_HANDS, Spell.THOUSAND_HANDS, Spell.THOUSAND_HANDS, Spell.HUSH, Spell.MOON_CHAKRAM, Spell.TIDEBREAKER,
+			Spell.WILL_O_WISPS, Spell.THORN_CIRCLE, Spell.ECHO_OF_PAIN, Spell.UPSIDE_DOWN);
 	private static final List<Spell> FAR = List.of(Spell.SOUL_SWARM, Spell.SKYBREAKER, Spell.RIFT_STRIKE, Spell.SCARLET_CHAINS, Spell.FROST_FANGS, Spell.VOID_STAR,
-			Spell.SPECTRAL_BLADES, Spell.EMERALD_FIST, Spell.METEOR_DIVE, Spell.TITANS_RISE, Spell.STASIS, Spell.SUNSPEAR, Spell.REAPERS_CRESCENT, Spell.GRAVE_HANDS);
+			Spell.SPECTRAL_BLADES, Spell.EMERALD_FIST, Spell.METEOR_DIVE, Spell.TITANS_RISE, Spell.STASIS, Spell.SUNSPEAR, Spell.REAPERS_CRESCENT, Spell.GRAVE_HANDS,
+			Spell.MOON_CHAKRAM, Spell.TIDEBREAKER, Spell.WILL_O_WISPS, Spell.THORN_CIRCLE, Spell.DAMOCLES, Spell.DAMOCLES, Spell.ECHO_OF_PAIN, Spell.SYMPATHY, Spell.UPSIDE_DOWN,
+			Spell.PUPPET_STRINGS, Spell.SHADOW_HOUNDS, Spell.SHADOW_HOUNDS, Spell.STARFALL, Spell.UNMAKING, Spell.INNER_SANCTUM);
 	private static final int SIDESTEP = -1;
 	private static final int JUMP = -2;
 
@@ -124,8 +128,23 @@ final class MageMind {
 			nextAttack = 25;
 			return;
 		}
+		if (can(state, Spell.ORBIT_WARDS) && random.nextInt(3) == 0) {
+			cast(Spell.ORBIT_WARDS);
+			nextAttack = 20;
+			return;
+		}
+		if (can(state, Spell.SANCTUARY) && self.getHealth() < self.getMaxHealth() * 0.35F) {
+			cast(Spell.SANCTUARY);
+			nextAttack = 90;
+			return;
+		}
+		if (distance > 7 && random.nextInt(4) == 0 && (can(state, Spell.GOLDEN_THREAD) || can(state, Spell.TRADING_PLACES))) {
+			cast(can(state, Spell.GOLDEN_THREAD) ? Spell.GOLDEN_THREAD : Spell.TRADING_PLACES);
+			nextAttack = 14; // arrive swinging
+			return;
+		}
 		List<Spell> pool = new ArrayList<>(distance < 6.5 ? CLOSE : FAR);
-		pool.removeIf(spell -> !can(state, spell) || spell.range + 1 < distance);
+		pool.removeIf(spell -> !can(state, spell) || spell.range > 0 && spell.range + 1 < distance);
 		if (pool.isEmpty()) {
 			nextAttack = 8; // out of mana or out of reach: look again shortly
 			keepAway = 5;
@@ -173,8 +192,14 @@ final class MageMind {
 		if (attack == Spell.TITANS_RISE || attack == Spell.STASIS) {
 			options.remove(Spell.DAWNFLARE); // too dear for something you can step out of
 		}
-		options.removeIf(spell -> !can(state, spell) || spell == Spell.EMBER_LASH);
-		if ((attack == Spell.FROST_FANGS || attack == Spell.REAPERS_CRESCENT || attack == Spell.GRAVE_HANDS) && random.nextBoolean()) {
+		// These answer nearly anything, but are saved for when there is nothing better.
+		for (Spell any : List.of(Spell.STONE_FORM, Spell.COUNTERSPELL, Spell.SHADOW_SWIM)) {
+			if (!options.contains(any) && attack != Spell.ASTRAL_PALM && attack != Spell.UNMAKING) {
+				options.add(any);
+			}
+		}
+		options.removeIf(spell -> !can(state, spell) || spell.kind == SpellKind.ASSAULT && spell != Spell.GALE_BURST || spell == Spell.GOLDEN_THREAD);
+		if ((attack == Spell.FROST_FANGS || attack == Spell.REAPERS_CRESCENT || attack == Spell.GRAVE_HANDS || attack == Spell.TIDEBREAKER) && random.nextBoolean()) {
 			plan(JUMP, lands - 3);
 		} else if (options.isEmpty()) {
 			plan(attack == Spell.FROST_FANGS || attack == Spell.REAPERS_CRESCENT ? JUMP : SIDESTEP, lands - 5);
@@ -185,6 +210,7 @@ final class MageMind {
 				case OSSUARY_WALL -> Math.min(lands - 7, attack == Spell.SOUL_SWARM ? 26 : attack.windup - 1);
 				case ZENITH_AEGIS -> lands - 7;
 				case MIRROR_WARD -> lands - 4;
+				case COUNTERSPELL -> Math.max(3, attack.windup - 4);
 				case GALE_BURST -> attack == Spell.VOID_STAR ? attack.windup + 8 : attack == Spell.SOUL_SWARM ? lands - 7 : attack == Spell.SKYBREAKER ? 14 : lands - 8;
 				default -> attack == Spell.SKYBREAKER ? 27 : lands - 3;
 			});
@@ -203,6 +229,8 @@ final class MageMind {
 			case WYRMFIRE -> attack.windup + 3;
 			case REAPERS_CRESCENT -> attack.windup + (int) (distance / 1.05);
 			case SUNSPEAR -> attack.windup + (int) (distance / 2.1);
+			case MOON_CHAKRAM -> attack.windup + (int) (distance / 1.1);
+			case TIDEBREAKER -> attack.windup + (int) (Math.max(0, distance - 2.5) / 0.62);
 			default -> attack.ticksToImpact();
 		};
 	}
@@ -240,7 +268,7 @@ final class MageMind {
 	// ------------------------------------------------------------------ footwork
 
 	private void move(CasterState state) {
-		if (state.casting != null || state.stagger > 0 || state.rooted > 0 || !self.onGround()) {
+		if (state.casting != null && state.casting != Spell.SHADOW_SWIM || state.stagger > 0 || state.rooted > 0 || !self.onGround()) {
 			return;
 		}
 		if (time % 40 == 0 && random.nextBoolean()) {

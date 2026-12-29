@@ -1,0 +1,14 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:paper",
+		"minecraft:lapis_lazuli",
+		"minecraft:gold_ingot",
+		"minecraft:echo_shard",
+		"minecraft:note_block",
+		"minecraft:redstone"
+	],
+	"result": {
+		"id": "projectmagus:scroll_echo_of_pain"
+	}
+}

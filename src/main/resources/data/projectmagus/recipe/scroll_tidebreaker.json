@@ -1,0 +1,13 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:paper",
+		"minecraft:lapis_lazuli",
+		"minecraft:water_bucket",
+		"minecraft:nautilus_shell",
+		"minecraft:prismarine_crystals"
+	],
+	"result": {
+		"id": "projectmagus:scroll_tidebreaker"
+	}
+}

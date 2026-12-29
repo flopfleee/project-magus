@@ -132,6 +132,9 @@ public final class SpellActions {
 				level.addFreshEntity(new DragonEntity(level, caster));
 			}
 			default -> {
+				if (s.casting.ordinal() >= Spell.PHOENIX_RISE.ordinal()) {
+					Arcana.start(s);
+				}
 			}
 		}
 	}
@@ -150,6 +153,7 @@ public final class SpellActions {
 			level.addFreshEntity(blade);
 			s.blades.add(blade);
 		}
+		Arcana.windup(s);
 	}
 
 	/** The windup finished. */
@@ -241,8 +245,7 @@ public final class SpellActions {
 				MagusNetworking.effect(level, FxKind.RAVEN_BURST, caster, caster.getBoundingBox().getCenter(), look, 1);
 			}
 			case BORROWED_TIME -> rewind(s);
-			default -> {
-			}
+			default -> Arcana.release(s);
 		}
 	}
 
@@ -278,8 +281,7 @@ public final class SpellActions {
 				SpellEngine.impulse(caster, caster.getLookAngle().scale(0.85));
 			}
 			case DAWNFLARE -> snuff(level, caster); // the light hangs in the air for a moment
-			default -> {
-			}
+			default -> Arcana.active(s);
 		}
 	}
 
@@ -308,6 +310,7 @@ public final class SpellActions {
 		if (s.casting == Spell.SKYBREAKER && s.storm != null && s.castTick < SKY_STRIKE_TICK) {
 			s.storm.fizzle();
 		}
+		Arcana.end(s);
 		s.storm = null;
 	}
 
@@ -412,7 +415,7 @@ public final class SpellActions {
 		}
 	}
 
-	private static void teleport(LivingEntity entity, Vec3 to, float yaw, float pitch) {
+	public static void teleport(LivingEntity entity, Vec3 to, float yaw, float pitch) {
 		if (entity instanceof ServerPlayer player) {
 			player.teleportTo(player.level(), to.x, to.y, to.z, Set.of(), yaw, pitch, false);
 		} else {
@@ -719,7 +722,7 @@ public final class SpellActions {
 	}
 
 	/** Slips out of chains and dead hands. */
-	private static void loosen(CasterState s) {
+	static void loosen(CasterState s) {
 		if (s.rooted > 0) {
 			SpellEngine.setRooted(s.caster, 0);
 			SpellEngine.hover(s.caster, false);
@@ -800,14 +803,14 @@ public final class SpellActions {
 
 	// ------------------------------------------------------------------ helpers
 
-	private static boolean inCone(Vec3 eye, Vec3 look, Vec3 point, double range, double cosine) {
+	static boolean inCone(Vec3 eye, Vec3 look, Vec3 point, double range, double cosine) {
 		Vec3 to = point.subtract(eye);
 		double distance = to.length();
 		return distance <= range && (distance < 1.5 || to.scale(1 / distance).dot(look) >= cosine);
 	}
 
 	/** Towards the locked target's chest if there is one, otherwise straight along the crosshair. */
-	private static Vec3 aimAt(CasterState s, Vec3 look) {
+	static Vec3 aimAt(CasterState s, Vec3 look) {
 		if (s.target != null && s.target.isAlive()) {
 			Vec3 to = s.target.getBoundingBox().getCenter().subtract(s.caster.getEyePosition()).normalize();
 			// Only a gentle assist: if the caster has turned away since locking on, trust the crosshair.
@@ -823,7 +826,7 @@ public final class SpellActions {
 		return caster.position().add(0, caster.getBbHeight() * 0.72, 0).add(flat.scale(0.6));
 	}
 
-	private static Vec3 lookPoint(LivingEntity caster, double range) {
+	static Vec3 lookPoint(LivingEntity caster, double range) {
 		Vec3 eye = caster.getEyePosition();
 		return caster.level().clip(new ClipContext(eye, eye.add(caster.getLookAngle().scale(range)), ClipContext.Block.COLLIDER, caster.isUnderWater() ? ClipContext.Fluid.NONE : ClipContext.Fluid.ANY, caster)).getLocation();
 	}

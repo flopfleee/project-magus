@@ -23,13 +23,15 @@ import net.minecraft.network.chat.Component;
  * The third tab is {@link SkillTreeScreen}.
  */
 public class GrimoireScreen extends Screen {
-	private static final int WIDTH = 330;
+	private static final int WIDTH = 396;
 	private static final int HEIGHT = 222;
-	private static final int CELL = 21;
-	private static final int COLUMNS = 5;
+	private static final int CELL = 19;
+	private static final int COLUMNS = 9;
 	private static Spell selected = Spell.BLINK;
 
 	private final GrimoireTabs tab;
+	/** Shrinks the page to fit in squarer windows. */
+	private float fit = 1;
 	private int left;
 	private int top;
 
@@ -44,8 +46,9 @@ public class GrimoireScreen extends Screen {
 
 	@Override
 	protected void init() {
-		left = (width - WIDTH) / 2;
-		top = (height - HEIGHT) / 2;
+		fit = Math.min(1, (width - 2) / (WIDTH + 4F));
+		left = Math.round((width / fit - WIDTH) / 2);
+		top = Math.round((height / fit - HEIGHT) / 2);
 	}
 
 	private int spellX(int index) {
@@ -57,7 +60,7 @@ public class GrimoireScreen extends Screen {
 	}
 
 	private int slotX(int slot) {
-		return left + 16 + slot * 38;
+		return left + 20 + slot * 47;
 	}
 
 	private int slotY() {
@@ -65,21 +68,28 @@ public class GrimoireScreen extends Screen {
 	}
 
 	private int columnX() {
-		return left + 126;
+		return left + 194;
 	}
 
 	private int columnWidth() {
-		return WIDTH - 136;
+		return WIDTH - 204;
 	}
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partial) {
 		super.extractRenderState(graphics, mouseX, mouseY, partial);
+		graphics.pose().pushMatrix();
+		graphics.pose().scale(fit, fit);
+		page(graphics, (int) (mouseX / fit), (int) (mouseY / fit));
+		graphics.pose().popMatrix();
+	}
+
+	private void page(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
 		Spellbook book = Spellbook.of(minecraft.player);
 		graphics.fill(left - 2, top - 2, left + WIDTH + 2, top + HEIGHT + 2, 0xFF6B4A23);
 		graphics.fill(left - 1, top - 1, left + WIDTH + 1, top + HEIGHT + 1, 0xFFC79A4B);
 		graphics.fillGradient(left, top, left + WIDTH, top + HEIGHT, 0xFF1B1428, 0xFF0D0A16);
-		graphics.fill(left + 119, top + 24, left + 120, top + HEIGHT - 50, 0x60C79A4B);
+		graphics.fill(left + 187, top + 24, left + 188, top + HEIGHT - 50, 0x60C79A4B);
 		graphics.fill(left + 10, top + HEIGHT - 50, left + WIDTH - 10, top + HEIGHT - 49, 0x60C79A4B);
 		graphics.text(font, title, left + 12, top + 8, 0xFFF0D59A);
 		GrimoireTabs.draw(graphics, font, tab, left + WIDTH - 10, top + 5, mouseX, mouseY);
@@ -101,9 +111,9 @@ public class GrimoireScreen extends Screen {
 		}
 		Mastery mastery = Mastery.of(minecraft.player);
 		int barY = top + HEIGHT - 58;
-		graphics.text(font, Component.translatable("screen.projectmagus.known", book.learnt().size(), Spell.ALL.length), left + 10, top + 25 + 6 * CELL + 1, 0xFF9C8FB8);
-		graphics.fill(left + 10, barY + 2, left + 113, barY + 4, 0xFF2A2140);
-		graphics.fill(left + 10, barY + 2, left + 10 + 103 * mastery.xp() / mastery.needed(), barY + 4, 0xFFB08CFF);
+		graphics.text(font, Component.translatable("screen.projectmagus.known", book.learnt().size(), Spell.ALL.length), left + 10, top + 25 + 6 * CELL + 5, 0xFF9C8FB8);
+		graphics.fill(left + 10, barY + 2, left + 180, barY + 4, 0xFF2A2140);
+		graphics.fill(left + 10, barY + 2, left + 10 + 170 * mastery.xp() / mastery.needed(), barY + 4, 0xFFB08CFF);
 
 		if (tab == GrimoireTabs.FRAMES) {
 			frames(graphics, mouseX, mouseY);
@@ -205,10 +215,10 @@ public class GrimoireScreen extends Screen {
 			y += 11;
 			Spell over = null;
 			for (int i = 0; i < links.size(); i++) {
-				int lx = x + i % 13 * 15;
-				int ly = y + i / 13 * 15;
-				graphics.blit(RenderPipelines.GUI_TEXTURED, links.get(i).icon(), lx, ly, 0, 0, 13, 13, 32, 32, 32, 32, 0xFFFFFFFF);
-				if (inside(mouseX, mouseY, lx, ly, 14, 14)) {
+				int lx = x + i % 16 * 12;
+				int ly = y + i / 16 * 12;
+				graphics.blit(RenderPipelines.GUI_TEXTURED, links.get(i).icon(), lx, ly, 0, 0, 11, 11, 32, 32, 32, 32, 0xFFFFFFFF);
+				if (inside(mouseX, mouseY, lx, ly, 12, 12)) {
 					over = links.get(i);
 				}
 			}
@@ -256,25 +266,27 @@ public class GrimoireScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-		GrimoireTabs clicked = GrimoireTabs.at(left + WIDTH - 10, top + 5, event.x(), event.y());
+		double mx = event.x() / fit;
+		double my = event.y() / fit;
+		GrimoireTabs clicked = GrimoireTabs.at(left + WIDTH - 10, top + 5, mx, my);
 		if (clicked != null) {
 			if (clicked != tab) {
 				clicked.open();
 			}
 			return true;
 		}
-		if (tab == GrimoireTabs.FRAMES && inside(event.x(), event.y(), columnX(), meterY(), columnWidth(), 11)) {
+		if (tab == GrimoireTabs.FRAMES && inside(mx, my, columnX(), meterY(), columnWidth(), 11)) {
 			ClientMagic.showMeter = !ClientMagic.showMeter;
 			return true;
 		}
 		for (int i = 0; i < Spell.BY_TIER.size(); i++) {
-			if (inside(event.x(), event.y(), spellX(i), spellY(i), CELL - 2, CELL - 2)) {
+			if (inside(mx, my, spellX(i), spellY(i), CELL - 2, CELL - 2)) {
 				selected = Spell.BY_TIER.get(i);
 				return true;
 			}
 		}
 		for (int slot = 0; slot < Spellbook.SLOTS; slot++) {
-			if (inside(event.x(), event.y(), slotX(slot), slotY(), 28, 28)) {
+			if (inside(mx, my, slotX(slot), slotY(), 28, 28)) {
 				if (event.button() == 1) {
 					ClientPlayNetworking.send(new MagusNetworking.Bind(slot, -1));
 				} else {

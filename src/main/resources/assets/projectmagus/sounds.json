@@ -464,5 +464,401 @@
 				"name": "projectmagus:rewind"
 			}
 		]
+	},
+	"phoenix_rise": {
+		"subtitle": "subtitles.projectmagus.phoenix_rise",
+		"sounds": [
+			{
+				"name": "projectmagus:phoenix_rise"
+			}
+		]
+	},
+	"phoenix_rise_hit": {
+		"subtitle": "subtitles.projectmagus.phoenix_rise_hit",
+		"sounds": [
+			{
+				"name": "projectmagus:phoenix_rise_hit"
+			}
+		]
+	},
+	"moon_chakram": {
+		"subtitle": "subtitles.projectmagus.moon_chakram",
+		"sounds": [
+			{
+				"name": "projectmagus:moon_chakram"
+			}
+		]
+	},
+	"moon_chakram_hit": {
+		"subtitle": "subtitles.projectmagus.moon_chakram_hit",
+		"sounds": [
+			{
+				"name": "projectmagus:moon_chakram_hit"
+			}
+		]
+	},
+	"tidebreaker": {
+		"subtitle": "subtitles.projectmagus.tidebreaker",
+		"sounds": [
+			{
+				"name": "projectmagus:tidebreaker",
+				"attenuation_distance": 24
+			}
+		]
+	},
+	"tidebreaker_hit": {
+		"subtitle": "subtitles.projectmagus.tidebreaker_hit",
+		"sounds": [
+			{
+				"name": "projectmagus:tidebreaker_hit"
+			}
+		]
+	},
+	"will_o_wisps": {
+		"subtitle": "subtitles.projectmagus.will_o_wisps",
+		"sounds": [
+			{
+				"name": "projectmagus:will_o_wisps"
+			}
+		]
+	},
+	"will_o_wisps_hit": {
+		"subtitle": "subtitles.projectmagus.will_o_wisps_hit",
+		"sounds": [
+			{
+				"name": "projectmagus:will_o_wisps_hit"
+			}
+		]
+	},
+	"stone_form": {
+		"subtitle": "subtitles.projectmagus.stone_form",
+		"sounds": [
+			{
+				"name": "projectmagus:stone_form"
+			}
+		]
+	},
+	"stone_form_hit": {
+		"subtitle": "subtitles.projectmagus.stone_form_hit",
+		"sounds": [
+			{
+				"name": "projectmagus:stone_form_hit"
+			}
+		]
+	},
+	"orbit_wards": {
+		"subtitle": "subtitles.projectmagus.orbit_wards",
+		"sounds": [
+			{
+				"name": "projectmagus:orbit_wards"
+			}
+		]
+	},
+	"orbit_wards_hit": {
+		"subtitle": "subtitles.projectmagus.orbit_wards_hit",
+		"sounds": [
+			{
+				"name": "projectmagus:orbit_wards_hit"
+			}
+		]
+	},
+	"golden_thread": {
+		"subtitle": "subtitles.projectmagus.golden_thread",
+		"sounds": [
+			{
+				"name": "projectmagus:golden_thread"
+			}
+		]
+	},
+	"golden_thread_hit": {
+		"subtitle": "subtitles.projectmagus.golden_thread_hit",
+		"sounds": [
+			{
+				"name": "projectmagus:golden_thread_hit"
+			}
+		]
+	},
+	"trading_places": {
+		"subtitle": "subtitles.projectmagus.trading_places",
+		"sounds": [
+			{
+				"name": "projectmagus:trading_places"
+			}
+		]
+	},
+	"trading_places_hit": {
+		"subtitle": "subtitles.projectmagus.trading_places_hit",
+		"sounds": [
+			{
+				"name": "projectmagus:trading_places_hit",
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"hush": {
+		"subtitle": "subtitles.projectmagus.hush",
+		"sounds": [
+			{
+				"name": "projectmagus:hush"
+			}
+		]
+	},
+	"hush_hit": {
+		"subtitle": "subtitles.projectmagus.hush_hit",
+		"sounds": [
+			{
+				"name": "projectmagus:hush_hit"
+			}
+		]
+	},
+	"thorn_circle": {
+		"subtitle": "subtitles.projectmagus.thorn_circle",
+		"sounds": [
+			{
+				"name": "projectmagus:thorn_circle"
+			}
+		]
+	},
+	"thorn_circle_hit": {
+		"subtitle": "subtitles.projectmagus.thorn_circle_hit",
+		"sounds": [
+			{
+				"name": "projectmagus:thorn_circle_hit"
+			}
+		]
+	},
+	"damocles": {
+		"subtitle": "subtitles.projectmagus.damocles",
+		"sounds": [
+			{
+				"name": "projectmagus:damocles"
+			}
+		]
+	},
+	"damocles_hit": {
+		"subtitle": "subtitles.projectmagus.damocles_hit",
+		"sounds": [
+			{
+				"name": "projectmagus:damocles_hit",
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"thousand_hands": {
+		"subtitle": "subtitles.projectmagus.thousand_hands",
+		"sounds": [
+			{
+				"name": "projectmagus:thousand_hands"
+			}
+		]
+	},
+	"thousand_hands_hit": {
+		"subtitle": "subtitles.projectmagus.thousand_hands_hit",
+		"sounds": [
+			{
+				"name": "projectmagus:thousand_hands_hit"
+			}
+		]
+	},
+	"counterspell": {
+		"subtitle": "subtitles.projectmagus.counterspell",
+		"sounds": [
+			{
+				"name": "projectmagus:counterspell"
+			}
+		]
+	},
+	"counterspell_hit": {
+		"subtitle": "subtitles.projectmagus.counterspell_hit",
+		"sounds": [
+			{
+				"name": "projectmagus:counterspell_hit"
+			}
+		]
+	},
+	"shadow_swim": {
+		"subtitle": "subtitles.projectmagus.shadow_swim",
+		"sounds": [
+			{
+				"name": "projectmagus:shadow_swim"
+			}
+		]
+	},
+	"shadow_swim_hit": {
+		"subtitle": "subtitles.projectmagus.shadow_swim_hit",
+		"sounds": [
+			{
+				"name": "projectmagus:shadow_swim_hit"
+			}
+		]
+	},
+	"echo_of_pain": {
+		"subtitle": "subtitles.projectmagus.echo_of_pain",
+		"sounds": [
+			{
+				"name": "projectmagus:echo_of_pain"
+			}
+		]
+	},
+	"echo_of_pain_hit": {
+		"subtitle": "subtitles.projectmagus.echo_of_pain_hit",
+		"sounds": [
+			{
+				"name": "projectmagus:echo_of_pain_hit"
+			}
+		]
+	},
+	"sympathy": {
+		"subtitle": "subtitles.projectmagus.sympathy",
+		"sounds": [
+			{
+				"name": "projectmagus:sympathy"
+			}
+		]
+	},
+	"sympathy_hit": {
+		"subtitle": "subtitles.projectmagus.sympathy_hit",
+		"sounds": [
+			{
+				"name": "projectmagus:sympathy_hit"
+			}
+		]
+	},
+	"upside_down": {
+		"subtitle": "subtitles.projectmagus.upside_down",
+		"sounds": [
+			{
+				"name": "projectmagus:upside_down"
+			}
+		]
+	},
+	"upside_down_hit": {
+		"subtitle": "subtitles.projectmagus.upside_down_hit",
+		"sounds": [
+			{
+				"name": "projectmagus:upside_down_hit",
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"puppet_strings": {
+		"subtitle": "subtitles.projectmagus.puppet_strings",
+		"sounds": [
+			{
+				"name": "projectmagus:puppet_strings"
+			}
+		]
+	},
+	"puppet_strings_hit": {
+		"subtitle": "subtitles.projectmagus.puppet_strings_hit",
+		"sounds": [
+			{
+				"name": "projectmagus:puppet_strings_hit"
+			}
+		]
+	},
+	"sanctuary": {
+		"subtitle": "subtitles.projectmagus.sanctuary",
+		"sounds": [
+			{
+				"name": "projectmagus:sanctuary"
+			}
+		]
+	},
+	"sanctuary_hit": {
+		"subtitle": "subtitles.projectmagus.sanctuary_hit",
+		"sounds": [
+			{
+				"name": "projectmagus:sanctuary_hit",
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"shadow_hounds": {
+		"subtitle": "subtitles.projectmagus.shadow_hounds",
+		"sounds": [
+			{
+				"name": "projectmagus:shadow_hounds",
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"shadow_hounds_hit": {
+		"subtitle": "subtitles.projectmagus.shadow_hounds_hit",
+		"sounds": [
+			{
+				"name": "projectmagus:shadow_hounds_hit"
+			}
+		]
+	},
+	"doorways": {
+		"subtitle": "subtitles.projectmagus.doorways",
+		"sounds": [
+			{
+				"name": "projectmagus:doorways"
+			}
+		]
+	},
+	"doorways_hit": {
+		"subtitle": "subtitles.projectmagus.doorways_hit",
+		"sounds": [
+			{
+				"name": "projectmagus:doorways_hit"
+			}
+		]
+	},
+	"starfall": {
+		"subtitle": "subtitles.projectmagus.starfall",
+		"sounds": [
+			{
+				"name": "projectmagus:starfall",
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"starfall_hit": {
+		"subtitle": "subtitles.projectmagus.starfall_hit",
+		"sounds": [
+			{
+				"name": "projectmagus:starfall_hit",
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"unmaking": {
+		"subtitle": "subtitles.projectmagus.unmaking",
+		"sounds": [
+			{
+				"name": "projectmagus:unmaking",
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"unmaking_hit": {
+		"subtitle": "subtitles.projectmagus.unmaking_hit",
+		"sounds": [
+			{
+				"name": "projectmagus:unmaking_hit",
+				"attenuation_distance": 64
+			}
+		]
+	},
+	"inner_sanctum": {
+		"subtitle": "subtitles.projectmagus.inner_sanctum",
+		"sounds": [
+			{
+				"name": "projectmagus:inner_sanctum",
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"inner_sanctum_hit": {
+		"subtitle": "subtitles.projectmagus.inner_sanctum_hit",
+		"sounds": [
+			{
+				"name": "projectmagus:inner_sanctum_hit",
+				"attenuation_distance": 48
+			}
+		]
 	}
 }

@@ -53,6 +53,8 @@ public final class ClientMagic {
 	public static float manaOld;
 	public static float maxMana = 100;
 	public static int stagger;
+	/** Ticks left of being silenced. */
+	public static int hush;
 	public static boolean empowered;
 	public static boolean holding;
 	public static int comboHits;
@@ -105,6 +107,9 @@ public final class ClientMagic {
 		if (stagger > 0) {
 			stagger--;
 		}
+		if (hush > 0) {
+			hush--;
+		}
 		THREATS.removeIf(threat -> --threat.left <= -4 || minecraft.level.getEntity(threat.caster) == null);
 		AURAS.removeIf(aura -> {
 			Entity caster = minecraft.level.getEntity(aura.caster);
@@ -120,6 +125,7 @@ public final class ClientMagic {
 		mana = status.mana();
 		maxMana = status.maxMana();
 		stagger = status.stagger();
+		hush = status.hush();
 		empowered = status.empowered();
 		holding = status.holding();
 		if (status.cooldowns().length == cooldowns.length) {

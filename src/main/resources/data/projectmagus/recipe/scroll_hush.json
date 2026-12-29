@@ -1,0 +1,14 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:paper",
+		"minecraft:lapis_lazuli",
+		"minecraft:gold_ingot",
+		"minecraft:sculk_sensor",
+		"minecraft:white_wool",
+		"minecraft:echo_shard"
+	],
+	"result": {
+		"id": "projectmagus:scroll_hush"
+	}
+}

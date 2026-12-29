@@ -30,6 +30,8 @@ public final class MagusEntities {
 	public static final EntityType<GraveEntity> GRAVE = register("grave", GraveEntity::new, 4.4F, 1.2F);
 	public static final EntityType<RavenEntity> RAVENS = register("ravens", RavenEntity::new, 1.0F, 1.0F);
 
+	public static final EntityType<ConjuredEntity> CONJURED = register("conjured", ConjuredEntity::new, 0.9F, 0.9F);
+
 	private MagusEntities() {
 	}
 

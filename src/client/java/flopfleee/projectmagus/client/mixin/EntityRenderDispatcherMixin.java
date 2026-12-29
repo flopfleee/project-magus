@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Hides mages in Raven Form, and (dev feature) keeps the viewer out of shot while the duel camera is running. */
+/** Hides mages who are ravens, statues or shadows, and (dev feature) keeps the viewer out of shot while the duel camera is running. */
 @Mixin(EntityRenderDispatcher.class)
 public abstract class EntityRenderDispatcherMixin {
 	@Inject(method = "shouldRender", at = @At("HEAD"), cancellable = true)

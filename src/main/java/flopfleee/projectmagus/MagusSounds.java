@@ -1,5 +1,8 @@
 package flopfleee.projectmagus;
 
+import flopfleee.projectmagus.magic.Spell;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -67,6 +70,22 @@ public final class MagusSounds {
 	public static final SoundEvent RAVEN_BURST = register("raven_burst");
 	public static final SoundEvent RAVEN_RETURN = register("raven_return");
 	public static final SoundEvent REWIND = register("rewind");
+
+	private static final Map<String, SoundEvent> BY_SPELL = new HashMap<>();
+
+	static {
+		for (Spell spell : Spell.ALL) {
+			if (spell.ordinal() >= Spell.PHOENIX_RISE.ordinal()) {
+				BY_SPELL.put(spell.id(), register(spell.id()));
+				BY_SPELL.put(spell.id() + "_hit", register(spell.id() + "_hit"));
+			}
+		}
+	}
+
+	/** The newer spells each have two sounds named after them: one for casting, one for when it does its thing. */
+	public static SoundEvent of(Spell spell, boolean hit) {
+		return BY_SPELL.get(spell.id() + (hit ? "_hit" : ""));
+	}
 
 	/** Dev feature: the capture test listens here so it can rebuild the duel's soundtrack. */
 	public static Consumer<Played> devListener;

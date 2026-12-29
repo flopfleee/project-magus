@@ -1,0 +1,14 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:paper",
+		"minecraft:lapis_lazuli",
+		"minecraft:diamond",
+		"minecraft:string",
+		"minecraft:armor_stand",
+		"minecraft:fermented_spider_eye"
+	],
+	"result": {
+		"id": "projectmagus:scroll_puppet_strings"
+	}
+}

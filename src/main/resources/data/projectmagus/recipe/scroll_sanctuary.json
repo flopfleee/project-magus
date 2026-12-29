@@ -1,0 +1,14 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:paper",
+		"minecraft:lapis_lazuli",
+		"minecraft:diamond",
+		"minecraft:golden_apple",
+		"minecraft:white_candle",
+		"minecraft:lily_of_the_valley"
+	],
+	"result": {
+		"id": "projectmagus:scroll_sanctuary"
+	}
+}

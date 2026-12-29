@@ -1,0 +1,14 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:paper",
+		"minecraft:lapis_lazuli",
+		"minecraft:diamond",
+		"minecraft:ender_eye",
+		"minecraft:oak_door",
+		"minecraft:copper_ingot"
+	],
+	"result": {
+		"id": "projectmagus:scroll_doorways"
+	}
+}

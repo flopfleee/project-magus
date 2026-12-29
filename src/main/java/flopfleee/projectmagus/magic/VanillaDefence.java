@@ -42,6 +42,10 @@ final class VanillaDefence {
 		if (amount <= 0 || returning || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || source.is(DamageTypes.THORNS) || source.typeHolder().unwrapKey().filter(key -> key.identifier().getNamespace().equals(ProjectMagus.MOD_ID)).isPresent()) {
 			return false; // the mod's own spells ask the wards themselves
 		}
+		if ((source.getEntity() != null || source.is(DamageTypeTags.IS_EXPLOSION)) && Arcana.guards(level, source.getEntity() instanceof LivingEntity living ? living : null, victim, "vanilla")) {
+			brace(victim, true);
+			return true;
+		}
 		boolean boom = source.is(DamageTypes.SONIC_BOOM);
 		boolean blast = boom || source.is(DamageTypeTags.IS_EXPLOSION);
 		Vec3 origin = origin(victim, source, blast);

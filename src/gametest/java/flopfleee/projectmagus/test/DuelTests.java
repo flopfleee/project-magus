@@ -42,6 +42,7 @@ public class DuelTests {
 			check(helper, book.stream().anyMatch(s -> s.kind == SpellKind.MOTION), "a book needs a way to dodge: " + book);
 			everSeen.addAll(book);
 		}
+		everSeen.add(Spell.DOORWAYS); // needs a plan, so computer mages leave it alone
 		check(helper, everSeen.size() == Spell.ALL.length, "every spell should turn up sooner or later");
 		helper.succeed();
 	}

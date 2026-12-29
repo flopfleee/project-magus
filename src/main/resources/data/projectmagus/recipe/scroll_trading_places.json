@@ -1,0 +1,14 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:paper",
+		"minecraft:lapis_lazuli",
+		"minecraft:gold_ingot",
+		"minecraft:ender_pearl",
+		"minecraft:chorus_fruit",
+		"minecraft:rabbit_foot"
+	],
+	"result": {
+		"id": "projectmagus:scroll_trading_places"
+	}
+}

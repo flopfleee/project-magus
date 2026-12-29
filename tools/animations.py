@@ -420,6 +420,243 @@ anim("juggled", 34, [
 ])
 
 
+# ---------------------------------------------------------------- the second half of the book
+
+# Coil down with the arms swept back, then straight up with one fist leading and the other arm trailing like a wing.
+anim("phoenix_rise", 27, [
+    (0, "linear", REST),
+    (4, "outcubic", dict(b=dict(r=[28, 20, 0], p=[0, -5, 0]), h=[-24, -16, 0], ra=dict(r=[52, 0, 34], b=-30), la=dict(r=[48, 0, -44], b=-20), **legs(46, 8))),
+    (7, "outexpo", dict(b=dict(r=[-14, -34, 0], p=[0, 3, -1]), h=[-20, 26, 0], ra=dict(r=[-172, 0, 6], b=0), la=dict(r=[20, 0, -96], b=-8), rl=dict(r=[-66, 0, 4], b=84), ll=dict(r=[14, 0, -4], b=10))),
+    (15, "inoutsine", dict(b=dict(r=[-18, -200, 0], p=[0, 3, 0]), h=[-10, 10, 0], ra=dict(r=[-160, 0, 20], b=-10), la=dict(r=[10, 0, -108], b=-4), rl=dict(r=[-40, 0, 6], b=60), ll=dict(r=[-6, 0, -6], b=34))),
+    (22, "inoutquad", dict(b=dict(r=[16, -360, 0], p=[0, -1, 0]), h=[-8, 0, 0], ra=dict(r=[-20, 0, 70], b=-20), la=dict(r=[-20, 0, -70], b=-20), **legs(28, 9))),
+    (27, "outquad", dict(REST, b=dict(r=[0, -360, 0], p=[0, 0, 0]))),
+])
+
+# A discus thrower: one full turn, and let go backhand.
+anim("moon_chakram", 18, [
+    (0, "linear", REST),
+    (4, "outquad", dict(b=dict(r=[10, 96, 0], p=[0, -3, 0]), h=[0, -70, 0], ra=dict(r=[-70, 40, 0], b=-40), la=dict(r=[-10, 0, -50], b=-20), **legs(28, 8, -10))),
+    (8, "outexpo", dict(b=dict(r=[8, -48, 0], p=[0, -2, -3]), h=[-4, 40, 0], ra=dict(r=[-88, -20, 58], b=0), la=dict(r=[30, 0, -46], b=-30), **legs(26, 10, 24))),
+    (12, "inoutsine", dict(b=dict(r=[6, -56, 0], p=[0, -2, -3]), ra=dict(r=[-80, -20, 74], b=0))),
+    (18, "inoutquad", REST),
+])
+
+# Draw the water back, and shove.
+anim("tidebreaker", 22, [
+    (0, "linear", REST),
+    (7, "inoutsine", dict(b=dict(r=[-14, -22, 0], p=[0, -3, 4]), h=[6, 18, 0], ra=dict(r=[-40, 20, 30], b=-96), la=dict(r=[-60, 30, 0], b=-80), **legs(36, 10, -18))),
+    (11, "outexpo", dict(b=dict(r=[22, 6, 0], p=[0, -4, -4]), h=[-20, -4, 0], ra=dict(r=[-88, -8, 0], b=0), la=dict(r=[-88, 8, 0], b=0), **legs(40, 9, 26))),
+    (16, "inoutsine", dict(b=dict(r=[24, 8, 0], p=[0, -4, -4]), ra=dict(r=[-74, 0, 26], b=0), la=dict(r=[-74, 0, -26], b=0))),
+    (22, "inoutquad", REST),
+])
+
+# Scatter seeds underarm.
+anim("will_o_wisps", 15, [
+    (0, "linear", REST),
+    (4, "outquad", dict(b=dict(r=[8, 34, 0], p=[0, -1, 0]), h=[0, -28, 0], ra=dict(r=[-30, 60, 0], b=-90), la=dict(r=[10, 0, -20], b=-20), **legs(14, 7))),
+    (8, "outexpo", dict(b=dict(r=[4, -30, 0], p=[0, -1, -1]), h=[0, 24, 0], ra=dict(r=[-66, -10, 64], b=-6), la=dict(r=[-10, 0, -34], b=-30))),
+    (15, "inoutquad", REST),
+])
+
+# Arms crossed on the chest, chin down, perfectly still. The statue covers the rest.
+anim("stone_form", 46, [
+    (0, "linear", REST),
+    (2, "outexpo", dict(b=dict(r=[0, 0, 0], p=[0, 0, 0]), h=[18, 0, 0], ra=dict(r=[-46, -34, 0], b=-104), la=dict(r=[-50, 34, 0], b=-104), **legs(0, 4))),
+    (38, "linear", dict(h=[18, 0, 0], ra=dict(r=[-46, -34, 0], b=-104), la=dict(r=[-50, 34, 0], b=-104))),
+    (46, "outback", REST),
+])
+
+# Wind them up like plates on sticks.
+anim("orbit_wards", 14, [
+    (0, "linear", REST),
+    (4, "outcubic", dict(b=dict(r=[-4, 26, 0], p=[0, -1, 0]), h=[-6, -20, 0], ra=dict(r=[-150, 0, 20], b=-40), la=dict(r=[-20, 0, -30], b=-40), **legs(12, 8))),
+    (8, "outback", dict(b=dict(r=[2, -14, 0], p=[0, -1, 0]), h=[0, 10, 0], ra=dict(r=[-60, 0, 74], b=-20), la=dict(r=[-60, 0, -74], b=-20))),
+    (14, "inoutquad", REST),
+])
+
+# Throw the line, then hang from it.
+anim("golden_thread", 22, [
+    (0, "linear", dict(ra=dict(r=[-40, 0, 20], b=-80))),
+    (3, "outexpo", dict(b=dict(r=[14, -26, 0], p=[0, 0, -2]), h=[-14, 22, 0], ra=dict(r=[-104, -12, 0], b=0), la=dict(r=[36, 0, -30], b=-20), rl=dict(r=[-20, 0, 4], b=20), ll=dict(r=[24, 0, -4], b=20))),
+    (7, "outquad", dict(b=dict(r=[52, -10, 0], p=[0, 1, -3]), h=[-46, 8, 0], ra=dict(r=[-150, -6, 0], b=0), la=dict(r=[44, 0, -26], b=-10), rl=dict(r=[34, 0, 4], b=20), ll=dict(r=[12, 0, -4], b=50))),
+    (16, "inoutsine", dict(b=dict(r=[44, 10, 0], p=[0, 1, -3]), h=[-40, -8, 0], ra=dict(r=[-146, 0, 0], b=-10), rl=dict(r=[14, 0, 4], b=50), ll=dict(r=[36, 0, -4], b=20))),
+    (22, "inoutquad", REST),
+])
+
+# Wide open, then one clap.
+anim("trading_places", 13, [
+    (0, "linear", REST),
+    (3, "outquad", dict(b=dict(r=[-10, 0, 0], p=[0, 0, 1]), h=[4, 0, 0], ra=dict(r=[-70, 46, 0], b=-10), la=dict(r=[-70, -46, 0], b=-10), **legs(8, 7))),
+    (5, "inexpo", dict(b=dict(r=[10, 0, 0], p=[0, -1, -1]), h=[-6, 0, 0], ra=dict(r=[-84, -28, 0], b=-16), la=dict(r=[-84, 28, 0], b=-16), **legs(14, 7))),
+    (8, "outquad", dict(ra=dict(r=[-84, -20, 0], b=-20), la=dict(r=[-84, 20, 0], b=-20))),
+    (13, "inoutquad", REST),
+])
+
+# A finger to the lips, then the flat of the hand.
+anim("hush", 22, [
+    (0, "linear", REST),
+    (4, "outcubic", dict(b=dict(r=[-4, 18, 0], p=[0, 0, 0]), h=[8, -10, 0], ra=dict(r=[-100, -36, 0], b=-92), la=dict(r=[8, 0, -14], b=-20), **legs(6, 5))),
+    (9, "inoutsine", dict(h=[10, -10, 0], ra=dict(r=[-102, -38, 0], b=-96))),
+    (12, "outexpo", dict(b=dict(r=[10, -24, 0], p=[0, -1, -3]), h=[-8, 20, 0], ra=dict(r=[-90, -10, 0], b=0), la=dict(r=[24, 0, -30], b=-40), **legs(20, 6, 20))),
+    (17, "inoutsine", dict(ra=dict(r=[-88, 14, 0], b=0))),
+    (22, "inoutquad", REST),
+])
+
+# Press a palm to the ground and twist the roots out of it.
+anim("thorn_circle", 17, [
+    (0, "linear", REST),
+    (5, "outcubic", dict(b=dict(r=[48, 20, 0], p=[0, -8, -2]), h=[-40, -14, 0], ra=dict(r=[-70, 0, 6], b=0), la=dict(r=[24, 0, -40], b=-40), rl=dict(r=[-84, 0, 6], b=100), ll=dict(r=[-20, 0, -6], b=86))),
+    (8, "linear", dict(b=dict(r=[50, 14, 0], p=[0, -8.4, -2]), ra=dict(r=[-72, 24, 6], b=0))),
+    (10, "outback", dict(b=dict(r=[10, -12, 0], p=[0, -3, 0]), h=[-12, 8, 0], ra=dict(r=[-120, 0, 24], b=-60), la=dict(r=[-40, 0, -40], b=-40), **legs(28, 9))),
+    (17, "inoutquad", REST),
+])
+
+# Two fingers draw the hair, hold it high, and let go.
+anim("damocles", 20, [
+    (0, "linear", REST),
+    (6, "outcubic", dict(b=dict(r=[-10, 16, 0], p=[0, 0, 1]), h=[-20, -12, 0], ra=dict(r=[-168, 0, 10], b=-10), la=dict(r=[10, 0, -24], b=-30), **legs(6, 7))),
+    (10, "inoutsine", dict(h=[-22, -12, 0], ra=dict(r=[-172, 0, 12], b=0))),
+    (12, "outexpo", dict(b=dict(r=[12, -16, 0], p=[0, -1, -2]), h=[-8, 14, 0], ra=dict(r=[-84, -14, 0], b=0), **legs(16, 6, 14))),
+    (20, "inoutquad", REST),
+])
+
+
+def _hands():
+    keys = [(0, "linear", REST),
+            (7, "outcubic", dict(b=dict(r=[14, 0, 0], p=[0, -5, 1]), h=[-12, 0, 0], ra=dict(r=[30, 0, 16], b=-126), la=dict(r=[30, 0, -16], b=-126), **legs(46, 14)))]
+    for i in range(7):
+        lead, back = dict(r=[-92, -10 if i % 2 == 0 else 10, 0], b=0), dict(r=[22, 0, 14 if i % 2 else -14], b=-120)
+        side = 1 if i % 2 == 0 else -1
+        keys.append((10 + i * 3, "outquad", dict(b=dict(r=[16, -26 * side, 0], p=[0, -5, -2]), h=[-12, 24 * side, 0], ra=lead if side > 0 else back, la=back if side > 0 else lead)))
+    keys += [(31, "outquad", dict(b=dict(r=[6, 0, 0], p=[0, -5, 2]), h=[-4, 0, 0], ra=dict(r=[34, 0, 12], b=-126), la=dict(r=[34, 0, -12], b=-126))),
+             (33, "outexpo", dict(b=dict(r=[24, 0, 0], p=[0, -4, -5]), h=[-20, 0, 0], ra=dict(r=[-88, -8, 0], b=0), la=dict(r=[-88, 8, 0], b=0), **legs(42, 10, 26))),
+             (39, "inoutsine", dict(ra=dict(r=[-86, -8, 0], b=-6), la=dict(r=[-86, 8, 0], b=-6))),
+             (45, "inoutquad", REST)]
+    return keys
+
+
+anim("thousand_hands", 45, _hands())
+
+# A dismissive flick.
+anim("counterspell", 16, [
+    (0, "linear", dict(ra=dict(r=[-80, -40, 0], b=-80))),
+    (2, "outexpo", dict(b=dict(r=[-4, -24, 0], p=[0, 0, 0]), h=[2, 22, 0], ra=dict(r=[-92, 10, 40], b=0), la=dict(r=[14, 0, -20], b=-60), **legs(8, 6, 8))),
+    (8, "inoutsine", dict(ra=dict(r=[-88, 14, 46], b=-8))),
+    (16, "inoutquad", REST),
+])
+
+# Straight down through the floor, and back up fist first.
+anim("shadow_swim", 34, [
+    (0, "linear", REST),
+    (2, "inexpo", dict(b=dict(r=[30, 0, 0], p=[0, -12, 0]), h=[-20, 0, 0], ra=dict(r=[-150, 0, 10], b=0), la=dict(r=[-150, 0, -10], b=0), **legs(60, 8))),
+    (28, "linear", dict(b=dict(r=[30, 0, 0], p=[0, -12, 0]), ra=dict(r=[-150, 0, 10], b=0), la=dict(r=[-150, 0, -10], b=0), **legs(60, 8))),
+    (30, "outback", dict(b=dict(r=[-10, -20, 0], p=[0, 2, 0]), h=[-16, 14, 0], ra=dict(r=[-166, 0, 8], b=0), la=dict(r=[16, 0, -40], b=-20), **legs(8, 6))),
+    (34, "inoutquad", REST),
+])
+
+# Press a thumb to their forehead from across the room.
+anim("echo_of_pain", 18, [
+    (0, "linear", REST),
+    (6, "outcubic", dict(b=dict(r=[0, 40, 0], p=[0, -1, 1]), h=[0, -36, 0], ra=dict(r=[-60, 30, 30], b=-110), la=dict(r=[-90, 0, 0], b=-20), **legs(12, 7, -8))),
+    (9, "outexpo", dict(b=dict(r=[12, -28, 0], p=[0, -2, -3]), h=[-10, 26, 0], ra=dict(r=[-92, -10, 0], b=0), la=dict(r=[20, 0, -30], b=-60), **legs(22, 6, 22))),
+    (12, "outquad", dict(ra=dict(r=[-92, -10, 40], b=0))),
+    (18, "inoutquad", REST),
+])
+
+# Hand on heart, then held out.
+anim("sympathy", 20, [
+    (0, "linear", REST),
+    (6, "outcubic", dict(b=dict(r=[14, 10, 0], p=[0, -1, 0]), h=[16, -6, 0], ra=dict(r=[-50, -44, 0], b=-98), la=dict(r=[-10, 0, -16], b=-20), **legs(10, 6))),
+    (11, "outexpo", dict(b=dict(r=[-6, -16, 0], p=[0, 0, -2]), h=[-6, 14, 0], ra=dict(r=[-86, 6, 0], b=-6), la=dict(r=[-46, 40, 0], b=-94), **legs(14, 6, 14))),
+    (15, "inoutsine", dict(ra=dict(r=[-80, 0, 8], b=-20))),
+    (20, "inoutquad", REST),
+])
+
+# Take hold of the ground and turn it over.
+anim("upside_down", 18, [
+    (0, "linear", REST),
+    (5, "outcubic", dict(b=dict(r=[24, 0, 0], p=[0, -4, 0]), h=[-18, 0, 0], ra=dict(r=[-60, -10, 40], b=-20), la=dict(r=[-60, 10, -40], b=-20), **legs(34, 11))),
+    (10, "outexpo", dict(b=dict(r=[-16, 0, 0], p=[0, 1, 2]), h=[-14, 0, 0], ra=dict(r=[-150, 0, 34], b=-20), la=dict(r=[-150, 0, -34], b=-20), **legs(4, 9))),
+    (18, "inoutquad", REST),
+])
+
+# A puppeteer: hands high, then alternately lifting while the strings hold.
+anim("puppet_strings", 66, [
+    (0, "linear", REST),
+    (8, "outcubic", dict(b=dict(r=[-6, 0, 0], p=[0, 0, 1]), h=[10, 0, 0], ra=dict(r=[-112, -14, 0], b=-40), la=dict(r=[-112, 14, 0], b=-40), **legs(8, 7))),
+    (12, "outback", dict(h=[14, 0, 0], ra=dict(r=[-78, -6, 0], b=-30), la=dict(r=[-124, 6, 0], b=-40))),
+    (22, "inoutsine", dict(ra=dict(r=[-118, -6, 0], b=-40), la=dict(r=[-80, 6, 0], b=-30))),
+    (32, "inoutsine", dict(ra=dict(r=[-80, -10, 0], b=-30), la=dict(r=[-116, 10, 0], b=-46))),
+    (42, "inoutsine", dict(ra=dict(r=[-116, -6, 0], b=-46), la=dict(r=[-82, 6, 0], b=-30))),
+    (54, "inoutsine", dict(ra=dict(r=[-86, -6, 0], b=-36), la=dict(r=[-108, 6, 0], b=-40))),
+    (66, "inoutquad", REST),
+])
+anim("puppet", 56, [
+    (0, "linear", REST),
+    (3, "outback", dict(b=dict(r=[6, 0, 6], p=[0, 1, 0]), h=[34, 0, 14], ra=dict(r=[-20, 0, 92], b=-70), la=dict(r=[-10, 0, -78], b=-90), rl=dict(r=[-10, 0, 10], b=14), ll=dict(r=[6, 0, -8], b=20))),
+    (14, "inoutsine", dict(b=dict(r=[4, 0, -8], p=[0, 1, 0]), h=[30, 0, -16], ra=dict(r=[-16, 0, 70], b=-94), la=dict(r=[-20, 0, -96], b=-60), rl=dict(r=[8, 0, 8], b=20), ll=dict(r=[-14, 0, -10], b=14))),
+    (26, "inoutsine", dict(b=dict(r=[6, 0, 6], p=[0, 1, 0]), h=[34, 0, 14], ra=dict(r=[-20, 0, 96], b=-60), la=dict(r=[-10, 0, -70], b=-96), rl=dict(r=[-14, 0, 10], b=14), ll=dict(r=[8, 0, -8], b=20))),
+    (40, "inoutsine", dict(b=dict(r=[4, 0, -8], p=[0, 1, 0]), h=[30, 0, -16], ra=dict(r=[-16, 0, 72], b=-90), la=dict(r=[-20, 0, -92], b=-64))),
+    (56, "inoutquad", REST),
+])
+
+# Down on one knee with open hands.
+anim("sanctuary", 26, [
+    (0, "linear", REST),
+    (6, "outcubic", dict(b=dict(r=[10, 0, 0], p=[0, -6.5, 0]), h=[14, 0, 0], ra=dict(r=[-54, 0, 24], b=-30), la=dict(r=[-54, 0, -24], b=-30), rl=dict(r=[-88, 0, 5], b=92), ll=dict(r=[2, 0, -5], b=88))),
+    (18, "inoutsine", dict(b=dict(r=[-4, 0, 0], p=[0, -6.5, 0]), h=[-16, 0, 0], ra=dict(r=[-60, 0, 44], b=-20), la=dict(r=[-60, 0, -44], b=-20), rl=dict(r=[-88, 0, 5], b=92), ll=dict(r=[2, 0, -5], b=88))),
+    (26, "inoutquad", REST),
+])
+
+# Hands locked into a dog's head, thrown at the floor.
+anim("shadow_hounds", 21, [
+    (0, "linear", REST),
+    (5, "outcubic", dict(b=dict(r=[4, 0, 0], p=[0, -2, 0]), h=[8, 0, 0], ra=dict(r=[-78, -30, 0], b=-46), la=dict(r=[-78, 30, 0], b=-46), **legs(22, 10))),
+    (9, "linear", dict(h=[10, 0, 0], ra=dict(r=[-82, -32, 0], b=-48), la=dict(r=[-82, 32, 0], b=-48))),
+    (12, "outexpo", dict(b=dict(r=[34, 0, 0], p=[0, -5, -3]), h=[-30, 0, 0], ra=dict(r=[-60, -24, 0], b=0), la=dict(r=[-60, 24, 0], b=0), **legs(42, 11, 14))),
+    (21, "inoutquad", REST),
+])
+
+# One arm holds the place, the other draws the circle.
+anim("doorways", 14, [
+    (0, "linear", REST),
+    (2, "outquad", dict(b=dict(r=[0, 12, 0], p=[0, -1, 0]), h=[0, -8, 0], la=dict(r=[-90, 0, 0], b=0), ra=dict(r=[-130, 0, 30], b=-10), **legs(12, 7, 10))),
+    (4, "linear", dict(ra=dict(r=[-90, 0, 60], b=-10))),
+    (6, "linear", dict(ra=dict(r=[-50, -20, 10], b=-10))),
+    (8, "linear", dict(ra=dict(r=[-100, -40, 0], b=-10))),
+    (14, "inoutquad", REST),
+])
+
+# Reach up, take a fistful of sky, and pull.
+anim("starfall", 25, [
+    (0, "linear", REST),
+    (9, "outcubic", dict(b=dict(r=[-22, 0, 0], p=[0, 1, 2]), h=[-34, 0, 0], ra=dict(r=[-168, 0, 26], b=0), la=dict(r=[-168, 0, -26], b=0), **legs(4, 8))),
+    (12, "inoutsine", dict(ra=dict(r=[-172, 0, 14], b=-26), la=dict(r=[-172, 0, -14], b=-26))),
+    (14, "outexpo", dict(b=dict(r=[30, 0, 0], p=[0, -4, -2]), h=[-24, 0, 0], ra=dict(r=[-50, 0, 24], b=-10), la=dict(r=[-50, 0, -24], b=-10), **legs(36, 11))),
+    (25, "inoutquad", REST),
+])
+
+# Sight along one arm. The other hand gathers it all in, and then there is a great deal of recoil.
+anim("unmaking", 44, [
+    (0, "linear", REST),
+    (8, "outcubic", dict(b=dict(r=[2, 58, 0], p=[0, -2, 1]), h=[0, -54, 0], la=dict(r=[-90, -50, 0], b=0), ra=dict(r=[-86, 40, 10], b=-110), **legs(24, 9, -12))),
+    (19, "inoutsine", dict(b=dict(r=[0, 64, 0], p=[0, -3, 2]), h=[2, -60, 0], la=dict(r=[-90, -56, 0], b=0), ra=dict(r=[-84, 60, 16], b=-122), **legs(30, 9, -14))),
+    (24, "inexpo", dict(b=dict(r=[6, 40, 0], p=[0, -3, 0]), ra=dict(r=[-92, -20, 0], b=-10))),
+    (26, "outexpo", dict(b=dict(r=[-26, 30, 0], p=[0, -2, 6]), h=[14, -26, 0], ra=dict(r=[-120, -14, 0], b=0), la=dict(r=[-110, -20, 0], b=-20), **legs(28, 9, -30))),
+    (34, "inoutsine", dict(b=dict(r=[-18, 26, 0], p=[0, -2, 5]), ra=dict(r=[-100, -10, 0], b=-20))),
+    (44, "inoutquad", REST),
+])
+
+# Fingers woven in front of the chest, then thrown open like doors.
+anim("inner_sanctum", 30, [
+    (0, "linear", REST),
+    (6, "outcubic", dict(b=dict(r=[6, 0, 0], p=[0, -1, 0]), h=[14, 0, 0], ra=dict(r=[-66, -36, 0], b=-76), la=dict(r=[-66, 36, 0], b=-76), **legs(12, 7))),
+    (17, "inoutsine", dict(b=dict(r=[10, 0, 0], p=[0, -2, 0]), h=[18, 0, 0], ra=dict(r=[-72, -38, 0], b=-82), la=dict(r=[-72, 38, 0], b=-82), **legs(18, 8))),
+    (20, "outexpo", dict(b=dict(r=[-14, 0, 0], p=[0, 0, 1]), h=[-14, 0, 0], ra=dict(r=[-70, 0, 88], b=0), la=dict(r=[-70, 0, -88], b=0), **legs(8, 11))),
+    (30, "inoutquad", REST),
+])
+
+
 def write_rig():
     """A player rig with every animation on it, to open in Blockbench."""
     spec = importlib.util.spec_from_file_location("art", os.path.join(ROOT, "tools/art.py"))

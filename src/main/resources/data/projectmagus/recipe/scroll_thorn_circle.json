@@ -1,0 +1,14 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:paper",
+		"minecraft:lapis_lazuli",
+		"minecraft:gold_ingot",
+		"minecraft:sweet_berries",
+		"minecraft:vine",
+		"minecraft:cactus"
+	],
+	"result": {
+		"id": "projectmagus:scroll_thorn_circle"
+	}
+}

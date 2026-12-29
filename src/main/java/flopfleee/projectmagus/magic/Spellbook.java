@@ -61,7 +61,7 @@ public record Spellbook(boolean awakened, List<String> learnt, List<String> slot
 
 	public float maxMana() {
 		MagusConfig config = MagusConfig.get();
-		return config.baseMana + config.manaPerSpell * learnt.size();
+		return config.baseMana + config.manaPerSpell * Math.min(learnt.size(), 26); // half the book is as good as all of it
 	}
 
 	/** Learns a spell and drops it into the first free slot. */

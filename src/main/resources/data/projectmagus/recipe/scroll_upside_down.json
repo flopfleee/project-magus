@@ -1,0 +1,14 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:paper",
+		"minecraft:lapis_lazuli",
+		"minecraft:diamond",
+		"minecraft:phantom_membrane",
+		"minecraft:shulker_shell",
+		"minecraft:anvil"
+	],
+	"result": {
+		"id": "projectmagus:scroll_upside_down"
+	}
+}

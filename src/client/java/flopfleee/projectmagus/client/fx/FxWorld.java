@@ -6,6 +6,7 @@ import flopfleee.projectmagus.MagusParticles;
 import flopfleee.projectmagus.client.render.MagusRenderers;
 import flopfleee.projectmagus.entity.AegisEntity;
 import flopfleee.projectmagus.entity.BladeEntity;
+import flopfleee.projectmagus.entity.ConjuredEntity;
 import flopfleee.projectmagus.entity.CrescentEntity;
 import flopfleee.projectmagus.entity.DragonEntity;
 import flopfleee.projectmagus.entity.FistEntity;
@@ -44,7 +45,7 @@ import org.joml.Quaternionf;
 /** Short-lived effects that aren't entities: shockwaves, slashes, bursts, and the particles spells shed as they move. */
 public final class FxWorld {
 	/** Draws one effect. {@code t} runs from 0 to 1 over its life. */
-	private interface Painter {
+	interface Painter {
 		void paint(PoseStack poses, SubmitNodeCollector out, float t, float age, Vec3 camera, Quaternionf facing);
 	}
 
@@ -62,7 +63,7 @@ public final class FxWorld {
 	}
 
 	private static final List<Effect> EFFECTS = new ArrayList<>();
-	private static final RandomSource RANDOM = RandomSource.create();
+	static final RandomSource RANDOM = RandomSource.create();
 	/** Mages who are currently a flock of ravens, and when that was last true. */
 	private static final Map<Integer, Long> FLOCKS = new HashMap<>();
 	private static final int BONE = 0xE4DCC0;
@@ -99,25 +100,30 @@ public final class FxWorld {
 		MagicEntity.clientTicker = FxWorld::shed;
 	}
 
-	/** Whether someone's body should be hidden because they are birds at the moment. */
+	/** Hides someone's body until next tick, because something else is being drawn in its place. */
+	static void hide(Entity entity) {
+		FLOCKS.put(entity.getId(), entity.level().getGameTime());
+	}
+
+	/** Whether someone's body should be hidden: they are birds, a statue or a shadow at the moment. */
 	public static boolean isFlock(Entity entity) {
 		Long seen = FLOCKS.get(entity.getId());
 		return seen != null && entity.level().getGameTime() - seen <= 1;
 	}
 
-	private static void add(Vec3 pos, int life, Painter painter) {
+	static void add(Vec3 pos, int life, Painter painter) {
 		EFFECTS.add(new Effect(pos, life, painter));
 	}
 
-	private static Vec3 scatter(double amount) {
+	static Vec3 scatter(double amount) {
 		return new Vec3(RANDOM.nextGaussian(), RANDOM.nextGaussian(), RANDOM.nextGaussian()).scale(amount);
 	}
 
-	private static Vec3 onRing(double angle, double radius, double y) {
+	static Vec3 onRing(double angle, double radius, double y) {
 		return new Vec3(Math.cos(angle) * radius, y, Math.sin(angle) * radius);
 	}
 
-	private static void shockwave(Vec3 pos, int life, float radius, float height, int colour) {
+	static void shockwave(Vec3 pos, int life, float radius, float height, int colour) {
 		add(pos, life, (poses, out, t, age, camera, facing) -> {
 			float r = radius * Draw.easeOut(t);
 			float fade = (1 - t) * (1 - t);
@@ -130,7 +136,7 @@ public final class FxWorld {
 	}
 
 	/** A ring that opens at right angles to a direction, like air breaking in front of a kick. */
-	private static void blastRing(Vec3 pos, Vec3 dir, int life, float radius, int colour) {
+	static void blastRing(Vec3 pos, Vec3 dir, int life, float radius, int colour) {
 		float yaw = (float) (Mth.atan2(dir.x, dir.z) * Mth.RAD_TO_DEG);
 		float pitch = (float) (Mth.atan2(dir.y, dir.horizontalDistance()) * Mth.RAD_TO_DEG);
 		add(pos, life, (poses, out, t, age, camera, facing) -> {
@@ -141,7 +147,7 @@ public final class FxWorld {
 		});
 	}
 
-	private static void flare(Vec3 pos, int life, float radius, int colour) {
+	static void flare(Vec3 pos, int life, float radius, int colour) {
 		add(pos, life, (poses, out, t, age, camera, facing) -> {
 			Draw.sprite(poses, out, MagusRenderTypes.glow("glow"), facing, Vec3.ZERO, radius * (0.7F + 0.5F * Draw.easeOut(t)), 0, Draw.alpha(colour, 1 - t));
 			Draw.sprite(poses, out, MagusRenderTypes.glow("star"), facing, Vec3.ZERO, radius * 1.3F * (1 - t * 0.6F), 20, Draw.alpha(0xFFFFFF, (1 - t) * (1 - t)));
@@ -576,6 +582,12 @@ public final class FxWorld {
 				}
 				flare(pos.add(dir).add(0, 1, 0), 9, 1.9F, violet);
 			}
+			case ARCANA -> {
+				Spell spell = Spell.byIndex((int) fx.power());
+				if (spell != null) {
+					ArcanaFx.play(spell, pos, dir, entity);
+				}
+			}
 			case INTERRUPTED -> {
 				for (int i = 0; i < 16; i++) {
 					MagusParticle.of(MagusParticles.RUNE, pos).speed(scatter(0.13)).tint(0xFF8080, 0x5A1A2A).size(0.2F, 0).life(14).spin(0.2F).spawn();
@@ -585,7 +597,7 @@ public final class FxWorld {
 	}
 
 	/** The solid block just past a point, for debris. */
-	private static BlockState blockNear(Vec3 pos, Vec3 dir) {
+	static BlockState blockNear(Vec3 pos, Vec3 dir) {
 		for (double d = 0; d <= 1.6; d += 0.2) {
 			BlockState state = Minecraft.getInstance().level.getBlockState(BlockPos.containing(pos.add(dir.scale(d))));
 			if (!state.isAir() && state.getFluidState().isEmpty()) {
@@ -664,7 +676,7 @@ public final class FxWorld {
 	/** Particles gathered round a caster during the windup, in the spell's own colour, so the tell is visible at range. */
 	public static void castAura(Entity caster, Spell spell, int tick) {
 		Vec3 centre = caster.position().add(0, caster.getBbHeight() * 0.6, 0);
-		if (tick == 0 && spell != Spell.BLINK && spell != Spell.MIRROR_WARD && spell != Spell.PHANTOM_DOUBLE) {
+		if (tick == 0 && spell != Spell.BLINK && spell != Spell.MIRROR_WARD && spell != Spell.PHANTOM_DOUBLE && spell != Spell.COUNTERSPELL) {
 			String sigil = switch (spell) {
 				case SOUL_SWARM -> "mandala_soul";
 				case OSSUARY_WALL -> "mandala_bone";
@@ -677,7 +689,7 @@ public final class FxWorld {
 				case SUNSPEAR -> "mandala_dawn";
 				case GRAVE_HANDS -> "mandala_bone";
 				case BORROWED_TIME -> "mandala_clock";
-				default -> "mandala_mirror";
+				default -> spell.ordinal() < Spell.PHOENIX_RISE.ordinal() ? "mandala_mirror" : ArcanaFx.sigil(spell);
 			};
 			int life = Math.max(10, spell.windup + 6);
 			add(caster.position().add(0, 0.05, 0), life, (poses, out, t, age, camera, facing) -> Draw.disc(poses, out, MagusRenderTypes.glow(sigil),
@@ -691,7 +703,8 @@ public final class FxWorld {
 			}
 			return;
 		}
-		if (tick < spell.windup) {
+		ArcanaFx.casting(caster, spell, tick);
+		if (tick < spell.windup && spell != Spell.COUNTERSPELL) {
 			for (int i = 0; i < 3; i++) {
 				double a = RANDOM.nextFloat() * Mth.TWO_PI;
 				MagusParticle.of(i == 0 ? MagusParticles.RUNE : MagusParticles.SPARK, centre.add(onRing(a, 1.4 + RANDOM.nextFloat() * 0.5, RANDOM.triangle(0, 0.9))))
@@ -705,6 +718,7 @@ public final class FxWorld {
 	private static void shed(MagicEntity magic) {
 		Vec3 pos = magic.position();
 		switch (magic) {
+			case ConjuredEntity conjured -> ArcanaFx.shed(conjured);
 			case SoulEntity soul -> {
 				if (soul.tickCount == 1) {
 					for (int i = 0; i < 8; i++) {
