@@ -34,7 +34,9 @@ Mythic spells are too much for human hands. No scroll teaches them and they don'
 | The Last Bell | Death Knell | Three tolls. The last hits harder for each one that touched you | **Mute Bell:** bell, netherite scrap, iron chain, crying obsidian | Wither skeleton skull, soul sand, totem of undying, clock |
 | Mask of the Colossus | Colossus | Wear a giant for ten seconds. It soaks up 30 damage, and each swing of your arm brings down a fist | **Blank Mask:** carved pumpkin, netherite scrap, gold block, terracotta | Heavy core, iron block, crying obsidian, ghast tear |
 | Hourglass of the Still King | Standstill | Stops time around you for two and a half seconds. Everything you do to people lands when it starts again | **Unturned Hourglass:** clock, netherite scrap, glass, gold ingot | Nether star, eye of ender, chorus fruit, block of amethyst |
-| Orrery of the Fallen Sky | Heavenfall | Cracks the sun and drags ten pieces of it down wherever you're looking, then one enormous one. At night it's the moon. The sun burns, the moon throws people high | **Unwound Orrery:** spyglass, netherite scrap, glowstone, block of copper | Daylight detector, lodestone, magma block, end stone |
+| Orrery of the Fallen Sky | Heavenfall | Cracks the sun and drags ten pieces of it down wherever you're looking, then one the size of a house. Ordinary pieces hit for up to 17 and the last for up to 70, before armour. At night it's the moon. The sun burns, the moon throws people high | **Unwound Orrery:** spyglass, netherite scrap, glowstone, block of copper | Daylight detector, lodestone, magma block, end stone |
+
+The last piece leaves a crater about 38 blocks across and goes straight through houses. A blocking pose won't stop it. You don't take damage from your own, but keep your distance from anything you want to keep.
 
 Heavenfall needs a sky, so it does nothing in the Nether or the End. The sun or moon really does break, for everyone nearby, and takes about 20 seconds to pull itself back together.
 
@@ -303,7 +305,7 @@ Wards stop things that aren't spells too, and stop explosions throwing you.
 | Death Knell | Jump each ring, Mirror Ward one, or Dawnflare |
 | Colossus | Step out of the shadows, wear down its 30 health, or parry a fist to hurt it |
 | Standstill | Mirror Ward as the hourglass turns, interrupt it, or be 14 blocks away |
-| Heavenfall | Keep moving off the shadows, get under a proper roof (a tree or a post stops the small ones, but not the last), or Mirror Ward the small ones. Zenith Aegis takes one piece, even the last |
+| Heavenfall | Keep moving off the shadows, get under cover (any roof stops a small one, but only obsidian or a lot of rock stops the last), or Mirror Ward the small ones. Zenith Aegis takes one piece, even the last |
 
 ## Commands (operators)
 - `/magus duel watch` puts on a live fight: two mages with eight random spells each, health bars and no script. Add `freecam` to walk around it yourself.

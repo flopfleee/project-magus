@@ -187,6 +187,9 @@ public class ShowcaseTest implements FabricClientGameTest {
 			if (wanted.contains("dummy")) {
 				dummy(world);
 			}
+			if (wanted.contains("cataclysm")) {
+				cataclysm(world);
+			}
 			if (wanted.contains("heavens")) {
 				heavens(world);
 			}
@@ -586,6 +589,62 @@ public class ShowcaseTest implements FabricClientGameTest {
 			}
 			world.getServer().runCommand("kill @e[type=!player]");
 			context.waitTicks(10);
+		}
+	}
+
+	/** Heavenfall as a player casts it, on ground deep enough to dig a hole in, with a house to lose. */
+	private void cataclysm(TestSingleplayerContext world) {
+		resize();
+		context.runOnClient(minecraft -> minecraft.gui.hud.toggle());
+		var server = world.getServer();
+		server.runCommand("gamerule minecraft:max_block_modifications 2000000");
+		for (String when : System.getProperty("magus.when", "day,night").split(",")) {
+			boolean night = when.equals("night");
+			server.runCommand("time set " + (night ? 19500 : 5000));
+			server.runCommand("weather clear");
+			server.runCommand("gamemode creative @a");
+			server.runCommand("tp @a 0.5 -20 40 0 20");
+			context.waitTicks(40);
+			server.runCommand("fill -60 -60 -5 60 -42 100 stone");
+			server.runCommand("fill -60 -41 -5 60 -39 100 dirt");
+			server.runCommand("fill -60 -38 -5 60 -38 100 grass_block");
+			server.runCommand("fill -60 -37 -5 60 -10 100 air");
+			server.runCommand("fill -4 -37 44 4 -32 52 oak_planks hollow");
+			server.runCommand("fill -5 -31 43 5 -31 53 dark_oak_planks");
+			for (int[] tree : new int[][] {{-14, 40}, {12, 38}, {17, 55}, {-11, 60}, {9, 63}, {-22, 52}}) {
+				server.runCommand("fill " + (tree[0] - 2) + " -33 " + (tree[1] - 2) + " " + (tree[0] + 2) + " -31 " + (tree[1] + 2) + " oak_leaves[persistent=true]");
+				server.runCommand("fill " + tree[0] + " -37 " + tree[1] + " " + tree[0] + " -32 " + tree[1] + " oak_log");
+			}
+			server.runCommand("kill @e[type=!player]");
+			for (int k = 0; k < 6; k++) {
+				server.runCommand("summon pig " + (k * 3 - 8) + " -37 41");
+			}
+			server.runCommand("gamemode survival @a");
+			server.runOnServer(running -> {
+				var player = running.getPlayerList().getPlayers().getFirst();
+				player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(flopfleee.projectmagus.item.MagusItems.RELICS.get(Spell.HEAVENFALL)));
+				SpellEngine.state(player).clearCooldowns();
+				SpellEngine.state(player).mana = 200;
+			});
+			server.runCommand("tp @a 0.5 -37 12.5 0 -10");
+			context.waitTicks(40);
+			server.runOnServer(running -> SpellEngine.tryCast(running.getPlayerList().getPlayers().getFirst(), Spell.HEAVENFALL, Vec3.ZERO));
+			int frame = 0;
+			long slowest = 0;
+			for (int tick = 0; tick < 250; tick++) {
+				if (tick % step == 0) {
+					frame = film("cataclysm/" + when, frame, perTick);
+				}
+				context.waitTick();
+				slowest = Math.max(slowest, server.computeOnServer(running -> java.util.Arrays.stream(running.getTickTimesNanos()).max().orElse(0)));
+			}
+			System.out.println("CATACLYSM " + when + ": slowest server tick " + slowest / 1000000 + " ms, player at " + server.computeOnServer(running -> running.getPlayerList().getPlayers().getFirst().position() + " health " + running.getPlayerList().getPlayers().getFirst().getHealth())
+					+ ", pigs left " + server.computeOnServer(running -> running.overworld().getEntitiesOfClass(net.minecraft.world.entity.animal.pig.Pig.class, new net.minecraft.world.phys.AABB(-80, -80, -20, 80, 40, 120)).size())
+					+ ", dug " + server.computeOnServer(running -> net.minecraft.core.BlockPos.betweenClosedStream(-60, -60, -5, 60, -38, 100).filter(pos -> running.overworld().getBlockState(pos).isAir()).count()));
+			server.runCommand("gamemode spectator @a");
+			server.runCommand("tp @a 0.5 -10 14 0 38");
+			context.waitTicks(30);
+			shot("cataclysm/" + when, "after", 0);
 		}
 	}
 

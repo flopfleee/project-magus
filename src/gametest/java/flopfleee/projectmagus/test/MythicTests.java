@@ -244,10 +244,12 @@ public class MythicTests {
 	@GameTest(maxTicks = 260, skyAccess = true, structure = ARENA)
 	public void piecesOfTheSkyLandOnThem(GameTestHelper helper) {
 		Bout t = new Bout(helper, Spell.HEAVENFALL, 8);
+		t.b.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
+		t.b.setHealth(1000);
 		int[] most = {0};
 		boolean[] big = {false};
 		t.cast(t.a, 0, Spell.HEAVENFALL);
-		t.at(Spell.HEAVENFALL.windup + 20, () -> t.safe(t.b)); // nothing lands without a second's warning
+		t.at(Spell.HEAVENFALL.windup + 20, () -> check(helper, t.b.getHealth() == 1000, "no warning")); // nothing lands without a second's warning
 		for (int i = 40; i < 190; i++) {
 			t.at(i, () -> {
 				var pieces = helper.getEntities(MagusEntities.MYTHIC).stream().filter(m -> m.spell() == Spell.HEAVENFALL && m.place() > 0).toList();
@@ -257,7 +259,7 @@ public class MythicTests {
 		}
 		t.end(200, () -> {
 			check(helper, most[0] >= 3 && big[0], "they should keep coming, and end with a big one: " + most[0]);
-			check(helper, t.b.getHealth() < 12, "standing still under it should hurt, not leave " + t.b.getHealth());
+			check(helper, t.b.getHealth() < 880, "a Mythic should be worth more than a few hearts, but only did " + (1000 - t.b.getHealth()));
 			t.safe(t.a);
 			check(helper, helper.getEntities(MagusEntities.MYTHIC).isEmpty(), "and nothing should be left over");
 		});
@@ -266,7 +268,9 @@ public class MythicTests {
 	@GameTest(maxTicks = 260, skyAccess = true, structure = ARENA)
 	public void anAegisTakesTheBigOne(GameTestHelper helper) {
 		Bout t = new Bout(helper, Spell.HEAVENFALL, 8);
-		int lands = Spell.HEAVENFALL.windup + MythicEntity.LAST_PIECE + 34;
+		t.b.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
+		t.b.setHealth(1000);
+		int lands = Spell.HEAVENFALL.windup + MythicEntity.LAST_PIECE + 50;
 		t.cast(t.a, 0, Spell.HEAVENFALL);
 		t.at(lands - 14, () -> {
 			t.b.setHealth(20);
@@ -298,6 +302,8 @@ public class MythicTests {
 	@GameTest(maxTicks = 260, skyAccess = true, structure = ARENA)
 	public void aPostIsNotARoof(GameTestHelper helper) {
 		Bout t = new Bout(helper, Spell.HEAVENFALL, 8);
+		t.b.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
+		t.b.setHealth(1000);
 		int thrown = Spell.HEAVENFALL.windup + MythicEntity.LAST_PIECE;
 		t.at(thrown - 4, () -> {
 			// Stood right underneath it, wherever they have been knocked to.

@@ -320,12 +320,12 @@ class MythicRenderer extends MagicRenderer<MythicEntity> {
 
 		Vec3 at = flopfleee.projectmagus.client.fx.MythicFx.falling(s.entity, s.stageAge);
 		Vec3 up = MythicEntity.heavenward(s.entity.level(), s.entity.position());
-		float radius = (big ? 1.6F : 1.05F) * size;
+		float radius = 3 * size;
 		poses.translate(at.x, at.y + radius * 0.5, at.z);
 		// Fire streaming off it, back the way it came.
 		Vec3 seen = camera.subtract(at.x, at.y + radius * 0.5, at.z);
-		trail(poses, out, seen, up, 13 * size, 1.7F * radius, 2.6F * radius, rgb, rgb);
-		trail(poses, out, seen, up, 8 * size, 1.25F * radius, 1.5F * radius, moon ? 0xF4F0FF : 0xFFF0B0, rgb);
+		trail(poses, out, seen, up, 26 * size, 1.7F * radius, 2.6F * radius, rgb, rgb);
+		trail(poses, out, seen, up, 16 * size, 1.25F * radius, 1.5F * radius, moon ? 0xF4F0FF : 0xFFF0B0, rgb);
 		Draw.sprite(poses, out, MagusRenderTypes.glow("glow"), facing, Vec3.ZERO, 3.2F * radius, 0, Draw.alpha(rgb, 0.75F));
 		poses.rotateDegrees(Axis.YP, s.entity.seed() % 360 + s.age * 7);
 		poses.rotateDegrees(Axis.XP, s.entity.seed() % 77 + s.age * (big ? 5 : 11));

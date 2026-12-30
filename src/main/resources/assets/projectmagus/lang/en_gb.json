@@ -715,7 +715,7 @@
 	"spell.projectmagus.heavenfall": "Heavenfall",
 	"spell.projectmagus.heavenfall.desc": "Take hold of the sun, crack it, and drag the pieces down on whoever you are looking at. After dark it's the moon. The sun burns, and the moon throws people high.",
 	"spell.projectmagus.heavenfall.tell": "A fist raised to the sky, and the sky cracking.",
-	"spell.projectmagus.heavenfall.counter": "Read the shadows and keep moving. A roof takes the hit for you, and so does a Zenith Aegis. Mirror Ward turns the small ones, but not the last.",
+	"spell.projectmagus.heavenfall.counter": "Read the shadows and keep moving. A roof takes the small ones, but only deep rock or obsidian takes the last. A Zenith Aegis takes one, even the last. Mirror Ward turns the small ones.",
 	"item.projectmagus.vessel_heavenfall": "Unwound Orrery",
 	"item.projectmagus.relic_heavenfall": "Orrery of the Fallen Sky",
 	"death.attack.projectmagus.heavenfall": "%1$s had the sky fall on them",

@@ -655,7 +655,8 @@ public final class SpellEngine {
 			if (spell.height() == Height.HIGH && Strikes.isDucking(victim)) {
 				return false; // straight over their head
 			}
-			if (Strikes.blocks(victim, caster.position(), spell.height())) {
+			boolean immense = direct instanceof flopfleee.projectmagus.entity.MythicEntity rock && spell == Spell.HEAVENFALL && rock.place() > flopfleee.projectmagus.entity.MythicEntity.PIECE;
+			if (!immense && Strikes.blocks(victim, caster.position(), spell.height())) {
 				Strikes.absorb(victim, caster, direct, damageType, amount * MagusConfig.get().damageMultiplier * state(caster).power * spell.tier.power);
 				return false;
 			}
@@ -678,7 +679,9 @@ public final class SpellEngine {
 			scale *= spell.tier.power;
 		}
 		float worth = amount * scale; // levels are earned for the hit itself, not for what was left of it
-		scale *= comboScale(caster, theirs);
+		if (spell != Spell.HEAVENFALL) { // a second's warning each, and no less of a rock for being the third
+			scale *= comboScale(caster, theirs);
+		}
 		amount *= scale;
 		if (Ringcraft.armoured(theirs)) {
 			// It hurts, but it doesn't stop them.

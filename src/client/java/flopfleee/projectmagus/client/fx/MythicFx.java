@@ -152,8 +152,8 @@ public final class MythicFx {
 		int hot = moon ? 0xB9A6FF : 0xFF7A1C;
 		int pale = moon ? 0xF2F0FF : 0xFFE9A8;
 		float reach = (float) MythicEntity.PIECE_BLAST * size;
-		ScreenFx.flash(pos, pale, big ? 0.85F : 0.22F, big ? 60 : 26);
-		ScreenFx.shake(pos, big ? 8.5F : 2.8F, big ? 80 : 34);
+		ScreenFx.flash(pos, pale, big ? 0.95F : 0.3F, big ? 160 : 40);
+		ScreenFx.shake(pos, big ? 12 : 4.5F, big ? 200 : 60);
 		flare(pos.add(0, 0.6, 0), big ? 16 : 9, reach * 1.25F, hot);
 		shockwave(pos, big ? 18 : 11, reach * (big ? 2.4F : 1.6F), big ? 3.2F : 1.3F, pale);
 		if (big) {
@@ -163,23 +163,23 @@ public final class MythicFx {
 			}
 		}
 		// Fire goes up first, and the smoke follows it.
-		for (int i = 0; i < (big ? 130 : 30); i++) {
+		for (int i = 0; i < (big ? 260 : 60); i++) {
 			double a = RANDOM.nextFloat() * Mth.TWO_PI;
 			double out = Math.sqrt(RANDOM.nextFloat()) * reach * 0.7;
-			Vec3 up = onRing(a, 0.05 + RANDOM.nextFloat() * 0.16 * size, 0.12 + RANDOM.nextFloat() * 0.34 * Math.sqrt(size));
-			MagusParticle.of(i % 3 == 0 ? MagusParticles.SHARD : MagusParticles.WISP, pos.add(onRing(a, out, 0.3))).speed(up).tint(pale, hot).size(0.45F * size, 0.05F).life(14 + RANDOM.nextInt(18)).drag(0.92F).spin(0.15F).spawn();
+			Vec3 up = onRing(a, 0.05 + RANDOM.nextFloat() * 0.16 * size, 0.15 + RANDOM.nextFloat() * 0.6 * Math.sqrt(size));
+			MagusParticle.of(i % 3 == 0 ? MagusParticles.SHARD : MagusParticles.WISP, pos.add(onRing(a, out, 0.3))).speed(up).tint(pale, hot).size(0.9F * size, 0.05F).life(14 + RANDOM.nextInt(18)).drag(0.92F).spin(0.15F).spawn();
 		}
-		for (int i = 0; i < (big ? 70 : 14); i++) {
+		for (int i = 0; i < (big ? 150 : 26); i++) {
 			double a = RANDOM.nextFloat() * Mth.TWO_PI;
-			MagusParticle.of(MagusParticles.SMOKE, pos.add(onRing(a, RANDOM.nextFloat() * reach, 0.4))).solid().speed(onRing(a, 0.04 + RANDOM.nextFloat() * 0.13 * size, 0.05 + RANDOM.nextFloat() * 0.14)).tint(moon ? 0x9A98AC : i % 3 == 0 ? 0x7A4424 : 0x3A2A22).size(0.9F * size, 2.0F * size).alpha(0.55F).life(34 + RANDOM.nextInt(36)).drag(0.93F).spin(0.02F).spawn();
+			MagusParticle.of(MagusParticles.SMOKE, pos.add(onRing(a, RANDOM.nextFloat() * reach, 0.4))).solid().speed(onRing(a, 0.05 + RANDOM.nextFloat() * 0.22 * size, 0.05 + RANDOM.nextFloat() * 0.14)).tint(moon ? 0x9A98AC : i % 3 == 0 ? 0x7A4424 : 0x3A2A22).size(1.7F * size, 3.4F * size).alpha(0.55F).life((big ? 60 : 34) + RANDOM.nextInt(big ? 70 : 36)).drag(0.93F).spin(0.02F).spawn();
 		}
 		// Lumps of it, still glowing.
-		for (int i = 0; i < (big ? 60 : 16); i++) {
+		for (int i = 0; i < (big ? 130 : 30); i++) {
 			Vec3 way = scatter(0.3).add(0, 0.3 + RANDOM.nextFloat() * 0.35, 0);
-			MagusParticle.of(MagusParticles.SHARD, pos.add(0, 0.4, 0)).solid().speed(way.scale(big ? 1.5 : 1)).tint(moon ? 0xD8D6E6 : i % 2 == 0 ? 0xFFB040 : 0x4A2A1A).size(0.3F * (float) Math.sqrt(size), 0.08F).life(26 + RANDOM.nextInt(24)).gravity(1).bounce().spin(0.25F).spawn();
+			MagusParticle.of(MagusParticles.SHARD, pos.add(0, 0.4, 0)).solid().speed(way.scale(big ? 2.6 : 1.4)).tint(moon ? 0xD8D6E6 : i % 2 == 0 ? 0xFFB040 : 0x4A2A1A).size(0.6F * size, 0.15F).life(26 + RANDOM.nextInt(24)).gravity(1).bounce().spin(0.25F).spawn();
 		}
 		if (!caught) {
-			ArcanaFx.debris(pos, big ? 120 : 26, big ? 5 : 2.6F);
+			ArcanaFx.debris(pos, big ? 260 : 60, big ? 11 : 5);
 		}
 	}
 
@@ -281,10 +281,10 @@ public final class MythicFx {
 				// The column of smoke it leaves behind it hangs in the air for a while.
 				for (int i = 0; i < 3; i++) {
 					Vec3 at = from.add(step.scale(i / 3.0));
-					MagusParticle.of(MagusParticles.SMOKE, at.add(scatter(0.5 * size))).solid().speed(scatter(0.02)).tint(moon ? 0xA6A4B8 : i % 2 == 0 ? 0x8A4A22 : 0x40302A).size(0.9F * size, 1.9F * size).alpha(0.4F).life(26 + RANDOM.nextInt(18)).spin(0.02F).spawn();
+					MagusParticle.of(MagusParticles.SMOKE, at.add(scatter(1.3 * size))).solid().speed(scatter(0.02)).tint(moon ? 0xA6A4B8 : i % 2 == 0 ? 0x8A4A22 : 0x40302A).size(2.0F * size, 4.2F * size).alpha(0.4F).life(26 + RANDOM.nextInt(18)).spin(0.02F).spawn();
 				}
 				for (int i = 0; i < 4; i++) {
-					MagusParticle.of(MagusParticles.WISP, from.add(scatter(0.7 * size))).speed(step.scale(0.12).add(scatter(0.05))).tint(moon ? 0xF6F2FF : 0xFFF0B0, moon ? 0x8A6CFF : 0xFF5A10).size(0.7F * size, 0.05F).life(9 + RANDOM.nextInt(8)).spawn();
+					MagusParticle.of(MagusParticles.WISP, from.add(scatter(1.9 * size))).speed(step.scale(0.12).add(scatter(0.05))).tint(moon ? 0xF6F2FF : 0xFFF0B0, moon ? 0x8A6CFF : 0xFF5A10).size(1.5F * size, 0.05F).life(9 + RANDOM.nextInt(8)).spawn();
 				}
 			}
 			case COLOSSUS -> MagusParticle.of(MagusParticles.SPARK, pos.add(scatter(0.9)).add(0, 1 + RANDOM.nextFloat() * 3, 0)).speed(new Vec3(0, 0.05, 0)).tint(0xFFE0A0, 0xFF6A20).size(0.13F, 0).life(20).spawn();

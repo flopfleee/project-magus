@@ -116,7 +116,7 @@ public record FrameData(float damage, int hits, int stun, int hold, Set<Trait> t
 		row(Spell.DEATH_KNELL, 2.5, 3, 6, 0, Trait.PARRY, Trait.LOW);
 		row(Spell.COLOSSUS, 4, 1, 12, 0, Trait.PARRY, Trait.SHIELD, Trait.LAUNCH);
 		row(Spell.STANDSTILL, 0, 0, 0, 50, Trait.PARRY);
-		row(Spell.HEAVENFALL, 3, 11, 12, 0, Trait.PARRY, Trait.SHIELD, Trait.LAUNCH);
+		row(Spell.HEAVENFALL, 10, 11, 12, 0, Trait.PARRY, Trait.SHIELD, Trait.LAUNCH);
 	}
 
 	public static FrameData of(Spell spell) {

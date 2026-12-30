@@ -127,6 +127,6 @@ MYTHICS = {
                    ["minecraft:clock", "minecraft:netherite_scrap", "minecraft:glass", "minecraft:gold_ingot"], "ran out of time against %2$s", "ran out of time", "Sand begins to fall", "Time stops", "Unturned Hourglass", "Hourglass of the Still King"),
     "heavenfall": ("Heavenfall", "Take hold of the sun, crack it, and drag the pieces down on whoever you are looking at. After dark it's the moon. The sun burns, and the moon throws people high.",
                    "A fist raised to the sky, and the sky cracking.",
-                   "Read the shadows and keep moving. A roof takes the hits for you, and a Zenith Aegis takes one, even the last. Mirror Ward turns the small ones.",
+                   "Read the shadows and keep moving. A roof takes the small ones, but only deep rock or obsidian takes the last. A Zenith Aegis takes one, even the last. Mirror Ward turns the small ones.",
                    ["minecraft:spyglass", "minecraft:netherite_scrap", "minecraft:glowstone", "minecraft:copper_block"], "had the sky dropped on them by %2$s", "had the sky fall on them", "The sky cracks", "A piece of the sky lands", "Unwound Orrery", "Orrery of the Fallen Sky"),
 }
