@@ -889,6 +889,94 @@ anim("guard_low", 12, [
     (2, "outexpo", dict(b=dict(r=[4, 0, 0], p=[0, -6, 4]), h=[0, 0, 0], ra=dict(r=[-66, -36, 0], b=-86), la=dict(r=[-66, 36, 0], b=-86), **legs(66, 9, 6))),
     (12, "inoutquad", BLOCKING_LOW),
 ])
+# ---- 2D: off the feet, on the floor, and up again.
+LAID_OUT = dict(b=dict(r=[-90, 0, 0], p=[0, -9.8, 6]), h=[0, 16, 0], ra=dict(r=[-6, 0, 104], b=-20), la=dict(r=[-4, 0, -112], b=-30), rl=dict(r=[-3, 0, 12], b=6), ll=dict(r=[-26, 0, -8], b=52))
+# Feet swept up in front, back to the ground, arms flung out. Holds until they land, however far that is.
+anim("tumble", 16, [
+    (0, "linear", dict(b=dict(r=[-20, 0, 0], p=[0, 1, 0]), rl=dict(r=[-30, 0, 6], b=30), ll=dict(r=[-10, 0, -6], b=20))),
+    (4, "outexpo", dict(b=dict(r=[-58, 0, 0], p=[0, 0, 2]), h=[38, 0, 0], ra=dict(r=[-70, 0, 60], b=-24), la=dict(r=[-70, 0, -60], b=-24), rl=dict(r=[-52, 0, 8], b=44), ll=dict(r=[-30, 0, -8], b=30))),
+    (16, "outquad", dict(b=dict(r=[-84, 0, 0], p=[0, -2, 4]), h=[30, 0, 0], ra=dict(r=[-36, 0, 96], b=-16), la=dict(r=[-30, 0, -100], b=-20), rl=dict(r=[-38, 0, 10], b=36), ll=dict(r=[-58, 0, -8], b=56))),
+], hold=True)
+# Lands flat on the back, bounces once, and lies there.
+anim("floored", 12, [
+    (0, "linear", dict(b=dict(r=[-88, 0, 0], p=[0, -9, 6]), h=[-20, 0, 0], ra=dict(r=[-30, 0, 96], b=-10), la=dict(r=[-26, 0, -100], b=-14), rl=dict(r=[-40, 0, 10], b=16), ll=dict(r=[-54, 0, -8], b=40))),
+    (3, "outquad", dict(b=dict(r=[-82, 0, 0], p=[0, -6.4, 6]), h=[22, 0, 0], rl=dict(r=[-20, 0, 10], b=16), ll=dict(r=[-44, 0, -8], b=54))),
+    (7, "inquad", LAID_OUT),
+    (12, "linear", LAID_OUT),
+], hold=True)
+# Knees to the chest, rock forwards, and up into the stance.
+anim("get_up", 10, [
+    (0, "linear", LAID_OUT),
+    (3, "outquad", dict(b=dict(r=[-74, 0, 0], p=[0, -8.6, 5]), h=[34, 0, 0], ra=dict(r=[-10, 0, 40], b=-30), la=dict(r=[-10, 0, -40], b=-30), rl=dict(r=[-104, 0, 8], b=110), ll=dict(r=[-96, 0, -8], b=104))),
+    (6, "inoutquad", dict(b=dict(r=[24, 0, 0], p=[0, -6.4, 0]), h=[-18, 0, 0], ra=dict(r=[-40, 0, 14], b=-30), la=dict(r=[-40, 0, -14], b=-30), **legs(64, 8, 8))),
+    (10, "outquad", dict(b=dict(r=[6, 24, 0], p=[0, -1.4, 0]), h=[-4, -24, 0], ra=dict(r=[-62, -18, 8], b=-52), la=dict(r=[-34, 26, -22], b=-64), **legs(17, 7, 9))),
+])
+# A backwards roll over one shoulder, coming up crouched.
+anim("tech_roll", 12, [
+    (0, "linear", dict(b=dict(r=[-60, 0, 0], p=[0, -7, 3]), h=[40, 0, 0], ra=dict(r=[-60, 0, 20], b=-90), la=dict(r=[-60, 0, -20], b=-90), rl=dict(r=[-100, 0, 6], b=110), ll=dict(r=[-100, 0, -6], b=110))),
+    (4, "linear", dict(b=dict(r=[-190, 0, 0], p=[0, -3, 0]))),
+    (8, "linear", dict(b=dict(r=[-330, 0, 0], p=[0, -6, 0]), h=[10, 0, 0], ra=dict(r=[-50, 0, 14], b=-60), la=dict(r=[-50, 0, -14], b=-60), rl=dict(r=[-84, 0, 8], b=110), ll=dict(r=[-70, 0, -8], b=100))),
+    (12, "outquad", dict(b=dict(r=[-360, 0, 0], p=[0, -1.4, 0]), h=[-4, 0, 0], ra=dict(r=[-62, -18, 8], b=-52), la=dict(r=[-34, 26, -22], b=-64), **legs(17, 7, 9))),
+])
+anim("dash", 8, [
+    (0, "linear", REST),
+    (2, "outexpo", dict(b=dict(r=[30, 0, 0], p=[0, -3, 0]), h=[-26, 0, 0], ra=dict(r=[50, 0, 14], b=-50), la=dict(r=[40, 0, -14], b=-50), rl=dict(r=[-58, 0, 4], b=50), ll=dict(r=[40, 0, -4], b=40))),
+    (5, "linear", dict(b=dict(r=[26, 0, 0], p=[0, -2.6, 0]))),
+    (8, "inoutquad", REST),
+])
+anim("backdash", 9, [
+    (0, "linear", REST),
+    (2, "outexpo", dict(b=dict(r=[-14, 0, 0], p=[0, 1.6, 0]), h=[16, 0, 0], ra=dict(r=[-70, -20, 10], b=-70), la=dict(r=[-70, 20, -10], b=-70), rl=dict(r=[-46, 0, 6], b=30), ll=dict(r=[-20, 0, -6], b=50))),
+    (6, "outquad", dict(b=dict(r=[8, 0, 0], p=[0, -3, 0]), **legs(36, 8, 8))),
+    (9, "inoutquad", REST),
+])
+# Something heavy, up over the head and gone.
+anim("heave", 16, [
+    (0, "linear", REST),
+    (5, "outquad", dict(b=dict(r=[-14, 0, 0], p=[0, 0, 1]), h=[-20, 0, 0], ra=dict(r=[-172, 0, 8], b=-14), la=dict(r=[-172, 0, -8], b=-14), **legs(16, 9, 8))),
+    (8, "outexpo", dict(b=dict(r=[34, 0, 0], p=[0, -3, -4]), h=[-24, 0, 0], ra=dict(r=[-70, -6, 4], b=0), la=dict(r=[-70, 6, -4], b=0), **legs(34, 8, 26))),
+    (16, "inoutquad", REST),
+])
+# Off the wall and right over in one somersault.
+anim("wall_spring", 16, [
+    (0, "linear", dict(b=dict(r=[-20, 0, 0], p=[0, -2, 0]), **legs(50, 8))),
+    (3, "outquad", dict(b=dict(r=[20, 0, 0], p=[0, 2, 0]), ra=dict(r=[-150, 0, 20], b=-20), la=dict(r=[-150, 0, -20], b=-20), rl=dict(r=[20, 0, 6], b=10), ll=dict(r=[10, 0, -6], b=20))),
+    (7, "linear", dict(b=dict(r=[190, 0, 0], p=[0, 4, 0]), h=[30, 0, 0], ra=dict(r=[-60, 0, 14], b=-90), la=dict(r=[-60, 0, -14], b=-90), rl=dict(r=[-90, 0, 6], b=110), ll=dict(r=[-90, 0, -6], b=110))),
+    (12, "outquad", dict(b=dict(r=[352, 0, 0], p=[0, 0, 0]), h=[0, 0, 0], rl=dict(r=[-30, 0, 6], b=30), ll=dict(r=[-10, 0, -6], b=20))),
+    (16, "outquad", dict(b=dict(r=[360, 0, 0], p=[0, 0, 0]), ra=dict(r=[0, 0, 0], b=0), la=dict(r=[0, 0, 0], b=0), rl=dict(r=[0, 0, 0], b=0), ll=dict(r=[0, 0, 0], b=0))),
+])
+# The super: gather, lunge, and leave a palm out there for them.
+anim("super", 38, [
+    (0, "linear", REST),
+    (5, "outexpo", dict(b=dict(r=[-8, 44, 0], p=[0, -4, 2]), h=[4, -40, 0], ra=dict(r=[30, 0, 40], b=-100), la=dict(r=[-80, 20, -8], b=-30), **legs(40, 10, 10))),
+    (9, "outexpo", dict(b=dict(r=[22, -36, 0], p=[0, -3, -6]), h=[-16, 32, 0], ra=dict(r=[-94, -6, 0], b=0), la=dict(r=[40, 0, -30], b=-60), **legs(34, 8, 34))),
+    (20, "outquad", dict(b=dict(r=[18, -30, 0], p=[0, -2.6, -5]))),
+    (38, "inoutquad", REST),
+])
+# Palm in the chest, fist up through the jaw, then spin and put a heel through them.
+anim("super_scene", 58, [
+    (0, "linear", dict(b=dict(r=[22, -36, 0], p=[0, -3, -6]), h=[-16, 32, 0], ra=dict(r=[-94, -6, 0], b=0), la=dict(r=[40, 0, -30], b=-60), **legs(34, 8, 34))),
+    (5, "outquad", dict(b=dict(r=[-4, 40, 0], p=[0, -3, 1]), h=[2, -36, 0], ra=dict(r=[20, 0, 30], b=-110), la=dict(r=[-70, 10, 0], b=-50), **legs(36, 9, 8))),
+    (8, "outexpo", dict(b=dict(r=[20, -40, 0], p=[0, -2, -6]), h=[-14, 36, 0], ra=dict(r=[-92, -4, 0], b=0), la=dict(r=[36, 0, -26], b=-70), **legs(30, 8, 30))),
+    (13, "outquad", dict(b=dict(r=[17, -36, 0], p=[0, -2, -5]))),
+    (18, "outquad", dict(b=dict(r=[30, -30, 0], p=[0, -7, -1]), h=[-22, 26, 0], la=dict(r=[40, 0, -16], b=-80), ra=dict(r=[-60, -10, 8], b=-90), **legs(62, 9, 8))),
+    (22, "outexpo", dict(b=dict(r=[-18, 30, 0], p=[0, 3, -4]), h=[-24, -24, 0], la=dict(r=[-176, 0, -4], b=-8), ra=dict(r=[30, 0, 30], b=-40), rl=dict(r=[-40, 0, 4], b=70), ll=dict(r=[10, 0, -4], b=6))),
+    (29, "outquad", dict(b=dict(r=[-12, 24, 0], p=[0, 1, -3]))),
+    (35, "inquad", dict(b=dict(r=[10, 200, 0], p=[0, -3, 0]), h=[0, 0, 0], ra=dict(r=[-40, 0, 40], b=-60), la=dict(r=[-40, 0, -40], b=-60), **legs(30, 6))),
+    (40, "outexpo", dict(b=dict(r=[-30, 360, 0], p=[0, 1, -2]), h=[24, 0, 0], ra=dict(r=[20, 0, 50], b=-30), la=dict(r=[-30, 0, -60], b=-30), rl=dict(r=[-112, 0, 4], b=0), ll=dict(r=[14, 0, -4], b=16))),
+    (48, "outquad", dict(b=dict(r=[-26, 360, 0], p=[0, 0.6, -2]), rl=dict(r=[-100, 0, 4], b=10))),
+    (58, "inoutquad", dict(b=dict(r=[0, 360, 0], p=[0, 0, 0]), h=[0, 0, 0], ra=dict(r=[0, 0, 0], b=0), la=dict(r=[0, 0, 0], b=0), rl=dict(r=[0, 0, 0], p=[0, 0, 0], b=0), ll=dict(r=[0, 0, 0], p=[0, 0, 0], b=0))),
+])
+anim("super_struck", 58, [
+    (0, "linear", REST),
+    (3, "outexpo", dict(b=dict(r=[10, 0, 0], p=[0, -1, 2]), h=[24, 0, 0], ra=dict(r=[-40, 0, 24], b=-30), la=dict(r=[-40, 0, -24], b=-30), **legs(18, 7))),
+    (8, "linear", dict(b=dict(r=[12, 0, 0]))),
+    (10, "outexpo", dict(b=dict(r=[42, 0, 0], p=[0, -2, 8]), h=[-34, 0, 0], ra=dict(r=[-100, 0, 14], b=0), la=dict(r=[-100, 0, -14], b=0), **legs(26, 7, -14))),
+    (20, "inoutquad", dict(b=dict(r=[30, 0, 0], p=[0, -2, 5]), h=[20, 0, 0], ra=dict(r=[-20, 0, 10], b=-20), la=dict(r=[-20, 0, -10], b=-20))),
+    (24, "outexpo", dict(b=dict(r=[-34, 0, 0], p=[0, 4, 4]), h=[-50, 0, 0], ra=dict(r=[-30, 0, 70], b=-10), la=dict(r=[-30, 0, -70], b=-10), rl=dict(r=[-14, 0, 8], b=20), ll=dict(r=[10, 0, -8], b=30))),
+    (36, "inoutquad", dict(b=dict(r=[-10, 0, 8], p=[0, -2, 2]), h=[30, 0, 14], ra=dict(r=[-8, 0, 10], b=-14), la=dict(r=[-8, 0, -10], b=-14), **legs(24, 8))),
+    (58, "linear", dict(b=dict(r=[-10, 0, 8], p=[0, -2, 2]), h=[30, 0, 14])),
+], hold=True)
 # Curl up tight and throw everything outwards.
 anim("breaker", 20, [
     (0, "linear", dict(b=dict(r=[34, 0, 0], p=[0, -4, 0]), h=[26, 0, 0], ra=dict(r=[-70, -40, 0], b=-120), la=dict(r=[-70, 40, 0], b=-120), **legs(50, 4))),

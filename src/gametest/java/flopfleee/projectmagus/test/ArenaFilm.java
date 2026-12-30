@@ -413,6 +413,11 @@ final class ArenaFilm {
 		check(server(player -> player.getY() > 64.3), "up jumps");
 		context.waitTicks(14);
 		if (controller) {
+			server(player -> {
+				DuelManager.match(player).muzzle();
+				return null;
+			});
+			context.waitTicks(50);
 			for (int slot : new int[] {4, 0}) {
 				hands.slot(slot, true);
 				context.waitTicks(2);
@@ -424,6 +429,18 @@ final class ArenaFilm {
 					context.waitTick();
 				}
 			}
+		}
+
+		if (controller) {
+			server(player -> {
+				player.teleportTo(player.level(), DuelManager.match(player).stage().centre().x - 7, player.getY(), player.getZ(), java.util.Set.of(), -90, 0, false);
+				SpellEngine.state(player).stamina = 200;
+				return null;
+			});
+			context.waitTicks(8);
+			press((FakePad) hands, Buttons.LEFT_THUMB_STICK);
+			context.waitTicks(30);
+			check(server(player -> DuelManager.match(player).propsLeft()) == 1, "clicking the left stick throws what is there");
 		}
 
 		frame = 0;
@@ -634,6 +651,261 @@ final class ArenaFilm {
 		world.getServer().runCommand("execute as @p at @s run magus 2d stop");
 		context.waitTicks(20);
 		check(!context.computeOnClient(minecraft -> Fight2D.active()), "and stop leaves");
+	}
+
+	private float[] ring() {
+		return server(player -> {
+			LivingEntity foe = DuelManager.match(player).foe(player);
+			CasterState mine = SpellEngine.state(player);
+			CasterState theirs = SpellEngine.state(foe);
+			return new float[] {(float) (player.getX() - foe.getX()), (float) (player.getY() - DuelManager.match(player).stage().centre().y), mine.stamina, mine.meter, mine.fall.ordinal(), theirs.fall.ordinal(), theirs.tumbling ? 1 : 0, player.isSprinting() ? 1 : 0, foe.getHealth(), mine.tumbling ? 1 : 0, mine.superTick};
+		});
+	}
+
+	private void marks(double gap) {
+		server(player -> {
+			var match = DuelManager.match(player);
+			var centre = match.stage().centre();
+			player.teleportTo(player.level(), centre.x - gap / 2, centre.y, centre.z, java.util.Set.of(), -90, 0, false);
+			match.foe(player).setPos(centre.x + gap / 2, centre.y, centre.z);
+			match.foe(player).setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+			return null;
+		});
+		context.waitTicks(10);
+	}
+
+	private void shoot(String folder, int ticks) {
+		for (int i = 0; i < ticks; i++) {
+			if (i % film.step == 0) {
+				frame = film.film(folder, frame, 1);
+			}
+			context.waitTick();
+		}
+	}
+
+	/** Everything a player can do in the ring besides hit people, with real keys. */
+	void ringcraft() {
+		film.resize();
+		learn();
+		world.getServer().runCommand("item replace entity @p hotbar.1 with minecraft:crafting_table");
+		world.getServer().runCommand("item replace entity @p armor.chest with minecraft:golden_chestplate");
+		Keys keys = new Keys();
+		world.getServer().runCommand("execute as @p at @s run magus 2d dummy " + System.getProperty("magus.theme", "temple"));
+		until(Match2D.Phase.FIGHT, 260);
+		film.resize();
+		context.waitTicks(20);
+
+		// No items, and no inventory.
+		context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_2);
+		context.waitTicks(4);
+		check(context.computeOnClient(minecraft -> minecraft.player.getMainHandItem().isEmpty() && minecraft.player.getInventory().isEmpty()), "nothing in the hand on 2");
+		context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_E);
+		context.waitTicks(4);
+		check(context.computeOnClient(minecraft -> minecraft.gui.screen() == null), "the inventory key opens nothing");
+		context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_1);
+		context.waitTicks(4);
+
+		// Speed.
+		marks(12);
+		float before = ring()[0];
+		keys.walk(1);
+		context.waitTicks(20);
+		float walked = ring()[0] - before;
+		keys.walk(0);
+		marks(16);
+		before = ring()[0];
+		keys.walk(1);
+		context.waitTicks(2);
+		keys.walk(0);
+		context.waitTicks(2);
+		keys.walk(1);
+		context.waitTicks(6);
+		float dashed = ring()[0] - before;
+		context.waitTicks(11);
+		float[] run = ring();
+		keys.walk(0);
+		check(walked > 4.6 && walked < 6.5, "walks at " + walked + " blocks a second");
+		check(dashed > 2.4, "a double tap dashes: " + dashed);
+		check(run[7] == 1 && run[2] < 200, "and held, runs, on stamina: " + run[2] + ", " + (run[0] - before) + " blocks");
+		context.waitTicks(20);
+		marks(4);
+		keys.walk(-1);
+		context.waitTicks(2);
+		keys.walk(0);
+		context.waitTicks(2);
+		keys.walk(-1);
+		context.waitTicks(2);
+		keys.walk(0);
+		context.waitTicks(8);
+		check(ring()[0] < -5.2, "two taps back is a dash back: " + ring()[0]);
+
+		// Bumping into them, and then going over.
+		marks(3);
+		keys.walk(1);
+		context.waitTicks(14);
+		check(ring()[0] < -0.4, "can't walk through them: " + ring()[0]);
+		keys.walk(0);
+		frame = 0;
+		marks(1.8);
+		keys.walk(1);
+		keys.jump(true);
+		float high = 0;
+		for (int i = 0; i < 16; i++) {
+			high = Math.max(high, ring()[1]);
+			frame = film.film("ring_jump", frame, 1);
+			context.waitTick();
+			if (i == 4) {
+				keys.jump(false);
+			}
+		}
+		keys.walk(0);
+		context.waitTicks(4);
+		check(high > 1.9 && ring()[0] > 0.7, "jumps over them, " + high + " up, to " + ring()[0]);
+
+		// Off their feet and back up.
+		frame = 0;
+		marks(1.8);
+		keys.crouch(true);
+		keys.walk(-1);
+		context.waitTicks(2);
+		keys.strike(true);
+		context.waitTicks(3);
+		keys.walk(0);
+		keys.crouch(false);
+		boolean down = false;
+		for (int i = 0; i < 44; i++) {
+			down |= ring()[5] == 1;
+			frame = film.film("ring_sweep", frame, 1);
+			context.waitTick();
+		}
+		check(down, "a sweep puts them on the floor");
+		context.waitTicks(20);
+
+		// And me: a roll, then staying down.
+		for (boolean roll : new boolean[] {true, false}) {
+			frame = 0;
+			marks(2);
+			server(player -> {
+				var foe = DuelManager.match(player).foe(player);
+				SpellEngine.strike(foe, player, foe, "strike", 2, new net.minecraft.world.phys.Vec3(-0.25, 0.42, 0));
+				SpellEngine.stagger(player, 8);
+				return null;
+			});
+			String trace = "";
+			int rolled = 0;
+			int lying = 0;
+			for (int i = 0; i < 50; i++) {
+				float[] now = ring();
+				rolled += now[4] == 3 ? 1 : 0;
+				lying += now[4] == 1 ? 1 : 0;
+				trace += (int) now[4] + (now[9] == 1 ? "t" : "") + String.format("%.1f ", now[1]);
+				if (roll && now[9] == 1 && now[1] < 0.8 && i > 5) {
+					keys.strike(true);
+				}
+				keys.crouch(!roll && i < 40);
+				frame = film.film(roll ? "ring_roll" : "ring_delay", frame, 1);
+				context.waitTick();
+			}
+			keys.crouch(false);
+			check(roll ? rolled > 5 && lying == 0 : lying > 18, roll ? "strike on landing rolls " + trace : "crouch stays down, for " + lying);
+			context.waitTicks(20);
+		}
+
+		// The furniture, the wall and the super.
+		frame = 0;
+		server(player -> {
+			var match = DuelManager.match(player);
+			player.teleportTo(player.level(), match.stage().centre().x - 7, player.getY(), player.getZ(), java.util.Set.of(), -90, 0, false);
+			match.foe(player).setPos(match.stage().centre().x - 1, match.stage().centre().y, match.stage().centre().z);
+			return null;
+		});
+		context.waitTicks(12);
+		context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_E);
+		float least = 40;
+		for (int i = 0; i < 40; i++) {
+			least = Math.min(least, ring()[8]);
+			frame = film.film("ring_throw", frame, 1);
+			context.waitTick();
+		}
+		check(least < 38, "E throws what is there: " + least);
+		context.waitTicks(40);
+		frame = 0;
+		server(player -> {
+			var match = DuelManager.match(player);
+			player.teleportTo(player.level(), match.stage().centre().x - 12.8, player.getY(), player.getZ(), java.util.Set.of(), -90, 0, false);
+			match.foe(player).setPos(match.stage().centre().x - 10.5, match.stage().centre().y, match.stage().centre().z);
+			return null;
+		});
+		context.waitTicks(12);
+		context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_E);
+		shoot("ring_wall", 24);
+		check(ring()[0] > 1, "E with your back to the wall goes right over them: " + ring()[0]);
+		context.waitTicks(30);
+		frame = 0;
+		marks(2.4);
+		context.getInput().pressKey(MagusKeys.BREAKER);
+		context.waitTicks(3);
+		check(ring()[10] > 0, "the breaker key is a super when there is nothing to break");
+		least = 40;
+		for (int i = 0; i < 104; i++) {
+			least = Math.min(least, ring()[8]);
+			if (i % 2 == 0) {
+				frame = film.film("ring_super", frame, 1);
+			}
+			context.waitTick();
+		}
+		check(least < 32, "and it hurts: " + least);
+		check(ring()[10] == 0 && ring()[4] == 0, "and it ends");
+
+		// The long combo, in here.
+		context.waitTicks(30);
+		int[] route = {-1, 1, -1, 3, -1, 0, 2};
+		String all = "";
+		int most = 0;
+		for (int go = 0; go < 4; go++) {
+			frame = 0;
+			marks(2 + go * 0.3);
+			context.waitTicks(30);
+			int next = 0;
+			int best = 0;
+			boolean armed = true;
+			for (int tick = 0; tick < 130; tick++) {
+				int[] now = server(player -> {
+					CasterState state = SpellEngine.state(player);
+					return new int[] {SpellEngine.state(DuelManager.match(player).foe(player)).comboHits, Strikes.step(state), state.casting == null ? -1 : state.casting.ordinal()};
+				});
+				best = Math.max(best, now[0]);
+				if (next < route.length && tick % 3 == 0) {
+					if (route[next] < 0) {
+						armed |= now[1] < Strikes.STRING;
+						if (armed && now[1] >= Strikes.STRING) {
+							armed = false;
+							next++;
+						} else {
+							keys.strike(true);
+						}
+					}
+					if (next < route.length && route[next] >= 0) {
+						if (now[2] == BOOK[route[next]].ordinal()) {
+							next++;
+						} else {
+							context.getInput().pressKey(MagusKeys.SLOTS[route[next]]);
+						}
+					}
+				}
+				if (go == 0 && tick % 2 == 0) {
+					frame = film.film("ring_combo", frame, 1);
+				}
+				context.waitTick();
+			}
+			all += best + " (step " + next + ") ";
+			most = Math.max(most, best);
+		}
+		System.out.println("ARENA long combo in 2D: " + all);
+		check(most >= 10, "a ten hit combo is still there in 2D: " + all);
+		world.getServer().runCommand("execute as @p at @s run magus 2d stop");
+		context.waitTicks(30);
+		check(server(player -> player.getInventory().getItem(1).is(net.minecraft.world.item.Items.CRAFTING_TABLE) && player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).is(net.minecraft.world.item.Items.GOLDEN_CHESTPLATE)), "and your things are back afterwards");
 	}
 
 	/** The combo in the README, with real clicks and keys on a training dummy, a few times over. */

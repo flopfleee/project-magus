@@ -54,6 +54,7 @@ public final class SpellEngine {
 	private static final Identifier HOVER = ProjectMagus.id("hover");
 	private static final Identifier FROZEN = ProjectMagus.id("frozen");
 	private static final Identifier STASIS = ProjectMagus.id("stasis");
+	private static final Identifier FALLING = ProjectMagus.id("falling");
 	/** How long a combo stays open between hits. */
 	private static final int COMBO_TICKS = 45;
 	/** This long able to act with their feet on the ground, and it isn't a combo any more. */
@@ -161,7 +162,7 @@ public final class SpellEngine {
 				}
 			}
 			if (state != null && taken >= INTERRUPT_DAMAGE * (Mastery.has(entity, MagusTree.STONESKIN) ? 2 : 1) && MagusConfig.get().damageInterruptsCasts
-					&& state.casting != null && state.casting.kind == SpellKind.ASSAULT
+					&& !state.shrugging && state.casting != null && state.casting.kind == SpellKind.ASSAULT
 					&& (state.inWindup() || state.casting == Spell.WYRMFIRE && !state.inRecovery() || state.casting == Spell.SKYBREAKER && state.castTick < SpellActions.SKY_STRIKE_TICK)) {
 				interrupt(state, 8);
 			}
@@ -189,6 +190,8 @@ public final class SpellEngine {
 	public static void renew(LivingEntity entity) {
 		CasterState old = state(entity);
 		Strikes.cancel(old);
+		Ringcraft.endSuper(old);
+		Ringcraft.stand(old);
 		if (old.casting != null) {
 			SpellActions.interrupted(old);
 			endCast(old);
@@ -212,6 +215,7 @@ public final class SpellEngine {
 		STATES.remove(entity.getUUID());
 		CasterState fresh = state(entity);
 		fresh.breaker = old.breaker;
+		fresh.meter = old.meter;
 		fresh.blocking = old.blocking;
 		fresh.lastBreath = old.lastBreath;
 		fresh.unbankedXp = old.unbankedXp;
@@ -234,6 +238,16 @@ public final class SpellEngine {
 
 	public static boolean tryCast(LivingEntity caster, Spell spell, Vec3 moveInput) {
 		if (!caster.isAlive() || caster.isSpectator() || !(caster.level() instanceof ServerLevel)) {
+			return false;
+		}
+		if (Ringcraft.fromTheFloor(state(caster), spell, moveInput, null)) {
+			return false;
+		}
+		if (spell.needsRelic() && state(caster).inArena) {
+			if (caster instanceof ServerPlayer player) {
+				player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("hint.projectmagus.no_mythics"));
+				fizzle(state(caster));
+			}
 			return false;
 		}
 		if (spell.needsRelic()) {
@@ -300,7 +314,7 @@ public final class SpellEngine {
 		if (next == Spell.DAWNFLARE) {
 			return state.casting != Spell.DAWNFLARE; // the combo breaker works even while staggered
 		}
-		if (state.stagger > 0) {
+		if (state.stagger > 0 || state.blockstun > 0 || state.superTick > 0) {
 			return false;
 		}
 		if (next.kind == SpellKind.ASSAULT && Arcana.forbidsAttack(state)) {
@@ -368,6 +382,9 @@ public final class SpellEngine {
 		state.casting = spell;
 		state.castLevel = spell.tier.level;
 		state.castTick = 0;
+		state.armour = 0;
+		Ringcraft.enhance(state, spell);
+		Ringcraft.retaliated(state);
 		state.landed = false;
 		state.buffered = null;
 		state.moveInput = moveInput;
@@ -407,7 +424,7 @@ public final class SpellEngine {
 		}
 		state.dirty = true;
 		MagusNetworking.broadcast(caster, new MagusNetworking.CastStarted(caster.getId(), spell.ordinal(),
-				state.target == null ? -1 : state.target.getId(), spell.ticksToImpact()));
+				state.target == null ? -1 : state.target.getId(), spell.ticksToImpact() - (state.inArena ? spell.windup / 5 : 0)));
 		castListener.accept(state);
 		SpellActions.start(state);
 		if (state.casting == spell && spell.windup == 0) {
@@ -447,6 +464,9 @@ public final class SpellEngine {
 
 	static void endCast(CasterState state) {
 		SpellActions.end(state);
+		if (state.superTick == 0) {
+			state.armour = 0;
+		}
 		state.casting = null;
 		state.empoweredCast = false;
 		setModifier(state.caster, Attributes.MOVEMENT_SPEED, CAST_SLOW, 0);
@@ -469,6 +489,13 @@ public final class SpellEngine {
 				continue;
 			}
 			tick(state);
+			if (state.inArena && state.frozen <= 0 && state.caster.tickCount % Ringcraft.HURRY == 0) {
+				tickCast(state);
+				Strikes.act(state);
+				for (int i = 0; i < state.cooldowns.length; i++) {
+					state.cooldowns[i] = Math.max(0, state.cooldowns[i] - 2);
+				}
+			}
 		}
 	}
 
@@ -525,6 +552,7 @@ public final class SpellEngine {
 			setModifier(state.caster, Attributes.GRAVITY, STASIS, 0);
 		}
 		tickCombo(state);
+		Ringcraft.tick(state);
 		Strikes.tick(state);
 		Decoys.tick(state);
 		tickHurled(state);
@@ -543,6 +571,26 @@ public final class SpellEngine {
 		if (state.casting != null && state.casting.needsRelic() && !state.inRecovery() && Mythics.relic(state.caster, state.casting).isEmpty()) {
 			Mythics.burn(state); // let go of it half way
 		}
+		tickCast(state);
+		if (state.buffered != null) {
+			if (--state.bufferTicks < 0) {
+				state.buffered = null;
+			} else if (canStart(state, state.buffered) && (state.freeCasting || state.cooldowns[state.buffered.ordinal()] <= 0)) {
+				Spell spell = state.buffered;
+				state.buffered = null;
+				tryCast(state.caster, spell, state.bufferedMove);
+			}
+		}
+		if (state.caster instanceof ServerPlayer player && (state.dirty || player.tickCount % 5 == 0)) {
+			if (Spellbook.of(player).awakened() || state.dirty) {
+				MagusNetworking.status(player, state);
+			}
+			state.dirty = false;
+		}
+	}
+
+	/** Moves whatever they are casting on by a tick. */
+	private static void tickCast(CasterState state) {
 		if (state.casting != null) {
 			Spell spell = state.casting;
 			state.castTick++;
@@ -560,21 +608,6 @@ public final class SpellEngine {
 			if (state.casting == spell && state.castTick >= spell.totalTicks()) {
 				endCast(state);
 			}
-		}
-		if (state.buffered != null) {
-			if (--state.bufferTicks < 0) {
-				state.buffered = null;
-			} else if (canStart(state, state.buffered) && (state.freeCasting || state.cooldowns[state.buffered.ordinal()] <= 0)) {
-				Spell spell = state.buffered;
-				state.buffered = null;
-				tryCast(state.caster, spell, state.bufferedMove);
-			}
-		}
-		if (state.caster instanceof ServerPlayer player && (state.dirty || player.tickCount % 5 == 0)) {
-			if (Spellbook.of(player).awakened() || state.dirty) {
-				MagusNetworking.status(player, state);
-			}
-			state.dirty = false;
 		}
 	}
 
@@ -624,6 +657,9 @@ public final class SpellEngine {
 		if (caster != null && state(caster).empoweredCast) {
 			scale *= 1.35F;
 		}
+		if (spell != null && caster != null && state(caster).enhanced == spell) {
+			scale *= 1.35F;
+		}
 		Holder<DamageType> type = level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE)
 				.getOrThrow(ResourceKey.create(Registries.DAMAGE_TYPE, ProjectMagus.id(damageType)));
 		CasterState theirs = state(victim);
@@ -637,6 +673,22 @@ public final class SpellEngine {
 		float worth = amount * scale; // levels are earned for the hit itself, not for what was left of it
 		scale *= comboScale(caster, theirs);
 		amount *= scale;
+		if (Ringcraft.armoured(theirs)) {
+			// It hurts, but it doesn't stop them.
+			theirs.armour--;
+			theirs.shrugging = true;
+			victim.hurtServer(level, new DamageSource(type, direct == null ? caster : direct, caster), amount);
+			theirs.shrugging = false;
+			Vec3 centre = victim.getBoundingBox().getCenter();
+			MagusNetworking.effect(level, FxKind.AEGIS_ABSORB, victim, centre, new Vec3(0, 1, 0), 1);
+			MagusSounds.play(level, centre, MagusSounds.AEGIS_ABSORB, 1.2F, 0.8F);
+			Ringcraft.caller.call(victim, "armour");
+			return false;
+		}
+		if (Ringcraft.bouncing(theirs)) {
+			knockback = new Vec3(knockback.x * 0.6, Math.max(knockback.y, 0.42), knockback.z);
+		}
+		boolean countered = theirs.inArena && theirs.comboHits == 0 && (theirs.strike != null && !theirs.strikeThrown || theirs.inWindup());
 		boolean reeling = theirs.stagger > 0;
 		if (knockback.y > 0.5) {
 			// The same launcher only works once a combo, and each new one lifts them less.
@@ -654,6 +706,14 @@ public final class SpellEngine {
 				state(caster).strikeStep = 0; // a spell has landed, so the hands are free again
 			}
 			countCombo(caster, victim, amount);
+			if (caster != null && theirs.inArena) {
+				Ringcraft.gain(caster, amount * 3);
+				Ringcraft.gain(victim, amount * 3.5F);
+				if (countered) {
+					theirs.stagger = Math.max(theirs.stagger, 6); // the strike or spell adds its own stun on top of this
+					Ringcraft.caller.call(caster, "counter");
+				}
+			}
 			if (caster != null) {
 				Arcana.dealt(caster, victim, damageType, amount);
 			}
@@ -714,7 +774,7 @@ public final class SpellEngine {
 		}
 	}
 
-	private static void endCombo(CasterState state) {
+	static void endCombo(CasterState state) {
 		state.comboHits = 0;
 		state.comboWeight = 0;
 		state.comboDamage = 0;
@@ -729,11 +789,23 @@ public final class SpellEngine {
 	/** The way out of a combo that everyone has: once the breaker has filled, it throws off whoever is doing it. */
 	public static boolean breakOut(LivingEntity victim) {
 		CasterState state = state(victim);
-		boolean caught = state.stagger > 0 || state.comboHits > 1 || state.rooted > 0;
-		if (!victim.isAlive() || state.held || state.breaker < BREAKER_FULL || state.frozen > 0 || state.comboSpent || !caught || !(victim.level() instanceof ServerLevel level)) {
+		boolean caught = state.stagger > 0 || state.comboHits > 1 || state.rooted > 0 || state.blockstun > 0 || state.tumbling;
+		if (state.inArena && !caught) {
+			return Ringcraft.unleash(victim); // nothing to break out of, so the same button is for the other thing meter is good for
+		}
+		boolean paid = state.inArena ? Ringcraft.canBreak(state) && state.fall == Ringcraft.Fall.NONE : state.breaker >= BREAKER_FULL;
+		if (!victim.isAlive() || state.held || !paid || state.frozen > 0 || state.comboSpent || !caught || !(victim.level() instanceof ServerLevel level)) {
 			return false;
 		}
-		state.breaker = 0;
+		if (state.inArena) {
+			state.meter -= 2 * Ringcraft.BAR;
+			state.stamina = 0;
+			state.staminaRest = 40;
+			Ringcraft.stand(state);
+			Ringcraft.caller.call(victim, "breaker");
+		} else {
+			state.breaker = 0;
+		}
 		state.stagger = 0;
 		state.hurled = 0;
 		setRooted(victim, 0);
@@ -784,6 +856,12 @@ public final class SpellEngine {
 
 	/** Sends someone flying. For a short while afterwards, hitting a wall, ceiling or floor at speed hurts them. */
 	public static void launch(LivingEntity by, LivingEntity victim, Vec3 velocity) {
+		CasterState falling = peek(victim);
+		if (falling != null && falling.inArena && (velocity.y > 0.2 || !victim.onGround())) {
+			// They come down faster than they do elsewhere, so send them up a little harder to reach the same height.
+			velocity = new Vec3(velocity.x, velocity.y > 0 ? velocity.y * 1.15 : velocity.y, velocity.z);
+			Ringcraft.tumble(falling, velocity.y < -0.2);
+		}
 		impulse(victim, velocity);
 		if (velocity.length() > 0.55) {
 			CasterState state = state(victim);
@@ -830,6 +908,9 @@ public final class SpellEngine {
 		if (strike(by, victim, by, "slam", (float) Mth.clamp(1.5 + speed * 3.6, 3, 9), Vec3.ZERO)) {
 			// Bounce off a little, hanging in reach of the next hit.
 			impulse(victim, floor ? new Vec3(0, 0.42, 0) : new Vec3(-dir.x * 0.28, 0.3, -dir.z * 0.28));
+			if (state.inArena) {
+				Ringcraft.tumble(state, false);
+			}
 			stagger(victim, 14);
 			MagusNetworking.animate(victim, "launched");
 		}
@@ -909,6 +990,11 @@ public final class SpellEngine {
 		state(entity).rooted = ticks;
 		setModifier(entity, Attributes.MOVEMENT_SPEED, ROOT, ticks > 0 ? -1 : 0);
 		setModifier(entity, Attributes.JUMP_STRENGTH, ROOT, ticks > 0 ? -1 : 0);
+	}
+
+	/** Pulls someone who has been knocked into the air back down a bit quicker. */
+	static void weigh(LivingEntity entity, boolean on) {
+		setModifier(entity, Attributes.GRAVITY, FALLING, on ? 0.33 : 0);
 	}
 
 	public static void hover(LivingEntity entity, boolean on) {

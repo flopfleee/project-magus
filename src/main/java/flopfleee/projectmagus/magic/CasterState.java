@@ -141,6 +141,59 @@ public class CasterState {
 	public boolean freeCasting;
 	/** In a 2D match, where strikes work whatever is in the hand. */
 	public boolean inArena;
+	// What a 2D match adds. See Ringcraft.
+	public float stamina = Ringcraft.STAMINA;
+	public int staminaRest;
+	/** Ran until there was nothing left. No more running until a bar has come back. */
+	public boolean winded;
+	/** For the computer, which has no sprint key. */
+	public boolean running;
+	public int dashTicks;
+	/** The super meter, up to three bars. */
+	public float meter;
+	/** A jump the computer is part-way through, and how fast it goes sideways. */
+	public boolean arcing;
+	public double arc;
+	public int arcTicks;
+	/** Knocked into the air, and going to land on their back. */
+	public boolean tumbling;
+	public int tumbleTicks;
+	public boolean tumbleShown;
+	public boolean leftGround;
+	public boolean hardFall;
+	public Ringcraft.Fall fall = Ringcraft.Fall.NONE;
+	public int fallTicks;
+	/** The round is lost: once they are down, they stay there. */
+	public boolean beaten;
+	/** Ticks left in which a hit would bounce them off the floor, and whether one already has. */
+	public int bounceTicks;
+	public boolean bounced;
+	/** Ticks since they last pressed strike while off their feet. */
+	public int sincePressed = 100;
+	/** For the computer: how much longer to stay down than it has to. */
+	public int wakeDelay;
+	/** What they pressed on the floor, to come out as soon as they are up. */
+	public Spell wakeSpell;
+	public Vec3 wakeMove = Vec3.ZERO;
+	public Strikes.Press wakePress;
+	public int wakeTicks;
+	/** Ticks left of being stuck behind a block that has just been hit. */
+	public int blockstun;
+	public int sinceBlocked = 100;
+	/** Whether the strike in progress met a block, and how much longer the string counts on that. */
+	public boolean strikeBlocked;
+	public int blockedString;
+	public boolean throwBack;
+	/** Hits they can take without being stopped. */
+	public int armour;
+	/** True while armour is taking a hit, so that the damage doesn't interrupt them after all. */
+	public boolean shrugging;
+	public boolean enhanceNext;
+	public Spell enhanced;
+	public int enhancedTicks;
+	public int superTick;
+	public boolean superThrown;
+	public LivingEntity superVictim;
 	/** On a practice stage, where nothing earns any levels. */
 	public boolean practising;
 	/** Between rounds: can't start anything at all. */

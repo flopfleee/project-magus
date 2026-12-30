@@ -277,6 +277,58 @@ public final class MagusNetworking {
 		}
 	}
 
+	/** Client to server, in a 2D match: a dash (0 forwards, 1 back), or 2 for using whatever is nearby. */
+	public record Ring(int what) implements CustomPacketPayload {
+		public static final Type<Ring> TYPE = new Type<>(ProjectMagus.id("ring"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Ring> CODEC = StreamCodec.of((buf, p) -> buf.writeByte(p.what), buf -> new Ring(buf.readByte()));
+
+		@Override
+		public Type<Ring> type() {
+			return TYPE;
+		}
+	}
+
+	/** Stamina, super meter and footing for both fighters. @param scene the fighter whose super is playing out, or -1 */
+	public record ArenaMeters(int stamina1, int meter1, int flags1, int stamina2, int meter2, int flags2, int scene) implements CustomPacketPayload {
+		/** Off their feet, so there is nothing solid to bump into. */
+		public static final int DOWN = 1;
+		public static final int WINDED = 2;
+		/** There is something in reach to throw, or a wall to jump off. */
+		public static final int THROWABLE = 4;
+		public static final int WALL = 8;
+		/** Can neither walk nor turn. */
+		public static final int HELPLESS = 16;
+		public static final Type<ArenaMeters> TYPE = new Type<>(ProjectMagus.id("arena_meters"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, ArenaMeters> CODEC = StreamCodec.of((buf, p) -> {
+			buf.writeVarInt(p.stamina1);
+			buf.writeVarInt(p.meter1);
+			buf.writeByte(p.flags1);
+			buf.writeVarInt(p.stamina2);
+			buf.writeVarInt(p.meter2);
+			buf.writeByte(p.flags2);
+			buf.writeByte(p.scene);
+		}, buf -> new ArenaMeters(buf.readVarInt(), buf.readVarInt(), buf.readByte(), buf.readVarInt(), buf.readVarInt(), buf.readByte(), buf.readByte()));
+
+		@Override
+		public Type<ArenaMeters> type() {
+			return TYPE;
+		}
+	}
+
+	/** A word under a fighter's name: that was a reversal, a roll, a breaker. */
+	public record ArenaCall(int side, String what) implements CustomPacketPayload {
+		public static final Type<ArenaCall> TYPE = new Type<>(ProjectMagus.id("arena_call"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, ArenaCall> CODEC = StreamCodec.of((buf, p) -> {
+			buf.writeByte(p.side);
+			buf.writeUtf(p.what);
+		}, buf -> new ArenaCall(buf.readByte(), buf.readUtf()));
+
+		@Override
+		public Type<ArenaCall> type() {
+			return TYPE;
+		}
+	}
+
 	/** Opens the grimoire screen. */
 	public record OpenGrimoire() implements CustomPacketPayload {
 		public static final Type<OpenGrimoire> TYPE = new Type<>(ProjectMagus.id("open_grimoire"));
@@ -294,6 +346,9 @@ public final class MagusNetworking {
 		PayloadTypeRegistry.serverboundPlay().register(Block.TYPE, Block.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(BreakOut.TYPE, BreakOut.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Bind.TYPE, Bind.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Ring.TYPE, Ring.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(ArenaMeters.TYPE, ArenaMeters.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(ArenaCall.TYPE, ArenaCall.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Study.TYPE, Study.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(CastStarted.TYPE, CastStarted.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Animate.TYPE, Animate.CODEC);
@@ -333,6 +388,17 @@ public final class MagusNetworking {
 		ServerPlayNetworking.registerGlobalReceiver(BreakOut.TYPE, (payload, context) -> {
 			if (Spellbook.of(context.player()).awakened() || SpellEngine.state(context.player()).inArena) {
 				SpellEngine.breakOut(context.player());
+			}
+		});
+		ServerPlayNetworking.registerGlobalReceiver(Ring.TYPE, (payload, context) -> {
+			ServerPlayer player = context.player();
+			if (!SpellEngine.state(player).inArena) {
+				return;
+			}
+			if (payload.what() == 2) {
+				flopfleee.projectmagus.duel.DuelManager.useStage(player);
+			} else {
+				flopfleee.projectmagus.magic.Ringcraft.dash(player, payload.what() == 0);
 			}
 		});
 		ServerPlayNetworking.registerGlobalReceiver(Study.TYPE, (payload, context) -> {

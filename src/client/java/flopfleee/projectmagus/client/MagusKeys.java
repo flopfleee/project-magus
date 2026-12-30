@@ -93,6 +93,12 @@ public final class MagusKeys {
 	public static void strike(Minecraft minecraft) {
 		var player = minecraft.player;
 		var keys = player.input.keyPresses;
+		if (Fight2D.fighting()) {
+			// Read from the keys rather than from the walking, because blocking stops the walking.
+			int way = Fight2D.leaning(minecraft.options);
+			ClientPlayNetworking.send(new MagusNetworking.Strike(new Strikes.Press(way < 0, keys.shift(), player.isSprinting(), way > 0, blocking(minecraft))));
+			return;
+		}
 		ClientPlayNetworking.send(new MagusNetworking.Strike(new Strikes.Press(player.input.getMoveVector().y < -0.1F, keys.shift(), player.isSprinting(), player.input.getMoveVector().y > 0.1F, blocking(minecraft))));
 	}
 

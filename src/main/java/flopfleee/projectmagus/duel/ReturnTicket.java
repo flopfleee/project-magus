@@ -3,6 +3,8 @@ package flopfleee.projectmagus.duel;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import flopfleee.projectmagus.ProjectMagus;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -11,6 +13,9 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
+import net.minecraft.world.ItemStackWithSlot;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 
@@ -32,6 +37,54 @@ public record ReturnTicket(String dimension, Vec3 position, float yaw, float pit
 
 	private static final AttachmentType<ReturnTicket> TYPE = AttachmentRegistry.<ReturnTicket>builder()
 			.persistent(CODEC).copyOnDeath().buildAndRegister(ProjectMagus.id("return_ticket"));
+
+	/** Everything they were carrying and wearing, which stays out of the fight. Saved with them in the same way. */
+	private static final AttachmentType<List<ItemStackWithSlot>> POCKETS = AttachmentRegistry.<List<ItemStackWithSlot>>builder()
+			.persistent(ItemStackWithSlot.CODEC.listOf()).copyOnDeath().buildAndRegister(ProjectMagus.id("pockets"));
+
+	/** Puts away all they have. Does nothing if it already has been. */
+	static void empty(ServerPlayer player) {
+		if (player.hasAttached(POCKETS)) {
+			return;
+		}
+		Container inventory = player.getInventory();
+		List<ItemStackWithSlot> all = new ArrayList<>();
+		for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+			ItemStack stack = inventory.getItem(slot);
+			if (!stack.isEmpty()) {
+				all.add(new ItemStackWithSlot(slot, stack.copy()));
+			}
+		}
+		// Written down before anything is taken away.
+		player.setAttached(POCKETS, List.copyOf(all));
+		for (ItemStackWithSlot item : all) {
+			inventory.setItem(item.slot(), ItemStack.EMPTY);
+		}
+	}
+
+	/** Puts it all back where it was. Anything picked up meanwhile is moved over to make room. */
+	private static void refill(ServerPlayer player) {
+		List<ItemStackWithSlot> all = player.removeAttached(POCKETS);
+		if (all == null) {
+			return;
+		}
+		Container inventory = player.getInventory();
+		List<ItemStack> extra = new ArrayList<>();
+		for (ItemStackWithSlot item : all) {
+			if (item.isValidInContainer(inventory.getContainerSize())) {
+				ItemStack there = inventory.getItem(item.slot());
+				if (!there.isEmpty()) {
+					extra.add(there.copy());
+				}
+				inventory.setItem(item.slot(), item.stack().copy());
+			} else {
+				extra.add(item.stack().copy());
+			}
+		}
+		for (ItemStack stack : extra) {
+			player.getInventory().placeItemBackInInventory(stack, net.minecraft.util.Prediction.SERVER_ONLY);
+		}
+	}
 
 	public static void init() {
 	}
@@ -62,6 +115,7 @@ public record ReturnTicket(String dimension, Vec3 position, float yaw, float pit
 		if (ticket == null) {
 			return;
 		}
+		refill(player);
 		player.setGameMode(GameType.byName(ticket.gameMode, GameType.SURVIVAL));
 		ServerLevel home = player.level().getServer().getLevel(ResourceKey.create(Registries.DIMENSION, Identifier.parse(ticket.dimension)));
 		if (home == null) {

@@ -65,8 +65,7 @@ public final class ControllableSupport {
 	});
 	private static final ButtonBinding DOWN = fight(Buttons.DPAD_DOWN, "down", () -> {
 	});
-	private static final ButtonBinding RUN = fight(Buttons.LEFT_THUMB_STICK, "run", () -> {
-	});
+	private static final ButtonBinding RUN = fight(Buttons.LEFT_THUMB_STICK, "run", Fight2D::useStage);
 	private static final ButtonBinding FIGHT_STRIKE = fight(Buttons.X, "strike", () -> MagusKeys.strike(Minecraft.getInstance()));
 	private static final ButtonBinding FIGHT_BREAKER = fight(Buttons.Y, "breaker", MagusKeys::breakOut);
 	/** With no number keys to press: Select goes through what the dummy does, and the right stick starts over. */
@@ -232,6 +231,11 @@ public final class ControllableSupport {
 		@Override
 		public Component breaker() {
 			return Fight2D.active() ? glyph(FIGHT_BREAKER) : Component.empty().append(glyph(HOLD)).append(glyph(BREAKER));
+		}
+
+		@Override
+		public Component use() {
+			return glyph(RUN);
 		}
 
 		@Override

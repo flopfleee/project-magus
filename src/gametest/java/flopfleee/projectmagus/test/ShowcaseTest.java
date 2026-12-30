@@ -151,6 +151,9 @@ public class ShowcaseTest implements FabricClientGameTest {
 			if (wanted.contains("longcombo")) {
 				arena.longCombo();
 			}
+			if (wanted.contains("ringcraft")) {
+				arena.ringcraft();
+			}
 			if (wanted.contains("practice")) {
 				arena.practice();
 			}

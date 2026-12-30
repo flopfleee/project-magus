@@ -131,7 +131,7 @@ Craft one (hay bale, two sticks, string, leather) or use `/magus dummy`. It neve
 Sneak and right-click with an empty hand to pick it up. Tie it down with a lead if it keeps flying off. Hitting it earns no magus levels.
 
 ## 2D mode
-`/magus 2d` drops you into a side-on fighting game: two mages, one line, best of three rounds, 90 seconds each. It's the same spells, strikes, combos and breaker as everywhere else.
+`/magus 2d` drops you into a side-on fighting game: two mages, one line, best of three rounds, 90 seconds each. It's the same spells and strikes as everywhere else, a quarter faster, with knockdowns, stamina and a super meter on top.
 
 | Command | What it does |
 |---|---|
@@ -149,11 +149,50 @@ The stages are `temple`, `peak` and `forge`, or a random one. Everyone can use t
 | Jump | W or Space | Up or A |
 | Crouch | S or Sneak | Down |
 | Block | Right-click | B |
-| Run | Sprint, or double-tap forwards | Click the left stick, or double-tap forwards |
+| Dash | Double-tap left or right | Double-tap left or right |
+| Run | Double-tap forwards and hold, or Sprint | The same, or click the left stick |
+| Throw | Strike while blocking. Hold back to throw them behind you | X while holding B |
 | Strike | Left click | X |
 | Spells 1 to 4 | Their usual keys | RB, RT, LB, LT |
 | Spells 5 to 8 | Their usual keys | Right stick up, right, down, left |
-| Breaker | Left Alt | Y |
+| Enhanced spell | An attacking spell while blocking | The same |
+| Breaker, or super | Left Alt | Y |
+| Use the stage | Inventory (E) | Click the left stick |
+
+### Meters
+**Stamina** is the green bar under your health, in two halves. It comes back when you stop using it.
+
+| Costs | What |
+|---|---|
+| Half a bar | Dashing forwards out of a strike that landed, to carry on the combo |
+| 1 bar | Dashing back (nothing can hit you as you go), or using the stage |
+| 2 bars | A breaker |
+| As you go | Running. Run out completely and you can't run again until a bar is back |
+
+**Super** is the purple bar in your corner, in three parts. It fills as you hit, get hit and block, and carries over between rounds.
+
+| Costs | What |
+|---|---|
+| 1 bar | An enhanced spell: 35% more damage, and armour that shrugs off one hit while you cast it |
+| 2 bars, and all your stamina | A breaker, out of a combo or from behind a block |
+| 3 bars | A super: a lunge with two hits of armour, for over a quarter of their health. It can be blocked |
+
+### Falling over
+Anything that takes you off your feet puts you on your back. While you're down, nothing can touch you, except that one hit can bounce you back up just as you land.
+
+| Press | What happens |
+|---|---|
+| Strike, as you land | You roll away. Not after a hard knockdown: a sweep, a throw, a super, or being chopped out of the air |
+| Crouch, and hold it | You stay down up to 0.8 seconds longer |
+| A strike or a spell, as you get up | It comes out the moment you're standing |
+| Block, and hold it | You're blocking the moment you're standing |
+
+### Everything else
+- You can jump over the other mage, but not walk through them.
+- Being hit while you block holds you there for a moment. Pressing something straight out of it is a **reversal**.
+- Strings carry on into a block, so what comes next can be low or overhead.
+- Something heavy stands on each side of the stage. Each can be thrown once a round. With your back to the wall, the same button springs you off it and over their head.
+- Winning the match with an uppercut, a throw or a super goes straight to the ending.
 
 ### Practice
 There's no clock, the dummy can't be beaten, and health, mana and cooldowns come back after every combo. On the left it shows your last and best combos, and whether the last one had a gap in it. Nothing you do here earns magus levels. Leave with `/magus 2d stop`.
@@ -174,11 +213,12 @@ You can also type them, as in `/magus 2d dummy attack`. The names are `stand`, `
 
 ### Rules
 - You always face the other mage. "Back" means away from them and "forward" means towards them.
-- Both fighters have 40 health, and armour does nothing. Health, mana and cooldowns start fresh every round, but the breaker carries over.
+- Both fighters have 40 health, and armour does nothing. Health, mana, cooldowns and stamina start fresh every round, but the super meter carries over.
 - If the clock runs out, whoever has more health takes the round.
 - Win the match by knockout and you get eight seconds to end it in style. A strike, a sweep and a spell each finish it differently.
 - Matches happen in a dimension of their own, so nothing in your world is touched. Afterwards you go back to where you were, with the health, food and game mode you had. That works after a crash or a lost connection too.
-- Mythic relics don't work in here.
+- Your items, armour and all, are put away for the match and given back in the same slots afterwards, also after a crash. The inventory doesn't open.
+- Mythic spells can't be cast in here.
 
 ## Controllers
 Install [Controllable](https://www.curseforge.com/minecraft/mc-mods/controllable) and the [Framework](https://www.curseforge.com/minecraft/mc-mods/framework) library it needs, both for Fabric 26.3. They only go on the client, and the mod works without them. In 2D the whole pad is used as above. Everywhere else Controllable's own controls stay the same, with these on top:
@@ -272,7 +312,7 @@ Wards stop things that aren't spells too, and stop explosions throwing you.
 - `/magus points <amount> [players]` hands out skill points, `/magus respec [players]` gives them all back
 - `/magus dev nocooldowns`, `/magus dev unlockall` *(dev features)*. `unlockall` gives you all five relics too
 
-Balance settings are in `config/projectmagus.json`. Spell timings and costs are one table in `Spell.java`. What the first 26 spells do is in `SpellActions.java`, the next 24 are in `Arcana.java`, and the Mythics are in `Mythics.java` and `MythicEntity.java`. The ritual is in the `ritual` package. The 2D mode is `Match2D.java` and `Stage.java`, with its camera and controls in `Fight2D.java`. Controller support is the only thing in `src/controllable`.
+Balance settings are in `config/projectmagus.json`. Spell timings and costs are one table in `Spell.java`. What the first 26 spells do is in `SpellActions.java`, the next 24 are in `Arcana.java`, and the Mythics are in `Mythics.java` and `MythicEntity.java`. The ritual is in the `ritual` package. The 2D mode is `Match2D.java`, `Ringcraft.java` (knockdowns, stamina and super meter) and `Stage.java`, with its camera and controls in `Fight2D.java`. Controller support is the only thing in `src/controllable`.
 
 ## Working on it
 - `./gradlew build` makes the jar in `build/libs`. Needs Java 25.

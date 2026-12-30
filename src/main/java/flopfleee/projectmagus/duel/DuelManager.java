@@ -2,6 +2,7 @@ package flopfleee.projectmagus.duel;
 
 import flopfleee.projectmagus.ProjectMagus;
 import flopfleee.projectmagus.magic.CasterState;
+import flopfleee.projectmagus.magic.Ringcraft;
 import flopfleee.projectmagus.magic.SpellEngine;
 import flopfleee.projectmagus.magic.Strikes;
 import java.util.ArrayList;
@@ -89,6 +90,12 @@ public final class DuelManager {
 			return match == null;
 		});
 		UseItemCallback.EVENT.register((player, level, hand) -> player instanceof ServerPlayer fighter && match(fighter) != null ? InteractionResult.FAIL : InteractionResult.PASS);
+		Ringcraft.caller = (who, what) -> {
+			Match2D match = match(who);
+			if (match != null) {
+				match.call(who, what);
+			}
+		};
 		AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> player instanceof ServerPlayer fighter && match(fighter) != null ? InteractionResult.FAIL : InteractionResult.PASS);
 		Strikes.listener = (state, kind) -> {
 			for (Bout bout : new ArrayList<>(BOUTS)) {
@@ -110,6 +117,12 @@ public final class DuelManager {
 			}
 		}
 		return null;
+	}
+
+	/** Picks up and throws whatever is in reach on a 2D stage, or springs off the wall. */
+	public static boolean useStage(LivingEntity who) {
+		Match2D match = match(who);
+		return match != null && match.useStage(who);
 	}
 
 	/** For tests. */

@@ -4,6 +4,7 @@ import flopfleee.projectmagus.MagusSounds;
 import flopfleee.projectmagus.ProjectMagus;
 import flopfleee.projectmagus.magic.CasterState;
 import flopfleee.projectmagus.magic.Spell;
+import flopfleee.projectmagus.magic.Ringcraft;
 import flopfleee.projectmagus.magic.SpellEngine;
 import flopfleee.projectmagus.magic.Spellbook;
 import flopfleee.projectmagus.magic.Strikes;
@@ -24,6 +25,11 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.Display;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntitySpawnRequest;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -105,8 +111,13 @@ public final class Match2D implements DuelManager.Bout {
 	private int round;
 	private Fighter winner;
 	private Finisher finisher;
+	/** Set if the blow that won it was brutal enough to skip straight to the ending. */
+	private Finisher savage;
 	private Vec3 finishedAt = Vec3.ZERO;
 	private boolean done;
+	/** Things standing at the back of the stage, waiting to be thrown at somebody. */
+	private final List<Prop> props = new ArrayList<>();
+	private MagusNetworking.ArenaMeters told;
 	/** Set when this is a practice session, with no clock and no winner. */
 	private Practice practice;
 
@@ -206,6 +217,9 @@ public final class Match2D implements DuelManager.Bout {
 			}
 			Vec3 at = player == match.first.body ? match.spot(-1) : player == match.second.body ? match.spot(1) : match.stage.centre().add(0, 6, 16);
 			boolean fights = match.fighter(player) != null;
+			if (fights) {
+				ReturnTicket.empty(player);
+			}
 			player.setGameMode(fights ? GameType.ADVENTURE : GameType.SPECTATOR);
 			player.teleportTo(match.stage.level(), at.x, at.y, at.z, Set.of(), player == match.first.body ? -90 : player == match.second.body ? 90 : 180, 0, true);
 			player.setDeltaMovement(Vec3.ZERO);
@@ -220,6 +234,8 @@ public final class Match2D implements DuelManager.Bout {
 			for (Holder<Attribute> bonus : List.of(Attributes.ARMOR, Attributes.ARMOR_TOUGHNESS, Attributes.KNOCKBACK_RESISTANCE)) {
 				rule(fighter.body, bonus, -1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 			}
+			rule(fighter.body, Attributes.MOVEMENT_SPEED, 0.25F, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+			SpellEngine.state(fighter.body).meter = 0;
 		}
 		DuelManager.add(match);
 		for (ServerPlayer player : match.audience()) {
@@ -353,6 +369,12 @@ public final class Match2D implements DuelManager.Bout {
 				}
 			}
 			case FIGHT -> {
+				for (Prop prop : List.copyOf(props)) {
+					prop.tick();
+				}
+				if (Ringcraft.inScene(first.body) || Ringcraft.inScene(second.body)) {
+					break; // everything waits for a super
+				}
 				if (practice != null) {
 					if (practice.tick()) {
 						startRound();
@@ -398,6 +420,7 @@ public final class Match2D implements DuelManager.Bout {
 			}
 		}
 		keepToTheLine();
+		tellMeters();
 		if (time % 10 == 0) {
 			tell();
 		}
@@ -421,7 +444,11 @@ public final class Match2D implements DuelManager.Bout {
 		clock = ROUND_TICKS;
 		winner = null;
 		giveBack();
+		clearProps();
 		stage.sweep(false);
+		for (int side : new int[] {-1, 1}) {
+			props.add(new Prop(side));
+		}
 		for (Fighter fighter : List.of(first, second)) {
 			LivingEntity body = fighter.body;
 			SpellEngine.renew(body);
@@ -440,6 +467,7 @@ public final class Match2D implements DuelManager.Bout {
 			LivingEntity foe = other(fighter).body;
 			CasterState state = SpellEngine.state(fighter.body);
 			state.inArena = true;
+			state.stamina = Ringcraft.STAMINA;
 			state.forcedTarget = foe;
 			state.onlyHarms = foe;
 			state.practising = practice != null;
@@ -484,8 +512,168 @@ public final class Match2D implements DuelManager.Bout {
 		body.resetFallDistance();
 	}
 
+	/** Nobody walks through anybody, but anybody can go over. Players do their own half of this. */
+	private void makeRoom() {
+		CasterState one = SpellEngine.state(first.body);
+		CasterState two = SpellEngine.state(second.body);
+		if (phase != Phase.FIGHT || !Ringcraft.solid(one) || !Ringcraft.solid(two)) {
+			return;
+		}
+		double x1 = first.body.getX();
+		double x2 = second.body.getX();
+		for (Fighter fighter : List.of(first, second)) {
+			if (fighter.player == null) {
+				double push = Ringcraft.apart(fighter == first ? x1 : x2, fighter == first ? x2 : x1, fighter == first);
+				fighter.body.setPos(fighter.body.getX() + push, fighter.body.getY(), fighter.body.getZ());
+			}
+		}
+	}
+
+	// ------------------------------------------------------------------ things lying about
+
+	/** Something heavy at the back of the stage. One throw each round. */
+	private final class Prop {
+		private final Display.BlockDisplay shown;
+		private final double x;
+		private LivingEntity by;
+		private Vec3 way = Vec3.ZERO;
+		private int time;
+
+		Prop(int side) {
+			x = stage.centre().x + side * 7;
+			CompoundTag tag = new CompoundTag();
+			tag.putString("id", "minecraft:block_display");
+			CompoundTag block = new CompoundTag();
+			block.putString("id", switch (stage.theme) {
+				case TEMPLE -> "minecraft:barrel";
+				case PEAK -> "minecraft:blue_ice";
+				case FORGE -> "minecraft:anvil";
+			});
+			tag.put("block_state", block);
+			tag.putInt("teleport_duration", 1);
+			shown = (Display.BlockDisplay) EntityType.loadEntityRecursive(tag, stage.level(), new EntitySpawnRequest(EntitySpawnReason.COMMAND, true), e -> e);
+			shown.addTag("projectmagus.fighter");
+			put(new Vec3(x, stage.centre().y, stage.centre().z - 1.2));
+			stage.level().addFreshEntity(shown);
+		}
+
+		/** A display hangs from its corner. */
+		private void put(Vec3 at) {
+			shown.setPos(at.x - 0.5, at.y, at.z - 0.5);
+		}
+
+		private Vec3 at() {
+			return shown.position().add(0.5, 0, 0.5);
+		}
+
+		boolean inReach(LivingEntity who) {
+			return by == null && Math.abs(who.getX() - x) < 1.5;
+		}
+
+		void grab(LivingEntity who) {
+			by = who;
+			time = 0;
+		}
+
+		void tick() {
+			if (by == null) {
+				return;
+			}
+			time++;
+			LivingEntity foe = foe(by);
+			if (time <= 6) {
+				if (SpellEngine.state(by).stagger > 0) {
+					smash(); // knocked out of their hands
+					return;
+				}
+				put(at().lerp(by.position().add(0, 2.0, 0), 0.5));
+				return;
+			}
+			if (time == 7) {
+				way = new Vec3(Math.signum(foe.getX() - by.getX()) * 0.95, -0.06, 0);
+				MagusSounds.play(stage.level(), at(), MagusSounds.CHAIN_HURL, 1.3F, 0.9F);
+			}
+			way = way.add(0, -0.012, 0);
+			Vec3 next = at().add(way);
+			put(next);
+			Vec3 gap = foe.getBoundingBox().getCenter().subtract(next.add(0, 0.5, 0));
+			if (Math.abs(gap.x) < 1 && Math.abs(gap.y) < 1.35) {
+				Vec3 along = new Vec3(Math.signum(way.x), 0, 0);
+				if (Strikes.blocks(foe, next, flopfleee.projectmagus.magic.Height.MID)) {
+					Strikes.absorb(foe, by, by, "slam", 5);
+				} else if (SpellEngine.strike(by, foe, by, "slam", 5, along.scale(0.7).add(0, 0.38, 0))) {
+					SpellEngine.stagger(foe, 16);
+				}
+				smash();
+			} else if (Math.abs(next.x - stage.centre().x) > Stage.HALF_WIDTH + 0.5 || next.y < stage.centre().y - 0.1) {
+				smash();
+			}
+		}
+
+		private void smash() {
+			Vec3 middle = at().add(0, 0.5, 0);
+			stage.level().sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, shown.getBlockState()), middle.x, middle.y, middle.z, 60, 0.35, 0.35, 0.35, 0.2);
+			MagusSounds.play(stage.level(), middle, MagusSounds.WALL_CRUMBLE, 1.3F, 1.1F);
+			shown.discard();
+			props.remove(this);
+		}
+	}
+
+	private void clearProps() {
+		for (Prop prop : props) {
+			prop.shown.discard();
+		}
+		props.clear();
+	}
+
+	/** How close to the edge counts as having a wall to jump off. */
+	private boolean atWall(LivingEntity who) {
+		return Math.abs(who.getX() - stage.centre().x) > Stage.HALF_WIDTH - 1.6;
+	}
+
+	private Prop near(LivingEntity who) {
+		for (Prop prop : props) {
+			if (prop.inReach(who)) {
+				return prop;
+			}
+		}
+		return null;
+	}
+
+	boolean canUseStage(LivingEntity who) {
+		return near(who) != null || atWall(who);
+	}
+
+	/** Throws whatever is in reach, or springs off the wall and over the top. Either one costs a bar of stamina. */
+	boolean useStage(LivingEntity who) {
+		CasterState state = SpellEngine.state(who);
+		Prop prop = near(who);
+		if (phase != Phase.FIGHT || fighter(who) == null || !Ringcraft.free(state) || state.casting != null || state.strike != null || prop == null && !atWall(who) || !Ringcraft.spendBar(who)) {
+			return false;
+		}
+		if (prop != null) {
+			prop.grab(who);
+			SpellEngine.setRooted(who, 10);
+			MagusNetworking.animate(who, "heave");
+			sound(MagusSounds.STRIKE_SWING, 1, 0.6F);
+		} else {
+			double way = Math.signum(stage.centre().x - who.getX());
+			state.invulnerable = Math.max(state.invulnerable, 6);
+			SpellEngine.impulse(who, new Vec3(way * 0.98, 0.86, 0));
+			MagusNetworking.animate(who, "wall_spring");
+			sound(MagusSounds.RIFT_STEP, 1, 1.2F);
+		}
+		return true;
+	}
+
+	/** For tests: how many things are left to throw. */
+	public int propsLeft() {
+		return (int) props.stream().filter(prop -> !prop.shown.getBlockState().isAir()).count();
+	}
+
 	/** The computer's mages are held to the line exactly. Players hold themselves to it, and are only put back if they stray. */
 	void keepToTheLine() {
+		makeRoom();
 		Vec3 centre = stage.centre();
 		List<LivingEntity> bodies = new ArrayList<>(List.of(first.body, second.body));
 		for (Fighter fighter : List.of(first, second)) {
@@ -527,6 +715,11 @@ public final class Match2D implements DuelManager.Bout {
 	/** Nobody dies in here. They are knocked out. */
 	void onDeath(LivingEntity victim) {
 		victim.setHealth(1);
+		if (phase == Phase.FIGHT && practice == null) {
+			// Read now, because ending the round wipes it.
+			CasterState theirs = SpellEngine.state(foe(victim));
+			savage = theirs.superVictim != null || theirs.superTick > 0 ? Finisher.JUDGEMENT : theirs.strike == Strikes.Kind.UPPERCUT ? Finisher.SHATTER : theirs.strike == Strikes.Kind.THROW ? Finisher.BURY : null;
+		}
 		if (phase != Phase.FIGHT || practice != null) {
 			return;
 		}
@@ -550,14 +743,25 @@ public final class Match2D implements DuelManager.Bout {
 	private void win(Fighter by, boolean onTime) {
 		winner = by;
 		by.wins++;
+		Ringcraft.endSuper(SpellEngine.state(by.body));
 		Fighter loser = other(by);
 		boolean over = by.wins >= WINS;
 		SpellEngine.state(loser.body).comboSpent = true;
+		SpellEngine.state(loser.body).beaten = true;
 		if (over && !onTime) {
 			// Out on their feet.
 			SpellEngine.renew(loser.body);
 			hold(loser, true);
 			SpellEngine.state(by.body).inArena = true;
+			if (savage != null) {
+				finisher = savage;
+				finishedAt = new Vec3(loser.body.getX(), stage.centre().y, stage.centre().z);
+				place(loser.body, finishedAt, loser.body.getYRot());
+				banner(Component.translatable("finisher.projectmagus.savage"), 0xFF3A2C, 40);
+				sound(MagusSounds.VOID_COLLAPSE, 1.3F, 0.6F);
+				enter(Phase.FINISHER);
+				return;
+			}
 			banner(Component.translatable("arena.projectmagus.finish"), 0xFF4A3C, 46);
 			sound(MagusSounds.VOID_COLLAPSE, 1.2F, 0.7F);
 			enter(Phase.FINISH);
@@ -693,6 +897,7 @@ public final class Match2D implements DuelManager.Bout {
 			practice.finish();
 		}
 		giveBack();
+		clearProps();
 		stage.close();
 		for (Fighter fighter : List.of(first, second)) {
 			if (fighter.player == null) {
@@ -701,8 +906,9 @@ public final class Match2D implements DuelManager.Bout {
 			}
 			SpellEngine.renew(fighter.body);
 			SpellEngine.state(fighter.body).breaker = 0;
+			SpellEngine.state(fighter.body).meter = 0;
 			fighter.body.setInvisible(false);
-			for (Holder<Attribute> attribute : List.of(Attributes.MAX_HEALTH, Attributes.ARMOR, Attributes.ARMOR_TOUGHNESS, Attributes.KNOCKBACK_RESISTANCE)) {
+			for (Holder<Attribute> attribute : List.of(Attributes.MAX_HEALTH, Attributes.ARMOR, Attributes.ARMOR_TOUGHNESS, Attributes.KNOCKBACK_RESISTANCE, Attributes.MOVEMENT_SPEED)) {
 				fighter.body.getAttribute(attribute).removeModifier(RULES);
 			}
 		}
@@ -736,6 +942,36 @@ public final class Match2D implements DuelManager.Bout {
 		for (ServerPlayer player : audience()) {
 			boolean still = phase != Phase.FIGHT && !(phase == Phase.FINISH && winner.body == player);
 			MagusNetworking.send(player, new MagusNetworking.ArenaScore(phase.ordinal(), practice != null ? -1 : started ? clock : ROUND_TICKS, first.wins, second.wins, still));
+		}
+	}
+
+	private int flags(Fighter fighter) {
+		CasterState state = SpellEngine.state(fighter.body);
+		boolean ready = phase == Phase.FIGHT && state.stamina >= Ringcraft.BAR;
+		return (Ringcraft.solid(state) ? 0 : MagusNetworking.ArenaMeters.DOWN) | (state.winded ? MagusNetworking.ArenaMeters.WINDED : 0)
+				| (ready && near(fighter.body) != null ? MagusNetworking.ArenaMeters.THROWABLE : 0) | (ready && atWall(fighter.body) ? MagusNetworking.ArenaMeters.WALL : 0)
+				| (state.tumbling || state.fall != Ringcraft.Fall.NONE || state.superTick > 0 || state.held ? MagusNetworking.ArenaMeters.HELPLESS : 0);
+	}
+
+	private void tellMeters() {
+		CasterState one = SpellEngine.state(first.body);
+		CasterState two = SpellEngine.state(second.body);
+		var now = new MagusNetworking.ArenaMeters((int) one.stamina, (int) one.meter, flags(first), (int) two.stamina, (int) two.meter, flags(second), one.superVictim != null ? 0 : two.superVictim != null ? 1 : -1);
+		if (!now.equals(told) || time % 20 == 0) {
+			told = now;
+			for (ServerPlayer player : audience()) {
+				MagusNetworking.send(player, now);
+			}
+		}
+	}
+
+	/** A word under somebody's name. */
+	void call(LivingEntity who, String what) {
+		if (fighter(who) == null) {
+			return;
+		}
+		for (ServerPlayer player : audience()) {
+			MagusNetworking.send(player, new MagusNetworking.ArenaCall(who == first.body ? 0 : 1, what));
 		}
 	}
 

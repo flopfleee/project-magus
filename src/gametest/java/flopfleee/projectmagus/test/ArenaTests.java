@@ -63,6 +63,7 @@ public class ArenaTests {
 		Match2D[] match = {null};
 		boolean[] seen = new boolean[Match2D.Phase.values().length];
 		boolean[] dropped = {false};
+		boolean[] down = {false};
 		helper.runAtTickTime(2, () -> {
 			match[0] = Match2D.versus(player, Difficulty.EASY, Stage.Theme.TEMPLE);
 			check(helper, match[0] != null, "there should be a stage to fight on");
@@ -76,12 +77,14 @@ public class ArenaTests {
 			}
 			loaded(player);
 			if (DuelManager.match(player) == null) {
+				check(helper, down[0], "the loser of the first round should have hit the floor");
 				check(helper, seen[Match2D.Phase.FINISH.ordinal()] && seen[Match2D.Phase.FINISHER.ordinal()] && seen[Match2D.Phase.OVER.ordinal()], "the match should have ended with a finisher");
 				check(helper, player.level() == helper.getLevel() && player.position().distanceTo(home) < 0.6, "should be back home, not at " + player.position());
 				check(helper, player.getHealth() == 13 && player.getMaxHealth() == 20, "health should be as it was, not " + player.getHealth() + "/" + player.getMaxHealth());
 				check(helper, player.gameMode.getGameModeForPlayer() == GameType.SURVIVAL && !ReturnTicket.has(player), "should be back in survival with no ticket left");
 				check(helper, !SpellEngine.state(player).inArena && !SpellEngine.state(player).held, "should be free to move");
-				check(helper, player.getInventory().countItem(Items.DIAMOND) == 3, "a dropped item should come home too");
+				check(helper, player.getInventory().getItem(20).is(Items.DIAMOND) && player.getInventory().getItem(20).getCount() == 3 && player.getMainHandItem().is(Items.DIAMOND_SWORD), "everything should be back in its slot");
+				check(helper, player.getInventory().countItem(Items.EMERALD) == 2, "a dropped item should come home too");
 				match[0] = null;
 				leave(helper, player);
 				helper.succeed();
@@ -98,12 +101,18 @@ public class ArenaTests {
 			if (m.phase() == Match2D.Phase.FIGHT) {
 				if (!dropped[0]) {
 					dropped[0] = true;
-					ItemStack stack = player.getInventory().removeItem(20, 3);
-					player.drop(stack, true, net.minecraft.util.Prediction.SERVER_ONLY);
-					check(helper, Strikes.handsFree(player), "a sword in the hand shouldn't matter in here");
+					check(helper, player.getInventory().isEmpty() && player.getMainHandItem().isEmpty(), "nothing should come into the ring");
+					player.drop(new ItemStack(Items.EMERALD, 2), true, net.minecraft.util.Prediction.SERVER_ONLY);
 				}
 				fell(player, rival);
 				check(helper, rival.isAlive() && m.wins(player) == m.round(), "that should have won the round");
+				if (m.round() == 1) {
+					SpellEngine.launch(player, rival, new Vec3(0.2, 0.5, 0)); // as the blow that did it would
+				}
+			} else if (m.phase() == Match2D.Phase.KNOCKOUT) {
+				var fall = SpellEngine.state(rival).fall;
+				down[0] |= fall == flopfleee.projectmagus.magic.Ringcraft.Fall.DOWN;
+				check(helper, !down[0] || fall == flopfleee.projectmagus.magic.Ringcraft.Fall.DOWN, "beaten, they should stay down");
 			} else if (m.phase() == Match2D.Phase.FINISH) {
 				fell(player, rival);
 				check(helper, m.phase() == Match2D.Phase.FINISHER, "the last hit should set off a finisher, not " + m.phase());

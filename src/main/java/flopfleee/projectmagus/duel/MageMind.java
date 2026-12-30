@@ -3,6 +3,7 @@ package flopfleee.projectmagus.duel;
 import flopfleee.projectmagus.magic.CasterState;
 import flopfleee.projectmagus.magic.Decoys;
 import flopfleee.projectmagus.magic.Height;
+import flopfleee.projectmagus.magic.Ringcraft;
 import flopfleee.projectmagus.magic.Spell;
 import flopfleee.projectmagus.magic.SpellEngine;
 import flopfleee.projectmagus.magic.SpellKind;
@@ -101,9 +102,92 @@ final class MageMind {
 		return new Vec3(cornered || random.nextFloat() < forwards ? way : -way, 0, 0);
 	}
 
+	/** Whether it has made its mind up about how to get up. */
+	private boolean wakePlanned;
+
+	/** Off its feet: roll, wait, block or swing, and not always the same one. @return whether it is still down */
+	private boolean floored(CasterState state) {
+		if (!state.tumbling && state.fall == Ringcraft.Fall.NONE) {
+			wakePlanned = false;
+			return false;
+		}
+		answerIn = -1;
+		if (state.tumbling) {
+			if (!state.hardFall && state.leftGround && self.getDeltaMovement().y < -0.2 && state.sincePressed >= 100 && random.nextFloat() < 0.3F * skill.reaction) {
+				Strikes.press(self, false, false, false);
+			}
+			return true;
+		}
+		if (!wakePlanned) {
+			wakePlanned = true;
+			state.wakeDelay = random.nextFloat() < 0.35F * skill.reaction ? 4 + random.nextInt(12) : 0;
+		}
+		if (state.fall == Ringcraft.Fall.RISING && state.fallTicks == 3) {
+			float choice = random.nextFloat();
+			if (choice < 0.3F * skill.reaction) {
+				Spell way = can(state, Spell.PHOENIX_RISE) ? Spell.PHOENIX_RISE : can(state, Spell.EMBER_LASH) ? Spell.EMBER_LASH : can(state, Spell.ASTRAL_PALM) ? Spell.ASTRAL_PALM : null;
+				state.enhanceNext = random.nextInt(2) == 0;
+				if (way != null) {
+					cast(way);
+				} else {
+					Strikes.press(self, press(false, true, true, false));
+				}
+			} else if (choice < 0.85F * skill.reaction) {
+				block(random.nextInt(3) == 0 ? Height.LOW : Height.MID, 16);
+			}
+		}
+		return true;
+	}
+
+	/** Dashing, running, hopping over the top, and throwing the furniture. @return whether it is doing one of them */
+	private boolean footwork(CasterState state) {
+		state.running = false;
+		if (state.arcing) {
+			if (state.strike == null && random.nextFloat() < 0.25F * skill.reaction && self.getDeltaMovement().y < 0.1 && self.distanceTo(foe) < 3) {
+				Strikes.press(self, false, false, false);
+			}
+			return true;
+		}
+		if (state.dashTicks > 0) {
+			return true;
+		}
+		if (!Ringcraft.free(state) || state.casting != null || state.strike != null || state.guardTicks > 0 || answerIn >= 0) {
+			return false;
+		}
+		CasterState theirs = SpellEngine.state(foe);
+		double distance = Math.abs(foe.getX() - self.getX());
+		double way = Math.signum(foe.getX() - self.getX());
+		float keen = 0.35F + 0.65F * skill.reaction;
+		if (state.meter >= Ringcraft.METER && distance < 3.2 && skill.combos > 0 && theirs.invulnerable <= 0 && random.nextFloat() < (theirs.strike != null || theirs.inWindup() ? 0.16F : 0.02F)) {
+			return Ringcraft.unleash(self);
+		}
+		if (distance > 3.5 && random.nextFloat() < 0.02F * keen && DuelManager.useStage(self)) {
+			return true;
+		}
+		if (distance > 1 && distance < 3.4 && random.nextFloat() < 0.012F * keen) {
+			Ringcraft.jump(self, way); // over the top
+			return true;
+		}
+		if (distance > 3.2 && distance < 5.5 && random.nextFloat() < 0.05F * keen) {
+			return Ringcraft.dash(self, true);
+		}
+		if (distance < 2.6 && theirs.strike != null && !theirs.strikeThrown && state.stamina >= Ringcraft.STAMINA && random.nextFloat() < 0.1F * skill.reaction) {
+			return Ringcraft.dash(self, false);
+		}
+		if (distance > 4 && !state.winded && state.stamina > 40 && keepAway < 2) {
+			state.running = true;
+			self.setDeltaMovement(way * (0.27 + 0.1 * keen), self.getDeltaMovement().y, 0);
+			return true;
+		}
+		return false;
+	}
+
 	void tick() {
 		time++;
 		CasterState state = SpellEngine.state(self);
+		if (line && floored(state)) {
+			return;
+		}
 		if (state.chain != null) {
 			swing(state);
 			return;
@@ -119,7 +203,7 @@ final class MageMind {
 			Strikes.press(self, false, false, false);
 		}
 		escape(state);
-		if (fists(state)) {
+		if (fists(state) || line && footwork(state)) {
 			return;
 		}
 		move(state);
@@ -136,8 +220,10 @@ final class MageMind {
 		int step = Strikes.step(state);
 		boolean near = self.distanceTo(foe) < 3.4;
 		if (state.strike != null) {
-			if (state.strikeLanded && step < Strikes.STRING && random.nextFloat() < 0.25F + 0.6F * skill.combos) {
+			if ((state.strikeLanded || state.strikeBlocked) && step < Strikes.STRING && random.nextFloat() < 0.25F + 0.6F * skill.combos) {
 				Strikes.press(self, uppercut, false, false);
+			} else if (line && state.strikeLanded && state.meter >= Ringcraft.METER && theirsHurt() && random.nextFloat() < 0.4F * skill.combos) {
+				Ringcraft.unleash(self);
 			} else if (state.strikeLanded && step >= Strikes.STRING) {
 				attack(state); // the string is over, so a spell comes next
 			}
@@ -157,6 +243,10 @@ final class MageMind {
 			return Strikes.press(self, open ? new Strikes.Press(false, false, false, false, false) : opener());
 		}
 		return false;
+	}
+
+	private boolean theirsHurt() {
+		return SpellEngine.state(foe).comboHits >= 2;
 	}
 
 	/** Something to start with. A good mage looks at how you are blocking first. */
@@ -205,6 +295,7 @@ final class MageMind {
 					? List.of(Spell.ASTRAL_PALM, Spell.PHOENIX_RISE, Spell.THOUSAND_HANDS, Spell.EMBER_LASH, Spell.TITANS_RISE, Spell.EMERALD_FIST, Spell.SCARLET_CHAINS, Spell.RIFT_STRIKE, Spell.REAPERS_CRESCENT, Spell.SUNSPEAR)
 					: List.of(Spell.PHOENIX_RISE, Spell.ASTRAL_PALM, Spell.METEOR_DIVE, Spell.SPECTRAL_BLADES, Spell.EMERALD_FIST, Spell.RIFT_STRIKE, Spell.SUNSPEAR));
 			next.removeIf(spell -> !can(state, spell) || spell.range + 1 < self.distanceTo(foe));
+			state.enhanceNext = line && state.meter >= Ringcraft.BAR && random.nextInt(4) == 0;
 			if (!next.isEmpty() && cast(next.get(random.nextInt(next.size())))) {
 				nextAttack = skill.gap;
 				return;
@@ -347,7 +438,7 @@ final class MageMind {
 
 	private void plan(int what, int delay) {
 		answer = what;
-		answerIn = Math.max(1, delay + random.nextInt(skill.sloppiness * 2 + 1) - skill.sloppiness);
+		answerIn = Math.max(1, (line ? delay * 4 / 5 : delay) + random.nextInt(skill.sloppiness * 2 + 1) - skill.sloppiness);
 	}
 
 	private void respond(CasterState state) {
@@ -361,6 +452,10 @@ final class MageMind {
 			Vec3 side = foe.position().subtract(self.position()).multiply(1, 0, 1).normalize().cross(new Vec3(0, 1, 0)).scale(strafe * (answer == JUMP ? 0.1 : 0.6));
 			// With nowhere to step aside to, hop back out of reach instead, or right over it.
 			boolean over = answer == JUMP || line && random.nextBoolean();
+			if (line && over) {
+				Ringcraft.jump(self, self.distanceTo(foe) < 5 ? Math.signum(foe.getX() - self.getX()) : 0);
+				return;
+			}
 			side = line ? onwards(0.25F).scale(over ? 0.25 : 0.55) : side;
 			SpellEngine.impulse(self, side.add(0, over ? 0.45 : 0.22, 0));
 		}
@@ -377,7 +472,7 @@ final class MageMind {
 			} else if (can(state, Spell.DAWNFLARE)) {
 				cast(Spell.DAWNFLARE);
 			}
-		} else if (state.comboHits >= 4 && state.breaker >= SpellEngine.BREAKER_FULL && random.nextFloat() < 0.09F * skill.reaction) {
+		} else if (state.comboHits >= 4 && (state.inArena ? Ringcraft.canBreak(state) : state.breaker >= SpellEngine.BREAKER_FULL) && random.nextFloat() < 0.09F * skill.reaction) {
 			SpellEngine.breakOut(self);
 		} else if (state.stagger > 0 && state.comboHits >= 3 && can(state, Spell.DAWNFLARE) && random.nextFloat() < 0.15F * skill.reaction) {
 			cast(Spell.DAWNFLARE);
@@ -399,7 +494,7 @@ final class MageMind {
 		Vec3 to = foe.position().subtract(self.position()).multiply(1, 0, 1);
 		double distance = to.length();
 		Vec3 dir = to.normalize();
-		double approach = distance > keepAway + (keepAway < 2 ? 0.7 : 2) ? line ? 0.21 : 0.15 : distance < keepAway - 2 ? -0.09 : 0;
+		double approach = distance > keepAway + (keepAway < 2 ? 0.7 : 2) ? line ? 0.26 : 0.15 : distance < keepAway - 2 ? -0.09 : 0;
 		Vec3 step = dir.scale(approach).add(dir.cross(new Vec3(0, 1, 0)).scale(0.08 * strafe));
 		if (line) {
 			step = dir.scale(approach == 0 && time % 80 < 30 ? 0.06 * strafe : approach);

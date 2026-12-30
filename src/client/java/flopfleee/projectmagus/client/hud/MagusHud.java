@@ -110,8 +110,9 @@ public final class MagusHud {
 			graphics.fill(x, y, x + SLOT - 2, y + SLOT - 2, 0x90100C18);
 			if (spell != null) {
 				int cooldown = ClientMagic.cooldowns[spell.ordinal()];
+				boolean banned = Fight2D.active() && spell.needsRelic();
 				boolean affordable = ClientMagic.mana >= spell.mana || Mastery.has(minecraft.player, MagusTree.BLOOD_PACT);
-				icon(graphics, spell, x + 2, y + 2, 16, cooldown > 0 || ClientMagic.hush > 0 && spell.kind == flopfleee.projectmagus.magic.SpellKind.ASSAULT ? 0xFF6A6A78 : affordable ? 0xFFFFFFFF : 0xFF8A5A66);
+				icon(graphics, spell, x + 2, y + 2, 16, banned ? 0x50606070 : cooldown > 0 || ClientMagic.hush > 0 && spell.kind == flopfleee.projectmagus.magic.SpellKind.ASSAULT ? 0xFF6A6A78 : affordable ? 0xFFFFFFFF : 0xFF8A5A66);
 				if (cooldown > 0) {
 					int height = Mth.ceil((SLOT - 2) * Mth.clamp((float) cooldown / spell.cooldown, 0, 1));
 					graphics.fill(x, y + SLOT - 2 - height, x + SLOT - 2, y + SLOT - 2, 0x80000000);
@@ -157,8 +158,9 @@ public final class MagusHud {
 			outline(graphics, left - 1, barY - 1, width + 2, 7, 0xFFFFC94A);
 		}
 		// The breaker sits on top of the spells, and only shows once it has something in it.
-		boolean full = ClientMagic.breaker >= SpellEngine.BREAKER_FULL;
-		if (ClientMagic.breaker > 0) {
+		boolean arena = Fight2D.active(); // where the super meter pays for it
+		boolean full = arena ? Fight2D.canBreak() : ClientMagic.breaker >= SpellEngine.BREAKER_FULL;
+		if (!arena && ClientMagic.breaker > 0) {
 			graphics.fill(left, top - 5, left + width, top - 2, 0xB0100C18);
 			boolean lit = full && minecraft.player.tickCount / 4 % 2 == 0;
 			graphics.fill(left, top - 5, left + (int) (width * ClientMagic.breaker / SpellEngine.BREAKER_FULL), top - 2, lit ? 0xFFFFFFFF : full ? 0xFFFF5A4A : 0xFFB04A40);

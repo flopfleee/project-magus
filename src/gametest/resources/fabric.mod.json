@@ -5,7 +5,8 @@
 	"name": "Project Magus Tests",
 	"environment": "*",
 	"entrypoints": {
-		"fabric-gametest": ["flopfleee.projectmagus.test.ArenaTests", "flopfleee.projectmagus.test.CounterTests","flopfleee.projectmagus.test.ArcanaTests","flopfleee.projectmagus.test.MythicTests", "flopfleee.projectmagus.test.DummyTests", "flopfleee.projectmagus.test.StrikeTests","flopfleee.projectmagus.test.VanillaDefenceTests","flopfleee.projectmagus.test.DuelTests", "flopfleee.projectmagus.test.MasteryTests"],
+		"fabric-gametest": ["flopfleee.projectmagus.test.ArenaTests", "flopfleee.projectmagus.test.CounterTests","flopfleee.projectmagus.test.ArcanaTests","flopfleee.projectmagus.test.MythicTests", "flopfleee.projectmagus.test.DummyTests", "flopfleee.projectmagus.test.StrikeTests",
+			"flopfleee.projectmagus.test.RingTests","flopfleee.projectmagus.test.VanillaDefenceTests","flopfleee.projectmagus.test.DuelTests", "flopfleee.projectmagus.test.MasteryTests"],
 		"fabric-client-gametest": ["flopfleee.projectmagus.test.ShowcaseTest"]
 	},
 	"mixins": ["projectmagus-test.mixins.json"],

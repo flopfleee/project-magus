@@ -50,6 +50,11 @@ public class Pad {
 		return Component.empty();
 	}
 
+	/** The button that uses whatever is on the stage. */
+	public Component use() {
+		return Component.empty();
+	}
+
 	public Component breaker() {
 		return Component.empty();
 	}

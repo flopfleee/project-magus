@@ -4,7 +4,11 @@ import flopfleee.projectmagus.client.MagusKeys;
 import flopfleee.projectmagus.client.fx.DuelCamera;
 import flopfleee.projectmagus.client.hud.ClientMagic;
 import flopfleee.projectmagus.duel.Match2D;
+import flopfleee.projectmagus.duel.Stage;
+import flopfleee.projectmagus.magic.Ringcraft;
 import flopfleee.projectmagus.net.MagusNetworking;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.world.entity.Entity;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.client.CameraType;
@@ -47,6 +51,25 @@ public final class Fight2D {
 	private static final int[] TRAIL_WAIT = new int[2];
 	private static final float[] LAST_HEALTH = new float[2];
 
+	private static final MagusNetworking.ArenaMeters NOTHING = new MagusNetworking.ArenaMeters(Ringcraft.STAMINA, 0, 0, Ringcraft.STAMINA, 0, 0, -1);
+	private static MagusNetworking.ArenaMeters meters = NOTHING;
+	/** The last thing worth a word from each of them, and how long ago. */
+	static final Component[] CALLS = new Component[2];
+	static final int[] CALL_AGE = new int[2];
+
+	/** A jump in progress: how fast it goes sideways, and how fast it should be going up if nobody has interfered. */
+	private static boolean arcing;
+	private static double arc;
+	private static double rising;
+	private static boolean grounded;
+	private static boolean jumped;
+	/** For spotting a double tap. */
+	private static int lastLean;
+	private static int tapped;
+	private static int sinceTap = 100;
+	/** Running because the second tap is still held. */
+	private static boolean tapRun;
+
 	private static Vec3 focus = Vec3.ZERO;
 	private static Vec3 lastFocus = Vec3.ZERO;
 	private static float reach;
@@ -56,6 +79,7 @@ public final class Fight2D {
 	}
 
 	public static void init() {
+		Ringcraft.seenFighting = Fight2D::isFighter;
 		ClientTickEvents.END_CLIENT_TICK.register(Fight2D::tick);
 		UseItemCallback.EVENT.register((player, level, hand) -> level.isClientSide() && fighting() ? InteractionResult.FAIL : InteractionResult.PASS);
 	}
@@ -68,6 +92,52 @@ public final class Fight2D {
 	public static boolean fighting() {
 		LocalPlayer player = Minecraft.getInstance().player;
 		return arena != null && player != null && (player.getId() == arena.first() || player.getId() == arena.second());
+	}
+
+	public static boolean isFighter(Entity entity) {
+		return arena != null && (entity.getId() == arena.first() || entity.getId() == arena.second());
+	}
+
+	/** Which of the two this player is. */
+	private static int side() {
+		LocalPlayer player = Minecraft.getInstance().player;
+		return player != null && arena != null && player.getId() == arena.second() ? 1 : 0;
+	}
+
+	static int flags(int side) {
+		return side == 0 ? meters.flags1() : meters.flags2();
+	}
+
+	static int stamina(int side) {
+		return side == 0 ? meters.stamina1() : meters.stamina2();
+	}
+
+	static int meter(int side) {
+		return side == 0 ? meters.meter1() : meters.meter2();
+	}
+
+	/** Whether there is something of this player's own that the given flag is about. */
+	static boolean mine(int flag) {
+		return fighting() && (flags(side()) & flag) != 0;
+	}
+
+	/** Whether there is enough meter and stamina to break out of something. */
+	public static boolean canBreak() {
+		return fighting() && meter(side()) >= 2 * Ringcraft.BAR && stamina(side()) >= Ringcraft.STAMINA;
+	}
+
+	public static void onMeters(MagusNetworking.ArenaMeters payload) {
+		meters = payload;
+	}
+
+	public static void onCall(MagusNetworking.ArenaCall payload) {
+		int side = Math.clamp(payload.side(), 0, 1);
+		CALLS[side] = Component.translatable("call.projectmagus." + payload.what());
+		CALL_AGE[side] = 0;
+	}
+
+	public static void useStage() {
+		ClientPlayNetworking.send(new MagusNetworking.Ring(2));
 	}
 
 	/** Whether the referee is holding this player still. */
@@ -107,6 +177,10 @@ public final class Fight2D {
 			}
 			arena = payload;
 			practice = null;
+			meters = NOTHING;
+			CALLS[0] = CALLS[1] = null;
+			arcing = false;
+			tapRun = false;
 			phase = Match2D.Phase.LOADING;
 			still = true;
 			banner = null;
@@ -196,8 +270,13 @@ public final class Fight2D {
 		}
 		if (fighting()) {
 			LivingEntity foe = fighter(player.getId() == arena.first() ? 1 : 0);
-			if (foe != null) {
+			if (foe != null && !mine(MagusNetworking.ArenaMeters.HELPLESS)) {
 				lookAt(player, foe);
+			}
+			if (foe != null) {
+				taps(minecraft.options);
+				leap(player);
+				makeRoom(player, foe);
 			}
 			// Both are on one line, and nothing in here has any business pushing them off it.
 			double z = arena.centre().z;
@@ -207,11 +286,81 @@ public final class Fight2D {
 			Vec3 motion = player.getDeltaMovement();
 			player.setDeltaMovement(motion.x, motion.y, 0);
 		}
+		for (int i = 0; i < 2; i++) {
+			if (CALLS[i] != null && ++CALL_AGE[i] > 34) {
+				CALLS[i] = null;
+			}
+		}
 		if (phase == Match2D.Phase.INTRO || phase == Match2D.Phase.FIGHT) {
 			squareUp(fighter(0), fighter(1));
 			squareUp(fighter(1), fighter(0));
 		}
 		film();
+	}
+
+	/** Which way the player is pushing: 1 towards the other one, -1 away, 0 neither. */
+	public static int leaning(Options options) {
+		boolean left = options.keyLeft.isDown() || Pad.current.left();
+		boolean right = options.keyRight.isDown() || Pad.current.right();
+		return left == right ? 0 : right == facingRight ? 1 : -1;
+	}
+
+	/** Two quick taps the same way are a dash. Hold the second one, going forwards, and it turns into a run. */
+	private static void taps(Options options) {
+		boolean left = options.keyLeft.isDown() || Pad.current.left();
+		boolean right = options.keyRight.isDown() || Pad.current.right();
+		int lean = left == right ? 0 : right ? 1 : -1; // by screen side, so passing over someone between taps can't confuse it
+		sinceTap++;
+		if (lean != lastLean) {
+			if (lean != 0) {
+				if (lean == tapped && sinceTap <= 6 && !still && !MagusKeys.blocking(Minecraft.getInstance())) {
+					boolean forwards = lean > 0 == facingRight;
+					ClientPlayNetworking.send(new MagusNetworking.Ring(forwards ? 0 : 1));
+					tapRun = forwards;
+					tapped = 0;
+				} else {
+					tapped = lean;
+				}
+				sinceTap = 0;
+			}
+			lastLean = lean;
+		}
+		tapRun &= lean != 0 && lean > 0 == facingRight;
+	}
+
+	/** Minecraft's own jump won't clear another player. This one does, and keeps going the way it started. */
+	private static void leap(LocalPlayer player) {
+		Vec3 motion = player.getDeltaMovement();
+		if (arcing) {
+			if (player.onGround() || Math.abs(motion.y - (rising - player.getGravity()) * 0.98) > 0.03) {
+				arcing = false; // landed, or something has knocked them out of it
+			} else {
+				rising = motion.y - Ringcraft.ARC_PULL;
+				player.setDeltaMovement(arc, rising, 0);
+			}
+		} else if (grounded && !player.onGround() && jumped && motion.y > 0.28 && motion.y < 0.37) {
+			int lean = leaning(Minecraft.getInstance().options);
+			arcing = true;
+			arc = lean * (facingRight ? 1 : -1) * (player.isSprinting() ? Ringcraft.ARC * 1.25 : Ringcraft.ARC);
+			rising = Ringcraft.JUMP - 0.08;
+			player.setDeltaMovement(arc, rising, 0);
+		}
+		grounded = player.onGround();
+		if (player.isSprinting() && mine(MagusNetworking.ArenaMeters.WINDED)) {
+			player.setSprinting(false);
+		}
+	}
+
+	/** This player's half of not standing inside the other one. The server does the computer's. */
+	private static void makeRoom(LocalPlayer player, LivingEntity foe) {
+		if (phase != Match2D.Phase.FIGHT || !player.onGround() || !foe.onGround() || ((flags(0) | flags(1)) & MagusNetworking.ArenaMeters.DOWN) != 0 || Math.abs(foe.getY() - player.getY()) > 0.6) {
+			return;
+		}
+		double push = Ringcraft.apart(player.getX(), foe.getX(), facingRight);
+		if (push != 0) {
+			double edge = Stage.HALF_WIDTH + 0.2;
+			player.setPos(Mth.clamp(player.getX() + push, arena.centre().x - edge, arena.centre().x + edge), player.getY(), player.getZ());
+		}
 	}
 
 	/** Shoulders as well as eyes: from the side, a body left pointing the wrong way is all you see. */
@@ -247,20 +396,27 @@ public final class Fight2D {
 	/** Turns "left", "right", "up" and "down" into walking forwards, backing off, jumping and guarding. */
 	public static Steering steer(Options options) {
 		Pad pad = Pad.current;
-		if (still || !fighting()) {
+		if (still || !fighting() || mine(MagusNetworking.ArenaMeters.HELPLESS)) {
+			jumped = false;
+			if (fighting() && !still) {
+				// Lying there, crouch still means something: stay down a bit longer.
+				boolean wait = options.keyShift.isDown() || options.keyDown.isDown() || pad.crouch();
+				return new Steering(new Input(false, false, false, false, false, wait, false), Vec2.ZERO);
+			}
 			return new Steering(Input.EMPTY, Vec2.ZERO);
 		}
 		boolean left = options.keyLeft.isDown() || pad.left();
 		boolean right = options.keyRight.isDown() || pad.right();
 		boolean jump = options.keyJump.isDown() || options.keyUp.isDown() || pad.jump();
+		jumped = jump;
 		boolean low = options.keyShift.isDown() || options.keyDown.isDown() || pad.crouch();
 		boolean forwards = left != right && right == facingRight;
 		boolean back = left != right && !forwards;
 		if (MagusKeys.blocking(Minecraft.getInstance())) {
 			return new Steering(new Input(false, false, false, false, false, low, false), Vec2.ZERO); // rooted to the spot while blocking
 		}
-		boolean run = forwards && (options.keySprint.isDown() || pad.run());
-		return new Steering(new Input(forwards, back, false, false, jump, low, run), new Vec2(0, forwards ? 1 : back ? -1 : 0));
+		boolean run = forwards && (options.keySprint.isDown() || pad.run() || tapRun) && !mine(MagusNetworking.ArenaMeters.WINDED);
+		return new Steering(new Input(forwards, back, false, false, jump, low, run), new Vec2(0, forwards ? 1 : back ? -0.85F : 0));
 	}
 
 	// ------------------------------------------------------------------ the camera
@@ -289,8 +445,11 @@ public final class Fight2D {
 		double wide = (apart / 2 + (close ? 2.4 : 3)) / halfWidthPerBlock();
 		double tall = (top + 4.4) / (2 * Math.tan(DuelCamera.FOV * 0.5 * Mth.DEG_TO_RAD)) + 1;
 		float wanted = (float) Mth.clamp(Math.max(wide, tall), close ? 5.6 : 7.4, 24);
+		if (meters.scene() >= 0) {
+			wanted = 4.2F; // right in on a super
+		}
 		Vec3 middle = new Vec3((one.x + two.x) / 2, floor.y + 0.75 + wanted * 0.09 + Math.max(0, top - 0.6) * 0.55, floor.z);
-		float ease = phase == Match2D.Phase.LOADING || phase == Match2D.Phase.INTRO ? 0.07F : gone ? 0.06F : 0.16F;
+		float ease = phase == Match2D.Phase.LOADING || phase == Match2D.Phase.INTRO ? 0.07F : gone ? 0.06F : meters.scene() >= 0 ? 0.3F : 0.16F;
 		focus = focus.lerp(middle, ease);
 		reach = Mth.lerp(wanted > reach ? Math.max(ease, 0.12F) : ease * 0.5F, reach, wanted);
 	}

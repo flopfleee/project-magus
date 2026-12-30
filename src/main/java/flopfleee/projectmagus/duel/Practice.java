@@ -1,6 +1,7 @@
 package flopfleee.projectmagus.duel;
 
 import flopfleee.projectmagus.magic.CasterState;
+import flopfleee.projectmagus.magic.Ringcraft;
 import flopfleee.projectmagus.magic.SpellEngine;
 import flopfleee.projectmagus.magic.Strikes;
 import flopfleee.projectmagus.net.MagusNetworking;
@@ -9,7 +10,6 @@ import net.minecraft.network.protocol.game.ClientboundSetHeldSlotPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.phys.Vec3;
 
 /**
  * The 2D training room: a dummy that does as it is told, health that comes back after every combo, and a note of what the
@@ -111,7 +111,9 @@ final class Practice {
 		CasterState theirs = SpellEngine.state(dummy);
 		count(theirs);
 		refill(theirs, SpellEngine.state(player));
-		DuelManager.face(dummy, player.getEyePosition());
+		if (theirs.fall == Ringcraft.Fall.NONE && !theirs.tumbling) {
+			DuelManager.face(dummy, player.getEyePosition());
+		}
 		act(theirs);
 		return reset;
 	}
@@ -139,14 +141,14 @@ final class Practice {
 			tell();
 		} else if (theirs.comboHits == 0) {
 			running = false;
-		} else if (theirs.stagger <= 0 && theirs.frozen <= 0) {
+		} else if (theirs.stagger <= 0 && theirs.frozen <= 0 && !theirs.tumbling && theirs.fall == Ringcraft.Fall.NONE) {
 			free++;
 		}
 	}
 
 	/** Once nobody is in a combo, everything comes back: health, mana and cooldowns. */
 	private void refill(CasterState theirs, CasterState mine) {
-		quiet = theirs.comboHits == 0 && mine.comboHits == 0 && mine.casting == null && mine.strike == null ? quiet + 1 : 0;
+		quiet = theirs.comboHits == 0 && mine.comboHits == 0 && mine.casting == null && mine.strike == null && mine.superTick == 0 && !theirs.tumbling ? quiet + 1 : 0;
 		if (quiet != REST) {
 			return;
 		}
@@ -155,11 +157,13 @@ final class Practice {
 		player.clearFire();
 		dummy.clearFire();
 		mine.mana = mine.maxMana;
+		mine.meter = Ringcraft.METER;
+		mine.stamina = Ringcraft.STAMINA;
 		mine.clearCooldowns();
 	}
 
 	private void act(CasterState state) {
-		boolean able = state.stagger <= 0 && state.frozen <= 0 && state.grabbedBy == null && !state.held;
+		boolean able = state.stagger <= 0 && state.frozen <= 0 && state.grabbedBy == null && !state.held && state.fall == Ringcraft.Fall.NONE && !state.tumbling && state.blockstun <= 0;
 		switch (drill) {
 			case BLOCK, LOW, GUESS -> {
 				state.guardTicks = 3;
@@ -169,7 +173,7 @@ final class Practice {
 			}
 			case JUMP -> {
 				if (able && state.comboHits == 0 && dummy.onGround() && time % 26 == 0) {
-					SpellEngine.impulse(dummy, new Vec3(0, 0.46, 0));
+					Ringcraft.jump(dummy, 0);
 				}
 			}
 			case ATTACK -> {

@@ -640,6 +640,24 @@ public final class FxWorld {
 					MagusParticle.of(i % 3 == 0 ? MagusParticles.SHARD : MagusParticles.SPARK, pos.add(way.scale(0.5))).speed(way.scale(0.22 + RANDOM.nextFloat() * 0.25)).tint(0xFFFFFF, 0xFF5A3A).size(0.2F, 0).life(12 + RANDOM.nextInt(14)).drag(0.9F).spin(0.25F).spawn();
 				}
 			}
+			case XRAY -> {
+				// Right through them: a white-out, a cage of ribs flying out of the back, and cracks of light.
+				boolean last = fx.power() >= 2;
+				ScreenFx.flash(pos, last ? 0xFFFFFF : 0xBFE8FF, last ? 0.75F : 0.45F, 40);
+				ScreenFx.shake(pos, last ? 4.5F : 2.6F, 30);
+				flare(pos, 9, last ? 3.4F : 2.2F, 0x9FE4FF);
+				blastRing(pos, dir, 12, last ? 4.2F : 2.6F, 0xFFFFFF);
+				blastRing(pos, dir, 16, last ? 5.4F : 3.4F, 0x7FB4FF);
+				for (int i = 0; i < (last ? 34 : 18); i++) {
+					MagusParticle.of(MagusParticles.BONE, pos.add(scatter(0.25))).speed(dir.scale(0.22 + RANDOM.nextFloat() * 0.25).add(scatter(0.14))).tint(0xFFFFFF, 0xD9E8FF).size(0.2F, 0.1F).life(16 + RANDOM.nextInt(14)).gravity(0.5F).spin(0.3F).spawn();
+				}
+				for (int i = 0; i < (last ? 9 : 5); i++) {
+					Vec3 way = scatter(1).normalize();
+					Vec3 mid = pos.add(way.scale(0.7)).add(scatter(0.25));
+					Vec3 end = pos.add(way.scale(last ? 2.4 : 1.6));
+					add(pos, 9, (poses, out, t, age, camera, facing) -> Draw.ribbon(poses, out, MagusRenderTypes.glow("streak"), List.of(pos, mid, end), camera, 0.16F * (1 - t), 0.02F, Draw.alpha(0xFFFFFF, 1 - t), Draw.alpha(0x8FD0FF, 1 - t)));
+				}
+			}
 			case COMBO_SPENT -> {
 				// They are let go: a pale shell that says stop hitting them.
 				blastRing(pos, new Vec3(0, 1, 0), 12, 2.0F, 0xE8F4FF);

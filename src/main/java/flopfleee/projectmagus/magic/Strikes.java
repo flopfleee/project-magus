@@ -124,6 +124,17 @@ public final class Strikes {
 			breakThrow(state);
 			return true;
 		}
+		if (Ringcraft.fromTheFloor(state, null, Vec3.ZERO, press)) {
+			return true;
+		}
+		if (state.superTick > 0) {
+			return false;
+		}
+		if (state.blockstun > 0) {
+			state.strikeBuffer = BUFFER;
+			state.strikePress = press;
+			return true;
+		}
 		if (state.held || state.stagger > 0 || state.frozen > 0 || state.chain != null || state.guardTicks > 0 || Arcana.forbidsAttack(state) || Arcana.isStatue(state) || Arcana.isShadow(state)) {
 			return false;
 		}
@@ -148,6 +159,7 @@ public final class Strikes {
 			return Kind.JUMP;
 		}
 		if (opening && press.grab && state.caster.onGround()) {
+			state.throwBack = press.back;
 			return Kind.THROW;
 		}
 		if (press.low) {
@@ -166,6 +178,9 @@ public final class Strikes {
 
 	/** How many strikes of the string have landed. Three means a spell has to land next. */
 	public static int step(CasterState state) {
+		if (state.blockedString > 0) {
+			return state.strikeStep; // still in the string, even though a block is taking it
+		}
 		if (state.strikeVictim == null || !state.strikeVictim.isAlive() || SpellEngine.state(state.strikeVictim).comboHits == 0) {
 			state.strikeStep = 0;
 			state.strikeVictim = null;
@@ -175,7 +190,7 @@ public final class Strikes {
 
 	/** Whether the strike in progress is far enough along to flow into something else. */
 	static boolean ready(CasterState state) {
-		return state.strike == null || state.strike != Kind.POKE && state.grabbing == null && state.strikeLanded && state.strikeTick > state.strike.startup;
+		return state.strike == null || state.strike != Kind.POKE && state.grabbing == null && (state.strikeLanded || state.strikeBlocked) && state.strikeTick > state.strike.startup;
 	}
 
 	private static void start(CasterState state, Kind kind) {
@@ -186,10 +201,12 @@ public final class Strikes {
 		state.strike = kind;
 		state.strikeTick = 0;
 		state.strikeLanded = false;
+		state.strikeBlocked = false;
 		state.strikeThrown = false;
 		state.strikeBuffer = 0;
+		Ringcraft.retaliated(state);
 		LivingEntity target = target(state);
-		if (target != null) {
+		if (target != null && !(kind == Kind.JUMP && state.inArena)) {
 			stepIn(caster, target);
 		}
 		Decoys.reveal(state);
@@ -237,21 +254,34 @@ public final class Strikes {
 		if (state.strikeBuffer > 0) {
 			state.strikeBuffer--;
 		}
+		if (state.blockedString > 0 && --state.blockedString == 0) {
+			state.strikeStep = 0;
+		}
 		hold(state);
 		pose(state);
+		act(state);
+		if (state.strikeBuffer > 0 && state.blockstun <= 0 && ready(state) && (state.casting == null || SpellEngine.canChain(state))) {
+			state.strikeBuffer = 0;
+			press(state.caster, state.strikePress);
+		}
+	}
+
+	/** Moves the strike in progress on by a tick. */
+	static void act(CasterState state) {
 		if (state.strike != null) {
 			state.strikeTick++;
 			if (state.strikeTick == state.strike.startup && !state.strikeThrown) {
 				state.strikeThrown = true;
 				land(state);
+			} else if (state.inArena && state.strike == Kind.JUMP && state.strikeThrown && !state.strikeLanded && !state.strikeBlocked && !state.caster.onGround()) {
+				land(state); // out there all the way down
+				if (state.strike != null) {
+					state.strikeTick = Math.min(state.strikeTick, Kind.JUMP.startup + 1);
+				}
 			}
 			if (state.strike != null && state.strikeTick >= state.strike.startup + state.strike.recovery) {
 				state.strike = null;
 			}
-		}
-		if (state.strikeBuffer > 0 && ready(state) && (state.casting == null || SpellEngine.canChain(state))) {
-			state.strikeBuffer = 0;
-			press(state.caster, state.strikePress);
 		}
 	}
 
@@ -266,7 +296,7 @@ public final class Strikes {
 	/** Whether they have their hands up at all, whatever is coming. */
 	private static boolean raised(CasterState state) {
 		LivingEntity victim = state.caster;
-		return (state.guardTicks > 0 || state.blocking) && state.stagger <= 0 && state.frozen <= 0 && state.casting == null && state.strike == null
+		return (state.guardTicks > 0 || state.blocking || state.blockstun > 0) && state.fall == Ringcraft.Fall.NONE && !state.tumbling && state.superTick == 0 && state.stagger <= 0 && state.frozen <= 0 && state.casting == null && state.strike == null
 				&& state.grabbedBy == null && !state.held && victim.onGround();
 	}
 
@@ -312,7 +342,7 @@ public final class Strikes {
 	}
 
 	/** A spell met the right block: a little of it gets through, but never enough to finish anyone. */
-	static void absorb(LivingEntity victim, LivingEntity caster, Entity direct, String spell, float damage) {
+	public static void absorb(LivingEntity victim, LivingEntity caster, Entity direct, String spell, float damage) {
 		CasterState state = SpellEngine.state(victim);
 		if (direct instanceof BladeEntity || direct instanceof SoulEntity || direct instanceof FistEntity || direct instanceof SpearEntity) {
 			direct.discard(); // it stops here
@@ -325,6 +355,23 @@ public final class Strikes {
 		state.blockedAt = now;
 		victim.setHealth(Math.max(Math.min(victim.getHealth(), 1), victim.getHealth() - damage * CHIP));
 		blocked(victim, caster.position().subtract(victim.position()).multiply(1, 0, 1).normalize());
+		stick(state, caster, 11, 0.3);
+	}
+
+	/** In 2D, a block holds whoever is behind it for a moment, and slides them back. */
+	private static void stick(CasterState state, LivingEntity by, int ticks, double slide) {
+		if (!state.inArena) {
+			return;
+		}
+		LivingEntity victim = state.caster;
+		state.blockstun = Math.max(state.blockstun, ticks);
+		if (state.rooted < ticks) {
+			SpellEngine.setRooted(victim, ticks);
+		}
+		Vec3 away = victim.position().subtract(by.position()).multiply(1, 0, 0).normalize();
+		SpellEngine.impulse(victim, away.scale(slide));
+		Ringcraft.gain(victim, 5);
+		Ringcraft.gain(by, 4);
 	}
 
 	private static void blocked(LivingEntity victim, Vec3 towards) {
@@ -408,9 +455,19 @@ public final class Strikes {
 			return;
 		}
 		letGo(state);
-		Vec3 flat = Vec3.directionFromRotation(0, state.caster.getYRot());
+		Vec3 flat = Vec3.directionFromRotation(0, state.caster.getYRot()).scale(state.throwBack ? -1 : 1);
+		if (state.throwBack) {
+			// Swung round and let go of on the other side.
+			Vec3 behind = state.caster.position().add(flat.scale(0.9));
+			if (victim instanceof ServerPlayer player) {
+				player.teleportTo(player.level(), behind.x, behind.y, behind.z, java.util.Set.of(), player.getYRot(), player.getXRot(), false);
+			} else {
+				victim.setPos(behind);
+			}
+		}
 		if (SpellEngine.strike(state.caster, victim, state.caster, "strike", Kind.THROW.damage, flat.scale(0.6).add(0, 0.46, 0))) {
 			landed(state, victim, flat);
+			SpellEngine.state(victim).hardFall = true;
 			MagusNetworking.animate(victim, "juggled");
 		}
 	}
@@ -461,6 +518,15 @@ public final class Strikes {
 		if (blocks(victim, eye, kind.height)) {
 			// Nobody is hurt, but whoever blocked gets to go first.
 			Vec3 back = caster.position().subtract(victim.position()).multiply(1, 0, 1).normalize();
+			if (state.inArena) {
+				// The string can carry on into the block, but only the once, and the end of it leaves them open.
+				state.strikeBlocked = true;
+				state.strikeStep = kind.endsString() ? STRING : kind == Kind.POKE ? 0 : state.strikeStep + 1;
+				state.blockedString = 16;
+				blocked(victim, back);
+				stick(SpellEngine.state(victim), caster, kind.heavy() ? 9 : 7, kind.heavy() ? 0.34 : 0.2);
+				return;
+			}
 			SpellEngine.impulse(caster, back.scale(0.32).add(0, 0.05, 0));
 			state.strikeBuffer = 0;
 			state.strikeTick = Math.min(state.strikeTick, kind.startup + kind.recovery - 10);
@@ -486,6 +552,9 @@ public final class Strikes {
 			return;
 		}
 		landed(state, victim, knock.lengthSqr() < 0.02 ? look : knock.normalize());
+		if (theirs.inArena && (kind == Kind.SWEEP || aloft && (kind == Kind.OVERHEAD || kind == Kind.JUMP))) {
+			theirs.hardFall = true;
+		}
 		if (kind == Kind.LAUNCHER || kind == Kind.UPPERCUT || kind == Kind.SWEEP || aloft) {
 			MagusNetworking.animate(victim, "juggled");
 		}

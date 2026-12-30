@@ -50,5 +50,7 @@ public enum FxKind {
 	/** Someone bursting out of a combo. */
 	BREAKER,
 	/** A combo has gone on for as long as it is allowed to. */
-	COMBO_SPENT
+	COMBO_SPENT,
+	/** One hit of a 2D super. The power is which one. */
+	XRAY
 }
