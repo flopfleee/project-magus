@@ -2,6 +2,7 @@ package flopfleee.projectmagus.duel;
 
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import flopfleee.projectmagus.MagusConfig;
@@ -13,7 +14,10 @@ import flopfleee.projectmagus.magic.SpellActions;
 import flopfleee.projectmagus.magic.SpellEngine;
 import flopfleee.projectmagus.magic.Spellbook;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -30,8 +34,9 @@ public final class MagusCommand {
 
 	public static void init() {
 		CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> dispatcher.register(
-				Commands.literal("magus").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-						.then(Commands.literal("duel")
+				Commands.literal("magus")
+						.then(arena())
+						.then(op("duel")
 								.then(Commands.literal("watch").executes(c -> watch(c, true))
 										.then(Commands.literal("freecam").executes(c -> watch(c, false))))
 								.then(Commands.literal("showcase").executes(c -> showcase(c, true))
@@ -40,17 +45,17 @@ public final class MagusCommand {
 								.then(Commands.literal("players")
 										.then(Commands.argument("player1", EntityArgument.player())
 												.then(Commands.argument("player2", EntityArgument.player()).executes(MagusCommand::players)))))
-						.then(Commands.literal("spar").executes(c -> spar(c, Difficulty.MEDIUM))
+						.then(op("spar").executes(c -> spar(c, Difficulty.MEDIUM))
 								.then(Commands.literal("easy").executes(c -> spar(c, Difficulty.EASY)))
 								.then(Commands.literal("medium").executes(c -> spar(c, Difficulty.MEDIUM)))
 								.then(Commands.literal("hard").executes(c -> spar(c, Difficulty.HARD))))
-						.then(Commands.literal("dummy").executes(MagusCommand::dummy))
-						.then(Commands.literal("stop").executes(c -> {
+						.then(op("dummy").executes(MagusCommand::dummy))
+						.then(op("stop").executes(c -> {
 							int stopped = DuelManager.stopAll();
 							c.getSource().sendSuccess(() -> Component.translatable("commands.projectmagus.stopped", stopped), false);
 							return stopped;
 						}))
-						.then(Commands.literal("learn")
+						.then(op("learn")
 								.then(Commands.argument("spell", StringArgumentType.word())
 										.suggests((c, builder) -> {
 											builder.suggest("all");
@@ -58,20 +63,106 @@ public final class MagusCommand {
 										})
 										.executes(c -> learn(c, List.of(c.getSource().getPlayerOrException())))
 										.then(Commands.argument("targets", EntityArgument.players()).executes(c -> learn(c, EntityArgument.getPlayers(c, "targets"))))))
-						.then(Commands.literal("points")
+						.then(op("points")
 								.then(Commands.argument("amount", IntegerArgumentType.integer(-1000, 1000)).executes(c -> points(c, List.of(c.getSource().getPlayerOrException())))
 										.then(Commands.argument("targets", EntityArgument.players()).executes(c -> points(c, EntityArgument.getPlayers(c, "targets"))))))
-						.then(Commands.literal("respec").executes(c -> respec(c, List.of(c.getSource().getPlayerOrException())))
+						.then(op("respec").executes(c -> respec(c, List.of(c.getSource().getPlayerOrException())))
 								.then(Commands.argument("targets", EntityArgument.players()).executes(c -> respec(c, EntityArgument.getPlayers(c, "targets")))))
-						.then(Commands.literal("reload").executes(c -> {
+						.then(op("reload").executes(c -> {
 							MagusConfig.load();
 							c.getSource().sendSuccess(() -> Component.translatable("commands.projectmagus.reloaded"), true);
 							return 1;
 						}))
 						// Dev features: free casting, and everything unlocked. Safe to delete this branch for a release.
-						.then(Commands.literal("dev")
+						.then(op("dev")
 								.then(Commands.literal("nocooldowns").executes(MagusCommand::noCooldowns))
 								.then(Commands.literal("unlockall").executes(MagusCommand::unlockAll)))));
+	}
+
+	/** Everything but the 2D mode changes the world or somebody's spells, so it is for operators. */
+	private static LiteralArgumentBuilder<CommandSourceStack> op(String name) {
+		return Commands.literal(name).requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
+	}
+
+	/** Who has asked whom for a 2D match, and when. */
+	private static final Map<UUID, Challenge> CHALLENGES = new HashMap<>();
+
+	private record Challenge(UUID from, long until) {
+	}
+
+	private static LiteralArgumentBuilder<CommandSourceStack> arena() {
+		LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("2d").requires(source -> MagusConfig.get().anyoneCanFight2d || Commands.hasPermission(Commands.LEVEL_GAMEMASTERS).test(source))
+				.executes(c -> versus(c, Difficulty.MEDIUM, null));
+		for (Difficulty difficulty : Difficulty.values()) {
+			root.then(themes(Commands.literal(difficulty.id()).executes(c -> versus(c, difficulty, null)), (c, theme) -> versus(c, difficulty, theme)));
+		}
+		root.then(themes(Commands.literal("watch").executes(c -> watch2d(c, null)), MagusCommand::watch2d));
+		root.then(Commands.literal("stop").executes(c -> {
+			ServerPlayer player = c.getSource().getPlayerOrException();
+			boolean busy = DuelManager.match(player) != null;
+			if (busy) {
+				DuelManager.stopInvolving(player);
+				DuelManager.stopWatchedBy(player);
+			} else {
+				c.getSource().sendFailure(Component.translatable("commands.projectmagus.2d.not_fighting"));
+			}
+			return busy ? 1 : 0;
+		}));
+		root.then(Commands.literal("accept").executes(MagusCommand::accept));
+		root.then(Commands.argument("player", EntityArgument.player()).executes(MagusCommand::challenge));
+		return root;
+	}
+
+	private interface OnStage {
+		int run(CommandContext<CommandSourceStack> c, Stage.Theme theme) throws CommandSyntaxException;
+	}
+
+	private static LiteralArgumentBuilder<CommandSourceStack> themes(LiteralArgumentBuilder<CommandSourceStack> node, OnStage action) {
+		for (Stage.Theme theme : Stage.Theme.values()) {
+			node.then(Commands.literal(theme.id()).executes(c -> action.run(c, theme)));
+		}
+		return node;
+	}
+
+	private static int started(CommandContext<CommandSourceStack> c, Match2D match) {
+		if (match == null) {
+			c.getSource().sendFailure(Component.translatable("commands.projectmagus.2d.no_stage"));
+			return 0;
+		}
+		return 1;
+	}
+
+	private static int versus(CommandContext<CommandSourceStack> c, Difficulty difficulty, Stage.Theme theme) throws CommandSyntaxException {
+		return started(c, Match2D.versus(c.getSource().getPlayerOrException(), difficulty, theme));
+	}
+
+	private static int watch2d(CommandContext<CommandSourceStack> c, Stage.Theme theme) throws CommandSyntaxException {
+		return started(c, Match2D.watch(c.getSource().getPlayerOrException(), theme));
+	}
+
+	private static int challenge(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+		ServerPlayer from = c.getSource().getPlayerOrException();
+		ServerPlayer to = EntityArgument.getPlayer(c, "player");
+		if (from == to || !from.canHarmPlayer(to)) {
+			c.getSource().sendFailure(Component.translatable(from == to ? "commands.projectmagus.2d.yourself" : "commands.projectmagus.2d.no_pvp"));
+			return 0;
+		}
+		CHALLENGES.put(to.getUUID(), new Challenge(from.getUUID(), System.currentTimeMillis() + 60_000));
+		to.sendSystemMessage(Component.translatable("commands.projectmagus.2d.challenged", from.getName()).append(" ")
+				.append(Component.translatable("commands.projectmagus.2d.accept").withStyle(style -> style.withColor(net.minecraft.ChatFormatting.GREEN).withUnderlined(true).withClickEvent(new net.minecraft.network.chat.ClickEvent.RunCommand("/magus 2d accept")))));
+		c.getSource().sendSuccess(() -> Component.translatable("commands.projectmagus.2d.sent", to.getName()), false);
+		return 1;
+	}
+
+	private static int accept(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+		ServerPlayer to = c.getSource().getPlayerOrException();
+		Challenge challenge = CHALLENGES.remove(to.getUUID());
+		ServerPlayer from = challenge == null || System.currentTimeMillis() > challenge.until ? null : c.getSource().getServer().getPlayerList().getPlayer(challenge.from);
+		if (from == null || !from.isAlive()) {
+			c.getSource().sendFailure(Component.translatable("commands.projectmagus.2d.nobody"));
+			return 0;
+		}
+		return started(c, Match2D.versus(from, to, null));
 	}
 
 	private static int watch(CommandContext<CommandSourceStack> c, boolean cinematic) throws CommandSyntaxException {

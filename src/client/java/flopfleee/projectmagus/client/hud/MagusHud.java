@@ -1,6 +1,8 @@
 package flopfleee.projectmagus.client.hud;
 
 import flopfleee.projectmagus.ProjectMagus;
+import flopfleee.projectmagus.client.arena.Fight2D;
+import flopfleee.projectmagus.client.arena.Pad;
 import flopfleee.projectmagus.client.MagusKeys;
 import flopfleee.projectmagus.client.fx.Draw;
 import flopfleee.projectmagus.client.fx.DuelCamera;
@@ -87,7 +89,7 @@ public final class MagusHud {
 
 	private static void spells(GuiGraphicsExtractor graphics, DeltaTracker delta) {
 		Minecraft minecraft = Minecraft.getInstance();
-		if (minecraft.player == null || minecraft.player.isSpectator() || DuelCamera.active()) {
+		if (minecraft.player == null || minecraft.player.isSpectator() || DuelCamera.active() || !Fight2D.spellsShown()) {
 			return;
 		}
 		Spellbook book = Spellbook.of(minecraft.player);
@@ -95,11 +97,14 @@ public final class MagusHud {
 			return;
 		}
 		Font font = minecraft.font;
-		int left = graphics.guiWidth() - SLOT * 4 - 6;
-		int top = graphics.guiHeight() - SLOT * 2 - 14;
+		// One long row along the bottom in 2D, where a corner might have somebody standing in it.
+		int columns = Fight2D.active() ? 8 : 4;
+		int rows = Spellbook.SLOTS / columns;
+		int left = columns == 8 ? (graphics.guiWidth() - SLOT * 8) / 2 : graphics.guiWidth() - SLOT * 4 - 6;
+		int top = graphics.guiHeight() - SLOT * rows - 14;
 		for (int slot = 0; slot < Spellbook.SLOTS; slot++) {
-			int x = left + slot % 4 * SLOT;
-			int y = top + slot / 4 * SLOT;
+			int x = left + slot % columns * SLOT;
+			int y = top + slot / columns * SLOT;
 			Spell spell = book.inSlot(slot);
 			graphics.fill(x, y, x + SLOT - 2, y + SLOT - 2, 0x90100C18);
 			if (spell != null) {
@@ -124,14 +129,25 @@ public final class MagusHud {
 			} else {
 				outline(graphics, x, y, SLOT - 2, SLOT - 2, 0x40FFFFFF);
 			}
+			if (Pad.current.inUse()) {
+				graphics.text(font, Pad.current.slot(slot), x - 1, y - 1, 0xFFFFFFFF);
+				continue;
+			}
 			String key = MagusKeys.SLOTS[slot].getTranslatedKeyMessage().getString();
 			if (key.length() > 3) {
 				key = key.substring(0, 3);
 			}
 			graphics.text(font, key, x + 1, y + 1, 0xFFE8E0F8);
 		}
-		int width = SLOT * 4 - 2;
-		int barY = top + SLOT * 2 + 1;
+		int width = SLOT * columns - 2;
+		if (Pad.current.inUse() && !Fight2D.active()) {
+			// Hold this one, and the others become spells.
+			if (Pad.current.magicHeld()) {
+				outline(graphics, left - 2, top - 2, width + 4, SLOT * 2 + 2, 0xFFFFFFFF);
+			}
+			graphics.text(font, Pad.current.magic(), left - 17, top + SLOT - 7, 0xFFFFFFFF);
+		}
+		int barY = top + SLOT * rows + 1;
 		float mana = Mth.lerp(delta.getGameTimeDeltaPartialTick(false), ClientMagic.manaOld, ClientMagic.mana);
 		int filled = Mth.clamp((int) (width * mana / Math.max(1, ClientMagic.maxMana)), 0, width);
 		graphics.fill(left, barY, left + width, barY + 5, 0xB0100C18);
@@ -147,14 +163,14 @@ public final class MagusHud {
 			graphics.fill(left, top - 5, left + (int) (width * ClientMagic.breaker / SpellEngine.BREAKER_FULL), top - 2, lit ? 0xFFFFFFFF : full ? 0xFFFF5A4A : 0xFFB04A40);
 		}
 		if (full && (ClientMagic.stagger > 0 || ClientMagic.caught)) {
-			graphics.centeredText(font, net.minecraft.network.chat.Component.translatable("hud.projectmagus.breaker", MagusKeys.BREAKER.getTranslatedKeyMessage()), graphics.guiWidth() / 2, graphics.guiHeight() / 2 + 38,
+			graphics.centeredText(font, net.minecraft.network.chat.Component.translatable("hud.projectmagus.breaker", Pad.current.inUse() ? Pad.current.breaker() : MagusKeys.BREAKER.getTranslatedKeyMessage()), graphics.guiWidth() / 2, columns == 8 ? top - 26 : graphics.guiHeight() / 2 + 38,
 					minecraft.player.tickCount / 3 % 2 == 0 ? 0xFFFFFFFF : 0xFFFF7A5A);
 		}
 		if (ClientMagic.stagger > 0) {
-			graphics.centeredText(font, net.minecraft.network.chat.Component.translatable("hud.projectmagus.staggered"), graphics.guiWidth() / 2, graphics.guiHeight() / 2 + 18, 0xFFFF7A7A);
+			graphics.centeredText(font, net.minecraft.network.chat.Component.translatable("hud.projectmagus.staggered"), graphics.guiWidth() / 2, columns == 8 ? top - 16 : graphics.guiHeight() / 2 + 18, 0xFFFF7A7A);
 		}
 		if (ClientMagic.hush > 0) {
-			graphics.centeredText(font, net.minecraft.network.chat.Component.translatable("hud.projectmagus.hushed"), graphics.guiWidth() / 2, graphics.guiHeight() / 2 + 28, 0xFFB0B8C8);
+			graphics.centeredText(font, net.minecraft.network.chat.Component.translatable("hud.projectmagus.hushed"), graphics.guiWidth() / 2, columns == 8 ? top - 36 : graphics.guiHeight() / 2 + 28, 0xFFB0B8C8);
 		}
 	}
 
@@ -168,7 +184,11 @@ public final class MagusHud {
 		int heat = Draw.mix(0xFFFFFF, ClientMagic.comboHits > 9 ? 0xFF4A3C : 0xFFC94A, Math.min(1, ClientMagic.comboHits / 6F));
 		Font font = Minecraft.getInstance().font;
 		graphics.pose().pushMatrix();
-		graphics.pose().translate(graphics.guiWidth() / 2F + 58, graphics.guiHeight() / 2F - 30);
+		if (Fight2D.active()) {
+			graphics.pose().translate(22, graphics.guiHeight() * 0.3F);
+		} else {
+			graphics.pose().translate(graphics.guiWidth() / 2F + 58, graphics.guiHeight() / 2F - 30);
+		}
 		graphics.pose().rotate(-0.09F);
 		graphics.pose().pushMatrix();
 		graphics.pose().scale(pop, pop);
@@ -194,7 +214,8 @@ public final class MagusHud {
 		}
 		float partial = delta.getGameTimeDeltaPartialTick(false);
 		int cx = graphics.guiWidth() / 2;
-		int cy = graphics.guiHeight() / 2;
+		boolean flat = Fight2D.active();
+		int cy = flat ? 14 : graphics.guiHeight() / 2;
 		Spellbook book = Spellbook.of(minecraft.player);
 		int row = 0;
 		for (ClientMagic.Threat threat : ClientMagic.THREATS) {
@@ -212,7 +233,7 @@ public final class MagusHud {
 					: caster.position().subtract(minecraft.player.position());
 			float bearing = (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90 - minecraft.player.getViewYRot(partial);
 			graphics.pose().pushMatrix();
-			graphics.pose().translate(cx, cy);
+			graphics.pose().translate(cx, flat ? -100 : cy); // you can see where it is coming from in 2D
 			graphics.pose().rotate(bearing * Mth.DEG_TO_RAD);
 			int reach = 30 + Mth.ceil(left * 14);
 			for (int i = 0; i < 6; i++) {

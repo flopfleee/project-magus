@@ -71,7 +71,7 @@ public final class Strikes {
 			return false;
 		}
 		CasterState state = SpellEngine.state(caster);
-		if (state.stagger > 0 || state.frozen > 0 || state.chain != null || state.guardTicks > 0 || Arcana.forbidsAttack(state) || Arcana.isStatue(state) || Arcana.isShadow(state)) {
+		if (state.held || state.stagger > 0 || state.frozen > 0 || state.chain != null || state.guardTicks > 0 || Arcana.forbidsAttack(state) || Arcana.isStatue(state) || Arcana.isShadow(state)) {
 			return false;
 		}
 		if (state.strike != null && !ready(state) || state.casting != null && !SpellEngine.canChain(state)) {
@@ -91,7 +91,7 @@ public final class Strikes {
 
 	/** Strikes need an empty hand, or a grimoire in it. With anything else, the attack button does what it always did. */
 	public static boolean handsFree(LivingEntity caster) {
-		return caster.getMainHandItem().isEmpty() || caster.getMainHandItem().is(MagusItems.GRIMOIRE);
+		return !caster.level().isClientSide() && SpellEngine.state(caster).inArena || caster.getMainHandItem().isEmpty() || caster.getMainHandItem().is(MagusItems.GRIMOIRE);
 	}
 
 	/** How many strikes of the string have landed. Three means a spell has to land next. */
@@ -182,7 +182,7 @@ public final class Strikes {
 	public static boolean isGuarding(LivingEntity victim, Vec3 from) {
 		CasterState state = SpellEngine.state(victim);
 		if (state.stagger > 0 || state.frozen > 0 || state.casting != null || state.strike != null || !victim.onGround()
-				|| !(state.guardTicks > 0 || victim instanceof net.minecraft.world.entity.player.Player player && player.isShiftKeyDown() && Spellbook.of(player).awakened())) {
+				|| !(state.guardTicks > 0 || victim instanceof net.minecraft.world.entity.player.Player player && player.isShiftKeyDown() && (state.inArena || Spellbook.of(player).awakened()))) {
 			return false;
 		}
 		Vec3 to = from.subtract(victim.getEyePosition()).multiply(1, 0, 1).normalize();

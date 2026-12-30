@@ -39,7 +39,7 @@ public class ShowcaseTest implements FabricClientGameTest {
 	private final int height = Integer.getInteger("magus.height", 480);
 	/** Frames drawn per tick: 3 makes 60 a second. */
 	private final int perTick = Integer.getInteger("magus.fps", 20) / 20;
-	private final int step = Integer.getInteger("magus.step", 1);
+	final int step = Integer.getInteger("magus.step", 1);
 
 	private ClientGameTestContext context;
 
@@ -66,7 +66,7 @@ public class ShowcaseTest implements FabricClientGameTest {
 	}
 
 	/** Draws and saves several frames inside a single tick, without letting time move on. Gives smooth film at any rate. */
-	private int film(String folder, int frame, int perTick) {
+	int film(String folder, int frame, int perTick) {
 		context.runOnClient(minecraft -> {
 			for (int i = 0; i < perTick; i++) {
 				DeltaTracker delta = new FrozenDelta((float) i / perTick);
@@ -88,11 +88,12 @@ public class ShowcaseTest implements FabricClientGameTest {
 		return frame + perTick;
 	}
 
-	private void resize() {
+	void resize() {
 		context.runOnClient(minecraft -> {
 			minecraft.getWindow().setWidth(width);
 			minecraft.getWindow().setHeight(height);
 			minecraft.gameRenderer.resize(width, height);
+			minecraft.resizeGui();
 		});
 	}
 
@@ -143,6 +144,22 @@ public class ShowcaseTest implements FabricClientGameTest {
 				minecraft.options.entityShadows().set(true);
 			});
 			context.waitTicks(60);
+			ArenaFilm arena = new ArenaFilm(this, context, world);
+			if (wanted.contains("watch2d")) {
+				arena.watch();
+			}
+			if (wanted.contains("finishers")) {
+				arena.finishers();
+			}
+			if (wanted.contains("keys2d")) {
+				arena.play(false);
+			}
+			if (wanted.contains("pad")) {
+				arena.padIn3d();
+			}
+			if (wanted.contains("pad2d")) {
+				arena.play(true);
+			}
 			if (wanted.contains("gui")) {
 				gui(world);
 			}

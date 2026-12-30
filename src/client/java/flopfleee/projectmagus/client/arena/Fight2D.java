@@ -1,0 +1,263 @@
+package flopfleee.projectmagus.client.arena;
+
+import flopfleee.projectmagus.client.fx.DuelCamera;
+import flopfleee.projectmagus.client.hud.ClientMagic;
+import flopfleee.projectmagus.duel.Match2D;
+import flopfleee.projectmagus.net.MagusNetworking;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Input;
+import net.minecraft.world.phys.Vec2;
+import net.minecraft.world.phys.Vec3;
+
+/** The player's side of a 2D match: a camera off to one side, left and right instead of a mouse, and always facing the other mage. */
+public final class Fight2D {
+	/** What the fighter's keys and stick add up to. */
+	public record Steering(Input keys, Vec2 move) {
+	}
+
+	private static MagusNetworking.Arena arena;
+	private static Match2D.Phase phase = Match2D.Phase.LOADING;
+	static int clock;
+	static int firstWins;
+	static int secondWins;
+	private static boolean still = true;
+	private static CameraType before = CameraType.FIRST_PERSON;
+	private static boolean facingRight = true;
+
+	static Component banner;
+	static int bannerColour;
+	static int bannerTicks;
+	static int bannerAge;
+	/** Health as last drawn, which trails behind the real thing. */
+	static final float[] TRAIL = new float[2];
+	static final float[] TRAIL_OLD = new float[2];
+	private static final int[] TRAIL_WAIT = new int[2];
+	private static final float[] LAST_HEALTH = new float[2];
+
+	private static Vec3 focus = Vec3.ZERO;
+	private static Vec3 lastFocus = Vec3.ZERO;
+	private static float reach;
+	private static float lastReach;
+
+	private Fight2D() {
+	}
+
+	public static void init() {
+		ClientTickEvents.END_CLIENT_TICK.register(Fight2D::tick);
+		UseItemCallback.EVENT.register((player, level, hand) -> level.isClientSide() && fighting() ? InteractionResult.FAIL : InteractionResult.PASS);
+	}
+
+	public static boolean active() {
+		return arena != null;
+	}
+
+	/** Whether this player is one of the two, rather than watching. */
+	public static boolean fighting() {
+		LocalPlayer player = Minecraft.getInstance().player;
+		return arena != null && player != null && (player.getId() == arena.first() || player.getId() == arena.second());
+	}
+
+	static MagusNetworking.Arena arena() {
+		return arena;
+	}
+
+	/** Whether there is still something to press. */
+	public static boolean spellsShown() {
+		return arena == null || phase.ordinal() < Match2D.Phase.FINISHER.ordinal();
+	}
+
+	static Match2D.Phase phase() {
+		return phase;
+	}
+
+	static LivingEntity fighter(int index) {
+		Minecraft minecraft = Minecraft.getInstance();
+		return arena != null && minecraft.level != null && minecraft.level.getEntity(index == 0 ? arena.first() : arena.second()) instanceof LivingEntity living ? living : null;
+	}
+
+	// ------------------------------------------------------------------ from the server
+
+	public static void onArena(MagusNetworking.Arena payload) {
+		Minecraft minecraft = Minecraft.getInstance();
+		if (payload.on()) {
+			if (arena == null) {
+				before = minecraft.options.getCameraType();
+			}
+			arena = payload;
+			phase = Match2D.Phase.LOADING;
+			still = true;
+			banner = null;
+			facingRight = minecraft.player == null || minecraft.player.getId() != payload.second();
+			focus = lastFocus = payload.centre().add(0, 5, 0);
+			reach = lastReach = 24;
+			for (int i = 0; i < 2; i++) {
+				TRAIL[i] = TRAIL_OLD[i] = LAST_HEALTH[i] = 1;
+			}
+		} else {
+			stop();
+		}
+	}
+
+	private static void stop() {
+		if (arena != null) {
+			arena = null;
+			banner = null;
+			Minecraft.getInstance().options.setCameraType(before);
+		}
+	}
+
+	public static void onScore(MagusNetworking.ArenaScore score) {
+		Match2D.Phase[] phases = Match2D.Phase.values();
+		phase = phases[Math.clamp(score.phase(), 0, phases.length - 1)];
+		clock = score.clock();
+		firstWins = score.firstWins();
+		secondWins = score.secondWins();
+		still = score.still();
+	}
+
+	public static void onBanner(MagusNetworking.ArenaBanner payload) {
+		banner = payload.text();
+		bannerColour = payload.colour();
+		bannerTicks = payload.ticks();
+		bannerAge = 0;
+	}
+
+	// ------------------------------------------------------------------ each tick
+
+	private static void tick(Minecraft minecraft) {
+		if (minecraft.level == null) {
+			stop();
+			return;
+		}
+		LocalPlayer player = minecraft.player;
+		if (player == null || minecraft.isPaused()) {
+			return;
+		}
+		if (Pad.current.inUse()) {
+			if (player.hurtTime > 0 && player.hurtTime == player.hurtDuration - 1) {
+				Pad.current.rumble(0.8F, 140);
+			} else if (ClientMagic.comboAge == 1) {
+				Pad.current.rumble(0.35F, 70);
+			}
+		}
+		if (arena == null) {
+			return;
+		}
+		minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+		if (phase == Match2D.Phase.FIGHT && clock > 0) {
+			clock--;
+		}
+		if (banner != null && ++bannerAge > bannerTicks) {
+			banner = null;
+		}
+		for (int i = 0; i < 2; i++) {
+			LivingEntity fighter = fighter(i);
+			float health = fighter == null ? LAST_HEALTH[i] : Mth.clamp(fighter.getHealth() / fighter.getMaxHealth(), 0, 1);
+			TRAIL_OLD[i] = TRAIL[i];
+			if (health < LAST_HEALTH[i]) {
+				TRAIL_WAIT[i] = 16; // the whole combo drains away at once, after it is over
+			}
+			LAST_HEALTH[i] = health;
+			if (health >= TRAIL[i]) {
+				TRAIL[i] = health;
+			} else if (--TRAIL_WAIT[i] <= 0) {
+				TRAIL[i] = Math.max(health, TRAIL[i] - 0.018F);
+			}
+		}
+		if (fighting()) {
+			LivingEntity foe = fighter(player.getId() == arena.first() ? 1 : 0);
+			if (foe != null) {
+				lookAt(player, foe);
+			}
+			// Both are on one line, and nothing in here has any business pushing them off it.
+			double z = arena.centre().z;
+			if (player.getZ() != z && Math.abs(player.getZ() - z) < 4) {
+				player.setPos(player.getX(), player.getY(), z);
+			}
+			Vec3 motion = player.getDeltaMovement();
+			player.setDeltaMovement(motion.x, motion.y, 0);
+		}
+		film();
+	}
+
+	private static void lookAt(LocalPlayer player, LivingEntity foe) {
+		double way = foe.getX() - player.getX();
+		if (Math.abs(way) > 0.15) {
+			facingRight = way > 0;
+		}
+		float yaw = facingRight ? -90 : 90;
+		double up = foe.getY() + foe.getBbHeight() * 0.7 - player.getEyeY();
+		float pitch = (float) Mth.clamp(-Mth.atan2(up, Math.max(0.6, Math.abs(way))) * Mth.RAD_TO_DEG, -80, 80);
+		player.setYRot(yaw);
+		player.setXRot(pitch);
+		player.setYHeadRot(yaw);
+		player.setYBodyRot(yaw);
+	}
+
+	/** Turns "left", "right", "up" and "down" into walking forwards, backing off, jumping and guarding. */
+	public static Steering steer(Options options) {
+		Pad pad = Pad.current;
+		if (still || !fighting()) {
+			return new Steering(Input.EMPTY, Vec2.ZERO);
+		}
+		boolean left = options.keyLeft.isDown() || pad.left();
+		boolean right = options.keyRight.isDown() || pad.right();
+		boolean jump = options.keyJump.isDown() || options.keyUp.isDown() || pad.jump();
+		boolean low = options.keyShift.isDown() || options.keyDown.isDown() || pad.crouch();
+		boolean forwards = left != right && right == facingRight;
+		boolean back = left != right && !forwards;
+		boolean run = forwards && (options.keySprint.isDown() || pad.run());
+		return new Steering(new Input(forwards, back, false, false, jump, low, run), new Vec2(0, forwards ? 1 : back ? -1 : 0));
+	}
+
+	// ------------------------------------------------------------------ the camera
+
+	private static float halfWidthPerBlock() {
+		var window = Minecraft.getInstance().getWindow();
+		return (float) Math.tan(DuelCamera.FOV * 0.5 * Mth.DEG_TO_RAD) * window.getWidth() / Math.max(1, window.getHeight());
+	}
+
+	private static void film() {
+		lastFocus = focus;
+		lastReach = reach;
+		LivingEntity a = fighter(0);
+		LivingEntity b = fighter(1);
+		if (a == null || b == null) {
+			return;
+		}
+		Vec3 floor = arena.centre();
+		// Once somebody has been finished off there is only one of them left to look at.
+		boolean gone = a.isInvisible() || b.isInvisible();
+		Vec3 one = (a.isInvisible() ? b : a).position();
+		Vec3 two = (b.isInvisible() ? a : b).position();
+		double apart = Math.abs(one.x - two.x);
+		double top = Math.max(one.y, two.y) - floor.y;
+		boolean close = phase == Match2D.Phase.FINISH || phase == Match2D.Phase.FINISHER || phase == Match2D.Phase.OVER || phase == Match2D.Phase.KNOCKOUT;
+		double wide = (apart / 2 + (close ? 2.4 : 3)) / halfWidthPerBlock();
+		double tall = (top + 4.4) / (2 * Math.tan(DuelCamera.FOV * 0.5 * Mth.DEG_TO_RAD)) + 1;
+		float wanted = (float) Mth.clamp(Math.max(wide, tall), close ? 5.6 : 7.4, 24);
+		Vec3 middle = new Vec3((one.x + two.x) / 2, floor.y + 0.75 + wanted * 0.09 + Math.max(0, top - 0.6) * 0.55, floor.z);
+		float ease = phase == Match2D.Phase.LOADING || phase == Match2D.Phase.INTRO ? 0.07F : gone ? 0.06F : 0.16F;
+		focus = focus.lerp(middle, ease);
+		reach = Mth.lerp(wanted > reach ? Math.max(ease, 0.12F) : ease * 0.5F, reach, wanted);
+	}
+
+	public static DuelCamera.View view(float partial) {
+		if (arena == null) {
+			return null;
+		}
+		Vec3 look = lastFocus.lerp(focus, partial);
+		float distance = Mth.lerp(partial, lastReach, reach);
+		return new DuelCamera.View(look.add(0, distance * 0.07, distance), 180, (float) Math.toDegrees(Math.atan(0.07)));
+	}
+
+}

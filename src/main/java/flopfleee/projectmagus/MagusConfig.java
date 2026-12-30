@@ -34,6 +34,9 @@ public class MagusConfig {
 	/** Multiplies how fast players earn magus levels. */
 	public float experienceMultiplier = 1.0F;
 
+	/** Whether everyone can use /magus 2d, or only operators. */
+	public boolean anyoneCanFight2d = true;
+
 	public static MagusConfig get() {
 		return instance;
 	}

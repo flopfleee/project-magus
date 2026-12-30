@@ -20,6 +20,17 @@ repositories {
 			includeGroup 'maven.modrinth'
 		}
 	}
+	exclusiveContent {
+		forRepository {
+			maven {
+				name = 'CurseMaven'
+				url = 'https://www.cursemaven.com'
+			}
+		}
+		filter {
+			includeGroup 'curse.maven'
+		}
+	}
 }
 
 loom {
@@ -57,6 +68,9 @@ loom {
 	}
 }
 
+// Controller support has a folder of its own, because it is the only code that needs Controllable.
+sourceSets.client.java.srcDir 'src/controllable/java'
+
 // Tests that run inside a real game: ./gradlew runGameTest (rules) and ./gradlew runClientGameTest (visuals)
 fabricApi {
 	configureTests {
@@ -78,6 +92,17 @@ dependencies {
 	include "maven.modrinth:player-animation-library:${project.pal_version}"
 	implementation "maven.modrinth:bendable-cuboids:${project.bendable_cuboids_version}"
 	include "maven.modrinth:bendable-cuboids:${project.bendable_cuboids_version}"
+
+	// Controllers. Optional for players, so it isn't bundled, but the test client always has it.
+	// Run with -Pno_controllable to try the game without.
+	clientCompileOnly "curse.maven:controllable-317269:${project.controllable_file}"
+	clientCompileOnly "curse.maven:framework-549225:${project.framework_file}"
+	gametestCompileOnly "curse.maven:controllable-317269:${project.controllable_file}"
+	gametestCompileOnly "curse.maven:framework-549225:${project.framework_file}"
+	if (!project.hasProperty('no_controllable')) {
+		localRuntime "curse.maven:controllable-317269:${project.controllable_file}"
+		localRuntime "curse.maven:framework-549225:${project.framework_file}"
+	}
 }
 
 processResources {

@@ -100,6 +100,49 @@ Craft one (hay bale, two sticks, string, leather) or use `/magus dummy`. It neve
 
 Sneak and right-click with an empty hand to pick it up. Tie it down with a lead if it keeps flying off. Hitting it earns no magus levels.
 
+## 2D mode
+`/magus 2d` drops you into a side-on fighting game: two mages, one line, best of three rounds, 90 seconds each. It's the same spells, strikes, combos and breaker as everywhere else.
+
+| Command | What it does |
+|---|---|
+| `/magus 2d [easy\|medium\|hard] [stage]` | You against the computer. Medium if you don't say |
+| `/magus 2d <player>` | Challenges someone. They click **[Accept]** or type `/magus 2d accept` |
+| `/magus 2d watch [stage]` | Two computers, and you get to watch |
+| `/magus 2d stop` | Ends your match |
+
+The stages are `temple`, `peak` and `forge`, or a random one. Everyone can use these commands, not just operators. To change that, set `anyoneCanFight2d` to false in the config.
+
+| | Keyboard | Controller |
+|---|---|---|
+| Move | A and D | Left stick or D-pad |
+| Jump | W or Space | Up or A |
+| Crouch and guard | S or Sneak | Down or B |
+| Run | Sprint, or double-tap forwards | Click the left stick, or double-tap forwards |
+| Strike | Left click | X |
+| Spells 1 to 4 | Their usual keys | RB, RT, LB, LT |
+| Spells 5 to 8 | Their usual keys | Right stick up, right, down, left |
+| Breaker | Left Alt | Y |
+
+- You always face the other mage. Holding away on the third strike still launches, crouching still sweeps, and running still shoves.
+- Both fighters have 40 health, and armour does nothing. Health, mana and cooldowns start fresh every round, but the breaker carries over.
+- If the clock runs out, whoever has more health takes the round.
+- Win the match by knockout and you get eight seconds to end it in style. A strike, a sweep and a spell each finish it differently.
+- Matches happen in a dimension of their own, so nothing in your world is touched. Afterwards you go back to where you were, with the health, food and game mode you had. That works after a crash or a lost connection too.
+- Mythic relics don't work in here.
+
+## Controllers
+Install [Controllable](https://www.curseforge.com/minecraft/mc-mods/controllable) and the [Framework](https://www.curseforge.com/minecraft/mc-mods/framework) library it needs, both for Fabric 26.3. They only go on the client, and the mod works without them. In 2D the whole pad is used as above. Everywhere else Controllable's own controls stay the same, with these on top:
+
+| Button | What it does |
+|---|---|
+| RT | Strike, with an empty hand or a grimoire |
+| Hold LB, then X, Y, B, A | Spells 1 to 4 |
+| Hold LB, then D-pad left, up, right, down | Spells 5 to 8 |
+| Hold LB, then RB | Breaker |
+| Hold LB, then Select | Open the grimoire |
+
+A quick tap of LB still scrolls the hotbar. The spell slots show controller buttons while you're using one, and it rumbles when you hit or get hit. Both layouts can be changed in Controllable's settings, under "Project Magus".
+
 ## Against ordinary Minecraft
 Wards stop things that aren't spells too, and stop explosions throwing you.
 - **Mirror Ward** parries anything from in front. Melee attackers get knocked back and hurt, a creeper's blast goes to whoever is in front of you, and a warden gets its own boom back.
@@ -178,7 +221,7 @@ Wards stop things that aren't spells too, and stop explosions throwing you.
 - `/magus points <amount> [players]` hands out skill points, `/magus respec [players]` gives them all back
 - `/magus dev nocooldowns`, `/magus dev unlockall` *(dev features)*. `unlockall` gives you all five relics too
 
-Balance settings are in `config/projectmagus.json`. Spell timings and costs are one table in `Spell.java`. What the first 26 spells do is in `SpellActions.java`, the next 24 are in `Arcana.java`, and the Mythics are in `Mythics.java` and `MythicEntity.java`. The ritual is in the `ritual` package.
+Balance settings are in `config/projectmagus.json`. Spell timings and costs are one table in `Spell.java`. What the first 26 spells do is in `SpellActions.java`, the next 24 are in `Arcana.java`, and the Mythics are in `Mythics.java` and `MythicEntity.java`. The ritual is in the `ritual` package. The 2D mode is `Match2D.java` and `Stage.java`, with its camera and controls in `Fight2D.java`. Controller support is the only thing in `src/controllable`.
 
 ## Working on it
 - `./gradlew build` makes the jar in `build/libs`. Needs Java 25.

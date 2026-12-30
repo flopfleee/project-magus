@@ -15,6 +15,9 @@ import flopfleee.projectmagus.client.render.MagusRenderers;
 import flopfleee.projectmagus.net.FxKind;
 import flopfleee.projectmagus.net.MagusNetworking;
 import java.util.List;
+import flopfleee.projectmagus.client.arena.ArenaHud;
+import flopfleee.projectmagus.client.arena.Fight2D;
+import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
@@ -34,6 +37,16 @@ public class ProjectMagusClient implements ClientModInitializer {
 		MagusHud.init();
 		FxWorld.init();
 		DuelCamera.init();
+		Fight2D.init();
+		ArenaHud.init();
+		if (FabricLoader.getInstance().isModLoaded("controllable")) {
+			// By name, so nothing here needs Controllable to be installed.
+			try {
+				Class.forName("flopfleee.projectmagus.client.controller.ControllableSupport").getMethod("init").invoke(null);
+			} catch (ReflectiveOperationException | LinkageError e) {
+				ProjectMagus.LOGGER.warn("Controller support could not be set up with this version of Controllable", e);
+			}
+		}
 		List.of(MagusParticles.SPARK, MagusParticles.WISP, MagusParticles.BONE, MagusParticles.RUNE,
 				MagusParticles.SMOKE, MagusParticles.SHARD, MagusParticles.STREAK).forEach(MagusParticle::register);
 
@@ -54,6 +67,9 @@ public class ProjectMagusClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(MagusNetworking.Status.TYPE, (payload, context) -> ClientMagic.onStatus(payload));
 		ClientPlayNetworking.registerGlobalReceiver(MagusNetworking.Combo.TYPE, (payload, context) -> ClientMagic.onCombo(payload));
 		ClientPlayNetworking.registerGlobalReceiver(MagusNetworking.Cinematic.TYPE, (payload, context) -> DuelCamera.handle(payload));
+		ClientPlayNetworking.registerGlobalReceiver(MagusNetworking.Arena.TYPE, (payload, context) -> Fight2D.onArena(payload));
+		ClientPlayNetworking.registerGlobalReceiver(MagusNetworking.ArenaScore.TYPE, (payload, context) -> Fight2D.onScore(payload));
+		ClientPlayNetworking.registerGlobalReceiver(MagusNetworking.ArenaBanner.TYPE, (payload, context) -> Fight2D.onBanner(payload));
 		ClientPlayNetworking.registerGlobalReceiver(MagusNetworking.OpenGrimoire.TYPE, (payload, context) -> context.client().gui.setScreen(new GrimoireScreen()));
 		ClientPlayNetworking.registerGlobalReceiver(MagusNetworking.Effect.TYPE, (payload, context) -> {
 			if (payload.kind() == FxKind.INTERRUPTED) {

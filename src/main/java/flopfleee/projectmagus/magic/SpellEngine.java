@@ -185,6 +185,35 @@ public final class SpellEngine {
 		return state;
 	}
 
+	/** Wipes the slate: no cooldowns, full mana, and nothing of what was being done to them or by them. The breaker is kept. */
+	public static void renew(LivingEntity entity) {
+		CasterState old = state(entity);
+		Strikes.cancel(old);
+		if (old.casting != null) {
+			SpellActions.interrupted(old);
+			endCast(old);
+		}
+		dropSouls(old);
+		Decoys.forget(old);
+		if (old.chain != null) {
+			old.chain.purge();
+		}
+		setBlastProof(old, 0);
+		hover(entity, false);
+		setRooted(entity, 0);
+		for (Identifier id : new Identifier[] {CAST_SLOW, STASIS, FROZEN}) {
+			setModifier(entity, Attributes.MOVEMENT_SPEED, id, 0);
+			setModifier(entity, Attributes.JUMP_STRENGTH, id, 0);
+			setModifier(entity, Attributes.GRAVITY, id, 0);
+		}
+		STATES.remove(entity.getUUID());
+		CasterState fresh = state(entity);
+		fresh.breaker = old.breaker;
+		fresh.lastBreath = old.lastBreath;
+		fresh.unbankedXp = old.unbankedXp;
+		fresh.freeCasting = old.freeCasting;
+	}
+
 	/** An entity's state if it has one already. */
 	static CasterState peek(LivingEntity entity) {
 		CasterState state = STATES.get(entity.getUUID());
@@ -214,6 +243,9 @@ public final class SpellEngine {
 			return false;
 		}
 		CasterState state = state(caster);
+		if (state.held) {
+			return false;
+		}
 		if (spell == Spell.SCARLET_CHAINS && state.chain != null && state.stagger == 0) {
 			// Already dragging someone: the same key throws them.
 			state.chain.hurl();
@@ -685,7 +717,7 @@ public final class SpellEngine {
 	public static boolean breakOut(LivingEntity victim) {
 		CasterState state = state(victim);
 		boolean caught = state.stagger > 0 || state.comboHits > 1 || state.rooted > 0;
-		if (!victim.isAlive() || state.breaker < BREAKER_FULL || state.frozen > 0 || state.comboSpent || !caught || !(victim.level() instanceof ServerLevel level)) {
+		if (!victim.isAlive() || state.held || state.breaker < BREAKER_FULL || state.frozen > 0 || state.comboSpent || !caught || !(victim.level() instanceof ServerLevel level)) {
 			return false;
 		}
 		state.breaker = 0;

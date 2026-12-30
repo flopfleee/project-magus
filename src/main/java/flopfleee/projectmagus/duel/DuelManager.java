@@ -6,6 +6,10 @@ import flopfleee.projectmagus.magic.SpellEngine;
 import flopfleee.projectmagus.magic.Strikes;
 import java.util.ArrayList;
 import java.util.List;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.minecraft.world.InteractionResult;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.nbt.CompoundTag;
@@ -57,6 +61,35 @@ public final class DuelManager {
 			}
 		});
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> stopAll());
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> Stage.forgetAll());
+		ReturnTicket.init();
+		Stage.init();
+		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			for (Bout bout : BOUTS) {
+				if (bout instanceof Match2D match) {
+					match.keepToTheLine();
+				}
+			}
+			// Anyone whose match ended without them (a crash, a lost connection) goes home as soon as they are back.
+			for (ServerPlayer player : List.copyOf(server.getPlayerList().getPlayers())) {
+				if (ReturnTicket.has(player) && player.isAlive() && match(player) == null && player.connection.hasClientLoaded()) {
+					ReturnTicket.redeem(player);
+				}
+			}
+		});
+		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
+			Match2D match = match(entity);
+			return match == null || match.allowDamage(entity, source);
+		});
+		ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> {
+			Match2D match = match(entity);
+			if (match != null) {
+				match.onDeath(entity);
+			}
+			return match == null;
+		});
+		UseItemCallback.EVENT.register((player, level, hand) -> player instanceof ServerPlayer fighter && match(fighter) != null ? InteractionResult.FAIL : InteractionResult.PASS);
+		AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> player instanceof ServerPlayer fighter && match(fighter) != null ? InteractionResult.FAIL : InteractionResult.PASS);
 		Strikes.listener = (state, kind) -> {
 			for (Bout bout : new ArrayList<>(BOUTS)) {
 				bout.onStrike(state, kind);
@@ -69,14 +102,25 @@ public final class DuelManager {
 		};
 	}
 
+	/** The 2D match someone is fighting in or watching, or null. */
+	public static Match2D match(LivingEntity entity) {
+		for (Bout bout : BOUTS) {
+			if (bout instanceof Match2D match && (match.involves(entity) || entity instanceof ServerPlayer player && match.watchedBy(player))) {
+				return match;
+			}
+		}
+		return null;
+	}
+
 	static void add(Bout bout) {
 		BOUTS.add(bout);
 	}
 
 	public static int stopAll() {
 		int count = BOUTS.size();
-		BOUTS.forEach(Bout::finish);
+		List<Bout> all = new ArrayList<>(BOUTS);
 		BOUTS.clear();
+		all.forEach(Bout::finish);
 		return count;
 	}
 

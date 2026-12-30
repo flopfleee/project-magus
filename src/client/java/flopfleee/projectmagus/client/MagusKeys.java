@@ -1,6 +1,8 @@
 package flopfleee.projectmagus.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import flopfleee.projectmagus.client.arena.Fight2D;
+import flopfleee.projectmagus.client.arena.Pad;
 import flopfleee.projectmagus.ProjectMagus;
 import flopfleee.projectmagus.client.hud.GrimoireScreen;
 import flopfleee.projectmagus.magic.Spellbook;
@@ -47,8 +49,8 @@ public final class MagusKeys {
 				return false;
 			}
 			if (clicks > 0) {
-				boolean back = player.input.getMoveVector().y < -0.1F;
-				ClientPlayNetworking.send(new MagusNetworking.Strike(back, player.isShiftKeyDown(), player.isSprinting()));
+				Pad.current.keyboardUsed();
+				strike(minecraft);
 			}
 			return true;
 		});
@@ -62,26 +64,48 @@ public final class MagusKeys {
 					pressed = true;
 				}
 				if (pressed) {
-					Vec3 move = moveDirection(minecraft);
-					ClientPlayNetworking.send(new MagusNetworking.Cast(slot, (float) move.x, (float) move.z));
+					Pad.current.keyboardUsed();
+					cast(minecraft, slot);
 				}
 			}
 			while (BREAKER.consumeClick()) {
-				ClientPlayNetworking.send(new MagusNetworking.BreakOut());
+				breakOut();
 			}
 			while (GRIMOIRE.consumeClick()) {
-				if (Spellbook.of(minecraft.player).awakened()) {
-					minecraft.gui.setScreen(new GrimoireScreen());
-				} else {
-					minecraft.player.sendOverlayMessage(Component.translatable("message.projectmagus.need_grimoire"));
-				}
+				openGrimoire(minecraft);
 			}
 		});
 	}
 
-	/** Whether the attack button should throw a strike. Aimed at a block with nobody about, it still digs. */
-	private static boolean striking(Minecraft minecraft) {
+	public static void strike(Minecraft minecraft) {
 		var player = minecraft.player;
+		boolean back = player.input.getMoveVector().y < -0.1F;
+		ClientPlayNetworking.send(new MagusNetworking.Strike(back, player.isShiftKeyDown(), player.isSprinting()));
+	}
+
+	public static void cast(Minecraft minecraft, int slot) {
+		Vec3 move = moveDirection(minecraft);
+		ClientPlayNetworking.send(new MagusNetworking.Cast(slot, (float) move.x, (float) move.z));
+	}
+
+	public static void breakOut() {
+		ClientPlayNetworking.send(new MagusNetworking.BreakOut());
+	}
+
+	public static void openGrimoire(Minecraft minecraft) {
+		if (Spellbook.of(minecraft.player).awakened()) {
+			minecraft.gui.setScreen(new GrimoireScreen());
+		} else {
+			minecraft.player.sendOverlayMessage(Component.translatable("message.projectmagus.need_grimoire"));
+		}
+	}
+
+	/** Whether the attack button should throw a strike. Aimed at a block with nobody about, it still digs. */
+	public static boolean striking(Minecraft minecraft) {
+		var player = minecraft.player;
+		if (Fight2D.active()) {
+			return true;
+		}
 		if (player.isSpectator() || !Spellbook.of(player).awakened() || !Strikes.handsFree(player)) {
 			return false;
 		}

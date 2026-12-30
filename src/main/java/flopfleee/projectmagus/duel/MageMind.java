@@ -72,13 +72,27 @@ final class MageMind {
 		state.manaRegen = skill.manaRegen;
 	}
 
+	/** Set in 2D matches, where there is no going round anybody: only towards them and away. */
+	private boolean line;
+
+	void onALine() {
+		line = true;
+	}
+
 	private boolean can(CasterState state, Spell spell) {
 		return book.contains(spell) && state.cooldowns[spell.ordinal()] <= 0 && state.mana >= spell.mana;
 	}
 
 	private boolean cast(Spell spell) {
 		Vec3 sideways = foe.position().subtract(self.position()).cross(new Vec3(0, 1, 0)).normalize().scale(strafe);
-		return SpellEngine.tryCast(self, spell, sideways);
+		return SpellEngine.tryCast(self, spell, line ? onwards(0.5F) : sideways);
+	}
+
+	/** Towards the other mage or away from them, but never away into a corner. */
+	private Vec3 onwards(float forwards) {
+		double way = Math.signum(foe.getX() - self.getX());
+		boolean cornered = self.level().clip(new ClipContext(self.getEyePosition(), self.getEyePosition().subtract(way * 4, 0, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, self)).getType() != HitResult.Type.MISS;
+		return new Vec3(cornered || random.nextFloat() < forwards ? way : -way, 0, 0);
 	}
 
 	void tick() {
@@ -206,7 +220,7 @@ final class MageMind {
 			swingTo = self.getEyePosition().add(self.getLookAngle().multiply(1, 0, 1).normalize().scale(4)).add(0, 6, 0);
 			double best = 12;
 			for (int i = 0; i < 12; i++) {
-				Vec3 way = Vec3.directionFromRotation(-8, self.getYRot() + i * 30);
+				Vec3 way = Vec3.directionFromRotation(-8, self.getYRot() + i * (line ? 180 : 30));
 				HitResult hit = self.level().clip(new ClipContext(foe.getEyePosition(), foe.getEyePosition().add(way.scale(best)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, self));
 				if (hit.getType() == HitResult.Type.BLOCK) {
 					best = hit.getLocation().distanceTo(foe.getEyePosition());
@@ -293,7 +307,10 @@ final class MageMind {
 			cast(Spell.byIndex(answer));
 		} else if (self.onGround() && state.stagger == 0 && state.rooted == 0) {
 			Vec3 side = foe.position().subtract(self.position()).multiply(1, 0, 1).normalize().cross(new Vec3(0, 1, 0)).scale(strafe * (answer == JUMP ? 0.1 : 0.6));
-			SpellEngine.impulse(self, side.add(0, answer == JUMP ? 0.45 : 0.22, 0));
+			// With nowhere to step aside to, hop back out of reach instead, or right over it.
+			boolean over = answer == JUMP || line && random.nextBoolean();
+			side = line ? onwards(0.25F).scale(over ? 0.25 : 0.55) : side;
+			SpellEngine.impulse(self, side.add(0, over ? 0.45 : 0.22, 0));
 		}
 	}
 
@@ -332,6 +349,9 @@ final class MageMind {
 		Vec3 dir = to.normalize();
 		double approach = distance > keepAway + 2 ? 0.13 : distance < keepAway - 2 ? -0.09 : 0;
 		Vec3 step = dir.scale(approach).add(dir.cross(new Vec3(0, 1, 0)).scale(0.08 * strafe));
+		if (line) {
+			step = dir.scale(approach == 0 && time % 80 < 30 ? 0.06 * strafe : approach);
+		}
 		if (centre != null) {
 			Vec3 home = centre.subtract(self.position()).multiply(1, 0, 1);
 			if (home.length() > ring) {
@@ -345,7 +365,7 @@ final class MageMind {
 				step = Vec3.ZERO;
 			}
 		}
-		self.setDeltaMovement(step.x, self.horizontalCollision ? 0.42 : self.getDeltaMovement().y, step.z);
+		self.setDeltaMovement(step.x, self.horizontalCollision && !line ? 0.42 : self.getDeltaMovement().y, step.z);
 	}
 
 	private boolean cliff(Vec3 step) {

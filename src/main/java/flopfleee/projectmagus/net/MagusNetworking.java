@@ -14,6 +14,8 @@ import java.util.Set;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -194,6 +196,58 @@ public final class MagusNetworking {
 		}
 	}
 
+	/** Starts or ends the 2D view of a match. The first fighter begins on the left. */
+	public record Arena(boolean on, int first, int second, Component firstName, Component secondName, Vec3 centre, int halfWidth) implements CustomPacketPayload {
+		public static final Arena OFF = new Arena(false, 0, 0, Component.empty(), Component.empty(), Vec3.ZERO, 0);
+		public static final Type<Arena> TYPE = new Type<>(ProjectMagus.id("arena"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Arena> CODEC = StreamCodec.of((buf, p) -> {
+			buf.writeBoolean(p.on);
+			buf.writeVarInt(p.first);
+			buf.writeVarInt(p.second);
+			ComponentSerialization.STREAM_CODEC.encode(buf, p.firstName);
+			ComponentSerialization.STREAM_CODEC.encode(buf, p.secondName);
+			Vec3.STREAM_CODEC.encode(buf, p.centre);
+			buf.writeVarInt(p.halfWidth);
+		}, buf -> new Arena(buf.readBoolean(), buf.readVarInt(), buf.readVarInt(), ComponentSerialization.STREAM_CODEC.decode(buf), ComponentSerialization.STREAM_CODEC.decode(buf), Vec3.STREAM_CODEC.decode(buf), buf.readVarInt()));
+
+		@Override
+		public Type<Arena> type() {
+			return TYPE;
+		}
+	}
+
+	/** The state of a 2D match. @param still whether the player being told has to stand still */
+	public record ArenaScore(int phase, int clock, int firstWins, int secondWins, boolean still) implements CustomPacketPayload {
+		public static final Type<ArenaScore> TYPE = new Type<>(ProjectMagus.id("arena_score"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, ArenaScore> CODEC = StreamCodec.of((buf, p) -> {
+			buf.writeVarInt(p.phase);
+			buf.writeVarInt(p.clock);
+			buf.writeVarInt(p.firstWins);
+			buf.writeVarInt(p.secondWins);
+			buf.writeBoolean(p.still);
+		}, buf -> new ArenaScore(buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readBoolean()));
+
+		@Override
+		public Type<ArenaScore> type() {
+			return TYPE;
+		}
+	}
+
+	/** Big words across the middle of the screen. */
+	public record ArenaBanner(Component text, int colour, int ticks) implements CustomPacketPayload {
+		public static final Type<ArenaBanner> TYPE = new Type<>(ProjectMagus.id("arena_banner"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, ArenaBanner> CODEC = StreamCodec.of((buf, p) -> {
+			ComponentSerialization.STREAM_CODEC.encode(buf, p.text);
+			buf.writeInt(p.colour);
+			buf.writeVarInt(p.ticks);
+		}, buf -> new ArenaBanner(ComponentSerialization.STREAM_CODEC.decode(buf), buf.readInt(), buf.readVarInt()));
+
+		@Override
+		public Type<ArenaBanner> type() {
+			return TYPE;
+		}
+	}
+
 	/** Opens the grimoire screen. */
 	public record OpenGrimoire() implements CustomPacketPayload {
 		public static final Type<OpenGrimoire> TYPE = new Type<>(ProjectMagus.id("open_grimoire"));
@@ -217,6 +271,9 @@ public final class MagusNetworking {
 		PayloadTypeRegistry.clientboundPlay().register(Status.TYPE, Status.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Combo.TYPE, Combo.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Cinematic.TYPE, Cinematic.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Arena.TYPE, Arena.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(ArenaScore.TYPE, ArenaScore.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(ArenaBanner.TYPE, ArenaBanner.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(OpenGrimoire.TYPE, OpenGrimoire.CODEC);
 
 		ServerPlayNetworking.registerGlobalReceiver(Cast.TYPE, (payload, context) -> {
@@ -234,12 +291,12 @@ public final class MagusNetworking {
 		});
 		ServerPlayNetworking.registerGlobalReceiver(Strike.TYPE, (payload, context) -> {
 			ServerPlayer player = context.player();
-			if (Spellbook.of(player).awakened() && Strikes.handsFree(player)) {
+			if ((Spellbook.of(player).awakened() || SpellEngine.state(player).inArena) && Strikes.handsFree(player)) {
 				Strikes.press(player, payload.back(), payload.low(), payload.rush());
 			}
 		});
 		ServerPlayNetworking.registerGlobalReceiver(BreakOut.TYPE, (payload, context) -> {
-			if (Spellbook.of(context.player()).awakened()) {
+			if (Spellbook.of(context.player()).awakened() || SpellEngine.state(context.player()).inArena) {
 				SpellEngine.breakOut(context.player());
 			}
 		});

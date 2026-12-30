@@ -127,6 +127,10 @@ public class CasterState {
 	public float unbankedXp;
 
 	public boolean freeCasting;
+	/** In a 2D match, where strikes work whatever is in the hand. */
+	public boolean inArena;
+	/** Between rounds: can't start anything at all. */
+	public boolean held;
 	public boolean dirty = true;
 
 	/** One tick of someone's past. */

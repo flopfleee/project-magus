@@ -220,6 +220,26 @@ anim("stagger", 18, [
     (18, "inoutquad", REST),
 ])
 
+# Out cold: knocked clean off the feet and flat on the back, and staying there.
+anim("knockout", 40, [
+    (0, "linear", REST),
+    (3, "outexpo", dict(b=dict(r=[-30, 0, 0], p=[0, 2, 2]), h=[34, 0, 0], ra=dict(r=[-60, 0, 50], b=-20), la=dict(r=[-60, 0, -50], b=-20), rl=dict(r=[-40, 0, 6], b=30), ll=dict(r=[-20, 0, -6], b=40))),
+    (11, "inquad", dict(b=dict(r=[-90, 0, 0], p=[0, -9.6, 6]), h=[-14, 0, 0], ra=dict(r=[-20, 0, 100], b=-10), la=dict(r=[-10, 0, -110], b=-14), rl=dict(r=[-30, 0, 10], b=20), ll=dict(r=[-50, 0, -8], b=60))),
+    (15, "outquad", dict(b=dict(r=[-86, 0, 0], p=[0, -8, 6]), h=[20, 0, 0], rl=dict(r=[-16, 0, 10], b=10), ll=dict(r=[-30, 0, -8], b=50))),
+    (19, "inquad", dict(b=dict(r=[-90, 0, 0], p=[0, -9.8, 6]), h=[0, 16, 0], ra=dict(r=[-6, 0, 108], b=-20), la=dict(r=[-4, 0, -118], b=-30), rl=dict(r=[-3, 0, 12], b=6), ll=dict(r=[-26, 0, -8], b=52))),
+    (40, "linear", dict(b=dict(r=[-90, 0, 0], p=[0, -9.8, 6]), h=[0, 16, 0], ra=dict(r=[-6, 0, 108], b=-20), la=dict(r=[-4, 0, -118], b=-30), rl=dict(r=[-3, 0, 12], b=6), ll=dict(r=[-26, 0, -8], b=52))),
+], hold=True)
+
+# Still standing, but nobody's home: arms hanging, swaying from the ankles.
+DAZED = dict(h=[26, 0, 16], ra=dict(r=[-16, 0, 6], b=-12), la=dict(r=[-12, 0, -6], b=-16), **legs(16, 8, 6))
+anim("dazed", 44, [
+    (0, "outquad", dict(b=dict(r=[12, 0, 0], p=[0, -1.4, 0]), **DAZED)),
+    (11, "inoutsine", dict(b=dict(r=[16, 6, 9], p=[0, -2, 0]), **dict(DAZED, h=[30, 14, 20]))),
+    (22, "inoutsine", dict(b=dict(r=[4, 0, 0], p=[0, -1.2, 0]), **dict(DAZED, h=[10, 0, 0], ra=dict(r=[-4, 0, 8], b=-10)))),
+    (33, "inoutsine", dict(b=dict(r=[14, -6, -9], p=[0, -2, 0]), **dict(DAZED, h=[28, -14, -20]))),
+    (44, "inoutsine", dict(b=dict(r=[12, 0, 0], p=[0, -1.4, 0]), **DAZED)),
+], loop=0)
+
 # Kicked off the feet from behind: arched, a full forward tumble, face down, and slowly back up.
 anim("launched", 62, [
     (0, "linear", REST),

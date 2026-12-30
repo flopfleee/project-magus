@@ -33,8 +33,8 @@ import net.minecraft.world.phys.Vec3;
 
 /** Two computer-controlled mages with random spells fight for real until one of them drops. Nothing here is scripted. */
 public class ExhibitionBout implements DuelManager.Bout {
-	private static final List<String> NAMES = List.of("Vesper", "Morrow", "Isolde", "Cassius", "Wren", "Thorne", "Ophira", "Lucan", "Sable", "Corvin", "Elowen", "Dravik", "Nyx", "Alaric");
-	private static final List<String> SKINS = List.of("storm_caller", "bone_warden", "ember_adept", "tide_sage");
+	static final List<String> NAMES = List.of("Vesper", "Morrow", "Isolde", "Cassius", "Wren", "Thorne", "Ophira", "Lucan", "Sable", "Corvin", "Elowen", "Dravik", "Nyx", "Alaric");
+	static final List<String> SKINS = List.of("storm_caller", "bone_warden", "ember_adept", "tide_sage");
 	private static final float HEALTH = 40;
 	/** After this long, whoever has more health wins. */
 	private static final int TIME_LIMIT = 20 * 150;

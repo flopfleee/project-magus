@@ -1,5 +1,6 @@
 package flopfleee.projectmagus.client.mixin;
 
+import flopfleee.projectmagus.client.arena.Fight2D;
 import flopfleee.projectmagus.client.fx.DuelCamera;
 import flopfleee.projectmagus.client.fx.ScreenFx;
 import net.minecraft.client.Camera;
@@ -28,7 +29,7 @@ public abstract class CameraMixin {
 
 	@Inject(method = "alignWithEntity", at = @At("TAIL"))
 	private void projectmagus$moveCamera(float partialTicks, CallbackInfo ci) {
-		DuelCamera.View view = DuelCamera.view(partialTicks);
+		DuelCamera.View view = Fight2D.active() ? Fight2D.view(partialTicks) : DuelCamera.view(partialTicks);
 		if (view != null) {
 			setPosition(view.position());
 			setRotation(view.yaw(), view.pitch());
@@ -42,7 +43,7 @@ public abstract class CameraMixin {
 
 	@Inject(method = "calculateFov", at = @At("RETURN"), cancellable = true)
 	private void projectmagus$duelLens(float partialTicks, CallbackInfoReturnable<Float> cir) {
-		if (DuelCamera.active()) {
+		if (DuelCamera.active() || Fight2D.active()) {
 			cir.setReturnValue(DuelCamera.FOV);
 		}
 	}
