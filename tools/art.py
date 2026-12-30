@@ -1745,8 +1745,55 @@ def skins():
         arm=lambda x, y, t, c: t if y in (0, 4) else c))
 
 
+def straw_dummy():
+    """The training dummy as something with arms and legs, for the 2D practice stage: sacking, rope and a painted target."""
+    image = Image.new("RGBA", (64, 64))
+    rng = random.Random("straw_dummy")
+    sack, seam, straw, rope, red, white = (198, 164, 110), (140, 106, 66), (228, 196, 96), (112, 78, 46), (190, 58, 48), (236, 226, 204)
+
+    def box(u, v, w, h, d, part):
+        faces = dict(up=(u + d, v, w, d), down=(u + d + w, v, w, d), right=(u, v + d, d, h), front=(u + d, v + d, w, h), left=(u + d + w, v + d, d, h), back=(u + 2 * d + w, v + d, w, h))
+        for face, (x, y, fw, fh) in faces.items():
+            for px in range(fw):
+                for py in range(fh):
+                    weave = 0.93 + 0.07 * ((px + py) % 2) + rng.random() * 0.08 - 0.12 * py / fh
+                    c = shade(sack, weave)
+                    side = face not in ("up", "down")
+                    if part == "head" and side:
+                        if py == fh - 1:
+                            c = rope
+                        elif face == "front" and ((px, py) in ((1, 2), (2, 3), (1, 4), (2, 2), (1, 3), (2, 4)) and (px + py) % 2 == 1 or (px, py) in ((5, 2), (6, 3), (5, 4), (6, 2), (5, 3), (6, 4)) and (px + py) % 2 == 1):
+                            c = (52, 36, 30)
+                        elif face == "front" and py == 6 and 1 <= px <= 6:
+                            c = (52, 36, 30) if px % 2 else seam
+                        elif px == 0 and face in ("left", "right", "back"):
+                            c = shade(seam, weave)
+                    elif part == "head" and face == "up":
+                        c = shade(straw, 0.8 + rng.random() * 0.35) if 2 <= px <= 5 and 2 <= py <= 5 else c
+                    elif part == "body" and side:
+                        if py in (9,):
+                            c = shade(rope, 0.9 + 0.3 * (px % 2))
+                        elif face == "front":
+                            r = ((px - 3.5) ** 2 + (py - 4) ** 2) ** 0.5
+                            c = shade(red if r < 1.2 else white if r < 2.4 else red, weave) if r < 3.6 else c
+                        elif face == "back" and px in (3, 4) and py < 9:
+                            c = shade(seam, weave) if py % 2 else c
+                    elif part == "limb":
+                        if side and py in (4, fh - 3):
+                            c = shade(rope, 0.9 + 0.3 * (px % 2))
+                        elif side and py > fh - 3 or face == "down":
+                            c = shade(straw, 0.75 + rng.random() * 0.4)
+                    image.putpixel((x + px, y + py), (*[max(0, min(255, int(v))) for v in c[:3]], 255))
+
+    box(0, 0, 8, 8, 8, "head")
+    box(16, 16, 8, 12, 4, "body")
+    for u, v in ((40, 16), (32, 48), (0, 16), (16, 48)):
+        box(u, v, 4, 12, 4, "limb")
+    image.save(out("textures/entity/mage", "straw_dummy.png"))
+
+
 if __name__ == "__main__":
     os.makedirs(BB, exist_ok=True)
-    for build in (skull, soul, aegis, ice_fang, chain, light_fist, titan_fist, blade, dragon, grave_hand, raven, hound, statue, huntsman, great_bell, hourglass, training_dummy, colossus, relics, stones, effects, particles, icons, skins):
+    for build in (skull, soul, aegis, ice_fang, chain, light_fist, titan_fist, blade, dragon, grave_hand, raven, hound, statue, huntsman, great_bell, hourglass, training_dummy, colossus, relics, stones, effects, particles, icons, skins, straw_dummy):
         build()
     print("art done")

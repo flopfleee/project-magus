@@ -107,6 +107,8 @@ public final class Match2D implements DuelManager.Bout {
 	private Finisher finisher;
 	private Vec3 finishedAt = Vec3.ZERO;
 	private boolean done;
+	/** Set when this is a practice session, with no clock and no winner. */
+	private Practice practice;
 
 	private Match2D(Stage stage, Fighter first, Fighter second, ServerPlayer viewer, String again) {
 		this.stage = stage;
@@ -142,6 +144,29 @@ public final class Match2D implements DuelManager.Bout {
 		}
 		Stage stage = Stage.open(one.level().getServer(), pick(theme));
 		return stage == null ? null : start(new Match2D(stage, human(one), human(two), null, null));
+	}
+
+	/** One player and a dummy. If they are already practising, it only changes what the dummy does. @param drill null to leave it be */
+	public static Match2D practice(ServerPlayer player, Practice.Drill drill, Stage.Theme theme) {
+		Match2D now = DuelManager.match(player);
+		if (now != null && now.practice != null && theme == null) {
+			if (drill != null) {
+				now.practice.set(drill);
+			}
+			return now;
+		}
+		DuelManager.stopInvolving(player);
+		DuelManager.stopWatchedBy(player);
+		Stage stage = Stage.open(player.level().getServer(), pick(theme));
+		if (stage == null) {
+			return null;
+		}
+		Component name = Component.translatable("entity.projectmagus.training_dummy");
+		Mannequin dummy = DuelManager.spawnMage(stage.level(), stage.centre().add(START, 0, 0), 90, "straw_dummy", name);
+		dummy.addTag("projectmagus.fighter");
+		Match2D match = start(new Match2D(stage, human(player), new Fighter(dummy, name, null, Set.of()), null, null));
+		match.practice = new Practice(player, dummy, drill == null ? Practice.Drill.STAND : drill);
+		return match;
 	}
 
 	/** Two computers, for someone to watch. */
@@ -266,6 +291,16 @@ public final class Match2D implements DuelManager.Bout {
 		return stage;
 	}
 
+	/** Null unless this is a practice session. */
+	Practice practice() {
+		return practice;
+	}
+
+	/** For tests: what the last practice combo came to, as hits and the longest gap in it. */
+	public int[] practiceCombo() {
+		return new int[] {practice.hits(), practice.gap()};
+	}
+
 	/** For tests: the computers stop thinking for the rest of the round. */
 	public void muzzle() {
 		first.mind = null;
@@ -298,6 +333,10 @@ public final class Match2D implements DuelManager.Bout {
 			case LOADING -> {
 				if (time > 100 || time > 10 && audience().stream().allMatch(player -> player.connection.hasClientLoaded())) {
 					startRound();
+					if (practice != null) {
+						banner(Component.translatable("arena.projectmagus.practice"), 0x8CF08A, 34);
+						practice.tell();
+					}
 				}
 			}
 			case INTRO -> {
@@ -314,6 +353,12 @@ public final class Match2D implements DuelManager.Bout {
 				}
 			}
 			case FIGHT -> {
+				if (practice != null) {
+					if (practice.tick()) {
+						startRound();
+					}
+					break;
+				}
 				for (Fighter fighter : List.of(first, second)) {
 					fighter.touched |= fighter.body.getHealth() < HEALTH - 0.01F;
 				}
@@ -397,12 +442,19 @@ public final class Match2D implements DuelManager.Bout {
 			state.inArena = true;
 			state.forcedTarget = foe;
 			state.onlyHarms = foe;
+			state.practising = practice != null;
 			if (fighter.difficulty != null) {
 				fighter.mind = new MageMind((Mannequin) fighter.body, foe, fighter.book, fighter.difficulty, null, 0);
 				fighter.mind.onALine();
 			}
 			// Also gets the last winner and loser out of their poses.
 			MagusNetworking.animate(fighter.body, "stance");
+		}
+		if (practice != null) {
+			enter(Phase.INTRO); // only long enough for the camera to cut
+			hold(false);
+			enter(Phase.FIGHT);
+			return;
 		}
 		hold(true);
 		enter(Phase.INTRO);
@@ -475,7 +527,7 @@ public final class Match2D implements DuelManager.Bout {
 	/** Nobody dies in here. They are knocked out. */
 	void onDeath(LivingEntity victim) {
 		victim.setHealth(1);
-		if (phase != Phase.FIGHT) {
+		if (phase != Phase.FIGHT || practice != null) {
 			return;
 		}
 		Fighter loser = fighter(victim);
@@ -637,6 +689,9 @@ public final class Match2D implements DuelManager.Bout {
 			return;
 		}
 		done = true;
+		if (practice != null) {
+			practice.finish();
+		}
 		giveBack();
 		stage.close();
 		for (Fighter fighter : List.of(first, second)) {
@@ -680,7 +735,7 @@ public final class Match2D implements DuelManager.Bout {
 		boolean started = phase != Phase.LOADING;
 		for (ServerPlayer player : audience()) {
 			boolean still = phase != Phase.FIGHT && !(phase == Phase.FINISH && winner.body == player);
-			MagusNetworking.send(player, new MagusNetworking.ArenaScore(phase.ordinal(), started ? clock : ROUND_TICKS, first.wins, second.wins, still));
+			MagusNetworking.send(player, new MagusNetworking.ArenaScore(phase.ordinal(), practice != null ? -1 : started ? clock : ROUND_TICKS, first.wins, second.wins, still));
 		}
 	}
 
@@ -712,6 +767,9 @@ public final class Match2D implements DuelManager.Bout {
 		if (caster != null && other(caster).mind != null) {
 			other(caster).mind.onFoeCast(state);
 		}
+		if (practice != null && caster == first) {
+			practice.provoked();
+		}
 	}
 
 	@Override
@@ -719,6 +777,9 @@ public final class Match2D implements DuelManager.Bout {
 		Fighter caster = fighter(state.caster);
 		if (caster != null && other(caster).mind != null) {
 			other(caster).mind.onFoeStrike(kind);
+		}
+		if (practice != null && caster == first) {
+			practice.provoked();
 		}
 	}
 }

@@ -50,21 +50,64 @@ public final class ArenaHud {
 
 		// The clock.
 		int seconds = Mth.ceil(Fight2D.clock / 20F);
-		boolean hurry = seconds <= 10 && Fight2D.phase() == Match2D.Phase.FIGHT;
+		boolean hurry = !Fight2D.practising() && seconds <= 10 && Fight2D.phase() == Match2D.Phase.FIGHT;
 		for (int i = 0; i < 11; i++) {
 			int half = 19 - Math.abs(i - 5) / 2;
 			graphics.fill(middle - half, 8 + i * 2, middle + half, 10 + i * 2, INK);
 		}
-		scaled(graphics, font, Component.literal(String.valueOf(seconds)), middle, 19, hurry && Fight2D.clock / 5 % 2 == 0 ? 2.3F : 2, hurry ? 0xFFFF5A48 : 0xFFF6F0FF);
+		scaled(graphics, font, Component.literal(Fight2D.clock < 0 ? "\u221E" : String.valueOf(seconds)), middle, 19, hurry && Fight2D.clock / 5 % 2 == 0 ? 2.3F : 2, hurry ? 0xFFFF5A48 : 0xFFF6F0FF);
 
+		if (Fight2D.practising()) {
+			practice(graphics, font);
+		}
 		if (Fight2D.banner != null) {
 			banner(graphics, font, partial);
 		}
 	}
 
+	private static final String[] DRILLS = {"stand", "block", "low", "guess", "jump", "attack", "reset"};
+
+	/** What the number keys do, down the right, and what the last combo came to under the dummy's name. */
+	private static void practice(GuiGraphicsExtractor graphics, Font font) {
+		var practice = Fight2D.practice;
+		int right = graphics.guiWidth() - 8;
+		int y = 52;
+		int wide = 0;
+		for (String drill : DRILLS) {
+			wide = Math.max(wide, font.width(Component.translatable("arena.projectmagus.drill." + drill)));
+		}
+		int left = right - wide - 20;
+		graphics.fill(left - 4, y - 4, right + 4, y + DRILLS.length * 11 + 14, 0x90100C18);
+		for (int i = 0; i < DRILLS.length; i++) {
+			boolean on = i == practice.drill();
+			if (on) {
+				graphics.fill(left - 4, y - 2, right + 4, y + 9, 0x508CF08A);
+			}
+			graphics.text(font, String.valueOf(i + 1), left, y, on ? 0xFF8CF08A : 0xFFFFC457);
+			graphics.text(font, Component.translatable("arena.projectmagus.drill." + DRILLS[i]), left + 12, y, on ? 0xFFFFFFFF : 0xFFB9A9D6);
+			y += 11;
+		}
+		Component leave = Component.literal("/magus 2d stop");
+		graphics.text(font, leave, right - font.width(leave), y + 2, 0xFF8F83A8);
+
+		if (practice.hits() > 0) {
+			String gap = practice.hits() < 2 ? "" : practice.gap() == 0 ? "true" : "gap";
+			Component last = Component.translatable("arena.projectmagus.last", practice.hits(), String.format(java.util.Locale.ROOT, "%.1f", practice.damage()));
+			Component best = Component.translatable("arena.projectmagus.best", practice.bestHits(), String.format(java.util.Locale.ROOT, "%.1f", practice.bestDamage()));
+			int x = 8;
+			int from = (int) (graphics.guiHeight() * 0.3F) + 24; // under the running count
+			graphics.text(font, last, x, from, 0xFFF6F0FF);
+			if (!gap.isEmpty()) {
+				Component verdict = Component.translatable("entity.projectmagus.training_dummy." + gap, practice.gap());
+				graphics.text(font, verdict, x, from + 11, practice.gap() == 0 ? 0xFF8CF08A : practice.gap() <= 4 ? 0xFFFFD966 : 0xFFFF7A7A);
+			}
+			graphics.text(font, best, x, from + 22, 0xFFFFC457);
+		}
+	}
+
 	private static void bar(GuiGraphicsExtractor graphics, Font font, int side, int x, int width, float partial) {
 		LivingEntity fighter = Fight2D.fighter(side);
-		float health = fighter == null ? Fight2D.TRAIL[side] : Mth.clamp(fighter.getHealth() / fighter.getMaxHealth(), 0, 1);
+		float health = fighter == null ? Fight2D.TRAIL[side] : Fight2D.health(fighter);
 		float trail = Mth.lerp(partial, Fight2D.TRAIL_OLD[side], Fight2D.TRAIL[side]);
 		int top = 11;
 		int height = 11;
@@ -98,7 +141,7 @@ public final class ArenaHud {
 		int slant = height / 2;
 		graphics.text(font, name, side == 0 ? x - slant : x + width + slant - font.width(name), nameY, 0xFFF6F0FF);
 		int wins = side == 0 ? Fight2D.firstWins : Fight2D.secondWins;
-		for (int i = 0; i < 2; i++) {
+		for (int i = 0; i < 2 && !Fight2D.practising(); i++) {
 			int cx = side == 0 ? x + width - slant - 5 - i * 13 : x + slant + 5 + i * 13;
 			gem(graphics, cx, nameY + 3, 5, 0xFFE9DDFF);
 			gem(graphics, cx, nameY + 3, 4, i < wins ? 0xFFFFC457 : 0xFF241C38);

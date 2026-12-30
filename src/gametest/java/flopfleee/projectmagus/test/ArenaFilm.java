@@ -574,6 +574,68 @@ final class ArenaFilm {
 		world.getServer().runCommand("execute as @p at @s run magus 2d stop");
 	}
 
+	/** The practice stage, driven the way a player would: number keys, a string, and a dummy that hits back. */
+	void practice() {
+		film.resize();
+		learn();
+		Keys keys = new Keys();
+		world.getServer().runCommand("execute as @p at @s run magus 2d dummy temple");
+		until(Match2D.Phase.FIGHT, 260);
+		film.resize();
+		context.waitTicks(20);
+		frame = film.film("practice", 0, 1);
+		for (int i = 0; i < 60 && server(player -> DuelManager.match(player).foe(player).distanceTo(player)) > 1.9; i++) {
+			keys.walk(1);
+			context.waitTick();
+		}
+		keys.walk(0);
+		context.waitTicks(4);
+		for (int tick = 0; tick < 40; tick++) {
+			if (tick % 5 == 0 && tick < 20) {
+				keys.strike(true);
+			}
+			if (tick == 18) {
+				keys.slot(1, true);
+			}
+			if (tick % 6 == 4) {
+				frame = film.film("practice", frame, 1);
+			}
+			context.waitTick();
+		}
+		int[] combo = server(player -> DuelManager.match(player).practiceCombo());
+		check(combo[0] >= 4 && combo[1] == 0, "a string into Astral Palm counts as " + combo[0] + " hits with a gap of " + combo[1]);
+		context.waitTicks(80);
+		check(server(player -> DuelManager.match(player).foe(player).getHealth()) == 40, "the dummy heals");
+		int[] numbers = {com.mojang.blaze3d.platform.InputConstants.KEY_2, com.mojang.blaze3d.platform.InputConstants.KEY_3, com.mojang.blaze3d.platform.InputConstants.KEY_5, com.mojang.blaze3d.platform.InputConstants.KEY_6};
+		int[] drills = {1, 2, 4, 5};
+		for (int i = 0; i < numbers.length; i++) {
+			int drill = drills[i];
+			context.getInput().pressKey(numbers[i]);
+			context.waitTicks(12);
+			check(context.computeOnClient(minecraft -> Fight2D.practice.drill()) == drill, "number " + (drill + 1) + " picks it");
+			frame = film.film("practice", frame, 1);
+		}
+		float before = 40;
+		boolean hurt = false;
+		for (int tick = 0; tick < 160 && !hurt; tick++) {
+			hurt = server(player -> player.getHealth()) < before;
+			context.waitTick();
+		}
+		check(hurt, "told to attack, it does");
+		frame = film.film("practice", frame, 1);
+		context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_7);
+		context.waitTicks(6);
+		check(server(player -> DuelManager.match(player).foe(player).distanceTo(player)) > 6, "7 starts over");
+		frame = film.film("practice", frame, 1);
+		FakePad pad = FakePad.plugIn();
+		press(pad, Buttons.SELECT);
+		context.waitTicks(6);
+		check(context.computeOnClient(minecraft -> Fight2D.practice.drill()) == 0, "Select goes on to the next, round to the first");
+		world.getServer().runCommand("execute as @p at @s run magus 2d stop");
+		context.waitTicks(20);
+		check(!context.computeOnClient(minecraft -> Fight2D.active()), "and stop leaves");
+	}
+
 	/** The combo in the README, with real clicks and keys on a training dummy, a few times over. */
 	void longCombo() {
 		film.resize();

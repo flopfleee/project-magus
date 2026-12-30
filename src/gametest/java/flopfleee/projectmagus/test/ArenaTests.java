@@ -5,6 +5,7 @@ import flopfleee.projectmagus.duel.DuelManager;
 import flopfleee.projectmagus.duel.Match2D;
 import flopfleee.projectmagus.duel.ReturnTicket;
 import flopfleee.projectmagus.duel.Stage;
+import flopfleee.projectmagus.magic.CasterState;
 import flopfleee.projectmagus.magic.Spell;
 import flopfleee.projectmagus.magic.SpellEngine;
 import flopfleee.projectmagus.magic.Spellbook;
@@ -195,6 +196,69 @@ public class ArenaTests {
 			check(helper, player.level() == helper.getLevel() && player.position().distanceTo(home) < 0.6 && player.gameMode.getGameModeForPlayer() == GameType.SURVIVAL, "should have been sent home from " + player.position());
 			leave(helper, player);
 			helper.succeed();
+		});
+	}
+
+	/** The number keys change what the dummy does, it never dies, and nothing about it is worth any levels. */
+	@GameTest(maxTicks = 400, structure = ARENA)
+	public void practice(GameTestHelper helper) {
+		ServerPlayer player = player(helper, 8.5);
+		Vec3 home = player.position();
+		player.getInventory().setSelectedSlot(7);
+		Match2D[] match = {null};
+		int[] at = {0};
+		helper.runAtTickTime(2, () -> {
+			helper.getLevel().getServer().getCommands().performPrefixedCommand(player.createCommandSourceStack(), "magus 2d dummy");
+			match[0] = DuelManager.match(player);
+			check(helper, match[0] != null, "the command should start it");
+		});
+		helper.onEachTick(() -> {
+			Match2D m = match[0];
+			if (m == null) {
+				return;
+			}
+			loaded(player);
+			if (m.phase() != Match2D.Phase.FIGHT) {
+				check(helper, m.phase() == Match2D.Phase.LOADING, "there is no waiting about, but it is " + m.phase());
+				return;
+			}
+			LivingEntity dummy = m.foe(player);
+			CasterState theirs = SpellEngine.state(dummy);
+			switch (at[0]++) {
+				case 2 -> {
+					fell(player, dummy);
+					check(helper, dummy.isAlive() && m.phase() == Match2D.Phase.FIGHT, "it can't be killed");
+				}
+				case 40 -> {
+					check(helper, dummy.getHealth() == 40, "and should be as good as new, not " + dummy.getHealth());
+					player.getInventory().setSelectedSlot(1);
+				}
+				case 44 -> {
+					check(helper, theirs.guardTicks > 0 && !theirs.guardLow, "2 should have it block standing");
+					player.getInventory().setSelectedSlot(2);
+				}
+				case 48 -> {
+					check(helper, theirs.guardTicks > 0 && theirs.guardLow, "3 should have it block crouching");
+					helper.getLevel().getServer().getCommands().performPrefixedCommand(player.createCommandSourceStack(), "magus 2d dummy attack");
+					check(helper, DuelManager.match(player) == m && player.getInventory().getSelectedSlot() == 5, "the command should change it without starting again");
+				}
+				case 200 -> {
+					check(helper, dummy.distanceTo(player) < 3.2, "attacking, it should have walked up, not be " + dummy.distanceTo(player) + " away");
+					player.getInventory().setSelectedSlot(6);
+				}
+				case 203 -> {
+					check(helper, player.getInventory().getSelectedSlot() == 5 && dummy.distanceTo(player) > 6, "7 should put them back, and keep the drill");
+					check(helper, SpellEngine.state(player).practising && SpellEngine.state(player).unbankedXp == 0, "with nothing earned");
+					match[0] = null;
+					DuelManager.stopInvolving(player);
+					check(helper, player.level() == helper.getLevel() && player.position().distanceTo(home) < 0.6 && player.getInventory().getSelectedSlot() == 7, "should be home, with the same item in hand");
+					check(helper, !SpellEngine.state(player).practising, "and earning again");
+					leave(helper, player);
+					helper.succeed();
+				}
+				default -> {
+				}
+			}
 		});
 	}
 

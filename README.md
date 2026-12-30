@@ -137,6 +137,7 @@ Sneak and right-click with an empty hand to pick it up. Tie it down with a lead 
 |---|---|
 | `/magus 2d [easy\|medium\|hard] [stage]` | You against the computer. Medium if you don't say |
 | `/magus 2d <player>` | Challenges someone. They click **[Accept]** or type `/magus 2d accept` |
+| `/magus 2d dummy [stage]` | Practice against a dummy, for as long as you like |
 | `/magus 2d watch [stage]` | Two computers, and you get to watch |
 | `/magus 2d stop` | Ends your match |
 
@@ -154,6 +155,24 @@ The stages are `temple`, `peak` and `forge`, or a random one. Everyone can use t
 | Spells 5 to 8 | Their usual keys | Right stick up, right, down, left |
 | Breaker | Left Alt | Y |
 
+### Practice
+There's no clock, the dummy can't be beaten, and health, mana and cooldowns come back after every combo. On the left it shows your last and best combos, and whether the last one had a gap in it. Nothing you do here earns magus levels. Leave with `/magus 2d stop`.
+
+The number keys tell the dummy what to do. On a controller, Select goes to the next one and clicking the right stick starts over.
+
+| Key | The dummy |
+|---|---|
+| 1 | Stands still |
+| 2 | Blocks standing. It blocks the moment it can, so anything that still lands is a real combo |
+| 3 | Blocks crouching, in the same way |
+| 4 | Guesses high or low for each of your attacks |
+| 5 | Keeps jumping |
+| 6 | Attacks you at every height, for practising blocks and throw breaks |
+| 7 | Nothing new: puts you both back at the start |
+
+You can also type them, as in `/magus 2d dummy attack`. The names are `stand`, `block`, `low`, `guess`, `jump` and `attack`.
+
+### Rules
 - You always face the other mage. "Back" means away from them and "forward" means towards them.
 - Both fighters have 40 health, and armour does nothing. Health, mana and cooldowns start fresh every round, but the breaker carries over.
 - If the clock runs out, whoever has more health takes the round.

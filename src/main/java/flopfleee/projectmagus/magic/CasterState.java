@@ -141,6 +141,8 @@ public class CasterState {
 	public boolean freeCasting;
 	/** In a 2D match, where strikes work whatever is in the hand. */
 	public boolean inArena;
+	/** On a practice stage, where nothing earns any levels. */
+	public boolean practising;
 	/** Between rounds: can't start anything at all. */
 	public boolean held;
 	public boolean dirty = true;

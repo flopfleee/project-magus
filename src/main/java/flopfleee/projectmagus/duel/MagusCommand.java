@@ -97,6 +97,11 @@ public final class MagusCommand {
 			root.then(themes(Commands.literal(difficulty.id()).executes(c -> versus(c, difficulty, null)), (c, theme) -> versus(c, difficulty, theme)));
 		}
 		root.then(themes(Commands.literal("watch").executes(c -> watch2d(c, null)), MagusCommand::watch2d));
+		LiteralArgumentBuilder<CommandSourceStack> dummy = Commands.literal("dummy").executes(c -> started(c, Match2D.practice(c.getSource().getPlayerOrException(), null, null)));
+		for (Practice.Drill drill : Practice.Drill.values()) {
+			dummy.then(Commands.literal(drill.id()).executes(c -> started(c, Match2D.practice(c.getSource().getPlayerOrException(), drill, null))));
+		}
+		root.then(themes(dummy, (c, theme) -> started(c, Match2D.practice(c.getSource().getPlayerOrException(), null, theme))));
 		root.then(Commands.literal("stop").executes(c -> {
 			ServerPlayer player = c.getSource().getPlayerOrException();
 			boolean busy = DuelManager.match(player) != null;

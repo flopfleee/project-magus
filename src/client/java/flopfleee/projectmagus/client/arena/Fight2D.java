@@ -34,6 +34,9 @@ public final class Fight2D {
 	private static CameraType before = CameraType.FIRST_PERSON;
 	private static boolean facingRight = true;
 
+	/** How practice is going, or null in a real match. */
+	public static MagusNetworking.ArenaPractice practice;
+
 	static Component banner;
 	static int bannerColour;
 	static int bannerTicks;
@@ -72,6 +75,10 @@ public final class Fight2D {
 		return still;
 	}
 
+	public static boolean practising() {
+		return arena != null && practice != null;
+	}
+
 	static MagusNetworking.Arena arena() {
 		return arena;
 	}
@@ -99,6 +106,7 @@ public final class Fight2D {
 				before = minecraft.options.getCameraType();
 			}
 			arena = payload;
+			practice = null;
 			phase = Match2D.Phase.LOADING;
 			still = true;
 			banner = null;
@@ -116,6 +124,7 @@ public final class Fight2D {
 	private static void stop() {
 		if (arena != null) {
 			arena = null;
+			practice = null;
 			banner = null;
 			Minecraft.getInstance().options.setCameraType(before);
 		}
@@ -173,7 +182,7 @@ public final class Fight2D {
 		}
 		for (int i = 0; i < 2; i++) {
 			LivingEntity fighter = fighter(i);
-			float health = fighter == null ? LAST_HEALTH[i] : Mth.clamp(fighter.getHealth() / fighter.getMaxHealth(), 0, 1);
+			float health = fighter == null ? LAST_HEALTH[i] : health(fighter);
 			TRAIL_OLD[i] = TRAIL[i];
 			if (health < LAST_HEALTH[i]) {
 				TRAIL_WAIT[i] = 16; // the whole combo drains away at once, after it is over
@@ -213,6 +222,12 @@ public final class Fight2D {
 		float yaw = phase == Match2D.Phase.INTRO ? (fighter == fighter(0) ? -90 : 90) : fighter.getYRot();
 		fighter.setYBodyRot(yaw);
 		fighter.setYHeadRot(yaw);
+	}
+
+	/** How full to draw someone's bar. The loser is kept on their feet by one point of health, but beaten is beaten. */
+	static float health(LivingEntity fighter) {
+		boolean beaten = fighter.getHealth() <= 1 && (practising() || phase.ordinal() > Match2D.Phase.FIGHT.ordinal());
+		return beaten ? 0 : Mth.clamp(fighter.getHealth() / fighter.getMaxHealth(), 0, 1);
 	}
 
 	private static void lookAt(LocalPlayer player, LivingEntity foe) {

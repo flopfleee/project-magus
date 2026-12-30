@@ -69,6 +69,7 @@ public class ProjectMagusClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(MagusNetworking.Cinematic.TYPE, (payload, context) -> DuelCamera.handle(payload));
 		ClientPlayNetworking.registerGlobalReceiver(MagusNetworking.Arena.TYPE, (payload, context) -> Fight2D.onArena(payload));
 		ClientPlayNetworking.registerGlobalReceiver(MagusNetworking.ArenaScore.TYPE, (payload, context) -> Fight2D.onScore(payload));
+		ClientPlayNetworking.registerGlobalReceiver(MagusNetworking.ArenaPractice.TYPE, (payload, context) -> Fight2D.practice = payload);
 		ClientPlayNetworking.registerGlobalReceiver(MagusNetworking.ArenaBanner.TYPE, (payload, context) -> Fight2D.onBanner(payload));
 		ClientPlayNetworking.registerGlobalReceiver(MagusNetworking.OpenGrimoire.TYPE, (payload, context) -> context.client().gui.setScreen(new GrimoireScreen()));
 		ClientPlayNetworking.registerGlobalReceiver(MagusNetworking.Effect.TYPE, (payload, context) -> {

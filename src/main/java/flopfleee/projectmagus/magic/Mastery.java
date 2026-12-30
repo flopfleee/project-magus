@@ -140,8 +140,11 @@ public record Mastery(int xp, int level, int bonus, List<String> nodes, List<Str
 		if (!(entity instanceof ServerPlayer player) || amount <= 0 || !Spellbook.of(player).awakened()) {
 			return;
 		}
-		// Small hits add up instead of being rounded away.
 		CasterState state = SpellEngine.state(player);
+		if (state.practising) {
+			return; // a dummy teaches you nothing you can spend
+		}
+		// Small hits add up instead of being rounded away.
 		state.unbankedXp += amount * MagusConfig.get().experienceMultiplier;
 		int gained = (int) state.unbankedXp;
 		if (gained <= 0) {

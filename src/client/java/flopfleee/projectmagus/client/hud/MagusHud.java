@@ -38,8 +38,9 @@ public final class MagusHud {
 				graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), colour);
 			}
 		});
-		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, ProjectMagus.id("spells"), MagusHud::spells);
-		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, ProjectMagus.id("meter"), MagusHud::meter);
+		// Not next to the hotbar: Controllable slides that up the screen, and takes anything attached to it along.
+		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, ProjectMagus.id("spells"), MagusHud::spells);
+		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, ProjectMagus.id("meter"), MagusHud::meter);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, ProjectMagus.id("combo"), MagusHud::combo);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, ProjectMagus.id("threats"), MagusHud::threats);
 	}
@@ -101,7 +102,7 @@ public final class MagusHud {
 		int columns = Fight2D.active() ? 8 : 4;
 		int rows = Spellbook.SLOTS / columns;
 		int left = columns == 8 ? (graphics.guiWidth() - SLOT * 8) / 2 : graphics.guiWidth() - SLOT * 4 - 6;
-		int top = graphics.guiHeight() - SLOT * rows - 14;
+		int top = graphics.guiHeight() - SLOT * rows - (columns == 8 ? 9 : 14);
 		for (int slot = 0; slot < Spellbook.SLOTS; slot++) {
 			int x = left + slot % columns * SLOT;
 			int y = top + slot / columns * SLOT;

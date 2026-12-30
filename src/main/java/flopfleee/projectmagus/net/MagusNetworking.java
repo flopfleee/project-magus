@@ -244,6 +244,24 @@ public final class MagusNetworking {
 		}
 	}
 
+	/** How practice is going: what the dummy is doing, and what the last and best combos came to. */
+	public record ArenaPractice(int drill, int hits, float damage, int gap, int bestHits, float bestDamage) implements CustomPacketPayload {
+		public static final Type<ArenaPractice> TYPE = new Type<>(ProjectMagus.id("arena_practice"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, ArenaPractice> CODEC = StreamCodec.of((buf, p) -> {
+			buf.writeVarInt(p.drill);
+			buf.writeVarInt(p.hits);
+			buf.writeFloat(p.damage);
+			buf.writeVarInt(p.gap);
+			buf.writeVarInt(p.bestHits);
+			buf.writeFloat(p.bestDamage);
+		}, buf -> new ArenaPractice(buf.readVarInt(), buf.readVarInt(), buf.readFloat(), buf.readVarInt(), buf.readVarInt(), buf.readFloat()));
+
+		@Override
+		public Type<ArenaPractice> type() {
+			return TYPE;
+		}
+	}
+
 	/** Big words across the middle of the screen. */
 	public record ArenaBanner(Component text, int colour, int ticks) implements CustomPacketPayload {
 		public static final Type<ArenaBanner> TYPE = new Type<>(ProjectMagus.id("arena_banner"));
@@ -285,6 +303,7 @@ public final class MagusNetworking {
 		PayloadTypeRegistry.clientboundPlay().register(Cinematic.TYPE, Cinematic.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Arena.TYPE, Arena.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ArenaScore.TYPE, ArenaScore.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(ArenaPractice.TYPE, ArenaPractice.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ArenaBanner.TYPE, ArenaBanner.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(OpenGrimoire.TYPE, OpenGrimoire.CODEC);
 

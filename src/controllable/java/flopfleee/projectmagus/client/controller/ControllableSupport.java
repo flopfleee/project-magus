@@ -69,6 +69,9 @@ public final class ControllableSupport {
 	});
 	private static final ButtonBinding FIGHT_STRIKE = fight(Buttons.X, "strike", () -> MagusKeys.strike(Minecraft.getInstance()));
 	private static final ButtonBinding FIGHT_BREAKER = fight(Buttons.Y, "breaker", MagusKeys::breakOut);
+	/** With no number keys to press: Select goes through what the dummy does, and the right stick starts over. */
+	private static final ButtonBinding DRILL = fight(Buttons.SELECT, "drill", () -> pick(-1));
+	private static final ButtonBinding RESET = fight(Buttons.RIGHT_THUMB_STICK, "reset", () -> pick(6));
 	private static final ButtonBinding[] FIGHT_SLOTS = new ButtonBinding[Spellbook.SLOTS];
 	private static final int[] FIGHT_BUTTONS = {
 			Buttons.RIGHT_BUMPER, Buttons.RIGHT_TRIGGER, Buttons.LEFT_BUMPER, Buttons.LEFT_TRIGGER,
@@ -104,6 +107,13 @@ public final class ControllableSupport {
 	private ControllableSupport() {
 	}
 
+	private static void pick(int slot) {
+		var player = Minecraft.getInstance().player;
+		if (player != null && Fight2D.practising()) {
+			player.getInventory().setSelectedSlot(slot >= 0 ? slot : (Fight2D.practice.drill() + 1) % 6);
+		}
+	}
+
 	private static boolean awakened() {
 		Minecraft minecraft = Minecraft.getInstance();
 		return minecraft.player != null && !minecraft.player.isSpectator() && Spellbook.of(minecraft.player).awakened();
@@ -132,7 +142,7 @@ public final class ControllableSupport {
 			FIGHT_SLOTS[i] = fight(FIGHT_BUTTONS[i], "slot" + (i + 1), () -> MagusKeys.cast(Minecraft.getInstance(), slot));
 			SLOTS[i] = magic(BUTTONS[i], "slot" + (i + 1), ControllableSupport::holding, () -> MagusKeys.cast(Minecraft.getInstance(), slot));
 		}
-		for (ButtonBinding binding : new ButtonBinding[] {LEFT, RIGHT, UP, DOWN, JUMP, BLOCK, PAD_BLOCK, RUN, FIGHT_STRIKE, FIGHT_BREAKER, HOLD, STRIKE, BREAKER, GRIMOIRE}) {
+		for (ButtonBinding binding : new ButtonBinding[] {LEFT, RIGHT, UP, DOWN, JUMP, BLOCK, PAD_BLOCK, RUN, FIGHT_STRIKE, FIGHT_BREAKER, DRILL, RESET, HOLD, STRIKE, BREAKER, GRIMOIRE}) {
 			registry.register(binding);
 		}
 		for (int i = 0; i < Spellbook.SLOTS; i++) {
