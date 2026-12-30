@@ -145,6 +145,9 @@ public class ShowcaseTest implements FabricClientGameTest {
 			});
 			context.waitTicks(60);
 			ArenaFilm arena = new ArenaFilm(this, context, world);
+			if (wanted.contains("record2d")) {
+				arena.record(Boolean.getBoolean("magus.playing"));
+			}
 			if (wanted.contains("watch2d")) {
 				arena.watch();
 			}

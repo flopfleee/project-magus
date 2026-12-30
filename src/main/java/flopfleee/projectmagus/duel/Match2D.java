@@ -80,6 +80,8 @@ public final class Match2D implements DuelManager.Bout {
 		final Set<Spell> book;
 		MageMind mind;
 		int wins;
+		/** Whether anything has got through to them this round, even if they have healed since. */
+		boolean touched;
 
 		Fighter(LivingEntity body, Component name, Difficulty difficulty, Set<Spell> book) {
 			this.body = body;
@@ -306,6 +308,9 @@ public final class Match2D implements DuelManager.Bout {
 				}
 			}
 			case FIGHT -> {
+				for (Fighter fighter : List.of(first, second)) {
+					fighter.touched |= fighter.body.getHealth() < HEALTH - 0.01F;
+				}
 				think(first);
 				think(second);
 				if (--clock <= 0) {
@@ -370,6 +375,7 @@ public final class Match2D implements DuelManager.Bout {
 			LivingEntity body = fighter.body;
 			SpellEngine.renew(body);
 			body.setHealth(HEALTH);
+			fighter.touched = false;
 			body.clearFire();
 			body.setInvisible(false);
 			place(body, spot(fighter == first ? -1 : 1), fighter == first ? -90 : 90);
@@ -388,8 +394,9 @@ public final class Match2D implements DuelManager.Bout {
 			if (fighter.difficulty != null) {
 				fighter.mind = new MageMind((Mannequin) fighter.body, foe, fighter.book, fighter.difficulty, null, 0);
 				fighter.mind.onALine();
-				MagusNetworking.animate(fighter.body, "stance");
 			}
+			// Also gets the last winner and loser out of their poses.
+			MagusNetworking.animate(fighter.body, "stance");
 		}
 		hold(true);
 		enter(Phase.INTRO);
@@ -499,7 +506,7 @@ public final class Match2D implements DuelManager.Bout {
 			return;
 		}
 		hold(true);
-		boolean untouched = by.body.getHealth() >= HEALTH - 0.01F;
+		boolean untouched = !by.touched && by.body.getHealth() >= HEALTH - 0.01F;
 		banner(Component.translatable(onTime ? "arena.projectmagus.time" : untouched ? "arena.projectmagus.untouched" : "arena.projectmagus.knockout"), onTime ? 0xFFD27A : 0xFF5A48, 44);
 		MagusNetworking.animate(loser.body, "knockout");
 		MagusNetworking.animate(by.body, "victory");

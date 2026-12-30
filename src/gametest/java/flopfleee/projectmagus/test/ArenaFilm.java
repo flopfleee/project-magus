@@ -114,6 +114,104 @@ final class ArenaFilm {
 		}
 	}
 
+	/** Records one whole match, from the bell to the winner, as smooth film. Slow: it draws every tick several times over. */
+	void record(boolean playing) {
+		film.resize();
+		learn();
+		int smooth = Integer.getInteger("magus.smooth", 3);
+		String name = System.getProperty("magus.name", "match");
+		String theme = System.getProperty("magus.theme", "temple");
+		Keys keys = new Keys();
+		java.util.Random random = new java.util.Random();
+		world.getServer().runCommand("execute as @p at @s run magus 2d " + (playing ? System.getProperty("magus.difficulty", "medium") : "watch") + " " + theme);
+		context.waitFor(minecraft -> Fight2D.active());
+		film.resize();
+		until(Match2D.Phase.INTRO, 300);
+		context.runOnClient(minecraft -> minecraft.gui.hud.getChat().clearMessages(true));
+		int[] route = {1, 3, 0, 2}; // Astral Palm, Phoenix Rise, Ember Lash, Meteor Dive
+		int nextStrike = 0;
+		int nextCast = 0;
+		int guard = 0;
+		boolean defended = false;
+		int most = 0;
+		String last = "";
+		for (int tick = 0; tick < 6000 && context.computeOnClient(minecraft -> Fight2D.active()); tick++) {
+			boolean[] ready = new boolean[BOOK.length];
+			float[] now = server(player -> {
+				Match2D match = DuelManager.match(player);
+				if (match == null) {
+					return null;
+				}
+				CasterState theirs = SpellEngine.state(match.right());
+				CasterState mine = SpellEngine.state(match.left());
+				for (int slot = 0; slot < BOOK.length; slot++) {
+					ready[slot] = mine.cooldowns[BOOK[slot].ordinal()] <= 0;
+				}
+				return new float[] {(float) (match.right().getX() - match.left().getX()), match.phase().ordinal(), mine.strikeStep, theirs.casting != null ? 1 : 0, mine.stagger, theirs.comboHits,
+						mine.breaker, match.round(), match.wins(match.left()), match.wins(match.right()), mine.casting != null ? 1 : 0, mine.comboHits, match.left().getHealth(), match.right().getHealth()};
+			});
+			if (now == null) {
+				break;
+			}
+			most = Math.max(most, (int) Math.max(now[5], now[11]));
+			String state = Match2D.Phase.values()[(int) now[1]] + " round " + (int) now[7] + " wins " + (int) now[8] + "-" + (int) now[9];
+			if (!state.equals(last)) {
+				last = state;
+				System.out.println("ARENA film frame " + frame + ": " + state + " health " + now[12] + "/" + now[13] + " best combo " + most);
+			}
+			if (playing) {
+				boolean fight = now[1] == Match2D.Phase.FIGHT.ordinal() || now[1] == Match2D.Phase.FINISH.ordinal();
+				float apart = Math.abs(now[0]);
+				boolean busy = now[4] > 0 || now[10] > 0;
+				boolean combo = now[5] > 0;
+				if (now[3] == 0) {
+					defended = false;
+				} else if (fight && !defended && !combo && !busy) {
+					// They have started something: reflect it, guard, or jump.
+					defended = true;
+					double choice = random.nextDouble();
+					if (choice < 0.35 && ready[7]) {
+						keys.slot(7, true);
+					} else if (choice < 0.7) {
+						guard = 14;
+					} else if (choice < 0.85) {
+						keys.jump(true);
+					}
+				} else {
+					keys.jump(false);
+				}
+				keys.crouch(guard-- > 0);
+				if (fight && now[4] > 4 && now[11] >= 4 && now[6] >= SpellEngine.BREAKER_FULL) {
+					context.getInput().pressKey(MagusKeys.BREAKER);
+				}
+				boolean near = fight && apart < 2.9;
+				keys.walk(!fight || guard > 0 || apart < 2 ? 0 : now[0] > 0 ? 1 : -1);
+				if (guard <= 0 && !busy) {
+					if (near && now[2] < 3 && tick >= nextStrike) {
+						nextStrike = tick + 6;
+						keys.strike(true);
+					} else if (tick >= nextCast && fight && (now[2] >= 3 || combo && apart > 2.9 && apart < 7)) {
+						for (int slot : route) {
+							if (ready[slot]) {
+								keys.slot(slot, true);
+								nextCast = tick + 5;
+								break;
+							}
+						}
+					} else if (!near && !combo && apart > 4 && tick >= nextCast && fight && random.nextInt(24) == 0) {
+						keys.slot(ready[4] ? 4 : 5, true);
+						nextCast = tick + 30;
+					}
+				}
+			}
+			frame = film.film(name, frame, smooth);
+			context.waitTick();
+		}
+		keys.walk(0);
+		keys.crouch(false);
+		keys.jump(false);
+	}
+
 	/** Lets a few computers' fights play, on every stage. */
 	void watch() {
 		check(world.getServer().computeOnServer(server -> server.getWorldData().worldGenSettingsLifecycle()) == com.mojang.serialization.Lifecycle.stable(), "the stage does not make the world experimental");

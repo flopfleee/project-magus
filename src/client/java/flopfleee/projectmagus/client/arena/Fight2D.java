@@ -117,7 +117,13 @@ public final class Fight2D {
 
 	public static void onScore(MagusNetworking.ArenaScore score) {
 		Match2D.Phase[] phases = Match2D.Phase.values();
-		phase = phases[Math.clamp(score.phase(), 0, phases.length - 1)];
+		Match2D.Phase next = phases[Math.clamp(score.phase(), 0, phases.length - 1)];
+		if (next == Match2D.Phase.INTRO && phase != next && arena != null) {
+			// A new round is a cut, not a pan across from wherever the last one ended.
+			focus = lastFocus = arena.centre().add(0, 2.6, 0);
+			reach = lastReach = 13;
+		}
+		phase = next;
 		clock = score.clock();
 		firstWins = score.firstWins();
 		secondWins = score.secondWins();
@@ -186,7 +192,21 @@ public final class Fight2D {
 			Vec3 motion = player.getDeltaMovement();
 			player.setDeltaMovement(motion.x, motion.y, 0);
 		}
+		if (phase == Match2D.Phase.INTRO || phase == Match2D.Phase.FIGHT) {
+			squareUp(fighter(0), fighter(1));
+			squareUp(fighter(1), fighter(0));
+		}
 		film();
+	}
+
+	/** Shoulders as well as eyes: from the side, a body left pointing the wrong way is all you see. */
+	private static void squareUp(LivingEntity fighter, LivingEntity other) {
+		if (fighter == null || other == null || fighter == Minecraft.getInstance().player) {
+			return;
+		}
+		float yaw = phase == Match2D.Phase.INTRO ? (fighter == fighter(0) ? -90 : 90) : fighter.getYRot();
+		fighter.setYBodyRot(yaw);
+		fighter.setYHeadRot(yaw);
 	}
 
 	private static void lookAt(LocalPlayer player, LivingEntity foe) {
