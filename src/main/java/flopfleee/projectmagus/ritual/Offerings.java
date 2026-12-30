@@ -17,6 +17,7 @@ public final class Offerings {
 			case DEATH_KNELL -> List.of(Items.WITHER_SKELETON_SKULL, Items.SOUL_SAND, Items.TOTEM_OF_UNDYING, Items.CLOCK);
 			case COLOSSUS -> List.of(Items.HEAVY_CORE, Items.IRON_BLOCK, Items.CRYING_OBSIDIAN, Items.GHAST_TEAR);
 			case STANDSTILL -> List.of(Items.NETHER_STAR, Items.ENDER_EYE, Items.CHORUS_FRUIT, Items.AMETHYST_BLOCK);
+			case HEAVENFALL -> List.of(Items.DAYLIGHT_DETECTOR, Items.LODESTONE, Items.MAGMA_BLOCK, Items.END_STONE);
 			default -> List.of();
 		};
 	}

@@ -1,0 +1,12 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:spyglass",
+		"minecraft:netherite_scrap",
+		"minecraft:glowstone",
+		"minecraft:copper_block"
+	],
+	"result": {
+		"id": "projectmagus:vessel_heavenfall"
+	}
+}

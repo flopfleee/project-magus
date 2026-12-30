@@ -20,9 +20,9 @@ Every spell has a rarity. Rarer ones hit harder and do more to the world, and co
 | Rare | x1.1 | gold ingot | Meteor Dive, Spectral Blades, Scarlet Chains, Grave Hands, Phantom Double, Astral Palm, Trading Places, Hush, Thorn Circle, Damocles, Thousand Hands, Counterspell, Shadow Swim, Echo of Pain |
 | Epic | x1.25 | diamond | Soul Swarm, Rift Strike, Emerald Fist, Titan's Rise, Sunspear, Stasis, Dawnflare, Raven Form, Sympathy, Upside Down, Puppet Strings, Sanctuary, Shadow Hounds, Doorways, Starfall |
 | Legendary | x1.5 | diamond, netherite scrap | Skybreaker, Void Star, Wyrmfire, Borrowed Time, The Unmaking, Inner Sanctum |
-| Mythic | x1.75 | can't be learnt, see below | Worldsplitter, The Wild Hunt, Death Knell, Colossus, Standstill |
+| Mythic | x1.75 | can't be learnt, see below | Worldsplitter, The Wild Hunt, Death Knell, Colossus, Standstill, Heavenfall |
 
-Meteor Dive, Rift Strike, Emerald Fist, Titan's Rise, Sunspear, Skybreaker, Void Star, Wyrmfire, Starfall, The Unmaking, Worldsplitter and Colossus can break blocks or start fires. Only for players, only where they could break blocks by hand, and never chests or obsidian. Turn it off with `spellsBreakBlocks` in the config.
+Meteor Dive, Rift Strike, Emerald Fist, Titan's Rise, Sunspear, Skybreaker, Void Star, Wyrmfire, Starfall, The Unmaking, Worldsplitter, Colossus and Heavenfall can break blocks or start fires. Only for players, only where they could break blocks by hand, and never chests or obsidian. Turn it off with `spellsBreakBlocks` in the config.
 
 ## Mythic relics
 Mythic spells are too much for human hands. No scroll teaches them and they don't go in a slot. Each one lives in a relic: hold it and right-click. Cast one bare-handed, or let go halfway through, and it burns you instead.
@@ -34,6 +34,9 @@ Mythic spells are too much for human hands. No scroll teaches them and they don'
 | The Last Bell | Death Knell | Three tolls. The last hits harder for each one that touched you | **Mute Bell:** bell, netherite scrap, iron chain, crying obsidian | Wither skeleton skull, soul sand, totem of undying, clock |
 | Mask of the Colossus | Colossus | Wear a giant for ten seconds. It soaks up 30 damage, and each swing of your arm brings down a fist | **Blank Mask:** carved pumpkin, netherite scrap, gold block, terracotta | Heavy core, iron block, crying obsidian, ghast tear |
 | Hourglass of the Still King | Standstill | Stops time around you for two and a half seconds. Everything you do to people lands when it starts again | **Unturned Hourglass:** clock, netherite scrap, glass, gold ingot | Nether star, eye of ender, chorus fruit, block of amethyst |
+| Orrery of the Fallen Sky | Heavenfall | Cracks the sun and drags ten pieces of it down wherever you're looking, then one enormous one. At night it's the moon. The sun burns, the moon throws people high | **Unwound Orrery:** spyglass, netherite scrap, glowstone, block of copper | Daylight detector, lodestone, magma block, end stone |
+
+Heavenfall needs a sky, so it does nothing in the Nether or the End. The sun or moon really does break, for everyone nearby, and takes about 20 seconds to pull itself back together.
 
 **The ritual**
 1. Craft an **Imbuing Altar** (enchanting table, crying obsidian, netherite scrap, amethyst block) and four **Offering Pedestals** (two polished deepslate, gold ingot, amethyst shard).
@@ -300,6 +303,7 @@ Wards stop things that aren't spells too, and stop explosions throwing you.
 | Death Knell | Jump each ring, Mirror Ward one, or Dawnflare |
 | Colossus | Step out of the shadows, wear down its 30 health, or parry a fist to hurt it |
 | Standstill | Mirror Ward as the hourglass turns, interrupt it, or be 14 blocks away |
+| Heavenfall | Keep moving off the shadows, get under a proper roof (a tree or a post stops the small ones, but not the last), or Mirror Ward the small ones. Zenith Aegis takes one piece, even the last |
 
 ## Commands (operators)
 - `/magus duel watch` puts on a live fight: two mages with eight random spells each, health bars and no script. Add `freecam` to walk around it yourself.
@@ -310,7 +314,7 @@ Wards stop things that aren't spells too, and stop explosions throwing you.
 - `/magus duel players <player1> <player2>` walks two real players through it (stand 7 to 18 blocks apart).
 - `/magus learn <spell|all> [players]`, `/magus reload`. For a Mythic spell, `learn` hands over its relic
 - `/magus points <amount> [players]` hands out skill points, `/magus respec [players]` gives them all back
-- `/magus dev nocooldowns`, `/magus dev unlockall` *(dev features)*. `unlockall` gives you all five relics too
+- `/magus dev nocooldowns`, `/magus dev unlockall` *(dev features)*. `unlockall` gives you all six relics too
 
 Balance settings are in `config/projectmagus.json`. Spell timings and costs are one table in `Spell.java`. What the first 26 spells do is in `SpellActions.java`, the next 24 are in `Arcana.java`, and the Mythics are in `Mythics.java` and `MythicEntity.java`. The ritual is in the `ritual` package. The 2D mode is `Match2D.java`, `Ringcraft.java` (knockdowns, stamina and super meter) and `Stage.java`, with its camera and controls in `Fight2D.java`. Controller support is the only thing in `src/controllable`.
 

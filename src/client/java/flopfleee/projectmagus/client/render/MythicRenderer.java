@@ -20,7 +20,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 
-/** Draws the five Mythic spells. All of them are meant to be seen from a long way off. */
+/** Draws the Mythic spells. All of them are meant to be seen from a long way off. */
 class MythicRenderer extends MagicRenderer<MythicEntity> {
 	private static final Vec3 UP = new Vec3(0, 1, 0);
 
@@ -49,6 +49,13 @@ class MythicRenderer extends MagicRenderer<MythicEntity> {
 			case DEATH_KNELL -> bell(s, poses, out, facing, fade);
 			case COLOSSUS -> colossus(s, poses, out, facing, fade);
 			case STANDSTILL -> still(s, poses, out, camera, facing, fade);
+			case HEAVENFALL -> {
+				if (s.entity.place() > 0) {
+					piece(s, poses, out, camera, facing);
+				} else {
+					heavens(s, poses, out, camera, facing, fade);
+				}
+			}
 			default -> {
 			}
 		}
@@ -238,6 +245,93 @@ class MythicRenderer extends MagicRenderer<MythicEntity> {
 			m.bone("arm_left").zRot = -0.32F - 0.04F * breathe;
 			m.bone("fore_right").xRot = -0.75F + 0.6F * slam;
 			m.bone("fore_left").xRot = -0.75F;
+		});
+	}
+
+	// ------------------------------------------------------------------ Heavenfall
+
+	/** Whoever is doing it: a fist full of light, and threads from it to the thing it has hold of. */
+	private static void heavens(State<MythicEntity> s, PoseStack poses, SubmitNodeCollector out, Vec3 camera, Quaternionf facing, float fade) {
+		boolean pulled = s.stage != MythicEntity.RISING;
+		if (s.stage == MythicEntity.ENDING && s.age > Spell.HEAVENFALL.windup + 14) {
+			return; // the pulling was over long ago
+		}
+		float held = pulled ? Math.max(0, 1 - s.stageAge / 12) : Mth.clamp(s.age / Spell.HEAVENFALL.windup, 0, 1);
+		if (held <= 0) {
+			return;
+		}
+		boolean moon = s.entity.lunar();
+		int rgb = moon ? 0x9A7BFF : 0xFFA02A;
+		poses.pushPose();
+		poses.translate(0, 0.06, 0);
+		disc(poses, out, "mandala_dawn", 3.4F * held, s.age * 2, rgb, 0.8F * held * fade);
+		disc(poses, out, "ring", 3.9F * held, 0, 0xFFFFFF, 0.5F * held * fade);
+		poses.popPose();
+		Vec3 up = MythicEntity.heavenward(s.entity.level(), s.entity.position(), 0.98);
+		Vec3 hand = new Vec3(0, 2.25, 0).add(up.scale(0.35));
+		Draw.sprite(poses, out, MagusRenderTypes.glow("glow"), facing, hand, 0.7F + 1.1F * held, 0, Draw.alpha(rgb, 0.85F * held * fade));
+		Draw.sprite(poses, out, MagusRenderTypes.glow("glow"), facing, hand, 0.35F + 0.4F * held, 0, Draw.alpha(0xFFFFFF, held * fade));
+		for (int i = 0; i < 4; i++) {
+			var random = net.minecraft.util.RandomSource.create(i * 71L + (int) (s.age / 2));
+			List<Vec3> thread = new java.util.ArrayList<>();
+			for (int k = 0; k <= 10; k++) {
+				double far = 70 * k * k / 100.0;
+				double loose = 0.10 * far * (pulled ? 0.5 : 1);
+				thread.add(hand.add(up.scale(far)).add(random.triangle(0, loose), random.triangle(0, loose), random.triangle(0, loose)));
+			}
+			Draw.ribbon(poses, out, MagusRenderTypes.glow("streak"), thread, camera, 0.09F, 0.9F, Draw.alpha(0xFFFFFF, 0.8F * held * fade), Draw.alpha(rgb, 0.1F * held));
+		}
+	}
+
+	/** Fire wrapped round the front of something falling, and streaming away behind it. */
+	private static void trail(PoseStack poses, SubmitNodeCollector out, Vec3 camera, Vec3 up, float back, float front, float width, int hot, int cold) {
+		Draw.ribbon(poses, out, MagusRenderTypes.glow("streak"), List.of(Vec3.ZERO, up.scale(back * 0.35), up.scale(back)), camera, width, 0.2F, Draw.alpha(hot, 0.95F), Draw.alpha(cold, 0));
+		// Rounded off underneath, where one flat edge would show.
+		int steps = 6;
+		for (int i = 0; i < steps; i++) {
+			float near = (float) i / steps;
+			float far = (float) (i + 1) / steps;
+			Draw.ribbon(poses, out, MagusRenderTypes.glow("streak"), List.of(up.scale(-front * near), up.scale(-front * far)), camera, width * Mth.sqrt(1 - near * near), width * Mth.sqrt(1 - far * far), Draw.alpha(hot, 0.95F * (1 - near)), Draw.alpha(hot, 0.95F * (1 - far)));
+		}
+	}
+
+	private static void piece(State<MythicEntity> s, PoseStack poses, SubmitNodeCollector out, Vec3 camera, Quaternionf facing) {
+		int fall = s.entity.fallTicks();
+		if (s.stage == MythicEntity.ENDING || s.stageAge >= fall + 1) {
+			return;
+		}
+		float size = s.entity.place();
+		boolean moon = s.entity.lunar();
+		boolean big = size > MythicEntity.PIECE;
+		int rgb = moon ? 0x9A7BFF : 0xFF7A1C;
+		float t = Mth.clamp(s.stageAge / fall, 0, 1);
+		float blast = (float) s.entity.blast();
+
+		// Where it will land, and how soon.
+		poses.pushPose();
+		poses.translate(0, 0.08, 0);
+		Draw.disc(poses, out, MagusRenderTypes.haze("orb"), blast * (0.35F + 0.75F * t), 0, Draw.alpha(0x100806, 0.35F + 0.4F * t));
+		disc(poses, out, "ring", blast * 1.08F, 0, t > 0.7F ? 0xFFFFFF : rgb, 0.55F + 0.45F * t);
+		disc(poses, out, "ring", blast * 1.08F * t, 0, rgb, 0.8F);
+		if (big) {
+			disc(poses, out, "mandala_dawn", blast, s.age * 3, rgb, 0.35F + 0.4F * t);
+		}
+		poses.popPose();
+
+		Vec3 at = flopfleee.projectmagus.client.fx.MythicFx.falling(s.entity, s.stageAge);
+		Vec3 up = MythicEntity.heavenward(s.entity.level(), s.entity.position());
+		float radius = (big ? 1.6F : 1.05F) * size;
+		poses.translate(at.x, at.y + radius * 0.5, at.z);
+		// Fire streaming off it, back the way it came.
+		Vec3 seen = camera.subtract(at.x, at.y + radius * 0.5, at.z);
+		trail(poses, out, seen, up, 13 * size, 1.7F * radius, 2.6F * radius, rgb, rgb);
+		trail(poses, out, seen, up, 8 * size, 1.25F * radius, 1.5F * radius, moon ? 0xF4F0FF : 0xFFF0B0, rgb);
+		Draw.sprite(poses, out, MagusRenderTypes.glow("glow"), facing, Vec3.ZERO, 3.2F * radius, 0, Draw.alpha(rgb, 0.75F));
+		poses.rotateDegrees(Axis.YP, s.entity.seed() % 360 + s.age * 7);
+		poses.rotateDegrees(Axis.XP, s.entity.seed() % 77 + s.age * (big ? 5 : 11));
+		poses.scale(-1.15F * radius, -1.15F * radius, 1.15F * radius);
+		poses.translate(0, -0.5, 0);
+		twoLayers(poses, out, moon ? "moon_shard" : "sun_shard", Draw.FULL_BRIGHT, 0xFFFFFF, 1, m -> {
 		});
 	}
 

@@ -951,6 +951,24 @@
 			}
 		]
 	},
+	"heavenfall": {
+		"subtitle": "subtitles.projectmagus.heavenfall",
+		"sounds": [
+			{
+				"name": "projectmagus:heavenfall",
+				"attenuation_distance": 64
+			}
+		]
+	},
+	"heavenfall_hit": {
+		"subtitle": "subtitles.projectmagus.heavenfall_hit",
+		"sounds": [
+			{
+				"name": "projectmagus:heavenfall_hit",
+				"attenuation_distance": 96
+			}
+		]
+	},
 	"ritual_chant": {
 		"subtitle": "subtitles.projectmagus.ritual_chant",
 		"sounds": [

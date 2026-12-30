@@ -257,6 +257,13 @@ public final class SpellEngine {
 				}
 				return false;
 			}
+			if (spell == Spell.HEAVENFALL && !flopfleee.projectmagus.entity.MythicEntity.hasHeavens(caster.level())) {
+				if (caster instanceof ServerPlayer player) {
+					player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("hint.projectmagus.no_sky"));
+					fizzle(state(caster));
+				}
+				return false;
+			}
 		} else if (caster instanceof Player player && !Spellbook.of(player).knows(spell) && !state(caster).freeCasting) {
 			return false;
 		}

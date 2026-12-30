@@ -28,12 +28,12 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * What the five Mythic spells put into the world. Each appears as soon as the cast starts, so there is something huge to
+ * What the Mythic spells put into the world. Each appears as soon as the cast starts, so there is something huge to
  * see coming, and does its work once {@link #begin} is called. Breaking the cast before then makes it fade.
  */
 public class MythicEntity extends MagicEntity {
 	private static final EntityDataAccessor<Integer> SPELL = SynchedEntityData.defineId(MythicEntity.class, EntityDataSerializers.INT);
-	/** Wild Hunt: which place in the line this rider has. Death Knell: how many times it has tolled. */
+	/** Wild Hunt: which place in the line this rider has. Death Knell: how many times it has tolled. Heavenfall: how big a piece this is, or 0 for whoever is pulling them down. */
 	private static final EntityDataAccessor<Float> PLACE = SynchedEntityData.defineId(MythicEntity.class, EntityDataSerializers.FLOAT);
 
 	public static final int RISING = 0;
@@ -68,6 +68,17 @@ public class MythicEntity extends MagicEntity {
 	public static final double STILL_RADIUS = 14;
 	private static final int STILL_TICKS = 50;
 
+	/** Heavenfall: this many ordinary pieces, this far apart, and then the big one. */
+	public static final int PIECES = 10;
+	public static final int PIECE_GAP = 8;
+	public static final int LAST_PIECE = PIECES * PIECE_GAP + 6;
+	public static final float PIECE = 1;
+	public static final float BIG_PIECE = 2.3F;
+	/** How wide an ordinary piece hits. */
+	public static final double PIECE_BLAST = 2.5;
+	/** How far up the sky pieces come into view. */
+	public static final double HEAVEN = 90;
+
 	private final Map<Integer, Integer> touched = new HashMap<>();
 	private final Set<Integer> exempt = new HashSet<>();
 	private final Map<Projectile, Vec3> held = new HashMap<>();
@@ -89,6 +100,8 @@ public class MythicEntity extends MagicEntity {
 		this.entityData.set(PLACE, place);
 		if (spell == Spell.COLOSSUS) {
 			setPower(COLOSSUS_HEALTH);
+		} else if (spell == Spell.HEAVENFALL) {
+			setPower(moonIsUp(level, owner.position()) ? 1 : 0);
 		}
 		follow(level, owner);
 	}
@@ -199,6 +212,13 @@ public class MythicEntity extends MagicEntity {
 			case DEATH_KNELL -> bell(level, owner);
 			case COLOSSUS -> colossus(level, owner);
 			case STANDSTILL -> still(level, owner);
+			case HEAVENFALL -> {
+				if (place() > 0) {
+					piece(level, owner);
+				} else {
+					heavens(level, owner);
+				}
+			}
 			default -> finish();
 		}
 	}
@@ -437,6 +457,152 @@ public class MythicEntity extends MagicEntity {
 			projectile.setDeltaMovement(Vec3.ZERO);
 			projectile.needsSync = true;
 		}
+	}
+
+	// ------------------------------------------------------------------ Heavenfall
+
+	/** Whether there is a sun or a moon here to pull bits off. */
+	public static boolean hasHeavens(Level level) {
+		return level.dimensionType().skybox() == net.minecraft.world.level.dimension.DimensionType.Skybox.OVERWORLD;
+	}
+
+	private static float sunAngle(Level level, Vec3 at) {
+		return level.environmentAttributes().getValue(net.minecraft.world.attribute.EnvironmentAttributes.SUN_ANGLE, at) * net.minecraft.util.Mth.DEG_TO_RAD;
+	}
+
+	public static boolean moonIsUp(Level level, Vec3 at) {
+		return Math.cos(sunAngle(level, at)) < 0;
+	}
+
+	/** The way pieces come down: from the sun or the moon, but steeply, or every hill and tree on the way would get them first. */
+	public static Vec3 heavenward(Level level, Vec3 at) {
+		return heavenward(level, at, 0.5);
+	}
+
+	/** Which way the sun or the moon is. @param most how far to one side it may lean, out of 1 */
+	public static Vec3 heavenward(Level level, Vec3 at, double most) {
+		double angle = sunAngle(level, at);
+		double side = -Math.sin(angle) * (Math.cos(angle) < 0 ? -1 : 1); // the moon is always opposite
+		double lean = net.minecraft.util.Mth.clamp(side, -most, most);
+		return new Vec3(lean, Math.sqrt(1 - lean * lean), 0);
+	}
+
+	/** Whether these are pieces of the moon, rather than of the sun. */
+	public boolean lunar() {
+		return power() > 0.5F;
+	}
+
+	/** How long a piece takes to come down. Its shadow is there for all of it. */
+	public int fallTicks() {
+		return place() > PIECE ? 34 : 24;
+	}
+
+	public double blast() {
+		return PIECE_BLAST * place();
+	}
+
+	/** Pulls pieces down wherever the caster is looking, or onto whoever they are fighting. */
+	private void heavens(ServerLevel level, LivingEntity owner) {
+		boolean last = this.stageTick == LAST_PIECE;
+		int count = this.stageTick / PIECE_GAP;
+		if (last || this.stageTick % PIECE_GAP == 0 && count < PIECES) {
+			CasterState state = SpellEngine.state(owner);
+			LivingEntity prey = state.forcedTarget != null ? state.forcedTarget : flopfleee.projectmagus.magic.Targeting.find(owner, Spell.HEAVENFALL.range);
+			Vec3 at = prey != null && prey.isAlive() && prey.level() == level ? prey.position() : SpellActions.lookPoint(owner, Spell.HEAVENFALL.range);
+			if (!last && count % 3 != 0) {
+				double turn = this.random.nextFloat() * Math.PI * 2;
+				double out = 2 + this.random.nextFloat() * 4.5;
+				at = at.add(Math.cos(turn) * out, 0, Math.sin(turn) * out);
+			}
+			drop(level, owner, SpellActions.ground(level, at.add(0, 1.5, 0), 24), last ? BIG_PIECE : PIECE);
+		}
+		if (this.stageTick > LAST_PIECE + 34) {
+			finish();
+		}
+	}
+
+	/** The first thing above here that something coming down would hit, or null for open sky. */
+	private static Vec3 roof(ServerLevel level, Vec3 at) {
+		Vec3 up = heavenward(level, at);
+		var hit = level.clip(new net.minecraft.world.level.ClipContext(at.add(up.scale(40)), at.add(up.scale(0.4)), net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty()));
+		return hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS ? null : hit.getLocation();
+	}
+
+	private void drop(ServerLevel level, LivingEntity owner, Vec3 at, float size) {
+		// Whatever is in the way gets hit instead, so a roof is worth standing under.
+		Vec3 roof = roof(level, at);
+		if (roof != null && size > PIECE) {
+			// The last one is far too big to be stopped by a post or a tree. It takes something as wide as itself.
+			int solid = 0;
+			for (Vec3 way : new Vec3[] {new Vec3(2, 0, 0), new Vec3(-2, 0, 0), new Vec3(0, 0, 2), new Vec3(0, 0, -2)}) {
+				solid += roof(level, at.add(way)) != null ? 1 : 0;
+			}
+			roof = solid < 3 ? null : roof;
+		}
+		if (roof != null) {
+			at = roof;
+		}
+		MythicEntity piece = new MythicEntity(level, Spell.HEAVENFALL, owner, size);
+		piece.setPower(power());
+		piece.setPos(at);
+		piece.setStage(LIVE);
+		level.addFreshEntity(piece);
+	}
+
+	private void piece(ServerLevel level, LivingEntity owner) {
+		if (this.stageTick < fallTicks()) {
+			return;
+		}
+		Vec3 at = position();
+		boolean big = place() > PIECE;
+		finish();
+		AegisEntity aegis = Wards.aegisAbove(level, at.add(0, 1, 0));
+		if (aegis != null && aegis.getOwner() != owner) {
+			aegis.absorbBlast();
+			MagusSounds.play(level, aegis.position(), MagusSounds.AEGIS_ABSORB, 1.8F, 0.8F);
+			MagusNetworking.effect(level, FxKind.AEGIS_ABSORB, aegis.getOwner(), aegis.position(), Vec3.ZERO, 1);
+			show(aegis.position().add(0, 2.4, 0), new Vec3(place(), power(), 1));
+			return;
+		}
+		sound(level, at, big ? 4 : 2, (big ? 0.72F : 1.05F) + level.getRandom().nextFloat() * 0.1F);
+		show(at, new Vec3(place(), power(), 0));
+		double reach = blast();
+		for (LivingEntity victim : foes(level, new AABB(at, at).inflate(reach, reach * 0.8 + 0.5, reach))) {
+			Vec3 out = victim.position().subtract(at).multiply(1, 0, 1);
+			AegisEntity shield = Wards.aegisAbove(level, victim.position().add(0, 1, 0));
+			if (out.length() > reach || shield != null && shield.getOwner() != owner || sheltered(level, at, victim)) {
+				continue;
+			}
+			if (!big && Wards.isParrying(victim, at.add(heavenward(level, at).scale(4)))) {
+				Wards.parried(victim, victim.getEyePosition());
+				continue;
+			}
+			out = out.lengthSqr() < 0.01 ? Vec3.ZERO : out.normalize();
+			// The sun burns. The moon has less of a grip on you.
+			Vec3 away = lunar() ? out.scale(0.25).add(0, big ? 1.0 : 0.75, 0) : out.scale(big ? 0.9 : 0.4).add(0, big ? 0.6 : 0.4, 0);
+			if (SpellEngine.strike(owner, victim, this, "heavenfall", big ? 8 : 3, away)) {
+				SpellEngine.stagger(victim, big ? 20 : 12);
+				if (!lunar()) {
+					victim.igniteForSeconds(big ? 6 : 3);
+				}
+			}
+		}
+		Rubble.crater(owner, at, big ? 4.2 : 1.9, big ? 0.6 : 0.35);
+		if (!lunar()) {
+			Rubble.scorch(owner, at, reach, big ? 14 : 4);
+		}
+	}
+
+	/** Whether there is something solid between the blast and all of them. */
+	private static boolean sheltered(ServerLevel level, Vec3 at, LivingEntity victim) {
+		Vec3 from = at.add(0, 0.9, 0);
+		for (Vec3 to : new Vec3[] {victim.getEyePosition(), victim.getBoundingBox().getCenter()}) {
+			var hit = level.clip(new net.minecraft.world.level.ClipContext(from, to, net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, victim));
+			if (hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	private void release() {

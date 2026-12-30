@@ -730,6 +730,20 @@ anim("standstill", 28, [
 ])
 
 
+# Reach for it, close the fist on it, haul it down out of the sky, and stay down with the weight of it.
+anim("heavenfall", 52, [
+    (0, "linear", REST),
+    (9, "outcubic", dict(b=dict(r=[-10, 26, 0], p=[0, 0, 1]), h=[-40, -18, 0], ra=dict(r=[-164, 4, 8], b=0), la=dict(r=[16, 0, -30], b=-30), **legs(8, 10, 8))),
+    (15, "outexpo", dict(b=dict(r=[-14, 28, 0], p=[0, -1, 2]), h=[-42, -20, 0], ra=dict(r=[-156, 4, 12], b=-34), la=dict(r=[-20, 0, -40], b=-80), **legs(18, 12, 10))),
+    (19, "inoutsine", dict(ra=dict(r=[-159, 1, 14], b=-38), b=dict(r=[-15, 30, 2], p=[0, -1.2, 2]))),
+    (23, "inoutsine", dict(ra=dict(r=[-153, 6, 10], b=-42), b=dict(r=[-17, 30, -2], p=[0, -1.4, 2]))),
+    (27, "inoutsine", dict(ra=dict(r=[-160, 1, 14], b=-46), b=dict(r=[-19, 32, 2], p=[0, -1.8, 3]), h=[-44, -22, 0], **legs(26, 13, 12))),
+    (33, "outexpo", dict(b=dict(r=[46, -38, 0], p=[0, -5, -4]), h=[-34, 30, 0], ra=dict(r=[-34, -46, 0], b=-10), la=dict(r=[58, 0, -40], b=-20), **legs(56, 13, 26))),
+    (43, "outsine", dict(b=dict(r=[42, -34, 0], p=[0, -4.8, -4]), h=[-38, 28, 0], ra=dict(r=[-28, -40, 0], b=-16), **legs(54, 13, 24))),
+    (52, "inoutquad", REST),
+])
+
+
 def _chant():
     """Arms spread over the stones, rising a little with every breath, for as long as it takes."""
     keys = [(0, "linear", REST), (14, "outcubic", dict(b=dict(r=[10, 0, 0], p=[0, -1, 0]), h=[18, 0, 0], ra=dict(r=[-50, 0, 40], b=-20), la=dict(r=[-50, 0, -40], b=-20), **legs(12, 8)))]

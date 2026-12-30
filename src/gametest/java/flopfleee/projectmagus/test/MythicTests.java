@@ -117,7 +117,7 @@ public class MythicTests {
 		}
 		check(helper, book.learnt().size() == 50 && !book.knows(Spell.COLOSSUS), "Mythics should never enter the book");
 		var recipes = helper.getLevel().getServer().getRecipeManager().getRecipes();
-		for (String name : new String[] {"imbuing_altar", "offering_pedestal", "vessel_worldsplitter", "vessel_wild_hunt", "vessel_death_knell", "vessel_colossus", "vessel_standstill"}) {
+		for (String name : new String[] {"imbuing_altar", "offering_pedestal", "vessel_worldsplitter", "vessel_wild_hunt", "vessel_death_knell", "vessel_colossus", "vessel_standstill", "vessel_heavenfall"}) {
 			check(helper, recipes.stream().anyMatch(r -> r.id().identifier().toString().equals("projectmagus:" + name)), "no working recipe for " + name);
 		}
 		helper.succeed();
@@ -239,6 +239,88 @@ public class MythicTests {
 			});
 		}
 		t.end(95, () -> check(helper, helper.getEntities(MagusEntities.MYTHIC).stream().anyMatch(m -> m.spell() == Spell.COLOSSUS && m.power() < MythicEntity.COLOSSUS_HEALTH), "a parried fist should cost it health"));
+	}
+
+	@GameTest(maxTicks = 260, skyAccess = true, structure = ARENA)
+	public void piecesOfTheSkyLandOnThem(GameTestHelper helper) {
+		Bout t = new Bout(helper, Spell.HEAVENFALL, 8);
+		int[] most = {0};
+		boolean[] big = {false};
+		t.cast(t.a, 0, Spell.HEAVENFALL);
+		t.at(Spell.HEAVENFALL.windup + 20, () -> t.safe(t.b)); // nothing lands without a second's warning
+		for (int i = 40; i < 190; i++) {
+			t.at(i, () -> {
+				var pieces = helper.getEntities(MagusEntities.MYTHIC).stream().filter(m -> m.spell() == Spell.HEAVENFALL && m.place() > 0).toList();
+				most[0] = Math.max(most[0], pieces.size());
+				big[0] |= pieces.stream().anyMatch(m -> m.place() > MythicEntity.PIECE);
+			});
+		}
+		t.end(200, () -> {
+			check(helper, most[0] >= 3 && big[0], "they should keep coming, and end with a big one: " + most[0]);
+			check(helper, t.b.getHealth() < 12, "standing still under it should hurt, not leave " + t.b.getHealth());
+			t.safe(t.a);
+			check(helper, helper.getEntities(MagusEntities.MYTHIC).isEmpty(), "and nothing should be left over");
+		});
+	}
+
+	@GameTest(maxTicks = 260, skyAccess = true, structure = ARENA)
+	public void anAegisTakesTheBigOne(GameTestHelper helper) {
+		Bout t = new Bout(helper, Spell.HEAVENFALL, 8);
+		int lands = Spell.HEAVENFALL.windup + MythicEntity.LAST_PIECE + 34;
+		t.cast(t.a, 0, Spell.HEAVENFALL);
+		t.at(lands - 14, () -> {
+			t.b.setHealth(20);
+			t.b.clearFire();
+			// The smaller ones will have knocked them about, so stand them under it.
+			var last = helper.getEntities(MagusEntities.MYTHIC).stream().filter(m -> m.spell() == Spell.HEAVENFALL && m.place() > MythicEntity.PIECE).findFirst().orElseThrow();
+			t.b.setPos(last.position());
+			t.b.setDeltaMovement(Vec3.ZERO);
+		});
+		t.cast(t.b, lands - 7, Spell.ZENITH_AEGIS);
+		t.end(lands + 12, () -> {
+			t.safe(t.b);
+			check(helper, t.state(t.b).empowered, "and the Aegis should have drunk it");
+		});
+	}
+
+	@GameTest(maxTicks = 260, skyAccess = true, structure = ARENA)
+	public void aRoofIsWorthStandingUnder(GameTestHelper helper) {
+		Bout t = new Bout(helper, Spell.HEAVENFALL, 8);
+		for (int x = 4; x < 20; x++) {
+			for (int z = 2; z < 19; z++) {
+				helper.setBlock(new BlockPos(x, 5, z), Blocks.OBSIDIAN);
+			}
+		}
+		t.cast(t.a, 0, Spell.HEAVENFALL);
+		t.end(200, () -> t.safe(t.b));
+	}
+
+	@GameTest(maxTicks = 260, skyAccess = true, structure = ARENA)
+	public void aPostIsNotARoof(GameTestHelper helper) {
+		Bout t = new Bout(helper, Spell.HEAVENFALL, 8);
+		int thrown = Spell.HEAVENFALL.windup + MythicEntity.LAST_PIECE;
+		t.at(thrown - 4, () -> {
+			// Stood right underneath it, wherever they have been knocked to.
+			BlockPos over = t.b.blockPosition().atY((int) t.startB.y + 4);
+			helper.getLevel().setBlockAndUpdate(over, Blocks.OBSIDIAN.defaultBlockState());
+			t.b.setPos(over.getX() + 0.5, t.startB.y, over.getZ() + 0.5);
+			t.b.setDeltaMovement(Vec3.ZERO);
+			t.b.setNoGravity(true);
+		});
+		t.cast(t.a, 0, Spell.HEAVENFALL);
+		t.end(thrown + 8, () -> {
+			var last = helper.getEntities(MagusEntities.MYTHIC).stream().filter(m -> m.spell() == Spell.HEAVENFALL && m.place() > MythicEntity.PIECE).findFirst().orElseThrow();
+			check(helper, last.getY() < t.startB.y + 2, "the big one should come straight through one block, not stop at " + (last.getY() - t.startB.y));
+		});
+	}
+
+	@GameTest(maxTicks = 40, structure = ARENA)
+	public void noSkyNoHeavenfall(GameTestHelper helper) {
+		var server = helper.getLevel().getServer();
+		var nether = server.getLevel(net.minecraft.world.level.Level.NETHER);
+		check(helper, MythicEntity.hasHeavens(helper.getLevel()), "there is a sun here");
+		check(helper, nether == null || !MythicEntity.hasHeavens(nether), "but not in the Nether");
+		helper.succeed();
 	}
 
 	@GameTest(maxTicks = 300, skyAccess = true, structure = ARENA)

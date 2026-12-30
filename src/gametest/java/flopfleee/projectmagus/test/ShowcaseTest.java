@@ -187,6 +187,9 @@ public class ShowcaseTest implements FabricClientGameTest {
 			if (wanted.contains("dummy")) {
 				dummy(world);
 			}
+			if (wanted.contains("heavens")) {
+				heavens(world);
+			}
 			if (wanted.contains("relics")) {
 				relics(world);
 			}
@@ -586,6 +589,50 @@ public class ShowcaseTest implements FabricClientGameTest {
 		}
 	}
 
+	/** Heavenfall by day and by night, from low down behind the caster, with the sun or the moon in shot. */
+	private void heavens(TestSingleplayerContext world) {
+		stage(world);
+		resize();
+		context.runOnClient(minecraft -> minecraft.gui.hud.toggle());
+		for (String when : System.getProperty("magus.when", "day,night").split(",")) {
+			boolean night = when.equals("night");
+			world.getServer().runCommand("time set " + (night ? 21400 : 9400));
+			world.getServer().runCommand("weather clear");
+			world.getServer().runOnServer(server -> {
+				var level = server.overworld();
+				Mannequin caster = DuelManager.spawnMage(level, new Vec3(0.5, -60, 7.2), 90, "storm_caller", Component.literal("Caster"));
+				Mannequin dummy = DuelManager.spawnMage(level, new Vec3(-13, -60, 9.5), -90, "bone_warden", Component.literal("Dummy"));
+				dummy.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(200);
+				dummy.setHealth(200);
+				SpellEngine.state(caster).forcedTarget = dummy;
+				caster.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(flopfleee.projectmagus.item.MagusItems.RELICS.get(Spell.HEAVENFALL)));
+			});
+			world.getServer().runCommand("tp @a " + System.getProperty("magus.camera", "5.5 -60.6 9.6 90 -27"));
+			context.waitTicks(30);
+			world.getServer().runOnServer(server -> server.overworld().getAllEntities().forEach(e -> {
+				if (e instanceof Mannequin m && m.getX() > -5) {
+					SpellEngine.tryCast(m, Spell.HEAVENFALL, Vec3.ZERO);
+				}
+			}));
+			int frame = 0;
+			for (int tick = 0; tick < 190; tick++) {
+				if (tick == 62 && System.getProperty("magus.camera") == null) {
+					world.getServer().runCommand("tp @a 7.5 -58.5 12.5 100 -4"); // from the sky down to where it is landing
+				}
+				if (tick % step == 0) {
+					frame = film("heavens/" + when, frame, perTick);
+				}
+				context.waitTick();
+			}
+			world.getServer().runCommand("kill @e[type=!player]");
+			world.getServer().runCommand("tp @a 5.5 -60 9.6 90 -35");
+			context.waitTicks(20);
+			shot("heavens/" + when, "after", 0);
+			context.waitTicks(330);
+			shot("heavens/" + when, "mended", 0);
+		}
+	}
+
 	/** Films a whole imbuing ritual, led by the player, who parries two lashes out of three. */
 	private void ritual(TestSingleplayerContext world) {
 		stage(world);
@@ -830,7 +877,7 @@ public class ShowcaseTest implements FabricClientGameTest {
 		shot("relics", "bag", 0);
 		context.runOnClient(minecraft -> minecraft.gui.setScreen(null));
 		int slot = 0;
-		int[][] times = {{24, 38}, {24, 34}, {24, 44}, {20, 60}, {18, 44}};
+		int[][] times = {{24, 38}, {24, 34}, {24, 44}, {20, 60}, {18, 44}, {30, 66}};
 		for (Spell spell : Spell.ALL) {
 			if (!spell.needsRelic()) {
 				continue;

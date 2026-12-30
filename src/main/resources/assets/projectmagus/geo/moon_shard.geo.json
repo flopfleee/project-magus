@@ -1,0 +1,207 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.projectmagus.moon_shard",
+				"texture_width": 128,
+				"texture_height": 64,
+				"visible_bounds_width": 4,
+				"visible_bounds_height": 4,
+				"visible_bounds_offset": [
+					0,
+					1,
+					0
+				]
+			},
+			"bones": [
+				{
+					"name": "root",
+					"pivot": [
+						0,
+						8,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								-6,
+								2,
+								-6
+							],
+							"size": [
+								12,
+								12,
+								12
+							],
+							"uv": [
+								0,
+								0
+							]
+						}
+					]
+				},
+				{
+					"name": "lump0",
+					"pivot": [
+						0,
+						8,
+						0
+					],
+					"parent": "root",
+					"rotation": [
+						24,
+						18,
+						12
+					],
+					"cubes": [
+						{
+							"origin": [
+								-4,
+								0,
+								-7
+							],
+							"size": [
+								9,
+								9,
+								9
+							],
+							"uv": [
+								48,
+								0
+							]
+						}
+					]
+				},
+				{
+					"name": "lump1",
+					"pivot": [
+						0,
+						8,
+						0
+					],
+					"parent": "root",
+					"rotation": [
+						-18,
+						30,
+						22
+					],
+					"cubes": [
+						{
+							"origin": [
+								-8,
+								5,
+								-3
+							],
+							"size": [
+								9,
+								8,
+								9
+							],
+							"uv": [
+								84,
+								0
+							]
+						}
+					]
+				},
+				{
+					"name": "lump2",
+					"pivot": [
+						0,
+						8,
+						0
+					],
+					"parent": "root",
+					"rotation": [
+						14,
+						-26,
+						-20
+					],
+					"cubes": [
+						{
+							"origin": [
+								0,
+								6,
+								-4
+							],
+							"size": [
+								8,
+								9,
+								8
+							],
+							"uv": [
+								0,
+								24
+							]
+						}
+					]
+				},
+				{
+					"name": "lump3",
+					"pivot": [
+						0,
+						8,
+						0
+					],
+					"parent": "root",
+					"rotation": [
+						32,
+						8,
+						40
+					],
+					"cubes": [
+						{
+							"origin": [
+								-3,
+								9,
+								-2
+							],
+							"size": [
+								7,
+								7,
+								8
+							],
+							"uv": [
+								32,
+								24
+							]
+						}
+					]
+				},
+				{
+					"name": "lump4",
+					"pivot": [
+						0,
+						8,
+						0
+					],
+					"parent": "root",
+					"rotation": [
+						-30,
+						20,
+						-14
+					],
+					"cubes": [
+						{
+							"origin": [
+								-5,
+								3,
+								1
+							],
+							"size": [
+								8,
+								8,
+								7
+							],
+							"uv": [
+								62,
+								24
+							]
+						}
+					]
+				}
+			]
+		}
+	]
+}

@@ -24,7 +24,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 /** Bursts and loose particles for the Mythic spells and for the ritual that binds them. */
-final class MythicFx {
+public final class MythicFx {
 	private static final Identifier FIST = ProjectMagus.id("textures/entity/titan_fist.png");
 	private static final Identifier FIST_GLOW = ProjectMagus.id("textures/entity/titan_fist_glow.png");
 
@@ -33,7 +33,7 @@ final class MythicFx {
 
 	static String sigil(Spell spell) {
 		return switch (spell) {
-			case WORLDSPLITTER -> "mandala_dawn";
+			case WORLDSPLITTER, HEAVENFALL -> "mandala_dawn";
 			case COLOSSUS -> "mandala_storm";
 			case STANDSTILL -> "mandala_clock";
 			default -> "mandala_soul";
@@ -42,6 +42,7 @@ final class MythicFx {
 
 	static void play(Spell spell, Vec3 pos, Vec3 dir, Entity entity) {
 		switch (spell) {
+			case HEAVENFALL -> land(pos, (float) dir.x, dir.y > 0.5, dir.z > 0.5);
 			case WORLDSPLITTER -> {
 				ScreenFx.flash(pos, 0xFFF0C0, 0.7F, 40);
 				ScreenFx.shake(pos, 6.0F, 50);
@@ -145,6 +146,49 @@ final class MythicFx {
 	}
 
 
+	/** A piece of the sky arriving. @param caught whether an Aegis took it, in the air */
+	private static void land(Vec3 pos, float size, boolean moon, boolean caught) {
+		boolean big = size > MythicEntity.PIECE;
+		int hot = moon ? 0xB9A6FF : 0xFF7A1C;
+		int pale = moon ? 0xF2F0FF : 0xFFE9A8;
+		float reach = (float) MythicEntity.PIECE_BLAST * size;
+		ScreenFx.flash(pos, pale, big ? 0.85F : 0.22F, big ? 60 : 26);
+		ScreenFx.shake(pos, big ? 8.5F : 2.8F, big ? 80 : 34);
+		flare(pos.add(0, 0.6, 0), big ? 16 : 9, reach * 1.25F, hot);
+		shockwave(pos, big ? 18 : 11, reach * (big ? 2.4F : 1.6F), big ? 3.2F : 1.3F, pale);
+		if (big) {
+			shockwave(pos, 28, reach * 3.2F, 1.8F, hot);
+			for (int i = 0; i < 3; i++) {
+				blastRing(pos.add(0, 1.5, 0), onRing(i * 1.05, 1, 0.5).normalize(), 14 + i * 3, reach * 1.6F, i == 1 ? 0xFFFFFF : hot);
+			}
+		}
+		// Fire goes up first, and the smoke follows it.
+		for (int i = 0; i < (big ? 130 : 30); i++) {
+			double a = RANDOM.nextFloat() * Mth.TWO_PI;
+			double out = Math.sqrt(RANDOM.nextFloat()) * reach * 0.7;
+			Vec3 up = onRing(a, 0.05 + RANDOM.nextFloat() * 0.16 * size, 0.12 + RANDOM.nextFloat() * 0.34 * Math.sqrt(size));
+			MagusParticle.of(i % 3 == 0 ? MagusParticles.SHARD : MagusParticles.WISP, pos.add(onRing(a, out, 0.3))).speed(up).tint(pale, hot).size(0.45F * size, 0.05F).life(14 + RANDOM.nextInt(18)).drag(0.92F).spin(0.15F).spawn();
+		}
+		for (int i = 0; i < (big ? 70 : 14); i++) {
+			double a = RANDOM.nextFloat() * Mth.TWO_PI;
+			MagusParticle.of(MagusParticles.SMOKE, pos.add(onRing(a, RANDOM.nextFloat() * reach, 0.4))).solid().speed(onRing(a, 0.04 + RANDOM.nextFloat() * 0.13 * size, 0.05 + RANDOM.nextFloat() * 0.14)).tint(moon ? 0x9A98AC : i % 3 == 0 ? 0x7A4424 : 0x3A2A22).size(0.9F * size, 2.0F * size).alpha(0.55F).life(34 + RANDOM.nextInt(36)).drag(0.93F).spin(0.02F).spawn();
+		}
+		// Lumps of it, still glowing.
+		for (int i = 0; i < (big ? 60 : 16); i++) {
+			Vec3 way = scatter(0.3).add(0, 0.3 + RANDOM.nextFloat() * 0.35, 0);
+			MagusParticle.of(MagusParticles.SHARD, pos.add(0, 0.4, 0)).solid().speed(way.scale(big ? 1.5 : 1)).tint(moon ? 0xD8D6E6 : i % 2 == 0 ? 0xFFB040 : 0x4A2A1A).size(0.3F * (float) Math.sqrt(size), 0.08F).life(26 + RANDOM.nextInt(24)).gravity(1).bounce().spin(0.25F).spawn();
+		}
+		if (!caught) {
+			ArcanaFx.debris(pos, big ? 120 : 26, big ? 5 : 2.6F);
+		}
+	}
+
+	/** Where in the sky a piece is, seen from where it is going to land. */
+	public static Vec3 falling(MythicEntity piece, float age) {
+		float left = 1 - Mth.clamp(age / piece.fallTicks(), 0, 1);
+		return MythicEntity.heavenward(piece.level(), piece.position()).scale(MythicEntity.HEAVEN * left);
+	}
+
 	static void casting(Entity caster, Spell spell, int tick) {
 		if (tick >= spell.windup) {
 			return;
@@ -166,6 +210,18 @@ final class MythicFx {
 				}
 			}
 			case DEATH_KNELL -> MagusParticle.of(MagusParticles.WISP, feet.add(onRing(a, 2.4, 0.1))).speed(new Vec3(0, 0.16, 0)).tint(0xE8FFE8, 0x3C8A50).size(0.22F, 0.04F).life(24).spawn();
+			case HEAVENFALL -> {
+				boolean moon = MythicEntity.moonIsUp(caster.level(), feet);
+				// Loose ground starts to rise, slowly and then not slowly.
+				for (int i = 0; i < 3; i++) {
+					MagusParticle.of(MagusParticles.SHARD, feet.add(onRing(a + i * 2.1, 1 + RANDOM.nextFloat() * 5, 0.1))).solid().speed(new Vec3(0, 0.04 + 0.006 * tick, 0)).tint(moon ? 0x8C8A9C : 0x6A4A34).size(0.17F, 0.12F).life(30).gravity(-0.05F).spin(0.09F).spawn();
+				}
+				Vec3 hand = feet.add(0, 2.25, 0);
+				for (int i = 0; i < 1 + tick / 8; i++) {
+					Vec3 from = hand.add(scatter(1.6));
+					MagusParticle.of(MagusParticles.STREAK, from).speed(hand.subtract(from).scale(0.1)).pulledTo(hand, 0.03F).tint(0xFFFFFF, moon ? 0x9A7BFF : 0xFFA02A).size(0.11F, 0.02F).life(9).spawn();
+				}
+			}
 			case COLOSSUS -> {
 				for (int i = 0; i < 4; i++) {
 					MagusParticle.of(i == 0 ? MagusParticles.SPARK : MagusParticles.SMOKE, feet.add(onRing(a + i * 1.7, 1.2 + RANDOM.nextFloat(), 0.1))).speed(new Vec3(0, 0.12 + RANDOM.nextFloat() * 0.12, 0)).tint(i == 0 ? 0xFFC070 : 0x6A4A3C).size(i == 0 ? 0.16F : 0.6F, 0.1F).alpha(i == 0 ? 1 : 0.5F).life(24).spawn();
@@ -183,6 +239,19 @@ final class MythicFx {
 
 	static void shed(MythicEntity magic) {
 		Spell spell = magic.spell();
+		if (spell == Spell.HEAVENFALL && magic.place() == 0) {
+			if (magic.stage() == MythicEntity.RISING) {
+				Firmament.grip(magic.lunar(), (float) magic.tickCount / spell.windup);
+			} else if (magic.stage() == MythicEntity.LIVE) {
+				if (magic.stageTick == 1) {
+					Vec3 here = magic.position();
+					ScreenFx.flash(here, magic.lunar() ? 0xC9B8FF : 0xFFB04A, 0.6F, 90);
+					ScreenFx.shake(here, 3.5F, 70);
+					shockwave(here, 14, 7, 1.4F, magic.lunar() ? 0x9A7BFF : 0xFFA02A);
+				}
+				Firmament.shatter(magic.lunar());
+			}
+		}
 		if (spell == null || magic.stage() != MythicEntity.LIVE) {
 			return;
 		}
@@ -199,6 +268,23 @@ final class MythicFx {
 				Vec3 way = Vec3.directionFromRotation(0, magic.getYRot());
 				for (int i = 0; i < 4 && magic.stageTick > MythicEntity.SWORD_FALL; i++) {
 					MagusParticle.of(i == 0 ? MagusParticles.SMOKE : MagusParticles.WISP, pos.add(way.scale(1 + RANDOM.nextFloat() * (MythicEntity.SWORD_REACH - 1))).add(0, 0.1, 0)).speed(new Vec3(0, 0.05 + RANDOM.nextFloat() * 0.06, 0)).tint(i == 0 ? 0x3A3030 : 0xFFE9A0, i == 0 ? 0x3A3030 : 0xFF6A10).size(0.26F, 0.04F).alpha(i == 0 ? 0.4F : 1).life(18 + RANDOM.nextInt(10)).spawn();
+				}
+			}
+			case HEAVENFALL -> {
+				float size = magic.place();
+				if (size <= 0 || magic.stageTick >= magic.fallTicks()) {
+					return;
+				}
+				boolean moon = magic.lunar();
+				Vec3 from = pos.add(falling(magic, magic.stageTick));
+				Vec3 step = falling(magic, magic.stageTick).subtract(falling(magic, magic.stageTick + 1));
+				// The column of smoke it leaves behind it hangs in the air for a while.
+				for (int i = 0; i < 3; i++) {
+					Vec3 at = from.add(step.scale(i / 3.0));
+					MagusParticle.of(MagusParticles.SMOKE, at.add(scatter(0.5 * size))).solid().speed(scatter(0.02)).tint(moon ? 0xA6A4B8 : i % 2 == 0 ? 0x8A4A22 : 0x40302A).size(0.9F * size, 1.9F * size).alpha(0.4F).life(26 + RANDOM.nextInt(18)).spin(0.02F).spawn();
+				}
+				for (int i = 0; i < 4; i++) {
+					MagusParticle.of(MagusParticles.WISP, from.add(scatter(0.7 * size))).speed(step.scale(0.12).add(scatter(0.05))).tint(moon ? 0xF6F2FF : 0xFFF0B0, moon ? 0x8A6CFF : 0xFF5A10).size(0.7F * size, 0.05F).life(9 + RANDOM.nextInt(8)).spawn();
 				}
 			}
 			case COLOSSUS -> MagusParticle.of(MagusParticles.SPARK, pos.add(scatter(0.9)).add(0, 1 + RANDOM.nextFloat() * 3, 0)).speed(new Vec3(0, 0.05, 0)).tint(0xFFE0A0, 0xFF6A20).size(0.13F, 0).life(20).spawn();

@@ -75,6 +75,9 @@ public final class FxWorld {
 
 	public static void init() {
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
+			if (minecraft.level == null || !minecraft.isPaused()) {
+				Firmament.tick(minecraft.level != null);
+			}
 			if (minecraft.level == null) {
 				EFFECTS.clear();
 				DELAYED.clear();

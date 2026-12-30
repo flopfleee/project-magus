@@ -66,7 +66,8 @@ public enum Spell {
 	WILD_HUNT    (SpellKind.ASSAULT, SpellTier.MYTHIC, 0x8FE8FF, 40, 640, 24, 0, 14, 30),
 	DEATH_KNELL  (SpellKind.ASSAULT, SpellTier.MYTHIC, 0x9CCB8A, 45, 760, 20, 0, 10, 15),
 	COLOSSUS     (SpellKind.ASSAULT, SpellTier.MYTHIC, 0xFF7B3A, 40, 900, 26, 0, 6, 10),
-	STANDSTILL   (SpellKind.ASSAULT, SpellTier.MYTHIC, 0xE6C878, 45, 1000, 24, 0, 4, 0);
+	STANDSTILL   (SpellKind.ASSAULT, SpellTier.MYTHIC, 0xE6C878, 45, 1000, 24, 0, 4, 0),
+	HEAVENFALL   (SpellKind.ASSAULT, SpellTier.MYTHIC, 0xFFA23C, 50, 1100, 32, 6, 14, 40);
 
 	public static final Spell[] ALL = values();
 	/** Commonest first, for lists. */
@@ -141,6 +142,7 @@ public enum Spell {
 			case DEATH_KNELL -> windup + 17;
 			case COLOSSUS -> windup + 11;
 			case STANDSTILL -> windup + 1;
+			case HEAVENFALL -> windup + 25;
 			default -> windup;
 		};
 	}
@@ -153,7 +155,7 @@ public enum Spell {
 		return switch (this) {
 			case SPECTRAL_BLADES, SUNSPEAR, MOON_CHAKRAM, RIFT_STRIKE -> Height.HIGH;
 			case FROST_FANGS, REAPERS_CRESCENT, GRAVE_HANDS, TIDEBREAKER, TITANS_RISE, THORN_CIRCLE, SHADOW_HOUNDS, DEATH_KNELL -> Height.LOW;
-			case METEOR_DIVE, SKYBREAKER, DAMOCLES, STARFALL, COLOSSUS, WORLDSPLITTER, UPSIDE_DOWN -> Height.OVERHEAD;
+			case METEOR_DIVE, SKYBREAKER, DAMOCLES, STARFALL, COLOSSUS, WORLDSPLITTER, UPSIDE_DOWN, HEAVENFALL -> Height.OVERHEAD;
 			case PUPPET_STRINGS, STASIS, SYMPATHY, INNER_SANCTUM, STANDSTILL -> null;
 			default -> Height.MID;
 		};
@@ -215,6 +217,7 @@ public enum Spell {
 			case DEATH_KNELL -> List.of(DAWNFLARE, MIRROR_WARD, RAVEN_FORM);
 			case COLOSSUS -> List.of(UNMAKING, ZENITH_AEGIS, BLINK);
 			case STANDSTILL -> List.of(MIRROR_WARD, COUNTERSPELL, HUSH);
+			case HEAVENFALL -> List.of(ZENITH_AEGIS, COUNTERSPELL, BLINK);
 		};
 	}
 

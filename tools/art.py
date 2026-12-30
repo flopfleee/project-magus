@@ -790,6 +790,32 @@ def colossus():
     m.save()
 
 
+def sky_shards():
+    """A lump of the sun, and a lump of the moon. The same rock, cracked in two different ways."""
+    for name, (light, dark, vein, hot) in dict(sun_shard=((255, 176, 62), (92, 40, 22), (255, 226, 130), (255, 190, 70)),
+                                               moon_shard=((226, 224, 238), (118, 116, 138), (206, 186, 255), (196, 170, 255))).items():
+        m = Model(name, 128, 64)
+
+        def rock(face, x, y, w, h, rng, light=light, dark=dark, vein=vein, hot=hot, sun=name == "sun_shard"):
+            t = 0.5 + 0.5 * math.sin(x * 0.9 + w) * math.cos(y * 0.8 + h * 0.6)
+            px = {"base": shade(lerp(dark, light, min(1, max(0, t * 0.75 + rng.random() * 0.35 - 0.1))), {"up": 1.1, "down": 0.7}.get(face, 0.95))}
+            crack = abs(math.sin(x * 0.75 + math.sin(y * 0.9 + w) * 1.4 + h)) < 0.2 or abs(math.sin(y * 0.6 + math.cos(x * 0.8) * 1.2 + w)) < 0.13
+            if crack:
+                px = {"base": vein, "glow": (*hot, 240)}
+            elif sun and t > 0.72:
+                px["glow"] = (*hot, 120)  # still alight in between
+            elif not sun and rng.random() < 0.06:
+                px["base"] = shade(dark, 0.7)  # craters
+            return px
+
+        m.bone("root", (0, 8, 0))
+        m.cube("root", (-6, 2, -6), (12, 12, 12), rock)
+        for i, (origin, size, turn) in enumerate([((-4, 0, -7), (9, 9, 9), (24, 18, 12)), ((-8, 5, -3), (9, 8, 9), (-18, 30, 22)), ((0, 6, -4), (8, 9, 8), (14, -26, -20)), ((-3, 9, -2), (7, 7, 8), (32, 8, 40)), ((-5, 3, 1), (8, 8, 7), (-30, 20, -14))]):
+            m.bone(f"lump{i}", (0, 8, 0), "root", turn)
+            m.cube(f"lump{i}", origin, size, rock)
+        m.save()
+
+
 # ---------------------------------------------------------------- relics, held in the hand
 
 INK = dict(gold=(236, 190, 92), dgold=(150, 104, 44), steel=(204, 212, 226), dark=(52, 46, 62), wood=(96, 64, 46), bone=(226, 216, 190), glass=(206, 230, 244), sand=(236, 196, 112),
@@ -808,6 +834,10 @@ RELICS = {
                   ((5.4, 3.2, 6.7), (10.6, 4.4, 7.2), "glow"), ((6.6, 11.6, 6.6), (9.4, 14.4, 8.6), "gold"), ((2, 11, 7), (3.8, 13.4, 9), "bone"), ((1, 13, 7), (2.8, 16.4, 9), "bone"), ((12.2, 11, 7), (14, 13.4, 9), "bone"), ((13.2, 13, 7), (15, 16.4, 9), "bone")]),
     "standstill": ((255, 220, 130), [((4, 13.6, 4), (12, 15.2, 12), "gold"), ((4, 0.8, 4), (12, 2.4, 12), "gold"), ((4.4, 2.4, 4.4), (5.4, 13.6, 5.4), "dgold"), ((10.6, 2.4, 4.4), (11.6, 13.6, 5.4), "dgold"), ((4.4, 2.4, 10.6), (5.4, 13.6, 11.6), "dgold"),
                     ((10.6, 2.4, 10.6), (11.6, 13.6, 11.6), "dgold"), ((5.6, 2.4, 5.6), (10.4, 5.2, 10.4), "glow"), ((6.4, 5.2, 6.4), (9.6, 6.6, 9.6), "glass"), ((7.4, 6.6, 7.4), (8.6, 9.4, 8.6), "glow"), ((6.4, 9.4, 6.4), (9.6, 10.8, 9.6), "glass"), ((5.8, 10.8, 5.8), (10.2, 13.6, 10.2), "glass")]),
+    # A little sky on a stand: the sun in the middle, cracked, and a moon going round it.
+    "heavenfall": ((255, 176, 70), [((5, 0, 5), (11, 1.4, 11), "dgold"), ((6.4, 1.4, 6.4), (9.6, 2.4, 9.6), "gold"), ((7.3, 2.4, 7.3), (8.7, 5.4, 8.7), "dgold"), ((5.9, 6.9, 5.9), (10.1, 11.1, 10.1), "glow"), ((5.5, 8.2, 7.1), (10.5, 9.8, 8.9), "dark"), ((7.1, 6.5, 7), (8.9, 11.5, 9), "dark"),
+                    ((1.6, 8.5, 1.6), (14.4, 9.3, 2.5), "gold"), ((1.6, 8.5, 13.5), (14.4, 9.3, 14.4), "gold"), ((1.6, 8.5, 2.5), (2.5, 9.3, 13.5), "gold"), ((13.5, 8.5, 2.5), (14.4, 9.3, 13.5), "gold"),
+                    ((7.55, 5, 3), (8.45, 5.9, 13), "dgold"), ((7.55, 12.6, 3), (8.45, 13.5, 13), "dgold"), ((7.55, 5.9, 2.4), (8.45, 12.6, 3.3), "dgold"), ((7.55, 5.9, 12.7), (8.45, 12.6, 13.6), "dgold"), ((12.6, 7.7, 1), (14.9, 10, 3.3), "steel"), ((1, 8.1, 12.9), (2.7, 9.7, 14.6), "bone")]),
 }
 
 
@@ -1247,7 +1277,7 @@ SPELLS = dict(soul_swarm=0x5CF2D6, ossuary_wall=0xD9E8B0, skybreaker=0x7FB4FF, z
               dawnflare=0xFFF8DC, phantom_double=0x8FA6D8, stasis=0xB8FF3A, wyrmfire=0xFF3D8C,
               reapers_crescent=0xD4143C, sunspear=0xFFE45C, astral_palm=0x9AD0FF, grave_hands=0xA8C090, raven_form=0x8A90C8, borrowed_time=0xE08BFF,
               phoenix_rise=0xFF7A2A, moon_chakram=0xC8D8FF, tidebreaker=0x3F9BFF, will_o_wisps=0x7FFFD0, stone_form=0xB0A898, orbit_wards=0xFFB347, golden_thread=0xFFD75A, trading_places=0xFF6FB5, hush=0xB0B8C8, thorn_circle=0x5FA83C, damocles=0xBFC8E0, thousand_hands=0xFFC9A0, counterspell=0xB58CFF, shadow_swim=0x7A64C8, echo_of_pain=0xE0407A, sympathy=0xFFB05A, upside_down=0x8C6CFF, puppet_strings=0xD9D0FF, sanctuary=0xFFF3C0, shadow_hounds=0x6A5AC0, doorways=0xFF9A30, starfall=0xFFC0F0, unmaking=0xF4FFFF, inner_sanctum=0x9A5CFF,
-              worldsplitter=0xFFE27A, wild_hunt=0x8FE8FF, death_knell=0x9CCB8A, colossus=0xFF7B3A, standstill=0xE6C878)
+              worldsplitter=0xFFE27A, wild_hunt=0x8FE8FF, death_knell=0x9CCB8A, colossus=0xFF7B3A, standstill=0xE6C878, heavenfall=0xFFA23C)
 
 
 def emblem(name, d, s):
@@ -1563,6 +1593,13 @@ def emblem_two(name, d, s, p, w):
         d.polygon(p(0.34, 0.8, 0.66, 0.8, 0.5, 0.62), fill=255)
         for y0 in (0.42, 0.5, 0.57):
             dot(0.5, y0, 0.025)
+    elif name == "heavenfall":
+        # Half a sun, and the other half on its way down.
+        d.ellipse(p(0.4, 0.0, 0.98, 0.58), fill=255)
+        d.line(p(0.3, 0.14, 0.62, 0.24, 0.6, 0.42, 0.86, 0.66), fill=0, width=int(w * 1.1))
+        for x0, y0, k in ((0.34, 0.6, 0.12), (0.6, 0.78, 0.09), (0.14, 0.86, 0.1)):
+            d.polygon(p(x0 - k, y0, x0 - k * 0.3, y0 - k, x0 + k, y0 - k * 0.5, x0 + k * 0.8, y0 + k * 0.7, x0 - k * 0.4, y0 + k), fill=255)
+            d.line(p(x0 + k * 0.6, y0 - k * 0.9, x0 + k * 1.9, y0 - k * 2.5), fill=255, width=int(w * 0.55))
 
 
 def icons():
@@ -1794,6 +1831,6 @@ def straw_dummy():
 
 if __name__ == "__main__":
     os.makedirs(BB, exist_ok=True)
-    for build in (skull, soul, aegis, ice_fang, chain, light_fist, titan_fist, blade, dragon, grave_hand, raven, hound, statue, huntsman, great_bell, hourglass, training_dummy, colossus, relics, stones, effects, particles, icons, skins, straw_dummy):
+    for build in (skull, soul, aegis, ice_fang, chain, light_fist, titan_fist, blade, dragon, grave_hand, raven, hound, statue, huntsman, great_bell, hourglass, training_dummy, colossus, sky_shards, relics, stones, effects, particles, icons, skins, straw_dummy):
         build()
     print("art done")

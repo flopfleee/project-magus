@@ -214,6 +214,7 @@ lang = {
     "commands.projectmagus.2d.accept": "[Accept]",
     "commands.projectmagus.2d.sent": "Challenge sent to %s. It lasts a minute.",
     "commands.projectmagus.2d.nobody": "Nobody is waiting for you to accept.",
+    "hint.projectmagus.no_sky": "There is no sun or moon here to break",
     "hint.projectmagus.no_mythics": "Mythics can't be used in a 2D match",
     "hud.projectmagus.stage.throw": "%s: throw it",
     "hud.projectmagus.stage.wall": "%s: spring off the wall",
