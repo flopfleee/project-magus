@@ -111,11 +111,11 @@ public record FrameData(float damage, int hits, int stun, int hold, Set<Trait> t
 		row(Spell.STARFALL, 3.5, 14, 6, 0, Trait.SHIELD);
 		row(Spell.UNMAKING, 9, 1, 14, 0, Trait.GRAB);
 		row(Spell.INNER_SANCTUM, 0, 0, 0, 0);
-		row(Spell.WORLDSPLITTER, 9, 1, 18, 0, Trait.GRAB, Trait.SHIELD);
-		row(Spell.WILD_HUNT, 4, 2, 12, 0, Trait.PARRY, Trait.WALL, Trait.SLAM);
-		row(Spell.DEATH_KNELL, 2.5, 3, 6, 0, Trait.PARRY, Trait.LOW);
-		row(Spell.COLOSSUS, 4, 1, 12, 0, Trait.PARRY, Trait.SHIELD, Trait.LAUNCH);
-		row(Spell.STANDSTILL, 0, 0, 0, 50, Trait.PARRY);
+		row(Spell.WORLDSPLITTER, 40, 1, 18, 0, Trait.GRAB, Trait.SHIELD);
+		row(Spell.WILD_HUNT, 18, 1, 20, 0, Trait.PARRY, Trait.WALL, Trait.SLAM);
+		row(Spell.DEATH_KNELL, 10, 3, 6, 0, Trait.PARRY, Trait.LOW);
+		row(Spell.COLOSSUS, 22, 1, 12, 0, Trait.PARRY, Trait.SHIELD, Trait.LAUNCH);
+		row(Spell.STANDSTILL, 7, 1, 0, 100, Trait.PARRY);
 		row(Spell.HEAVENFALL, 10, 11, 12, 0, Trait.PARRY, Trait.SHIELD, Trait.LAUNCH);
 	}
 

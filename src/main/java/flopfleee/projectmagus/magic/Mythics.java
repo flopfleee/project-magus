@@ -49,7 +49,7 @@ public final class Mythics {
 	}
 
 	static void release(CasterState s) {
-		for (MythicEntity magic : of(s.caster, s.casting, 16)) {
+		for (MythicEntity magic : of(s.caster, s.casting, 32)) {
 			magic.begin();
 		}
 	}

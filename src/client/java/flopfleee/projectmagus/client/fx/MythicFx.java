@@ -44,62 +44,68 @@ public final class MythicFx {
 		switch (spell) {
 			case HEAVENFALL -> land(pos, (float) dir.x, dir.y > 0.5, dir.z > 0.5);
 			case WORLDSPLITTER -> {
-				ScreenFx.flash(pos, 0xFFF0C0, 0.7F, 40);
-				ScreenFx.shake(pos, 6.0F, 50);
+				ScreenFx.flash(pos, 0xFFF0C0, 0.9F, 110);
+				ScreenFx.shake(pos, 12, 140);
 				double reach = MythicEntity.SWORD_REACH;
 				Vec3 side = dir.cross(new Vec3(0, 1, 0));
-				for (int i = 1; i < 9; i++) {
-					shockwave(pos.add(dir.scale(i * 3)), 10 + i, 3.4F, 1.6F, 0xFFD25A);
+				for (int i = 1; i < 11; i++) {
+					shockwave(pos.add(dir.scale(i * reach / 11)), 11 + i, 10, 3.4F, 0xFFD25A);
 				}
 				// A curtain of light goes up along the whole cut.
-				add(pos, 20, (poses, out, t, age, camera, facing) -> {
+				add(pos, 28, (poses, out, t, age, camera, facing) -> {
 					poses.rotateDegrees(Axis.YP, (float) (Mth.atan2(dir.x, dir.z) * Mth.RAD_TO_DEG) - 90);
-					poses.translate(reach / 2, 4.6 * Draw.easeOut(t * 1.6F), 0);
-					Draw.panel(poses, out, MagusRenderTypes.glow("curtain"), (float) reach / 2 + 1, 4.6F * Draw.easeOut(t * 1.6F), 0, Draw.alpha(0xFF9A2A, 0.8F * (1 - t)));
-					Draw.panel(poses, out, MagusRenderTypes.glow("curtain"), (float) reach / 2 + 1, 4.6F * 0.6F * Draw.easeOut(t * 1.6F), 0, Draw.alpha(0xFFE9A0, 0.7F * (1 - t) * (1 - t)));
+					poses.translate(reach / 2, 14 * Draw.easeOut(t * 1.6F), 0);
+					Draw.panel(poses, out, MagusRenderTypes.glow("curtain"), (float) reach / 2 + 1, 14 * Draw.easeOut(t * 1.6F), 0, Draw.alpha(0xFF9A2A, 0.8F * (1 - t)));
+					Draw.panel(poses, out, MagusRenderTypes.glow("curtain"), (float) reach / 2 + 1, 14 * 0.6F * Draw.easeOut(t * 1.6F), 0, Draw.alpha(0xFFE9A0, 0.7F * (1 - t) * (1 - t)));
 				});
-				for (int i = 0; i < 150; i++) {
-					Vec3 at = pos.add(dir.scale(RANDOM.nextFloat() * reach)).add(0, 0.2, 0);
-					Vec3 out = side.scale(RANDOM.triangle(0, 0.3)).add(0, 0.12 + RANDOM.nextFloat() * 0.4, 0);
-					MagusParticle.of(i % 3 == 0 ? MagusParticles.SHARD : i % 3 == 1 ? MagusParticles.WISP : MagusParticles.SPARK, at).speed(out).tint(0xFFFFFF, 0xFF8A1A).size(0.24F, 0).life(18 + RANDOM.nextInt(22)).gravity(0.5F).drag(0.94F).spin(0.2F).spawn();
+				for (int i = 0; i < 90; i++) {
+					double along = 14 + RANDOM.nextFloat() * (reach - 14); // not in the face of whoever did it
+					MagusParticle.of(MagusParticles.SMOKE, pos.add(dir.scale(along)).add(side.scale(RANDOM.triangle(0, MythicEntity.SWORD_WIDTH))).add(0, 0.5, 0)).solid().speed(side.scale(RANDOM.triangle(0, 0.25)).add(0, 0.05 + RANDOM.nextFloat() * 0.16, 0)).tint(i % 3 == 0 ? 0x8A5A30 : 0x3E3430).size(2, 5).alpha(0.5F).life(40 + RANDOM.nextInt(40)).drag(0.93F).spin(0.02F).spawn();
 				}
-				for (double d = 2; d < reach; d += 2.5) {
-					ArcanaFx.debris(pos.add(dir.scale(d)), 14, 2.6F);
+				for (int i = 0; i < 380; i++) {
+					Vec3 at = pos.add(dir.scale(RANDOM.nextFloat() * reach)).add(side.scale(RANDOM.triangle(0, MythicEntity.SWORD_WIDTH))).add(0, 0.2, 0);
+					Vec3 out = side.scale(RANDOM.triangle(0, 0.5)).add(0, 0.2 + RANDOM.nextFloat() * 0.9, 0);
+					MagusParticle.of(i % 3 == 0 ? MagusParticles.SHARD : i % 3 == 1 ? MagusParticles.WISP : MagusParticles.SPARK, at).speed(out).tint(0xFFFFFF, 0xFF8A1A).size(0.55F, 0).life(24 + RANDOM.nextInt(30)).gravity(0.5F).drag(0.94F).spin(0.2F).spawn();
+				}
+				for (double d = 2; d < reach; d += 3.5) {
+					ArcanaFx.debris(pos.add(dir.scale(d)), 26, 6);
 				}
 			}
 			case WILD_HUNT -> {
-				flare(pos, 7, 1.7F, spell.colour);
-				blastRing(pos, dir, 9, 1.8F, 0xE0FAFF);
+				flare(pos, 9, 4, spell.colour);
+				blastRing(pos, dir, 11, 4.5F, 0xE0FAFF);
 				for (int i = 0; i < 22; i++) {
 					MagusParticle.of(MagusParticles.WISP, pos).speed(dir.scale(0.15).add(scatter(0.16))).tint(0xFFFFFF, 0x3C90B8).size(0.3F, 0).life(12 + RANDOM.nextInt(10)).spawn();
 				}
-				ScreenFx.shake(pos, 2.0F, 18);
+				ScreenFx.shake(pos, 5, 30);
 			}
 			case DEATH_KNELL -> {
 				boolean last = dir.y > 0.9;
-				Vec3 bell = pos.add(0, MythicEntity.BELL_HEIGHT + 0.8, 0);
+				Vec3 bell = pos.add(0, MythicEntity.BELL_HEIGHT + 2.5, 0);
 				int colour = last ? 0xFF6A5A : 0xA8FFB4;
-				ScreenFx.shake(pos, last ? 3.0F : 1.6F, 30);
+				ScreenFx.shake(pos, last ? 11 : 4.5F, 90);
+				ScreenFx.flash(pos, colour, last ? 0.55F : 0.25F, 90);
+				shockwave(pos, last ? 26 : 16, last ? 40 : 20, last ? 5 : 2, colour);
 				for (int i = 0; i < 3; i++) {
 					int delay = i * 3;
 					add(bell, 16 + delay, (poses, out, t, age, camera, facing) -> {
 						float k = Mth.clamp((age - delay) / 16, 0, 1);
-						Draw.sprite(poses, out, MagusRenderTypes.glow("sound_wave"), facing, Vec3.ZERO, 1 + 6 * Draw.easeOut(k), 0, Draw.alpha(colour, k <= 0 ? 0 : 0.7F * (1 - k)));
+						Draw.sprite(poses, out, MagusRenderTypes.glow("sound_wave"), facing, Vec3.ZERO, 4 + 22 * Draw.easeOut(k), 0, Draw.alpha(colour, k <= 0 ? 0 : 0.7F * (1 - k)));
 					});
 				}
-				for (int i = 0; i < 26; i++) {
+				for (int i = 0; i < 70; i++) {
 					double a = RANDOM.nextFloat() * Mth.TWO_PI;
-					MagusParticle.of(MagusParticles.RUNE, bell.add(onRing(a, 0.8, -0.8))).speed(onRing(a, 0.09, -0.05)).tint(0xFFFFFF, colour).size(0.22F, 0.03F).life(24).spin(0.08F).spawn();
+					MagusParticle.of(MagusParticles.RUNE, bell.add(onRing(a, 2.4, -2.4))).speed(onRing(a, 0.3, -0.12)).tint(0xFFFFFF, colour).size(0.6F, 0.08F).life(24).spin(0.08F).spawn();
 				}
 			}
 			case COLOSSUS -> {
 				if (dir.y < -0.5) { // took a hit
 					boolean broken = dir.y < -1.5;
-					flare(pos, 6, broken ? 4 : 1.8F, 0xFF9A4A);
+					flare(pos, 6, broken ? 11 : 4, 0xFF9A4A);
 					for (int i = 0; i < (broken ? 90 : 12); i++) {
-						MagusParticle.of(MagusParticles.SHARD, pos.add(scatter(broken ? 1.3 : 0.6))).solid().speed(scatter(broken ? 0.22 : 0.12)).tint(i % 4 == 0 ? 0xFFB050 : 0x5A4238).size(0.3F, 0.1F).life(20 + RANDOM.nextInt(20)).gravity(0.9F).bounce().spin(0.2F).spawn();
+						MagusParticle.of(MagusParticles.SHARD, pos.add(scatter(broken ? 3.5 : 1.6))).solid().speed(scatter(broken ? 0.5 : 0.25)).tint(i % 4 == 0 ? 0xFFB050 : 0x5A4238).size(0.8F, 0.25F).life(30 + RANDOM.nextInt(20)).gravity(0.9F).bounce().spin(0.2F).spawn();
 					}
-					ScreenFx.shake(pos, broken ? 3 : 0.8F, 18);
+					ScreenFx.shake(pos, broken ? 8 : 1.2F, broken ? 60 : 18);
 					return;
 				}
 				// Its shadow first, then the fist.
@@ -109,34 +115,45 @@ public final class MythicFx {
 					float gone = Mth.clamp((age - MythicEntity.SLAM_TELL - 1) / 6, 0, 1);
 					poses.pushPose();
 					poses.translate(0, 0.07, 0);
-					Draw.disc(poses, out, MagusRenderTypes.haze("orb"), 2.6F * fall, 0, Draw.alpha(0x100404, 0.65F * (1 - gone)));
+					Draw.disc(poses, out, MagusRenderTypes.haze("orb"), 6.8F * fall, 0, Draw.alpha(0x100404, 0.65F * (1 - gone)));
 					Draw.disc(poses, out, MagusRenderTypes.glow("ring"), (float) MythicEntity.SLAM_RADIUS * 1.08F, 0, Draw.alpha(0xFF7B3A, 1 - gone));
 					poses.popPose();
-					poses.translate(0, 9.5 * (1 - fall * fall * fall) + 1.7, 0);
+					poses.translate(0, 30 * (1 - fall * fall * fall) + 4.6, 0);
 					poses.rotateDegrees(Axis.YP, -yaw);
-					poses.scale(1.7F, 1.7F, 1.7F); // the titan's fist, upside down: knuckles first
+					poses.scale(4.8F, 4.8F, 4.8F); // the titan's fist, upside down: knuckles first
 					Draw.model(poses, out, "titan_fist", RenderTypes.entityTranslucent(FIST), Draw.FULL_BRIGHT, Draw.alpha(0xD8A088, 0.95F * (1 - gone)), m -> {
 					});
 					Draw.model(poses, out, "titan_fist", RenderTypes.eyes(FIST_GLOW), Draw.FULL_BRIGHT, Draw.alpha(0xFF9A4A, 1 - gone), m -> {
 					});
 				});
 				FxWorld.later(MythicEntity.SLAM_TELL, () -> {
-					ScreenFx.shake(pos, 3.2F, 24);
-					shockwave(pos, 12, 4.2F, 1.2F, 0xFF8A4A);
-					ArcanaFx.debris(pos, 40, 2.4F);
+					ScreenFx.shake(pos, 8, 70);
+					shockwave(pos, 14, 12, 3, 0xFF8A4A);
+					shockwave(pos, 20, 17, 1.2F, 0xFFD9A0);
+					ArcanaFx.debris(pos, 120, 6);
+					for (int i = 0; i < 40; i++) {
+						double a = RANDOM.nextFloat() * Mth.TWO_PI;
+						MagusParticle.of(MagusParticles.SMOKE, pos.add(onRing(a, 1 + RANDOM.nextFloat() * 4, 0.5))).solid().speed(onRing(a, 0.12 + RANDOM.nextFloat() * 0.3, 0.05 + RANDOM.nextFloat() * 0.1)).tint(i % 3 == 0 ? 0x7A5A44 : 0x4A3E38).size(1.6F, 3.6F).alpha(0.5F).life(30 + RANDOM.nextInt(30)).drag(0.9F).spin(0.02F).spawn();
+					}
 				});
 			}
 			case STANDSTILL -> {
 				boolean ending = dir.y > 0.5;
-				ScreenFx.flash(pos, ending ? 0xFFFFFF : 0xE6C878, ending ? 0.35F : 0.6F, 26);
-				ScreenFx.shake(pos, ending ? 2.4F : 1.4F, 26);
+				ScreenFx.flash(pos, ending ? 0xFFFFFF : 0xE6C878, ending ? 0.8F : 0.7F, 70);
+				ScreenFx.shake(pos, ending ? 9 : 4, 70);
 				float radius = (float) MythicEntity.STILL_RADIUS;
-				shockwave(pos, ending ? 12 : 8, radius, 2.4F, spell.colour);
-				if (!ending) {
+				shockwave(pos, ending ? 16 : 10, radius * (ending ? 1.25F : 1), 5, spell.colour);
+				if (ending) {
+					// A thousand years of dust, all at once.
+					for (int i = 0; i < 170; i++) {
+						double a = RANDOM.nextFloat() * Mth.TWO_PI;
+						MagusParticle.of(MagusParticles.SMOKE, pos.add(onRing(a, Math.sqrt(RANDOM.nextFloat()) * radius, 0.4 + RANDOM.nextFloat() * 2))).solid().speed(onRing(a, 0.05 + RANDOM.nextFloat() * 0.12, 0.02 + RANDOM.nextFloat() * 0.06)).tint(i % 2 == 0 ? 0xC8B07A : 0x8A7650).size(1.4F, 3.4F).alpha(0.4F).life(40 + RANDOM.nextInt(50)).drag(0.95F).spin(0.015F).spawn();
+					}
+				} else {
 					// Dust that was falling, and isn't now.
-					for (int i = 0; i < 160; i++) {
-						Vec3 at = pos.add(onRing(RANDOM.nextFloat() * Mth.TWO_PI, Math.sqrt(RANDOM.nextFloat()) * (radius - 1), RANDOM.nextFloat() * 5));
-						MagusParticle.of(i % 5 == 0 ? MagusParticles.SHARD : MagusParticles.SPARK, at).speed(Vec3.ZERO).tint(0xFFF3D0, 0xE6C878).size(0.13F, 0.09F).life(48).gravity(0).spawn();
+					for (int i = 0; i < 600; i++) {
+						Vec3 at = pos.add(onRing(RANDOM.nextFloat() * Mth.TWO_PI, Math.sqrt(RANDOM.nextFloat()) * (radius - 1), RANDOM.nextFloat() * 9));
+						MagusParticle.of(i % 5 == 0 ? MagusParticles.SHARD : MagusParticles.SPARK, at).speed(Vec3.ZERO).tint(0xFFF3D0, 0xE6C878).size(0.17F, 0.12F).life(98).gravity(0).spawn();
 					}
 				}
 			}
@@ -206,7 +223,7 @@ public final class MythicFx {
 			case WILD_HUNT -> {
 				Vec3 behind = Vec3.directionFromRotation(0, caster.getYRot()).scale(-3.2);
 				for (int i = 0; i < 4; i++) {
-					MagusParticle.of(MagusParticles.SMOKE, feet.add(behind).add(RANDOM.triangle(0, 5.5), RANDOM.nextFloat() * 1.2, RANDOM.triangle(0, 5.5))).speed(scatter(0.02)).tint(0x6FA0B4).size(1.0F, 1.8F).alpha(0.1F).life(34 + RANDOM.nextInt(20)).spin(0.02F).spawn();
+					MagusParticle.of(MagusParticles.SMOKE, feet.add(behind).add(RANDOM.triangle(0, 15), RANDOM.nextFloat() * 3, RANDOM.triangle(0, 15))).speed(scatter(0.02)).tint(0x6FA0B4).size(1.0F, 1.8F).alpha(0.1F).life(34 + RANDOM.nextInt(20)).spin(0.02F).spawn();
 				}
 			}
 			case DEATH_KNELL -> MagusParticle.of(MagusParticles.WISP, feet.add(onRing(a, 2.4, 0.1))).speed(new Vec3(0, 0.16, 0)).tint(0xE8FFE8, 0x3C8A50).size(0.22F, 0.04F).life(24).spawn();
@@ -260,14 +277,14 @@ public final class MythicFx {
 			case WILD_HUNT -> {
 				Vec3 back = Vec3.directionFromRotation(0, magic.getYRot()).scale(-0.9);
 				if (magic.stageTick % 2 == 0) {
-					MagusParticle.of(MagusParticles.SMOKE, pos.add(back).add(scatter(0.4)).add(0, 0.6 + RANDOM.nextFloat(), 0)).speed(scatter(0.02)).tint(0x6FA0B4).size(0.7F, 1.4F).alpha(0.15F).life(16).spin(0.03F).spawn();
+					MagusParticle.of(MagusParticles.SMOKE, pos.add(back).add(scatter(0.7)).add(0, 0.6 + RANDOM.nextFloat() * 2, 0)).speed(scatter(0.03)).tint(0x6FA0B4).size(1.4F, 2.8F).alpha(0.15F).life(16).spin(0.03F).spawn();
 				}
 				MagusParticle.of(MagusParticles.SPARK, pos.add(scatter(0.4)).add(0, 0.1, 0)).speed(new Vec3(0, 0.1, 0)).tint(0xFFFFFF, 0x8FE8FF).size(0.13F, 0).life(12).spawn();
 			}
 			case WORLDSPLITTER -> {
 				Vec3 way = Vec3.directionFromRotation(0, magic.getYRot());
-				for (int i = 0; i < 4 && magic.stageTick > MythicEntity.SWORD_FALL; i++) {
-					MagusParticle.of(i == 0 ? MagusParticles.SMOKE : MagusParticles.WISP, pos.add(way.scale(1 + RANDOM.nextFloat() * (MythicEntity.SWORD_REACH - 1))).add(0, 0.1, 0)).speed(new Vec3(0, 0.05 + RANDOM.nextFloat() * 0.06, 0)).tint(i == 0 ? 0x3A3030 : 0xFFE9A0, i == 0 ? 0x3A3030 : 0xFF6A10).size(0.26F, 0.04F).alpha(i == 0 ? 0.4F : 1).life(18 + RANDOM.nextInt(10)).spawn();
+				for (int i = 0; i < 12 && magic.stageTick > MythicEntity.SWORD_FALL; i++) {
+					MagusParticle.of(i == 0 ? MagusParticles.SMOKE : MagusParticles.WISP, pos.add(way.scale(1 + RANDOM.nextFloat() * (MythicEntity.SWORD_REACH - 1))).add(way.cross(new Vec3(0, 1, 0)).scale(RANDOM.triangle(0, 3))).add(0, 0.1 - magic.power() * 0.8, 0)).speed(new Vec3(0, 0.08 + RANDOM.nextFloat() * 0.14, 0)).tint(i == 0 ? 0x3A3030 : 0xFFE9A0, i == 0 ? 0x3A3030 : 0xFF6A10).size(0.6F, 0.1F).alpha(i == 0 ? 0.4F : 1).life(18 + RANDOM.nextInt(10)).spawn();
 				}
 			}
 			case HEAVENFALL -> {
@@ -287,7 +304,7 @@ public final class MythicFx {
 					MagusParticle.of(MagusParticles.WISP, from.add(scatter(1.9 * size))).speed(step.scale(0.12).add(scatter(0.05))).tint(moon ? 0xF6F2FF : 0xFFF0B0, moon ? 0x8A6CFF : 0xFF5A10).size(1.5F * size, 0.05F).life(9 + RANDOM.nextInt(8)).spawn();
 				}
 			}
-			case COLOSSUS -> MagusParticle.of(MagusParticles.SPARK, pos.add(scatter(0.9)).add(0, 1 + RANDOM.nextFloat() * 3, 0)).speed(new Vec3(0, 0.05, 0)).tint(0xFFE0A0, 0xFF6A20).size(0.13F, 0).life(20).spawn();
+			case COLOSSUS -> MagusParticle.of(MagusParticles.SPARK, pos.add(scatter(2.6)).add(0, 1 + RANDOM.nextFloat() * 9, 0)).speed(new Vec3(0, 0.08, 0)).tint(0xFFE0A0, 0xFF6A20).size(0.3F, 0).life(20).spawn();
 			default -> {
 			}
 		}

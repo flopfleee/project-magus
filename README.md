@@ -22,18 +22,20 @@ Every spell has a rarity. Rarer ones hit harder and do more to the world, and co
 | Legendary | x1.5 | diamond, netherite scrap | Skybreaker, Void Star, Wyrmfire, Borrowed Time, The Unmaking, Inner Sanctum |
 | Mythic | x1.75 | can't be learnt, see below | Worldsplitter, The Wild Hunt, Death Knell, Colossus, Standstill, Heavenfall |
 
-Meteor Dive, Rift Strike, Emerald Fist, Titan's Rise, Sunspear, Skybreaker, Void Star, Wyrmfire, Starfall, The Unmaking, Worldsplitter, Colossus and Heavenfall can break blocks or start fires. Only for players, only where they could break blocks by hand, and never chests or obsidian. Turn it off with `spellsBreakBlocks` in the config.
+Meteor Dive, Rift Strike, Emerald Fist, Titan's Rise, Sunspear, Skybreaker, Void Star, Wyrmfire, Starfall, The Unmaking and every Mythic can break blocks or start fires. Only for players, only where they could break blocks by hand, and never chests or obsidian. Turn it off with `spellsBreakBlocks` in the config.
 
 ## Mythic relics
 Mythic spells are too much for human hands. No scroll teaches them and they don't go in a slot. Each one lives in a relic: hold it and right-click. Cast one bare-handed, or let go halfway through, and it burns you instead.
 
+They ignore combo scaling, and holding up your arms doesn't stop them. Each one still has a real counter, listed further down.
+
 | Relic | Spell | What it does | Vessel to craft | Offerings |
 |---|---|---|---|---|
-| Hilt of the First Dawn | Worldsplitter | A sword of light over twenty blocks long comes down in front of you and leaves the ground burning | **Empty Hilt:** golden sword, netherite scrap, quartz block, amethyst shard | Glowstone, end crystal, golden apple, dragon's breath |
-| Horn of the Wild Hunt | The Wild Hunt | Seven dead riders charge out of the mist behind you, carrying off whoever they hit | **Silent Horn:** goat horn, netherite scrap, bone block, leather | Saddle, soul lantern, echo shard, spectral arrow |
-| The Last Bell | Death Knell | Three tolls. The last hits harder for each one that touched you | **Mute Bell:** bell, netherite scrap, iron chain, crying obsidian | Wither skeleton skull, soul sand, totem of undying, clock |
-| Mask of the Colossus | Colossus | Wear a giant for ten seconds. It soaks up 30 damage, and each swing of your arm brings down a fist | **Blank Mask:** carved pumpkin, netherite scrap, gold block, terracotta | Heavy core, iron block, crying obsidian, ghast tear |
-| Hourglass of the Still King | Standstill | Stops time around you for two and a half seconds. Everything you do to people lands when it starts again | **Unturned Hourglass:** clock, netherite scrap, glass, gold ingot | Nether star, eye of ender, chorus fruit, block of amethyst |
+| Hilt of the First Dawn | Worldsplitter | A sword of light sixty blocks long comes down in front of you for 70 damage and leaves a burning canyon ten blocks deep | **Empty Hilt:** golden sword, netherite scrap, quartz block, amethyst shard | Glowstone, end crystal, golden apple, dragon's breath |
+| Horn of the Wild Hunt | The Wild Hunt | Fifteen dead riders charge out of the mist behind you, 31 damage each, going through houses and carrying off whoever they hit | **Silent Horn:** goat horn, netherite scrap, bone block, leather | Saddle, soul lantern, echo shard, spectral arrow |
+| The Last Bell | Death Knell | Three tolls that reach forty blocks. The last does up to 70 damage, more for each one that touched you, and tears up the ground | **Mute Bell:** bell, netherite scrap, iron chain, crying obsidian | Wither skeleton skull, soul sand, totem of undying, clock |
+| Mask of the Colossus | Colossus | Wear a giant for fifteen seconds. It soaks up 120 damage, and each swing of your arm brings down a fist for 38 damage and leaves a crater | **Blank Mask:** carved pumpkin, netherite scrap, gold block, terracotta | Heavy core, iron block, crying obsidian, ghast tear |
+| Hourglass of the Still King | Standstill | Stops time for 32 blocks around you for five seconds. When it starts again everything you did lands at once, and everything there ages a thousand years | **Unturned Hourglass:** clock, netherite scrap, glass, gold ingot | Nether star, eye of ender, chorus fruit, block of amethyst |
 | Orrery of the Fallen Sky | Heavenfall | Cracks the sun and drags ten pieces of it down wherever you're looking, then one the size of a house. Ordinary pieces hit for up to 17 and the last for up to 70, before armour. At night it's the moon. The sun burns, the moon throws people high | **Unwound Orrery:** spyglass, netherite scrap, glowstone, block of copper | Daylight detector, lodestone, magma block, end stone |
 
 The last piece leaves a crater about 38 blocks across and goes straight through houses. A blocking pose won't stop it. You don't take damage from your own, but keep your distance from anything you want to keep.
@@ -303,8 +305,8 @@ Wards stop things that aren't spells too, and stop explosions throwing you.
 | Worldsplitter | Step off the line once it goes white, or Zenith Aegis |
 | The Wild Hunt | Ossuary Wall, parry the rider in front of you, or Blink through |
 | Death Knell | Jump each ring, Mirror Ward one, or Dawnflare |
-| Colossus | Step out of the shadows, wear down its 30 health, or parry a fist to hurt it |
-| Standstill | Mirror Ward as the hourglass turns, interrupt it, or be 14 blocks away |
+| Colossus | Step out of the shadows, wear down its 120 health, or parry a fist to hurt it |
+| Standstill | Mirror Ward as the hourglass turns, interrupt it, or be 32 blocks away |
 | Heavenfall | Keep moving off the shadows, get under cover (any roof stops a small one, but only obsidian or a lot of rock stops the last), or Mirror Ward the small ones. Zenith Aegis takes one piece, even the last |
 
 ## Commands (operators)

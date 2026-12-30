@@ -428,8 +428,8 @@ final class MageMind {
 			case WYRMFIRE -> attack.windup + 3;
 			case REAPERS_CRESCENT -> attack.windup + (int) (distance / 1.05);
 			case SUNSPEAR -> attack.windup + (int) (distance / 2.1);
-			case WILD_HUNT -> attack.windup + (int) ((distance + 2.6) / 0.85);
-			case DEATH_KNELL -> attack.windup + 8 + (int) (distance / 0.7);
+			case WILD_HUNT -> attack.windup + (int) ((distance + 3.5) / flopfleee.projectmagus.entity.MythicEntity.RIDER_SPEED);
+			case DEATH_KNELL -> attack.windup + 8 + (int) (distance / flopfleee.projectmagus.entity.MythicEntity.BELL_SPEED);
 			case MOON_CHAKRAM -> attack.windup + (int) (distance / 1.1);
 			case TIDEBREAKER -> attack.windup + (int) (Math.max(0, distance - 2.5) / 0.62);
 			default -> attack.ticksToImpact();

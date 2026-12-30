@@ -120,6 +120,13 @@ public final class Rubble {
 	/** Ores and iron go too. Obsidian, and anything holding items, still stay put. */
 	private static final float CATACLYSM = 5.5F;
 	private static final int CARVING = 10;
+	private static final BlockState AIR = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+
+	/** What a big impact leaves behind. */
+	private enum Style {
+		SUN, MOON, LIGHT, PLAIN, AGE
+	}
+
 	private static final int QUIET = Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS;
 
 	/** A crater too big to make all at once. It opens outwards from the middle over a few ticks, and leaves what made it lying at the bottom. */
@@ -129,19 +136,25 @@ public final class Rubble {
 		private final Vec3 centre;
 		private final double radius;
 		private final double depth;
-		private final boolean moon;
+		private final Style style;
+		/** For a cut rather than a hole: the way it runs, so that what is thrown out of it goes sideways. */
+		private final Vec3 along;
 		private final List<BlockPos> hole = new ArrayList<>();
 		private final List<BlockPos> lining = new ArrayList<>();
 		private int next;
 		private int thrown;
 
-		private Impact(ServerPlayer player, Vec3 centre, double radius, double depth, boolean moon) {
+		private Impact(ServerPlayer player, Vec3 centre, double radius, double depth, Style style, Vec3 along) {
 			this.player = player;
 			this.level = player.level();
 			this.centre = centre;
 			this.radius = radius;
 			this.depth = depth;
-			this.moon = moon;
+			this.style = style;
+			this.along = along;
+		}
+
+		private void bowl() {
 			double a = level.getRandom().nextFloat() * 6;
 			double b = level.getRandom().nextFloat() * 6;
 			int reach = (int) Math.ceil(radius * 1.3);
@@ -161,28 +174,129 @@ public final class Rubble {
 					if (breakable(level, player, pos, state, CATACLYSM)) {
 						hole.add(pos.immutable());
 					}
-				} else if (out < 1 + 1.9 / depth && to.y < 0.5 && level.getRandom().nextFloat() < 0.85 * Math.pow(Math.max(0, 1 - to.horizontalDistance() / (radius * 1.05)), 0.8)
+				} else if (style != Style.PLAIN && out < 1 + 1.9 / depth && to.y < 0.5 && level.getRandom().nextFloat() < 0.85 * Math.pow(Math.max(0, 1 - to.horizontalDistance() / (radius * 1.05)), 0.8)
 						&& state.isCollisionShapeFullBlock(level, pos) && breakable(level, player, pos, state, CATACLYSM)) {
 					lining.add(pos.immutable());
 				}
 			}
+			outwards();
+		}
+
+		private void outwards() {
 			hole.sort(java.util.Comparator.comparingDouble(pos -> Vec3.atCenterOf(pos).distanceToSqr(centre)));
+		}
+
+		/** A canyon with sloping sides, running away from the centre. Anything standing over it is cut in two. */
+		private void cut(double from, double length, double tall) {
+			Vec3 side = along.cross(new Vec3(0, 1, 0));
+			java.util.Set<BlockPos> seen = new java.util.HashSet<>();
+			double y = centre.y;
+			double phase = level.getRandom().nextFloat() * 6;
+			for (double d = from; d < length; d += 0.7) {
+				Vec3 on = centre.add(along.scale(d));
+				Vec3 floor = SpellActions.ground(level, new Vec3(on.x, y + 1.5, on.z), 10);
+				if (floor.y - y < 2) { // follows the lie of the land, but goes through a wall rather than over it
+					y = floor.y;
+				}
+				double ends = Math.min(1, Math.min((d - from) / 3 + 0.35, (length - d) / 5 + 0.15));
+				double wide = radius * ends * (1 + 0.12 * Math.sin(d * 0.55 + phase));
+				for (double w = -radius * 1.2; w <= radius * 1.2; w += 0.7) {
+					Vec3 column = on.add(side.scale(w));
+					double off = Math.abs(w) / wide;
+					if (off > 1) {
+						continue;
+					}
+					double down = depth * ends * (1 - off * off * off);
+					for (int h = -(int) Math.ceil(down) - 1; h <= tall; h++) {
+						BlockPos pos = BlockPos.containing(column.x, y + h + 0.01, column.z);
+						if (!seen.add(pos)) {
+							continue;
+						}
+						BlockState state = level.getBlockState(pos);
+						if (state.isAir() || !breakable(level, player, pos, state, CATACLYSM)) {
+							continue;
+						}
+						if (h >= -down) {
+							hole.add(pos);
+						} else if (state.isCollisionShapeFullBlock(level, pos) && level.getRandom().nextFloat() < 0.75) {
+							lining.add(pos);
+						}
+					}
+				}
+			}
+			outwards();
+		}
+
+		/** Leaves standing, but a thousand years older. */
+		private void years() {
+			int reach = (int) Math.ceil(radius);
+			BlockPos middle = BlockPos.containing(centre);
+			for (BlockPos pos : BlockPos.betweenClosed(middle.offset(-reach, -8, -reach), middle.offset(reach, 14, reach))) {
+				BlockState state = level.getBlockState(pos);
+				if (state.isAir() || Vec3.atCenterOf(pos).subtract(centre).horizontalDistance() > radius || worn(state, 0) == state || !breakable(level, player, pos, state, CATACLYSM)) {
+					continue;
+				}
+				hole.add(pos.immutable());
+			}
+			outwards();
+		}
+
+		/** What is left of a block after all that time. @param luck from 0 to 1, higher lasting better */
+		private static BlockState worn(BlockState state, float luck) {
+			if (state.is(net.minecraft.tags.BlockTags.LEAVES) || state.is(net.minecraft.tags.BlockTags.WOOL) || state.is(net.minecraft.tags.BlockTags.WOOL_CARPETS) || state.is(net.minecraft.tags.BlockTags.FLOWERS)
+					|| state.is(net.minecraft.tags.BlockTags.CROPS) || state.is(net.minecraft.tags.BlockTags.LOGS) || state.is(net.minecraft.tags.BlockTags.IMPERMEABLE) && state.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty()) {
+				return AIR;
+			}
+			if (state.is(net.minecraft.tags.BlockTags.PLANKS) || state.is(net.minecraft.tags.BlockTags.WOODEN_STAIRS) || state.is(net.minecraft.tags.BlockTags.WOODEN_SLABS) || state.is(net.minecraft.tags.BlockTags.WOODEN_FENCES)
+					|| state.is(net.minecraft.tags.BlockTags.WOODEN_DOORS)) {
+				return luck < 0.75F ? AIR : state;
+			}
+			if (state.is(net.minecraft.world.level.block.Blocks.GLASS) || state.is(net.minecraft.world.level.block.Blocks.GLASS_PANE)) {
+				return luck < 0.85F ? AIR : state;
+			}
+			if (state.is(net.minecraft.world.level.block.Blocks.SHORT_GRASS) || state.is(net.minecraft.world.level.block.Blocks.TALL_GRASS) || state.is(net.minecraft.world.level.block.Blocks.FERN)) {
+				return luck < 0.5F ? AIR : net.minecraft.world.level.block.Blocks.DEAD_BUSH.defaultBlockState();
+			}
+			if (state.is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK) || state.is(net.minecraft.world.level.block.Blocks.FARMLAND)) {
+				return (luck < 0.62F ? net.minecraft.world.level.block.Blocks.COARSE_DIRT : luck < 0.94F ? net.minecraft.world.level.block.Blocks.DIRT : net.minecraft.world.level.block.Blocks.GRAVEL).defaultBlockState();
+			}
+			if (state.is(net.minecraft.world.level.block.Blocks.STONE_BRICKS)) {
+				return (luck < 0.5F ? net.minecraft.world.level.block.Blocks.CRACKED_STONE_BRICKS : net.minecraft.world.level.block.Blocks.MOSSY_STONE_BRICKS).defaultBlockState();
+			}
+			if (state.is(net.minecraft.world.level.block.Blocks.COBBLESTONE)) {
+				return (luck < 0.7F ? net.minecraft.world.level.block.Blocks.MOSSY_COBBLESTONE : net.minecraft.world.level.block.Blocks.GRAVEL).defaultBlockState();
+			}
+			return state;
 		}
 
 		/** @return whether there is more to come */
 		public boolean tick() {
 			int until = Math.min(hole.size(), next + Math.max(60, hole.size() / CARVING + 1));
-			int most = (int) (radius * 2.2);
+			int most = (int) (along != null ? 60 : radius * 2.2);
 			for (; next < until; next++) {
 				BlockPos pos = hole.get(next);
 				BlockState state = level.getBlockState(pos);
 				if (state.isAir()) {
 					continue; // a flower whose ground has already gone
 				}
+				if (style == Style.AGE) {
+					BlockState now = worn(state, level.getRandom().nextFloat());
+					if (now == AIR && level.getRandom().nextInt(5) == 0) {
+						level.levelEvent(net.minecraft.world.level.block.LevelEvent.PARTICLES_DESTROY_BLOCK, pos, Block.getId(state));
+					}
+					if (now != state) {
+						level.setBlock(pos, now.canSurvive(level, pos) ? now : AIR, QUIET);
+					}
+					continue;
+				}
 				boolean open = level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty();
 				if (thrown < most && open && state.isCollisionShapeFullBlock(level, pos) && level.getRandom().nextInt(4) == 0) {
 					FallingBlockEntity chunk = FallingBlockEntity.fall(level, pos, state);
 					Vec3 way = Vec3.atCenterOf(pos).subtract(centre).multiply(1, 0, 1).normalize();
+					if (along != null) {
+						Vec3 side = along.cross(new Vec3(0, 1, 0));
+						way = side.scale(way.dot(side) < 0 ? -1.4 : 1.4);
+					}
 					chunk.setDeltaMovement(way.scale(0.3 + level.getRandom().nextFloat() * 0.05 * radius).add(0, 0.5 + level.getRandom().nextFloat() * 0.05 * radius, 0));
 					chunk.disableDrop();
 					thrown++;
@@ -190,7 +304,7 @@ public final class Rubble {
 					if (level.getRandom().nextInt(16) == 0) {
 						Block.dropResources(state, level, pos); // a few, not thousands
 					}
-					level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), QUIET);
+					level.setBlock(pos, AIR, QUIET);
 				}
 			}
 			if (next < hole.size()) {
@@ -202,7 +316,10 @@ public final class Rubble {
 
 		private BlockState stuff() {
 			int pick = level.getRandom().nextInt(30);
-			return (moon ? pick < 18 ? net.minecraft.world.level.block.Blocks.END_STONE : pick < 29 ? net.minecraft.world.level.block.Blocks.CALCITE : net.minecraft.world.level.block.Blocks.AMETHYST_BLOCK
+			if (style == Style.LIGHT) {
+				return (pick < 13 ? net.minecraft.world.level.block.Blocks.MAGMA_BLOCK : pick < 23 ? net.minecraft.world.level.block.Blocks.BLACKSTONE : pick < 28 ? net.minecraft.world.level.block.Blocks.BASALT : net.minecraft.world.level.block.Blocks.GILDED_BLACKSTONE).defaultBlockState();
+			}
+			return (style == Style.MOON ? pick < 18 ? net.minecraft.world.level.block.Blocks.END_STONE : pick < 29 ? net.minecraft.world.level.block.Blocks.CALCITE : net.minecraft.world.level.block.Blocks.AMETHYST_BLOCK
 					: pick < 14 ? net.minecraft.world.level.block.Blocks.MAGMA_BLOCK : pick < 29 ? net.minecraft.world.level.block.Blocks.BLACKSTONE : net.minecraft.world.level.block.Blocks.SHROOMLIGHT).defaultBlockState();
 		}
 
@@ -214,9 +331,12 @@ public final class Rubble {
 				}
 				level.setBlock(pos, stuff(), Block.UPDATE_ALL);
 				BlockPos above = pos.above();
-				if (!moon && level.getRandom().nextInt(5) == 0 && level.getBlockState(above).isAir()) {
+				if (style != Style.MOON && level.getRandom().nextInt(style == Style.LIGHT ? 3 : 5) == 0 && level.getBlockState(above).isAir()) {
 					level.setBlock(above, BaseFireBlock.getState(level, above), Block.UPDATE_ALL);
 				}
+			}
+			if (style != Style.SUN && style != Style.MOON) {
+				return;
 			}
 			double lump = radius * 0.24;
 			int reach = (int) Math.ceil(lump);
@@ -227,7 +347,7 @@ public final class Rubble {
 					level.setBlock(pos, stuff(), Block.UPDATE_ALL);
 				}
 			}
-			if (!moon) {
+			if (style == Style.SUN) {
 				scorch(player, centre, radius * 1.35, (int) (radius * 3));
 			}
 		}
@@ -235,6 +355,117 @@ public final class Rubble {
 
 	/** @return the crater, to be ticked until it is done, or null if this caster may not make one */
 	public static Impact impact(LivingEntity caster, Vec3 centre, double radius, double depth, boolean moon) {
-		return allowed(caster) ? new Impact((ServerPlayer) caster, centre, radius, depth, moon) : null;
+		return dig(caster, centre, radius, depth, moon ? Style.MOON : Style.SUN);
+	}
+
+	/** An ordinary hole, however big. */
+	public static Impact crush(LivingEntity caster, Vec3 centre, double radius, double depth) {
+		return dig(caster, centre, radius, depth, Style.PLAIN);
+	}
+
+	private static Impact dig(LivingEntity caster, Vec3 centre, double radius, double depth, Style style) {
+		if (!allowed(caster)) {
+			return null;
+		}
+		Impact impact = new Impact((ServerPlayer) caster, centre, radius, depth, style, null);
+		impact.bowl();
+		return impact;
+	}
+
+	/** A burning canyon. @param tall how much of what stands above it goes too */
+	public static Impact cleave(LivingEntity caster, Vec3 start, Vec3 along, double from, double length, double width, double depth, double tall) {
+		if (!allowed(caster)) {
+			return null;
+		}
+		Impact impact = new Impact((ServerPlayer) caster, start, width, depth, Style.LIGHT, along);
+		impact.cut(from, length, tall);
+		return impact;
+	}
+
+	/** A thousand years, all at once. Wood rots, glass goes, grass turns to dust. */
+	public static Impact age(LivingEntity caster, Vec3 centre, double radius) {
+		if (!allowed(caster)) {
+			return null;
+		}
+		Impact impact = new Impact((ServerPlayer) caster, centre, radius, 1, Style.AGE, null);
+		impact.years();
+		return impact;
+	}
+
+	/** Knocks down whatever something big is walking through. @param ground to churn up the floor instead, which is only safe to do behind it */
+	public static void trample(LivingEntity caster, Vec3 feet, double wide, double tall, boolean ground) {
+		if (!allowed(caster)) {
+			return;
+		}
+		ServerPlayer player = (ServerPlayer) caster;
+		ServerLevel level = player.level();
+		for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(feet.add(-wide, ground ? -0.9 : 0.1, -wide)), BlockPos.containing(feet.add(wide, ground ? -0.9 : tall, wide)))) {
+			BlockState state = level.getBlockState(pos);
+			if (state.isAir() || ground && level.getRandom().nextInt(4) == 0 || !breakable(level, player, pos, state, HARDEST)) {
+				continue;
+			}
+			BlockPos at = pos.immutable();
+			if (level.getRandom().nextInt(ground ? 14 : 5) == 0) {
+				level.levelEvent(net.minecraft.world.level.block.LevelEvent.PARTICLES_DESTROY_BLOCK, at, Block.getId(state));
+			}
+			if (!ground && state.isCollisionShapeFullBlock(level, at) && level.getRandom().nextInt(6) == 0) {
+				FallingBlockEntity chunk = FallingBlockEntity.fall(level, at, state);
+				chunk.setDeltaMovement((level.getRandom().nextFloat() - 0.5) * 0.5, 0.35 + level.getRandom().nextFloat() * 0.3, (level.getRandom().nextFloat() - 0.5) * 0.5);
+				chunk.disableDrop();
+			} else {
+				level.setBlock(at, AIR, QUIET);
+			}
+		}
+	}
+
+	/** One step of a ring going outwards along the ground. @param hard whether it is strong enough to tear up the ground itself, rather than just breaking glass and leaves */
+	public static void ripple(LivingEntity caster, Vec3 centre, double inner, double outer, boolean hard) {
+		if (!allowed(caster)) {
+			return;
+		}
+		ServerPlayer player = (ServerPlayer) caster;
+		ServerLevel level = player.level();
+		int reach = (int) Math.ceil(outer);
+		int thrown = 0;
+		for (int x = -reach; x <= reach; x++) {
+			for (int z = -reach; z <= reach; z++) {
+				double out = Math.sqrt(x * x + z * z);
+				if (out < inner || out >= outer) {
+					continue;
+				}
+				boolean open = true;
+				for (int y = 12; y >= -9; y--) {
+					BlockPos pos = BlockPos.containing(centre.x + x, centre.y + y, centre.z + z);
+					BlockState state = level.getBlockState(pos);
+					if (state.isAir()) {
+						open = true;
+						continue;
+					}
+					boolean surface = open && y <= 1;
+					open = false;
+					float lasts = y >= 0 ? hard ? state.is(net.minecraft.tags.BlockTags.LOGS) ? 0 : 0.18F : 0.15F : surface ? 0.5F : 2;
+					if ((!hard && y < 0) || level.getRandom().nextFloat() < lasts || !breakable(level, player, pos, state, hard ? CATACLYSM : 0.45F)) {
+						if (surface && y < 0) {
+							break;
+						}
+						continue;
+					}
+					if (hard && thrown < 6 && state.isCollisionShapeFullBlock(level, pos) && level.getRandom().nextInt(7) == 0) {
+						FallingBlockEntity chunk = FallingBlockEntity.fall(level, pos, state);
+						chunk.setDeltaMovement(x / out * 0.25, 0.5 + level.getRandom().nextFloat() * 0.45, z / out * 0.25);
+						chunk.disableDrop();
+						thrown++;
+					} else {
+						if (level.getRandom().nextInt(4) == 0) {
+							level.levelEvent(net.minecraft.world.level.block.LevelEvent.PARTICLES_DESTROY_BLOCK, pos, Block.getId(state));
+						}
+						level.setBlock(pos, AIR, QUIET);
+					}
+					if (surface && y < 0) {
+						break;
+					}
+				}
+			}
+		}
 	}
 }

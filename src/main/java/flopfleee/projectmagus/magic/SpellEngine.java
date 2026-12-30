@@ -655,7 +655,8 @@ public final class SpellEngine {
 			if (spell.height() == Height.HIGH && Strikes.isDucking(victim)) {
 				return false; // straight over their head
 			}
-			boolean immense = direct instanceof flopfleee.projectmagus.entity.MythicEntity rock && spell == Spell.HEAVENFALL && rock.place() > flopfleee.projectmagus.entity.MythicEntity.PIECE;
+			// Holding your arms up only helps against the smaller pieces of the sky.
+			boolean immense = direct instanceof flopfleee.projectmagus.entity.MythicEntity huge && (spell != Spell.HEAVENFALL || huge.place() > flopfleee.projectmagus.entity.MythicEntity.PIECE);
 			if (!immense && Strikes.blocks(victim, caster.position(), spell.height())) {
 				Strikes.absorb(victim, caster, direct, damageType, amount * MagusConfig.get().damageMultiplier * state(caster).power * spell.tier.power);
 				return false;
@@ -679,7 +680,7 @@ public final class SpellEngine {
 			scale *= spell.tier.power;
 		}
 		float worth = amount * scale; // levels are earned for the hit itself, not for what was left of it
-		if (spell != Spell.HEAVENFALL) { // a second's warning each, and no less of a rock for being the third
+		if (spell == null || !spell.needsRelic()) { // Mythics give a second's warning each, and are no smaller for being the third thing to land
 			scale *= comboScale(caster, theirs);
 		}
 		amount *= scale;
@@ -962,8 +963,9 @@ public final class SpellEngine {
 		setModifier(state.caster, Attributes.MOVEMENT_SPEED, FROZEN, 0);
 		setModifier(state.caster, Attributes.JUMP_STRENGTH, FROZEN, 0);
 		setModifier(state.caster, Attributes.GRAVITY, FROZEN, 0);
-		if (state.banked > 0 && strike(state.frozenBy, state.caster, state.frozenBy, "standstill", Math.min(7, state.banked * 0.6F), new Vec3(0, 0.4, 0))) {
-			stagger(state.caster, 12);
+		// The years catch up with them, and so does everything that was done to them meanwhile, half as hard again.
+		if (strike(state.frozenBy, state.caster, state.frozenBy, "standstill", Math.min(60, 7 + state.banked * 1.5F / Spell.STANDSTILL.tier.power), new Vec3(0, 0.6, 0))) {
+			stagger(state.caster, 20);
 		}
 		state.banked = 0;
 		state.frozenBy = null;

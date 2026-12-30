@@ -40,33 +40,35 @@ public class MythicEntity extends MagicEntity {
 	public static final int LIVE = 1;
 	public static final int ENDING = 2;
 
-	public static final double SWORD_REACH = 26;
-	public static final double SWORD_WIDTH = 1.35;
+	public static final double SWORD_REACH = 60;
+	public static final double SWORD_WIDTH = 4;
 	public static final int SWORD_FALL = 4;
 	/** The sword stops following its owner this long before it comes down. */
-	public static final int SWORD_LOCK = 8;
-	private static final int SCAR_TICKS = 90;
+	public static final int SWORD_LOCK = 14;
+	private static final int SCAR_TICKS = 160;
+	/** How deep a player's sword goes, if it is allowed to. */
+	private static final double CANYON = 10;
 
-	public static final int RIDERS = 7;
-	public static final double RIDER_GAP = 1.5;
-	public static final double RIDER_SPEED = 0.85;
-	private static final double HUNT_RANGE = 36;
+	public static final int RIDERS = 15;
+	public static final double RIDER_GAP = 2.4;
+	public static final double RIDER_SPEED = 1.1;
+	private static final double HUNT_RANGE = 70;
 
-	public static final double BELL_RADIUS = 16;
-	public static final double BELL_SPEED = 0.7;
-	public static final double BELL_HEIGHT = 4.2;
+	public static final double BELL_RADIUS = 40;
+	public static final double BELL_SPEED = 1.1;
+	public static final double BELL_HEIGHT = 8.5;
 	public static final int FIRST_TOLL = 8;
 	public static final int TOLL_GAP = 28;
 
-	public static final float COLOSSUS_HEALTH = 30;
-	public static final double COLOSSUS_REACH = 10;
-	public static final double SLAM_RADIUS = 2.3;
-	public static final int SLAM_TELL = 9;
+	public static final float COLOSSUS_HEALTH = 120;
+	public static final double COLOSSUS_REACH = 24;
+	public static final double SLAM_RADIUS = 6;
+	public static final int SLAM_TELL = 12;
 	private static final int SLAM_GAP = 15;
-	private static final int COLOSSUS_TICKS = 200;
+	private static final int COLOSSUS_TICKS = 300;
 
-	public static final double STILL_RADIUS = 14;
-	private static final int STILL_TICKS = 50;
+	public static final double STILL_RADIUS = 32;
+	private static final int STILL_TICKS = 100;
 
 	/** Heavenfall: this many ordinary pieces, this far apart, and then the big one. */
 	public static final int PIECES = 10;
@@ -83,12 +85,15 @@ public class MythicEntity extends MagicEntity {
 	private final Set<Integer> exempt = new HashSet<>();
 	private final Map<Projectile, Vec3> held = new HashMap<>();
 	private Vec3 slamAt;
+	private double roseAt = Double.NaN;
 	private int slamIn = -1;
 	private int slamRest;
 	private boolean wasSwinging;
 	private double travelled;
 	/** The crater a piece of the sky is making. */
 	private Rubble.Impact impact;
+	/** Everything else of this spell's that is still coming apart. */
+	private final List<Rubble.Impact> digging = new java.util.ArrayList<>();
 
 	public MythicEntity(EntityType<? extends MythicEntity> type, Level level) {
 		super(type, level);
@@ -168,7 +173,7 @@ public class MythicEntity extends MagicEntity {
 					finish();
 				}
 			}
-			case COLOSSUS -> absorb(10);
+			case COLOSSUS -> absorb(25);
 			default -> finish();
 		}
 	}
@@ -179,7 +184,7 @@ public class MythicEntity extends MagicEntity {
 		if (spell() == Spell.WILD_HUNT) {
 			Vec3 way = Vec3.directionFromRotation(0, owner.getYRot());
 			Vec3 side = way.cross(new Vec3(0, 1, 0));
-			feet = SpellActions.ground(level, feet.add(way.scale(-2.6 - Math.abs(place()) * 0.7)).add(side.scale(place() * RIDER_GAP)), 5);
+			feet = SpellActions.ground(level, feet.add(way.scale(-3.5 - Math.abs(place()) * 0.9)).add(side.scale(place() * RIDER_GAP)), 5);
 		}
 		setPos(feet);
 		setYRot(owner.getYRot());
@@ -188,9 +193,10 @@ public class MythicEntity extends MagicEntity {
 	@Override
 	protected void serverTick(ServerLevel level) {
 		LivingEntity owner = getOwner();
+		this.digging.removeIf(hole -> !hole.tick());
 		if (stage() == ENDING) {
 			release();
-			if (this.stageTick > 12) {
+			if (this.stageTick > 12 && this.digging.isEmpty()) {
 				discard();
 			}
 			return;
@@ -237,9 +243,9 @@ public class MythicEntity extends MagicEntity {
 		}
 		Vec3 way = ahead();
 		Vec3 far = position().add(way.scale(SWORD_REACH));
-		AABB box = new AABB(position(), far).inflate(SWORD_WIDTH, 0, SWORD_WIDTH).expandTowards(0, 9, 0).expandTowards(0, -5, 0);
+		AABB box = new AABB(position(), far).inflate(SWORD_WIDTH, 0, SWORD_WIDTH).expandTowards(0, 14, 0).expandTowards(0, -CANYON - 2, 0);
 		if (this.stageTick == SWORD_FALL) {
-			sound(level, position().add(way.scale(6)), 3, 1);
+			sound(level, position().add(way.scale(10)), 8, 0.8F);
 			show(position(), way);
 			for (LivingEntity victim : foes(level, box)) {
 				if (!underSword(victim, way)) {
@@ -252,22 +258,25 @@ public class MythicEntity extends MagicEntity {
 					MagusNetworking.effect(level, FxKind.AEGIS_ABSORB, aegis.getOwner(), aegis.position(), Vec3.ZERO, 1);
 					continue;
 				}
-				if (SpellEngine.strike(owner, victim, this, "worldsplitter", 9, new Vec3(0, 0.5, 0))) {
-					SpellEngine.stagger(victim, 18);
+				if (SpellEngine.strike(owner, victim, this, "worldsplitter", 40, new Vec3(0, 0.9, 0))) {
+					SpellEngine.stagger(victim, 24);
 				}
 			}
-			for (MagicEntity magic : level.getEntitiesOfClass(MagicEntity.class, box, e -> e.getOwner() != owner && !(e instanceof AegisEntity))) {
+			for (MagicEntity magic : level.getEntitiesOfClass(MagicEntity.class, box, e -> e.getOwner() != owner && (e.getOwner() == null || SpellEngine.canHarm(owner, e.getOwner())) && !(e instanceof AegisEntity))) {
 				magic.purge();
 			}
-			for (double d = 2.5; d < SWORD_REACH; d += 2) {
-				Rubble.crater(owner, SpellActions.ground(level, position().add(way.scale(d)).add(0, 2, 0), 8), 1.4, 0.35);
+			Rubble.Impact canyon = Rubble.cleave(owner, position(), way, 3.5, SWORD_REACH, SWORD_WIDTH, CANYON, 16);
+			if (canyon != null) {
+				this.digging.add(canyon);
+				setPower((float) CANYON); // so that the glow goes to the bottom of it
+				keepSafe(owner);
 			}
 			return;
 		}
 		if (this.stageTick % 10 == 0) { // the cut keeps burning
 			for (LivingEntity victim : foes(level, box)) {
 				if (underSword(victim, way) && victim.onGround()) {
-					SpellEngine.strike(owner, victim, this, "worldsplitter", 0.8F, Vec3.ZERO);
+					SpellEngine.strike(owner, victim, this, "worldsplitter", 3, Vec3.ZERO);
 				}
 			}
 		}
@@ -276,10 +285,16 @@ public class MythicEntity extends MagicEntity {
 		}
 	}
 
+	/** The ground may be about to go from under whoever did this. */
+	private static void keepSafe(LivingEntity owner) {
+		CasterState state = SpellEngine.state(owner);
+		state.featherFall = Math.max(state.featherFall, 160);
+	}
+
 	private boolean underSword(LivingEntity victim, Vec3 way) {
 		Vec3 to = victim.position().subtract(position()).multiply(1, 0, 1);
 		double along = to.dot(way);
-		return along > 0.5 && along < SWORD_REACH && to.subtract(way.scale(along)).length() < SWORD_WIDTH;
+		return along > 1 && along < SWORD_REACH && to.subtract(way.scale(along)).length() < SWORD_WIDTH;
 	}
 
 	// ------------------------------------------------------------------ Wild Hunt
@@ -299,7 +314,11 @@ public class MythicEntity extends MagicEntity {
 			return;
 		}
 		setPos(to);
-		for (LivingEntity victim : foes(level, new AABB(to, to).inflate(0.95, 0, 0.95).expandTowards(way.scale(0.8)).expandTowards(0, 2.4, 0))) {
+		Rubble.trample(owner, to.add(way), 1.3, 7, false); // tall enough to take the roof with the walls
+		if (from.distanceTo(owner.position()) > 3) {
+			Rubble.trample(owner, from.subtract(way.scale(1.6)), 0.9, 0, true);
+		}
+		for (LivingEntity victim : foes(level, new AABB(to, to).inflate(1.3, 0, 1.3).expandTowards(way.scale(1.2)).expandTowards(0, 3.8, 0))) {
 			if (this.touched.put(victim.getId(), this.tickCount) != null) {
 				continue;
 			}
@@ -308,10 +327,10 @@ public class MythicEntity extends MagicEntity {
 				finish();
 				return;
 			}
-			if (SpellEngine.strike(owner, victim, this, "wild_hunt", 4, way.scale(0.85).add(0, 0.42, 0))) {
-				SpellEngine.stagger(victim, 12);
+			if (SpellEngine.strike(owner, victim, this, "wild_hunt", 18, way.scale(1.9).add(0, 0.7, 0))) {
+				SpellEngine.stagger(victim, 20);
 			}
-			sound(level, to, 1.4F, 0.9F + level.getRandom().nextFloat() * 0.2F);
+			sound(level, to, 2.2F, 0.75F + level.getRandom().nextFloat() * 0.2F);
 			show(victim.getBoundingBox().getCenter(), way);
 		}
 		if (this.travelled > HUNT_RANGE) {
@@ -327,14 +346,17 @@ public class MythicEntity extends MagicEntity {
 			int since = this.stageTick - FIRST_TOLL - toll * TOLL_GAP;
 			if (since == 0) {
 				this.entityData.set(PLACE, toll + 1F);
-				sound(level, position().add(0, BELL_HEIGHT, 0), 3, 1.12F - toll * 0.14F);
+				sound(level, position().add(0, BELL_HEIGHT, 0), 8, 0.95F - toll * 0.15F);
 				show(position(), new Vec3(0, toll == 2 ? 1 : 0.5, 0));
 			}
 			double radius = since * BELL_SPEED;
 			if (since <= 0 || radius > BELL_RADIUS) {
 				continue;
 			}
-			for (LivingEntity victim : foes(level, new AABB(position(), position()).inflate(radius + 1, 6, radius + 1))) {
+			if (radius > 5) { // whoever rang it keeps the ground they stand on, and the ring has already gone past here
+				Rubble.ripple(owner, position(), radius - 2 * BELL_SPEED, radius - BELL_SPEED, toll == 2);
+			}
+			for (LivingEntity victim : foes(level, new AABB(position(), position()).inflate(radius + 1, 10, radius + 1))) {
 				Vec3 out = victim.position().subtract(position()).multiply(1, 0, 1);
 				int before = this.touched.getOrDefault(victim.getId(), 0);
 				if (Math.abs(out.length() - radius) > 0.55 || !victim.onGround() || (before & 1 << toll) != 0) {
@@ -346,9 +368,9 @@ public class MythicEntity extends MagicEntity {
 					this.touched.put(victim.getId(), 0); // it forgets you
 					continue;
 				}
-				float damage = toll < 2 ? 2.5F : 2.5F + 2.5F * Integer.bitCount(before);
-				if (SpellEngine.strike(owner, victim, this, "death_knell", damage, out.normalize().scale(0.15).add(0, 0.18, 0))) {
-					SpellEngine.stagger(victim, 6);
+				float damage = toll < 2 ? 10 : 12 + 14 * Integer.bitCount(before);
+				if (SpellEngine.strike(owner, victim, this, "death_knell", damage, toll < 2 ? out.normalize().scale(0.15).add(0, 0.18, 0) : out.normalize().scale(1.1).add(0, 0.9, 0))) {
+					SpellEngine.stagger(victim, toll < 2 ? 6 : 20);
 				}
 			}
 		}
@@ -400,27 +422,36 @@ public class MythicEntity extends MagicEntity {
 			MagusNetworking.effect(level, FxKind.AEGIS_ABSORB, aegis.getOwner(), aegis.position(), Vec3.ZERO, 1);
 			return;
 		}
-		sound(level, this.slamAt, 2, 0.95F + level.getRandom().nextFloat() * 0.1F);
-		for (LivingEntity victim : foes(level, new AABB(this.slamAt, this.slamAt).inflate(SLAM_RADIUS, 0.5, SLAM_RADIUS).expandTowards(0, 2.6, 0))) {
+		sound(level, this.slamAt, 5, 0.75F + level.getRandom().nextFloat() * 0.1F);
+		for (LivingEntity victim : foes(level, new AABB(this.slamAt, this.slamAt).inflate(SLAM_RADIUS, 1, SLAM_RADIUS).expandTowards(0, 7, 0))) {
 			if (victim.position().subtract(this.slamAt).horizontalDistance() > SLAM_RADIUS) {
 				continue;
 			}
 			if (Wards.isParrying(victim, owner.position())) {
 				Wards.parried(victim, victim.getEyePosition());
-				absorb(6);
+				absorb(20);
 				continue;
 			}
-			if (SpellEngine.strike(owner, victim, this, "colossus", 4, new Vec3(0, 0.55, 0))) {
-				SpellEngine.stagger(victim, 12);
+			if (SpellEngine.strike(owner, victim, this, "colossus", 22, victim.position().subtract(this.slamAt).multiply(1, 0, 1).normalize().scale(0.6).add(0, 1.0, 0))) {
+				SpellEngine.stagger(victim, 18);
 			}
 		}
-		Rubble.crater(owner, this.slamAt, 1.7, 0.4);
+		if (Double.isNaN(this.roseAt)) {
+			this.roseAt = owner.getY();
+		}
+		// Punching the same spot over and over stops getting deeper, or people end up at the bottom of the world.
+		double deep = Math.min(4, this.slamAt.y - this.roseAt + 8);
+		Rubble.Impact hole = deep < 1 ? null : Rubble.crush(owner, this.slamAt, 6.5, deep);
+		if (hole != null) {
+			this.digging.add(hole);
+			keepSafe(owner);
+		}
 	}
 
 	/** Takes a hit meant for its owner. */
 	public void absorb(float damage) {
 		setPower(power() - damage);
-		show(position().add(0, 2.4, 0), new Vec3(0, power() <= 0 ? -2 : -1, 0));
+		show(position().add(0, 5, 0), new Vec3(0, power() <= 0 ? -2 : -1, 0));
 		sound((ServerLevel) level(), position(), 1.1F, 1.5F);
 		if (power() <= 0) {
 			finish();
@@ -432,7 +463,7 @@ public class MythicEntity extends MagicEntity {
 	private void still(ServerLevel level, LivingEntity owner) {
 		AABB box = new AABB(position(), position()).inflate(STILL_RADIUS);
 		if (this.stageTick <= 1) {
-			sound(level, position(), 3, 1);
+			sound(level, position(), 8, 0.85F);
 			show(position(), Vec3.ZERO);
 			for (LivingEntity victim : foes(level, box)) {
 				if (Wards.isParrying(victim, owner.getEyePosition())) {
@@ -444,6 +475,10 @@ public class MythicEntity extends MagicEntity {
 		if (this.stageTick > STILL_TICKS) {
 			finish();
 			show(position(), new Vec3(0, 1, 0));
+			Rubble.Impact years = Rubble.age(owner, position(), STILL_RADIUS);
+			if (years != null) {
+				this.digging.add(years);
+			}
 			return;
 		}
 		for (LivingEntity victim : foes(level, box)) {

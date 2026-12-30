@@ -600,6 +600,7 @@ public class ShowcaseTest implements FabricClientGameTest {
 		server.runCommand("gamerule minecraft:max_block_modifications 2000000");
 		for (String when : System.getProperty("magus.when", "day,night").split(",")) {
 			boolean night = when.equals("night");
+			Spell cast = Spell.byId(when) == null ? Spell.HEAVENFALL : Spell.byId(when);
 			server.runCommand("time set " + (night ? 19500 : 5000));
 			server.runCommand("weather clear");
 			server.runCommand("gamemode creative @a");
@@ -619,21 +620,38 @@ public class ShowcaseTest implements FabricClientGameTest {
 			for (int k = 0; k < 6; k++) {
 				server.runCommand("summon pig " + (k * 3 - 8) + " -37 41");
 			}
+			server.runCommand("summon text_display -20 -29 16 {Rotation:[-52f,14f]}");
 			server.runCommand("gamemode survival @a");
 			server.runOnServer(running -> {
 				var player = running.getPlayerList().getPlayers().getFirst();
-				player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(flopfleee.projectmagus.item.MagusItems.RELICS.get(Spell.HEAVENFALL)));
+				player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(flopfleee.projectmagus.item.MagusItems.RELICS.get(cast)));
 				SpellEngine.state(player).clearCooldowns();
 				SpellEngine.state(player).mana = 200;
 			});
-			server.runCommand("tp @a 0.5 -37 12.5 0 -10");
+			server.runCommand("tp @a 0.5 -37 " + (cast == Spell.HEAVENFALL ? "12.5 0 -10" : cast == Spell.COLOSSUS ? "27.5 0 6" : cast == Spell.WORLDSPLITTER ? "20.5 -4 4" : "24.5 0 2"));
 			context.waitTicks(40);
-			server.runOnServer(running -> SpellEngine.tryCast(running.getPlayerList().getPlayers().getFirst(), Spell.HEAVENFALL, Vec3.ZERO));
+			server.runOnServer(running -> SpellEngine.tryCast(running.getPlayerList().getPlayers().getFirst(), cast, Vec3.ZERO));
 			int frame = 0;
 			long slowest = 0;
 			for (int tick = 0; tick < 250; tick++) {
 				if (tick % step == 0) {
 					frame = film("cataclysm/" + when, frame, perTick);
+				}
+				if (cast == Spell.COLOSSUS && tick > 45 && tick % 32 == 0) {
+					int go = tick / 32;
+					server.runCommand("execute as @a at @s run tp @s 0.5 ~ 27.5 " + (go % 3 * 22 - 22) + " " + (8 - go % 2 * 4));
+					server.runOnServer(running -> running.getPlayerList().getPlayers().getFirst().swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false));
+				}
+				if (tick == 0 && Boolean.getBoolean("magus.aside")) {
+					// Watched from off to one side. Only this game's camera moves: the player is still where they were.
+					context.runOnClient(minecraft -> {
+						for (var entity : minecraft.level.entitiesForRendering()) {
+							if (entity instanceof net.minecraft.world.entity.Display.TextDisplay) {
+								minecraft.setCameraEntity(entity);
+								minecraft.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+							}
+						}
+					});
 				}
 				context.waitTick();
 				slowest = Math.max(slowest, server.computeOnServer(running -> java.util.Arrays.stream(running.getTickTimesNanos()).max().orElse(0)));
@@ -641,6 +659,10 @@ public class ShowcaseTest implements FabricClientGameTest {
 			System.out.println("CATACLYSM " + when + ": slowest server tick " + slowest / 1000000 + " ms, player at " + server.computeOnServer(running -> running.getPlayerList().getPlayers().getFirst().position() + " health " + running.getPlayerList().getPlayers().getFirst().getHealth())
 					+ ", pigs left " + server.computeOnServer(running -> running.overworld().getEntitiesOfClass(net.minecraft.world.entity.animal.pig.Pig.class, new net.minecraft.world.phys.AABB(-80, -80, -20, 80, 40, 120)).size())
 					+ ", dug " + server.computeOnServer(running -> net.minecraft.core.BlockPos.betweenClosedStream(-60, -60, -5, 60, -38, 100).filter(pos -> running.overworld().getBlockState(pos).isAir()).count()));
+			context.runOnClient(minecraft -> {
+				minecraft.setCameraEntity(minecraft.player);
+				minecraft.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+			});
 			server.runCommand("gamemode spectator @a");
 			server.runCommand("tp @a 0.5 -10 14 0 38");
 			context.waitTicks(30);

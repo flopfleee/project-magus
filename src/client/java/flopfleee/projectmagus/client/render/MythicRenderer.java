@@ -92,12 +92,14 @@ class MythicRenderer extends MagicRenderer<MythicEntity> {
 		poses.pushPose();
 		poses.translate(0, 0.07, reach / 2 + 0.4);
 		if (fallen) {
+			// Once the ground has opened, it burns along the bottom.
+			poses.translate(0, -s.entity.power() * Mth.clamp((s.stageAge - MythicEntity.SWORD_FALL) / 12, 0, 1) * 0.93, 0);
 			poses.rotateDegrees(Axis.YP, 90);
 			poses.rotateDegrees(Axis.XP, -90);
 			float heat = fade * (0.75F + 0.25F * Mth.sin(s.stageAge * 0.4F));
-			Draw.panel(poses, out, MagusRenderTypes.haze("scar"), reach / 2, 1.5F, 0, Draw.alpha(0x1A0A04, 0.85F * fade));
-			Draw.panel(poses, out, MagusRenderTypes.glow("scar"), reach / 2, 1.1F, 0, Draw.alpha(0xFFB040, heat));
-			Draw.panel(poses, out, MagusRenderTypes.glow("scar"), reach / 2, 0.45F, 0, Draw.alpha(0xFFFFE8, heat));
+			Draw.panel(poses, out, MagusRenderTypes.haze("scar"), reach / 2, 4.6F, 0, Draw.alpha(0x1A0A04, 0.85F * fade));
+			Draw.panel(poses, out, MagusRenderTypes.glow("scar"), reach / 2, 3.4F, 0, Draw.alpha(0xFFB040, heat));
+			Draw.panel(poses, out, MagusRenderTypes.glow("scar"), reach / 2, 1.3F, 0, Draw.alpha(0xFFFFE8, heat));
 		} else {
 			poses.rotateDegrees(Axis.XP, -90);
 			float wide = (float) MythicEntity.SWORD_WIDTH;
@@ -106,7 +108,7 @@ class MythicRenderer extends MagicRenderer<MythicEntity> {
 			for (int side : new int[] {-1, 1}) {
 				poses.pushPose();
 				poses.translate(side * wide, 0, 0);
-				Draw.panel(poses, out, MagusRenderTypes.glow("solid"), locked ? 0.07F : 0.035F, reach / 2 * grow, 0, Draw.alpha(rgb, (locked ? 0.95F : 0.6F) * fade));
+				Draw.panel(poses, out, MagusRenderTypes.glow("solid"), locked ? 0.2F : 0.1F, reach / 2 * grow, 0, Draw.alpha(rgb, (locked ? 0.95F : 0.6F) * fade));
 				poses.popPose();
 			}
 			Draw.panel(poses, out, MagusRenderTypes.glow("solid"), wide, reach / 2 * grow, 0, Draw.alpha(rgb, (locked ? 0.22F : 0.08F) * fade));
@@ -127,8 +129,8 @@ class MythicRenderer extends MagicRenderer<MythicEntity> {
 		for (int turn = 0; turn < 2; turn++) {
 			poses.pushPose();
 			poses.rotateDegrees(Axis.YP, turn * 90 + (rising ? s.age * 1.5F : 45));
-			Draw.panel(poses, out, MagusRenderTypes.glow("great_sword"), 1.75F * raise, length / 2, 0, Draw.alpha(0xFFB23A, 0.6F * shown));
-			Draw.panel(poses, out, MagusRenderTypes.glow("great_sword"), 1.05F * raise, length / 2, 0, Draw.alpha(0xFFE9B0, 0.4F * shown));
+			Draw.panel(poses, out, MagusRenderTypes.glow("great_sword"), 5.2F * raise, length / 2, 0, Draw.alpha(0xFFB23A, 0.6F * shown));
+			Draw.panel(poses, out, MagusRenderTypes.glow("great_sword"), 3.1F * raise, length / 2, 0, Draw.alpha(0xFFE9B0, 0.4F * shown));
 			poses.popPose();
 		}
 		if (fallen && owner == Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType().isFirstPerson()) {
@@ -136,26 +138,26 @@ class MythicRenderer extends MagicRenderer<MythicEntity> {
 		}
 		// Crossguard: a seal the blade grows out of.
 		poses.translate(0, -length / 2, 0);
-		disc(poses, out, "mandala_dawn", 1.9F * raise, s.age * 5, 0xFFE9A0, 0.9F * shown);
-		disc(poses, out, "ring", 1.2F * raise, 0, 0xFFFFFF, 0.7F * shown);
+		disc(poses, out, "mandala_dawn", 4.2F * raise, s.age * 5, 0xFFE9A0, 0.9F * shown);
+		disc(poses, out, "ring", 2.7F * raise, 0, 0xFFFFFF, 0.7F * shown);
 	}
 
 	// ------------------------------------------------------------------ Wild Hunt
 
 	private static void rider(State<MythicEntity> s, PoseStack poses, SubmitNodeCollector out, float fade) {
 		boolean riding = s.stage != MythicEntity.RISING;
-		float here = riding ? 1 : Mth.clamp((s.age - 5 - Math.abs(s.entity.place())) / 14, 0, 1) * 0.8F;
+		float here = riding ? 1 : Mth.clamp((s.age - 4 - Math.abs(s.entity.place()) * 0.6F) / 14, 0, 1) * 0.8F;
 		float alpha = here * fade * 0.92F;
 		float stride = (riding ? s.stageAge * 0.62F : s.age * 0.1F) + s.entity.seed() % 11;
 		float run = riding ? 1 : 0.22F;
 		poses.pushPose();
 		poses.translate(0, 0.04, 0);
-		Draw.disc(poses, out, MagusRenderTypes.haze("shade"), 1.5F, s.age * 3, Draw.alpha(0x9CC8D8, 0.4F * alpha));
+		Draw.disc(poses, out, MagusRenderTypes.haze("shade"), 2.6F, s.age * 3, Draw.alpha(0x9CC8D8, 0.4F * alpha));
 		poses.popPose();
-		poses.translate(0, riding ? 0.16 * Math.abs(Mth.sin(stride)) : -0.7 * (1 - here), 0);
+		poses.translate(0, riding ? 0.3 * Math.abs(Mth.sin(stride)) : -1.4 * (1 - here), 0);
 		poses.rotateDegrees(Axis.YP, 180 - s.entity.getYRot(s.partial));
 		poses.rotateDegrees(Axis.XP, 7 * Mth.sin(stride + 0.6F) * run);
-		poses.scale(-1.45F, -1.45F, 1.45F);
+		poses.scale(-2.5F, -2.5F, 2.5F);
 		twoLayers(poses, out, "huntsman", Draw.FULL_BRIGHT, 0xFFFFFF, alpha, m -> {
 			m.bone("leg_front_left").xRot = Mth.sin(stride) * run;
 			m.bone("leg_front_right").xRot = Mth.sin(stride + 0.8F) * run;
@@ -183,12 +185,12 @@ class MythicRenderer extends MagicRenderer<MythicEntity> {
 				float radius = since * (float) MythicEntity.BELL_SPEED;
 				if (since > 0 && radius < MythicEntity.BELL_RADIUS + 1 && s.stage != MythicEntity.ENDING) {
 					int rgb = toll == 2 ? 0xFF6A5A : 0xA8FFB4;
-					float thin = 1 - Mth.clamp((radius - (float) MythicEntity.BELL_RADIUS + 3) / 4, 0, 1);
+					float thin = 1 - Mth.clamp((radius - (float) MythicEntity.BELL_RADIUS + 6) / 7, 0, 1);
 					poses.pushPose();
 					poses.translate(0, 0.05, 0);
 					// Knee high: the size of the thing you have to jump.
-					Draw.tube(poses, out, MagusRenderTypes.glow("fade_up"), radius, radius + 0.15F, 0.85F, 0, 12, Draw.alpha(rgb, 0.95F * thin), Draw.alpha(rgb, 0));
-					Draw.tube(poses, out, MagusRenderTypes.glow("solid"), radius, radius, 0.09F, 0, 1, Draw.alpha(0xFFFFFF, thin), Draw.alpha(rgb, thin));
+					Draw.tube(poses, out, MagusRenderTypes.glow("fade_up"), radius, radius + 0.25F, toll == 2 ? 2.6F : 1.5F, 0, 28, Draw.alpha(rgb, 0.95F * thin), Draw.alpha(rgb, 0));
+					Draw.tube(poses, out, MagusRenderTypes.glow("solid"), radius, radius, 0.14F, 0, 1, Draw.alpha(0xFFFFFF, thin), Draw.alpha(rgb, thin));
 					disc(poses, out, "ring", radius * 1.06F, 0, rgb, 0.8F * thin);
 					disc(poses, out, "mandala_soul", radius * 0.94F, s.age * 0.7F, rgb, 0.22F * thin);
 					poses.popPose();
@@ -197,17 +199,17 @@ class MythicRenderer extends MagicRenderer<MythicEntity> {
 		}
 		float hung = swing;
 		float last = tolling && s.stageAge > MythicEntity.FIRST_TOLL + 1.4F * MythicEntity.TOLL_GAP ? 1 : 0;
-		poses.translate(0, MythicEntity.BELL_HEIGHT + (1 - here) * 1.4, 0);
-		Draw.sprite(poses, out, MagusRenderTypes.glow("glow"), facing, new Vec3(0, 0.9, 0), 3.0F, 0, Draw.alpha(last > 0 ? 0xFF6A5A : 0x9CFFB0, 0.4F * here));
+		poses.translate(0, MythicEntity.BELL_HEIGHT + (1 - here) * 5, 0);
+		Draw.sprite(poses, out, MagusRenderTypes.glow("glow"), facing, new Vec3(0, 2.6, 0), 9.0F, 0, Draw.alpha(last > 0 ? 0xFF6A5A : 0x9CFFB0, 0.4F * here));
 		poses.pushPose();
-		poses.scale(-1.7F, -1.7F, 1.7F);
+		poses.scale(-5.2F, -5.2F, 5.2F);
 		twoLayers(poses, out, "great_bell", Draw.FULL_BRIGHT, last > 0 ? 0xFFC0B0 : 0xFFFFFF, here, m -> {
 			m.bone("bell").zRot = hung * Mth.DEG_TO_RAD;
 			m.bone("clapper").zRot = -hung * 1.3F * Mth.DEG_TO_RAD;
 		});
 		poses.popPose();
-		poses.translate(0, 2.6, 0);
-		disc(poses, out, "mandala_soul", 1.7F * here, s.age * 2, 0xA8FFB4, 0.8F * here);
+		poses.translate(0, 8, 0);
+		disc(poses, out, "mandala_soul", 6.5F * here, s.age * 2, 0xA8FFB4, 0.8F * here);
 	}
 
 	// ------------------------------------------------------------------ Colossus
@@ -220,9 +222,9 @@ class MythicRenderer extends MagicRenderer<MythicEntity> {
 		float health = Mth.clamp(s.entity.power() / MythicEntity.COLOSSUS_HEALTH, 0, 1);
 		poses.pushPose();
 		poses.translate(0, 0.05, 0);
-		disc(poses, out, "mandala_storm", 2.7F * rise, s.age * 1.4F, 0xFF7B3A, 0.8F * fade);
+		disc(poses, out, "mandala_storm", 6.5F * rise, s.age * 1.4F, 0xFF7B3A, 0.8F * fade);
 		// What's left of it, as a ring that empties.
-		disc(poses, out, "ring", 2.7F * rise * (0.35F + 0.65F * health), 0, 0xFFD9A0, 0.8F * fade);
+		disc(poses, out, "ring", 6.5F * rise * (0.35F + 0.65F * health), 0, 0xFFD9A0, 0.8F * fade);
 		poses.popPose();
 		if (own || rise <= 0) {
 			return; // from inside you only see its fists
@@ -231,11 +233,11 @@ class MythicRenderer extends MagicRenderer<MythicEntity> {
 		float swing = owner == null ? 0 : owner.getSwingAnimation(s.partial);
 		float slam = Mth.sin(Mth.sqrt(swing) * Mth.PI);
 		float yaw = owner == null ? s.entity.getYRot(s.partial) : owner.yBodyRot;
-		Vec3 behind = Vec3.directionFromRotation(0, yaw).scale(-1.1);
-		poses.translate(behind.x, -0.35 - 4.2 * (1 - rise) + 0.08 * breathe, behind.z);
-		Draw.sprite(poses, out, MagusRenderTypes.glow("glow"), facing, new Vec3(0, 3.6, 0), 4.2F, 0, Draw.alpha(0xFF7B3A, 0.28F * fade * rise));
+		Vec3 behind = Vec3.directionFromRotation(0, yaw).scale(-2.8);
+		poses.translate(behind.x, -0.8 - 11 * (1 - rise) + 0.2 * breathe, behind.z);
+		Draw.sprite(poses, out, MagusRenderTypes.glow("glow"), facing, new Vec3(0, 9.5, 0), 11F, 0, Draw.alpha(0xFF7B3A, 0.28F * fade * rise));
 		poses.rotateDegrees(Axis.YP, 180 - yaw);
-		poses.scale(-2.6F, -2.6F, 2.6F);
+		poses.scale(-6.8F, -6.8F, 6.8F);
 		twoLayers(poses, out, "colossus", Draw.FULL_BRIGHT, Draw.mix(0xB4907C, 0xFFFFFF, health), (0.62F + 0.2F * health) * fade * rise, m -> {
 			m.bone("body").yRot = 0.35F * slam;
 			m.bone("head").xRot = 0.12F + 0.04F * breathe;
@@ -355,15 +357,15 @@ class MythicRenderer extends MagicRenderer<MythicEntity> {
 		} else {
 			disc(poses, out, "ring", radius * 1.08F, 0, 0xE6C878, 0.25F + 0.65F * wound);
 			disc(poses, out, "mandala_clock", radius * wound, s.age * (1.5F + 14 * wound), 0xE6C878, 0.45F * wound);
-			disc(poses, out, "mandala_clock", 2.2F, -s.age * 9, 0xFFF3D0, 0.7F * wound);
+			disc(poses, out, "mandala_clock", 5F, -s.age * 9, 0xFFF3D0, 0.7F * wound);
 		}
 		poses.popPose();
 		float turn = stopped ? 180 : 180 * Draw.easeOut((s.age - windup + 9) / 8);
-		poses.translate(0, 2.9 + (stopped ? 0 : 0.06 * Mth.sin(s.age * 0.4F)), 0);
-		Draw.sprite(poses, out, MagusRenderTypes.glow("glow"), facing, Vec3.ZERO, 1.9F, 0, Draw.alpha(0xFFD98A, 0.5F * wound * fade));
+		poses.translate(0, 5.2 + (stopped ? 0 : 0.12 * Mth.sin(s.age * 0.4F)), 0);
+		Draw.sprite(poses, out, MagusRenderTypes.glow("glow"), facing, Vec3.ZERO, 4.6F, 0, Draw.alpha(0xFFD98A, 0.5F * wound * fade));
 		poses.rotateDegrees(Axis.YP, stopped ? 40 : s.age * 4);
 		poses.rotateDegrees(Axis.ZP, turn);
-		poses.scale(-1.35F, -1.35F, 1.35F);
+		poses.scale(-3.2F, -3.2F, 3.2F);
 		poses.translate(0, 0.5, 0);
 		twoLayers(poses, out, "hourglass", Draw.FULL_BRIGHT, 0xFFFFFF, Mth.clamp(s.age / 6, 0, 1) * fade, m -> {
 		});

@@ -62,10 +62,10 @@ public enum Spell {
 	STARFALL     (SpellKind.ASSAULT, SpellTier.EPIC, 0xFFC0F0, 45, 320, 14, 0, 10, 22),
 	UNMAKING     (SpellKind.ASSAULT, SpellTier.LEGENDARY, 0xF4FFFF, 45, 360, 24, 4, 16, 40),
 	INNER_SANCTUM(SpellKind.ASSAULT, SpellTier.LEGENDARY, 0x9A5CFF, 50, 700, 20, 0, 8, 0),
-	WORLDSPLITTER(SpellKind.ASSAULT, SpellTier.MYTHIC, 0xFFE27A, 40, 600, 30, 6, 22, 26),
-	WILD_HUNT    (SpellKind.ASSAULT, SpellTier.MYTHIC, 0x8FE8FF, 40, 640, 24, 0, 14, 30),
-	DEATH_KNELL  (SpellKind.ASSAULT, SpellTier.MYTHIC, 0x9CCB8A, 45, 760, 20, 0, 10, 15),
-	COLOSSUS     (SpellKind.ASSAULT, SpellTier.MYTHIC, 0xFF7B3A, 40, 900, 26, 0, 6, 10),
+	WORLDSPLITTER(SpellKind.ASSAULT, SpellTier.MYTHIC, 0xFFE27A, 40, 600, 30, 6, 22, 60),
+	WILD_HUNT    (SpellKind.ASSAULT, SpellTier.MYTHIC, 0x8FE8FF, 40, 640, 24, 0, 14, 64),
+	DEATH_KNELL  (SpellKind.ASSAULT, SpellTier.MYTHIC, 0x9CCB8A, 45, 760, 20, 0, 10, 38),
+	COLOSSUS     (SpellKind.ASSAULT, SpellTier.MYTHIC, 0xFF7B3A, 40, 900, 26, 0, 6, 24),
 	STANDSTILL   (SpellKind.ASSAULT, SpellTier.MYTHIC, 0xE6C878, 45, 1000, 24, 0, 4, 0),
 	HEAVENFALL   (SpellKind.ASSAULT, SpellTier.MYTHIC, 0xFFA23C, 50, 1100, 32, 6, 14, 40);
 
@@ -140,7 +140,7 @@ public enum Spell {
 			case WORLDSPLITTER -> windup + 4;
 			case WILD_HUNT -> windup + 12;
 			case DEATH_KNELL -> windup + 17;
-			case COLOSSUS -> windup + 11;
+			case COLOSSUS -> windup + 14;
 			case STANDSTILL -> windup + 1;
 			case HEAVENFALL -> windup + 25;
 			default -> windup;

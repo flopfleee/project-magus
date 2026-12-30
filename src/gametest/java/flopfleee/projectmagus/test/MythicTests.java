@@ -53,9 +53,19 @@ public class MythicTests {
 			b = DuelManager.spawnMage(helper.getLevel(), startB, 90, "bone_warden", Component.literal("B"));
 			SpellEngine.state(a).forcedTarget = b;
 			SpellEngine.state(b).forcedTarget = a;
+			// These reach a long way past the edges of the test, into other people's.
+			SpellEngine.state(a).onlyHarms = b;
+			SpellEngine.state(b).onlyHarms = a;
 			if (relic != null) {
 				a.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(MagusItems.RELICS.get(relic)));
 			}
+		}
+
+		/** Gives them enough health to live through it. */
+		Bout sturdy() {
+			b.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
+			b.setHealth(1000);
+			return this;
 		}
 
 		CasterState state(Mannequin mage) {
@@ -144,15 +154,16 @@ public class MythicTests {
 	public void worldsplitterCleaves(GameTestHelper helper) {
 		Bout t = new Bout(helper, Spell.WORLDSPLITTER, 9);
 		t.cast(t.a, 0, Spell.WORLDSPLITTER);
-		t.at(32, () -> t.safe(t.b));
-		t.end(45, () -> check(helper, t.b.getHealth() < 8, "should nearly kill, but health was " + t.b.getHealth()));
+		t.sturdy();
+		t.at(32, () -> check(helper, t.b.getHealth() == 1000, "not before it falls"));
+		t.end(45, () -> check(helper, t.b.getHealth() < 935, "should be worth a Mythic, but only did " + (1000 - t.b.getHealth())));
 	}
 
 	@GameTest(maxTicks = 100, skyAccess = true, structure = ARENA)
 	public void worldsplitterCanBeSidestepped(GameTestHelper helper) {
 		Bout t = new Bout(helper, Spell.WORLDSPLITTER, 9);
 		t.cast(t.a, 0, Spell.WORLDSPLITTER);
-		t.at(25, () -> t.b.setPos(t.startB.add(0, 0, 2.2)));
+		t.at(20, () -> t.b.setPos(t.startB.add(0, 0, 5)));
 		t.end(60, () -> t.safe(t.b));
 	}
 
@@ -168,7 +179,8 @@ public class MythicTests {
 	public void theHuntRidesPeopleDown(GameTestHelper helper) {
 		Bout t = new Bout(helper, Spell.WILD_HUNT, 8);
 		t.cast(t.a, 0, Spell.WILD_HUNT);
-		t.end(60, () -> check(helper, t.b.getHealth() < 15 && t.b.getX() > t.startB.x + 2, "should be hit and carried, health " + t.b.getHealth() + ", moved " + (t.b.getX() - t.startB.x)));
+		t.sturdy();
+		t.end(60, () -> check(helper, t.b.getHealth() < 970 && t.b.getX() > t.startB.x + 2, "should be hit and carried, health " + t.b.getHealth() + ", moved " + (t.b.getX() - t.startB.x)));
 	}
 
 	@GameTest(maxTicks = 140, skyAccess = true, structure = ARENA)
@@ -182,13 +194,14 @@ public class MythicTests {
 	@GameTest(maxTicks = 160, skyAccess = true, structure = ARENA)
 	public void theThirdTollRemembers(GameTestHelper helper) {
 		Bout t = new Bout(helper, Spell.DEATH_KNELL, 6);
+		t.sturdy();
 		float[] health = new float[3];
 		t.cast(t.a, 0, Spell.DEATH_KNELL);
 		t.at(50, () -> health[0] = t.b.getHealth());
 		t.at(78, () -> health[1] = t.b.getHealth());
 		t.end(115, () -> {
-			check(helper, health[0] < 20 && health[1] < health[0], "the first two should hurt a little");
-			check(helper, health[1] - t.b.getHealth() > (20 - health[0]) * 1.5F, "the third should hurt much more: " + health[0] + ", " + health[1] + ", " + t.b.getHealth());
+			check(helper, health[0] < 985 && health[1] < health[0], "the first two should hurt a little");
+			check(helper, health[1] - t.b.getHealth() > (1000 - health[0]) * 1.5F, "the third should hurt much more: " + health[0] + ", " + health[1] + ", " + t.b.getHealth());
 		});
 	}
 
@@ -205,6 +218,7 @@ public class MythicTests {
 	@GameTest(maxTicks = 160, skyAccess = true, structure = ARENA)
 	public void dawnflareSilencesTheBell(GameTestHelper helper) {
 		Bout t = new Bout(helper, Spell.DEATH_KNELL, 6);
+		t.sturdy();
 		float[] health = new float[1];
 		t.cast(t.a, 0, Spell.DEATH_KNELL);
 		t.cast(t.b, 44, Spell.DAWNFLARE);
@@ -215,6 +229,7 @@ public class MythicTests {
 	@GameTest(maxTicks = 160, skyAccess = true, structure = ARENA)
 	public void aParriedTollIsForgotten(GameTestHelper helper) {
 		Bout t = new Bout(helper, Spell.DEATH_KNELL, 6);
+		t.sturdy();
 		float[] health = new float[2];
 		int arrives = 20 + MythicEntity.FIRST_TOLL + (int) (6 / MythicEntity.BELL_SPEED);
 		t.cast(t.a, 0, Spell.DEATH_KNELL);
@@ -223,7 +238,7 @@ public class MythicTests {
 		t.at(arrives + MythicEntity.TOLL_GAP + 10, () -> health[1] = t.b.getHealth());
 		t.end(arrives + 2 * MythicEntity.TOLL_GAP + 12, () -> {
 			check(helper, health[1] >= health[0], "the second should be parried");
-			check(helper, health[1] - t.b.getHealth() < (20 - health[0]) * 1.5F, "the third should have forgotten the first");
+			check(helper, health[1] - t.b.getHealth() < (1000 - health[0]) * 1.5F, "the third should have forgotten the first");
 		});
 	}
 
@@ -244,8 +259,7 @@ public class MythicTests {
 	@GameTest(maxTicks = 260, skyAccess = true, structure = ARENA)
 	public void piecesOfTheSkyLandOnThem(GameTestHelper helper) {
 		Bout t = new Bout(helper, Spell.HEAVENFALL, 8);
-		t.b.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
-		t.b.setHealth(1000);
+		t.sturdy();
 		int[] most = {0};
 		boolean[] big = {false};
 		t.cast(t.a, 0, Spell.HEAVENFALL);
@@ -268,8 +282,7 @@ public class MythicTests {
 	@GameTest(maxTicks = 260, skyAccess = true, structure = ARENA)
 	public void anAegisTakesTheBigOne(GameTestHelper helper) {
 		Bout t = new Bout(helper, Spell.HEAVENFALL, 8);
-		t.b.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
-		t.b.setHealth(1000);
+		t.sturdy();
 		int lands = Spell.HEAVENFALL.windup + MythicEntity.LAST_PIECE + 50;
 		t.cast(t.a, 0, Spell.HEAVENFALL);
 		t.at(lands - 14, () -> {
@@ -302,8 +315,7 @@ public class MythicTests {
 	@GameTest(maxTicks = 260, skyAccess = true, structure = ARENA)
 	public void aPostIsNotARoof(GameTestHelper helper) {
 		Bout t = new Bout(helper, Spell.HEAVENFALL, 8);
-		t.b.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
-		t.b.setHealth(1000);
+		t.sturdy();
 		int thrown = Spell.HEAVENFALL.windup + MythicEntity.LAST_PIECE;
 		t.at(thrown - 4, () -> {
 			// Stood right underneath it, wherever they have been knocked to.
@@ -332,17 +344,18 @@ public class MythicTests {
 	@GameTest(maxTicks = 300, skyAccess = true, structure = ARENA)
 	public void theColossusFightsAndTakesTheHits(GameTestHelper helper) {
 		Bout t = new Bout(helper, Spell.COLOSSUS, 6);
+		t.sturdy();
 		t.cast(t.a, 0, Spell.COLOSSUS);
 		t.at(40, () -> SpellEngine.strike(t.b, t.a, t.b, "sunspear", 8, Vec3.ZERO));
 		t.at(42, () -> t.a.hurtServer(helper.getLevel(), helper.getLevel().damageSources().mobAttack(t.b), 8));
 		t.at(44, () -> {
 			t.safe(t.a);
 			check(helper, !SpellEngine.tryCast(t.a, Spell.EMBER_LASH, Vec3.ZERO), "no other attacks while wearing it");
-			SpellEngine.strike(t.b, t.a, t.b, "sunspear", 30, Vec3.ZERO);
+			SpellEngine.strike(t.b, t.a, t.b, "sunspear", 130, Vec3.ZERO);
 		});
 		t.at(48, () -> SpellEngine.strike(t.b, t.a, t.b, "sunspear", 4, Vec3.ZERO));
 		t.end(80, () -> {
-			check(helper, t.b.getHealth() < 20, "its fists should land");
+			check(helper, t.b.getHealth() < 965, "its fists should land");
 			check(helper, t.a.getHealth() < 20, "once broken it protects nobody");
 		});
 	}
@@ -353,6 +366,7 @@ public class MythicTests {
 		Spellbook.set(player, Spellbook.of(player).learn(Spell.BLINK));
 		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(MagusItems.RELICS.get(Spell.COLOSSUS)));
 		Mannequin foe = DuelManager.spawnMage(helper.getLevel(), helper.absoluteVec(new Vec3(11.5, 1, 10.5)), 90, "bone_warden", Component.literal("Foe"));
+		SpellEngine.state(player).onlyHarms = foe;
 		helper.runAtTickTime(3, () -> SpellEngine.tryCast(player, Spell.COLOSSUS, Vec3.ZERO));
 		helper.runAtTickTime(45, () -> {
 			check(helper, foe.getHealth() == 20, "nothing should happen until they swing");
@@ -366,7 +380,7 @@ public class MythicTests {
 		});
 	}
 
-	@GameTest(maxTicks = 140, skyAccess = true, structure = ARENA)
+	@GameTest(maxTicks = 200, skyAccess = true, structure = ARENA)
 	public void timeStopsThenCatchesUp(GameTestHelper helper) {
 		Bout t = new Bout(helper, Spell.STANDSTILL, 6);
 		t.cast(t.a, 0, Spell.STANDSTILL);
@@ -388,9 +402,9 @@ public class MythicTests {
 			check(helper, t.b.position().distanceTo(seen[1]) < 0.05, "should not have moved, but went " + t.b.position().subtract(seen[1]));
 			check(helper, arrow[0].position().distanceTo(seen[0]) < 0.3, "arrows should hang in the air");
 		});
-		t.end(95, () -> {
-			check(helper, t.b.getHealth() < 14, "it should all land at once, but health was " + t.b.getHealth());
-			check(helper, SpellEngine.tryCast(t.b, Spell.BLINK, Vec3.ZERO) || t.state(t.b).stagger > 0, "and they are free again");
+		t.end(145, () -> {
+			check(helper, t.b.getHealth() < 14 || !t.b.isAlive(), "it should all land at once, but health was " + t.b.getHealth());
+			check(helper, SpellEngine.tryCast(t.b, Spell.BLINK, Vec3.ZERO) || t.state(t.b).stagger > 0 || !t.b.isAlive(), "and they are free again");
 		});
 	}
 
