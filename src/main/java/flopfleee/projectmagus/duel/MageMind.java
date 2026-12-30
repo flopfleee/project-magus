@@ -2,6 +2,7 @@ package flopfleee.projectmagus.duel;
 
 import flopfleee.projectmagus.magic.CasterState;
 import flopfleee.projectmagus.magic.Decoys;
+import flopfleee.projectmagus.magic.Height;
 import flopfleee.projectmagus.magic.Spell;
 import flopfleee.projectmagus.magic.SpellEngine;
 import flopfleee.projectmagus.magic.SpellKind;
@@ -35,6 +36,7 @@ final class MageMind {
 			Spell.WORLDSPLITTER, Spell.WORLDSPLITTER, Spell.WILD_HUNT, Spell.WILD_HUNT, Spell.DEATH_KNELL, Spell.DEATH_KNELL, Spell.COLOSSUS, Spell.COLOSSUS, Spell.STANDSTILL, Spell.STANDSTILL);
 	private static final int SIDESTEP = -1;
 	private static final int JUMP = -2;
+	private static final int BLOCK = -3;
 
 	final Mannequin self;
 	final LivingEntity foe;
@@ -55,6 +57,10 @@ final class MageMind {
 	private Vec3 swingTo;
 	/** Which way the current string will end. */
 	private boolean uppercut;
+	/** How high the attack it means to block comes in. */
+	private Height incoming = Height.MID;
+	/** Ticks until it breaks the throw it is in, or -1 if it didn't see it coming. */
+	private int slip = -1;
 
 	MageMind(Mannequin self, LivingEntity foe, Set<Spell> book, Difficulty skill, Vec3 centre, double ring) {
 		this.self = self;
@@ -109,6 +115,9 @@ final class MageMind {
 		if (answerIn >= 0 && answerIn-- == 0) {
 			respond(state);
 		}
+		if (state.grabbedBy != null && slip >= 0 && slip-- == 0) {
+			Strikes.press(self, false, false, false);
+		}
 		escape(state);
 		if (fists(state)) {
 			return;
@@ -145,26 +154,56 @@ final class MageMind {
 		boolean open = theirs.comboHits > 0 && state.hitConfirm > 0;
 		if (random.nextFloat() < (open ? 0.35F * skill.combos : state.casting == null ? skill.fists : 0)) {
 			uppercut = random.nextInt(3) > 0;
-			return Strikes.press(self, false, !open && random.nextInt(6) == 0, false);
+			return Strikes.press(self, open ? new Strikes.Press(false, false, false, false, false) : opener());
 		}
 		return false;
 	}
 
-	/** Raises a guard if it notices in time. A sweep goes under it, so that is a guess as well. */
+	/** Something to start with. A good mage looks at how you are blocking first. */
+	private Strikes.Press opener() {
+		boolean blocking = Strikes.isGuarding(foe, self.getEyePosition());
+		int choice = random.nextInt(100);
+		if (blocking && random.nextFloat() < skill.reads) {
+			return choice < 40 ? press(false, false, false, true) : Strikes.isDucking(foe) ? press(true, false, false, false) : press(choice < 75, true, false, false);
+		}
+		if (Strikes.isDucking(foe) && random.nextFloat() < skill.reads) {
+			return choice < 60 ? press(true, false, false, false) : press(false, false, false, true);
+		}
+		return choice < 46 ? press(false, false, false, false) : choice < 60 ? press(false, true, false, false) : choice < 72 ? press(true, true, false, false)
+				: choice < 84 ? press(true, false, false, false) : choice < 90 ? press(false, true, true, false) : press(false, false, false, true);
+	}
+
+	private static Strikes.Press press(boolean back, boolean low, boolean forward, boolean grab) {
+		return new Strikes.Press(back, low, false, forward, grab);
+	}
+
+	/** Puts up a block, at the right height if it read it properly. */
+	private void block(Height height, int ticks) {
+		CasterState state = SpellEngine.state(self);
+		boolean right = height == Height.LOW || height != Height.OVERHEAD && random.nextInt(4) == 0;
+		state.guardLow = random.nextFloat() < skill.reads ? right : !right && (height == Height.LOW || height == Height.OVERHEAD || random.nextBoolean());
+		state.guardTicks = ticks;
+	}
+
+	/** Blocks if it notices in time. */
 	void onFoeStrike(Strikes.Kind kind) {
 		CasterState state = SpellEngine.state(self);
-		if (state.casting == null && state.strike == null && state.stagger <= 0 && self.distanceTo(foe) < 5 && random.nextFloat() < skill.reaction * 0.55F) {
-			state.guardTicks = 9;
+		if (kind == Strikes.Kind.THROW) {
+			slip = random.nextFloat() < skill.reaction * 0.6F ? 2 + random.nextInt(5) : -1;
+			return;
+		}
+		if (state.casting == null && state.strike == null && state.stagger <= 0 && self.distanceTo(foe) < 5 && random.nextFloat() < skill.reaction * 0.62F) {
+			block(kind.height, kind.startup + 6);
 		}
 	}
 
 	private void attack(CasterState state) {
 		CasterState theirs = SpellEngine.state(foe);
 		boolean comboing = theirs.comboBy == self && theirs.comboTimer > 25 && state.hitConfirm > 0;
-		if (comboing && answerIn < 0 && random.nextFloat() < 0.2F * skill.combos) {
+		if (comboing && answerIn < 0 && random.nextFloat() < 0.4F * skill.combos) {
 			List<Spell> next = new ArrayList<>(foe.onGround()
-					? List.of(Spell.EMBER_LASH, Spell.TITANS_RISE, Spell.EMERALD_FIST, Spell.SCARLET_CHAINS, Spell.RIFT_STRIKE, Spell.REAPERS_CRESCENT, Spell.SUNSPEAR)
-					: List.of(Spell.METEOR_DIVE, Spell.SPECTRAL_BLADES, Spell.EMERALD_FIST, Spell.RIFT_STRIKE, Spell.SUNSPEAR));
+					? List.of(Spell.ASTRAL_PALM, Spell.PHOENIX_RISE, Spell.THOUSAND_HANDS, Spell.EMBER_LASH, Spell.TITANS_RISE, Spell.EMERALD_FIST, Spell.SCARLET_CHAINS, Spell.RIFT_STRIKE, Spell.REAPERS_CRESCENT, Spell.SUNSPEAR)
+					: List.of(Spell.PHOENIX_RISE, Spell.ASTRAL_PALM, Spell.METEOR_DIVE, Spell.SPECTRAL_BLADES, Spell.EMERALD_FIST, Spell.RIFT_STRIKE, Spell.SUNSPEAR));
 			next.removeIf(spell -> !can(state, spell) || spell.range + 1 < self.distanceTo(foe));
 			if (!next.isEmpty() && cast(next.get(random.nextInt(next.size())))) {
 				nextAttack = skill.gap;
@@ -201,6 +240,12 @@ final class MageMind {
 		if (distance > 7 && random.nextInt(4) == 0 && (can(state, Spell.GOLDEN_THREAD) || can(state, Spell.TRADING_PLACES))) {
 			cast(can(state, Spell.GOLDEN_THREAD) ? Spell.GOLDEN_THREAD : Spell.TRADING_PLACES);
 			nextAttack = 14; // arrive swinging
+			return;
+		}
+		if (line && distance > 4.5 && random.nextInt(5) < 3) {
+			// On one line, walking in is usually worth more than another spell from the far end.
+			keepAway = 1.4;
+			nextAttack = 12;
 			return;
 		}
 		List<Spell> pool = new ArrayList<>(distance < 6.5 ? CLOSE : FAR);
@@ -259,7 +304,10 @@ final class MageMind {
 			}
 		}
 		options.removeIf(spell -> !can(state, spell) || spell.kind == SpellKind.ASSAULT && spell != Spell.GALE_BURST || spell == Spell.GOLDEN_THREAD);
-		if ((attack == Spell.FROST_FANGS || attack == Spell.REAPERS_CRESCENT || attack == Spell.GRAVE_HANDS || attack == Spell.TIDEBREAKER || attack == Spell.DEATH_KNELL) && random.nextBoolean()) {
+		if (attack.height() != null && random.nextFloat() < (options.isEmpty() ? 0.6F : 0.3F)) {
+			incoming = attack.height();
+			plan(BLOCK, lands - 4);
+		} else if ((attack == Spell.FROST_FANGS || attack == Spell.REAPERS_CRESCENT || attack == Spell.GRAVE_HANDS || attack == Spell.TIDEBREAKER || attack == Spell.DEATH_KNELL) && random.nextBoolean()) {
 			plan(JUMP, lands - 3);
 		} else if (options.isEmpty()) {
 			plan(attack == Spell.FROST_FANGS || attack == Spell.REAPERS_CRESCENT ? JUMP : SIDESTEP, lands - 5);
@@ -305,6 +353,10 @@ final class MageMind {
 	private void respond(CasterState state) {
 		if (answer >= 0) {
 			cast(Spell.byIndex(answer));
+		} else if (answer == BLOCK) {
+			if (state.casting == null && state.strike == null && state.stagger <= 0) {
+				block(incoming, 14);
+			}
 		} else if (self.onGround() && state.stagger == 0 && state.rooted == 0) {
 			Vec3 side = foe.position().subtract(self.position()).multiply(1, 0, 1).normalize().cross(new Vec3(0, 1, 0)).scale(strafe * (answer == JUMP ? 0.1 : 0.6));
 			// With nowhere to step aside to, hop back out of reach instead, or right over it.
@@ -342,12 +394,12 @@ final class MageMind {
 			strafe = -strafe;
 		}
 		if (time % 90 == 0) {
-			keepAway = 1.8 + random.nextFloat() * 8; // sometimes in their face, sometimes hanging back
+			keepAway = random.nextInt(line ? 6 : 3) > 0 ? 1.4 : 1.8 + random.nextFloat() * (line ? 5 : 8); // mostly in their face, sometimes hanging back
 		}
 		Vec3 to = foe.position().subtract(self.position()).multiply(1, 0, 1);
 		double distance = to.length();
 		Vec3 dir = to.normalize();
-		double approach = distance > keepAway + 2 ? 0.13 : distance < keepAway - 2 ? -0.09 : 0;
+		double approach = distance > keepAway + (keepAway < 2 ? 0.7 : 2) ? line ? 0.21 : 0.15 : distance < keepAway - 2 ? -0.09 : 0;
 		Vec3 step = dir.scale(approach).add(dir.cross(new Vec3(0, 1, 0)).scale(0.08 * strafe));
 		if (line) {
 			step = dir.scale(approach == 0 && time % 80 < 30 ? 0.06 * strafe : approach);

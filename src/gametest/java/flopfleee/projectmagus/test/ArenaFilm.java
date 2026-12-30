@@ -10,6 +10,7 @@ import flopfleee.projectmagus.magic.CasterState;
 import flopfleee.projectmagus.magic.Spell;
 import flopfleee.projectmagus.magic.SpellEngine;
 import flopfleee.projectmagus.magic.Spellbook;
+import flopfleee.projectmagus.magic.Strikes;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
@@ -70,7 +71,7 @@ final class ArenaFilm {
 	}
 
 	private final class Keys implements Hands {
-		private final boolean[] held = new boolean[4];
+		private final boolean[] held = new boolean[5];
 
 		private void key(int index, Function<net.minecraft.client.Options, net.minecraft.client.KeyMapping> key, boolean on) {
 			if (held[index] != on) {
@@ -97,6 +98,17 @@ final class ArenaFilm {
 		@Override
 		public void jump(boolean on) {
 			key(3, options -> options.keyUp, on);
+		}
+
+		void block(boolean on) {
+			if (held[4] != on) {
+				held[4] = on;
+				if (on) {
+					context.getInput().holdMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT);
+				} else {
+					context.getInput().releaseMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT);
+				}
+			}
 		}
 
 		@Override
@@ -128,11 +140,14 @@ final class ArenaFilm {
 		film.resize();
 		until(Match2D.Phase.INTRO, 300);
 		context.runOnClient(minecraft -> minecraft.gui.hud.getChat().clearMessages(true));
+		java.util.Map<String, Integer> tally = new java.util.TreeMap<>();
 		int[] route = {1, 3, 0, 2}; // Astral Palm, Phoenix Rise, Ember Lash, Meteor Dive
 		int nextStrike = 0;
 		int nextCast = 0;
 		int guard = 0;
 		boolean defended = false;
+		boolean crouchBlock = false;
+		int opener = 0;
 		int most = 0;
 		String last = "";
 		for (int tick = 0; tick < 6000 && context.computeOnClient(minecraft -> Fight2D.active()); tick++) {
@@ -148,12 +163,34 @@ final class ArenaFilm {
 					ready[slot] = mine.cooldowns[BOOK[slot].ordinal()] <= 0;
 				}
 				return new float[] {(float) (match.right().getX() - match.left().getX()), match.phase().ordinal(), mine.strikeStep, theirs.casting != null ? 1 : 0, mine.stagger, theirs.comboHits,
-						mine.breaker, match.round(), match.wins(match.left()), match.wins(match.right()), mine.casting != null ? 1 : 0, mine.comboHits, match.left().getHealth(), match.right().getHealth()};
+						mine.breaker, match.round(), match.wins(match.left()), match.wins(match.right()), mine.casting != null ? 1 : 0, mine.comboHits, match.left().getHealth(), match.right().getHealth(),
+						theirs.strike != null ? theirs.strike.height.ordinal() : theirs.casting != null && theirs.casting.height() != null ? theirs.casting.height().ordinal() : -1,
+						theirs.guardTicks > 0 ? theirs.guardLow ? 2 : 1 : 0, mine.grabbedBy != null ? 1 : 0};
 			});
 			if (now == null) {
 				break;
 			}
 			most = Math.max(most, (int) Math.max(now[5], now[11]));
+			if (now[1] == Match2D.Phase.FIGHT.ordinal()) {
+				String did = server(player -> {
+					Match2D match = DuelManager.match(player);
+					if (match == null) {
+						return "";
+					}
+					String all = "";
+					for (LivingEntity mage : new LivingEntity[] {match.left(), match.right()}) {
+						CasterState mine = SpellEngine.state(mage);
+						all += (mine.strike != null && mine.strikeTick == 1 ? mine.strike + " " : "") + (mine.casting != null && mine.castTick == 1 ? "spell " : "") + (mine.guardPose == -1 && mine.guardPoseTicks == 8 ? "blocked " : "");
+					}
+					return all;
+				});
+				for (String one : did.split(" ")) {
+					if (!one.isEmpty()) {
+						tally.merge(one, 1, Integer::sum);
+					}
+				}
+				tally.merge(Math.abs(now[0]) < 3.5 ? "near" : "far", 1, Integer::sum);
+			}
 			String state = Match2D.Phase.values()[(int) now[1]] + " round " + (int) now[7] + " wins " + (int) now[8] + "-" + (int) now[9];
 			if (!state.equals(last)) {
 				last = state;
@@ -164,7 +201,7 @@ final class ArenaFilm {
 				float apart = Math.abs(now[0]);
 				boolean busy = now[4] > 0 || now[10] > 0;
 				boolean combo = now[5] > 0;
-				if (now[3] == 0) {
+				if (now[14] < 0) {
 					defended = false;
 				} else if (fight && !defended && !combo && !busy) {
 					// They have started something: reflect it, guard, or jump.
@@ -172,24 +209,54 @@ final class ArenaFilm {
 					double choice = random.nextDouble();
 					if (choice < 0.35 && ready[7]) {
 						keys.slot(7, true);
-					} else if (choice < 0.7) {
+					} else if (choice < 0.8) {
 						guard = 14;
+						crouchBlock = now[14] == flopfleee.projectmagus.magic.Height.LOW.ordinal() != random.nextInt(6) < 1;
 					} else if (choice < 0.85) {
 						keys.jump(true);
 					}
 				} else {
 					keys.jump(false);
 				}
-				keys.crouch(guard-- > 0);
+				guard--;
+				keys.block(guard > 0);
+				if (guard > 0) {
+					keys.crouch(crouchBlock);
+				} else if (guard > -3) {
+					keys.crouch(false);
+				}
+				if (now[16] > 0 && random.nextInt(5) == 0) {
+					keys.strike(true); // break the throw
+				}
 				if (fight && now[4] > 4 && now[11] >= 4 && now[6] >= SpellEngine.BREAKER_FULL) {
 					context.getInput().pressKey(MagusKeys.BREAKER);
 				}
 				boolean near = fight && apart < 2.9;
-				keys.walk(!fight || guard > 0 || apart < 2 ? 0 : now[0] > 0 ? 1 : -1);
+				if (opener != 0 && (!near || busy || combo || guard > 0)) {
+					opener = 0; // that chance has gone
+					keys.crouch(false);
+				}
+				if (opener == 0) {
+					keys.walk(!fight || guard > 0 || apart < 2 ? 0 : now[0] > 0 ? 1 : -1);
+				}
 				if (guard <= 0 && !busy) {
 					if (near && now[2] < 3 && tick >= nextStrike) {
-						nextStrike = tick + 6;
-						keys.strike(true);
+						if (!combo && opener == 0) {
+							// Pick a way in, set the keys for it, and press a tick later.
+							opener = now[15] == 1 ? 1 + random.nextInt(3) : now[15] == 2 ? 3 + random.nextInt(2) : random.nextInt(7);
+							keys.crouch(opener == 1 || opener == 2 || opener == 5);
+							keys.walk(opener == 2 || opener == 4 ? now[0] > 0 ? -1 : 1 : opener == 5 ? now[0] > 0 ? 1 : -1 : 0);
+							keys.block(opener == 3);
+							nextStrike = tick + 1;
+							if (opener == 0) {
+								opener = 6;
+							}
+						} else {
+							nextStrike = tick + (opener > 0 ? 10 : 6);
+							opener = 0;
+							keys.strike(true);
+							guard = Math.min(guard, 0);
+						}
 					} else if (tick >= nextCast && fight && (now[2] >= 3 || combo && apart > 2.9 && apart < 7)) {
 						for (int slot : route) {
 							if (ready[slot]) {
@@ -204,9 +271,13 @@ final class ArenaFilm {
 					}
 				}
 			}
-			frame = film.film(name, frame, smooth);
+			if (smooth > 0) {
+				frame = film.film(name, frame, smooth);
+			}
 			context.waitTick();
 		}
+		keys.block(false);
+		System.out.println("ARENA tally " + tally + " best combo " + most);
 		keys.walk(0);
 		keys.crouch(false);
 		keys.jump(false);
@@ -401,6 +472,176 @@ final class ArenaFilm {
 		}
 	}
 
+	/** Every new strike and both blocks, side on, with real keys, against someone who blocks as told. */
+	void heights() {
+		film.resize();
+		learn();
+		world.getServer().runCommand("execute as @p at @s run magus 2d easy temple");
+		until(Match2D.Phase.FIGHT, 260);
+		film.resize();
+		Keys keys = new Keys();
+		String[] names = {"poke", "sweep", "uppercut", "overhead", "jump", "throw", "poke_blocked", "overhead_blocked", "jab_ducked", "me_block", "me_block_low"};
+		for (String name : names) {
+			// Null means they just stand there.
+			Boolean theirs = switch (name) {
+				case "poke", "sweep", "throw", "overhead_blocked" -> false;
+				case "overhead", "jump", "poke_blocked", "jab_ducked" -> true;
+				default -> null;
+			};
+			server(player -> {
+				Match2D match = DuelManager.match(player);
+				match.muzzle();
+				LivingEntity foe = match.foe(player);
+				SpellEngine.renew(player);
+				SpellEngine.renew(foe);
+				SpellEngine.state(player).inArena = true;
+				SpellEngine.state(player).forcedTarget = foe;
+				foe.setHealth(40);
+				player.setHealth(40);
+				Marks.put(player, foe);
+				return null;
+			});
+			context.waitTicks(12);
+			frame = 0;
+			String kind = "none";
+			for (int tick = 0; tick < 46; tick++) {
+				server(player -> {
+					CasterState state = SpellEngine.state(DuelManager.match(player).foe(player));
+					if (theirs != null && state.comboHits == 0 && state.grabbedBy == null) {
+						state.guardTicks = 3;
+						state.guardLow = theirs;
+					}
+					return null;
+				});
+				if (tick == 6) {
+					switch (name) {
+						case "poke", "poke_blocked" -> keys.crouch(true);
+						case "sweep" -> {
+							keys.crouch(true);
+							keys.walk(-1);
+						}
+						case "uppercut" -> {
+							keys.crouch(true);
+							keys.walk(1);
+						}
+						case "overhead", "overhead_blocked" -> keys.walk(-1);
+						case "jump" -> keys.jump(true);
+						case "throw", "me_block" -> keys.block(true);
+						case "me_block_low" -> {
+							keys.crouch(true);
+							keys.block(true);
+						}
+						default -> {
+						}
+					}
+				}
+				if (tick == (name.equals("jump") ? 13 : 8) && !name.startsWith("me_")) {
+					keys.strike(true);
+				}
+				if (tick == 10) {
+					String now = server(player -> String.valueOf(SpellEngine.state(player).strike));
+					kind = now;
+					keys.walk(0);
+					keys.jump(false);
+					if (!name.startsWith("me_")) {
+						keys.crouch(false);
+						keys.block(false);
+					}
+				}
+				if (name.startsWith("me_") && tick == 20) {
+					boolean low = name.endsWith("low");
+					server(player -> {
+						Match2D match = DuelManager.match(player);
+						var foe = match.foe(player);
+						flopfleee.projectmagus.duel.DuelManager.turn(foe, player);
+						return Strikes.press(foe, !low, low, false);
+					});
+				}
+				frame = film.film("heights_" + name, frame, 1);
+				context.waitTick();
+			}
+			keys.crouch(false);
+			keys.block(false);
+			float mine = server(player -> player.getHealth());
+			float foes = server(player -> DuelManager.match(player).foe(player).getHealth());
+			System.out.println("ARENA heights " + name + ": threw " + kind + ", health " + mine + " / " + foes);
+			switch (name) {
+				case "poke", "sweep", "uppercut", "overhead", "jump", "throw" -> check(foes < 40, name + " gets through");
+				case "poke_blocked", "overhead_blocked", "jab_ducked" -> check(foes == 40, name + " does nothing");
+				default -> check(mine == 40, name + " stops it");
+			}
+		}
+		world.getServer().runCommand("execute as @p at @s run magus 2d stop");
+	}
+
+	/** The combo in the README, with real clicks and keys on a training dummy, a few times over. */
+	void longCombo() {
+		film.resize();
+		learn();
+		int[] route = {-1, 1, -1, 3, -1, 0, 2};
+		int good = 0;
+		String all = "";
+		for (int go = 0; go < 6; go++) {
+			TrainingDummy[] dummy = {null};
+			world.getServer().runCommand("tp @a 0.5 -60 0.5 0 0");
+			double gap = 2 + go * 0.4;
+			server(player -> {
+				player.level().getEntities(flopfleee.projectmagus.entity.MagusEntities.TRAINING_DUMMY, e -> true).forEach(net.minecraft.world.entity.Entity::discard);
+				SpellEngine.renew(player);
+				return dummy[0] = flopfleee.projectmagus.item.DummyItem.place(player.level(), new net.minecraft.world.phys.Vec3(0.5, -60, 0.5 + gap), 180);
+			});
+			context.waitTicks(20);
+			int next = 0;
+			int best = 0;
+			boolean armed = true;
+			for (int tick = 0; tick < 150; tick++) {
+				context.runOnClient(minecraft -> {
+					// Keeping the crosshair on them, as a player has to.
+					var target = minecraft.level.getEntity(dummy[0].getId());
+					if (target != null) {
+						minecraft.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, target.getBoundingBox().getCenter());
+					}
+				});
+				int[] now = server(player -> {
+					CasterState state = SpellEngine.state(player);
+					return new int[] {SpellEngine.state(dummy[0]).comboHits, Strikes.step(state), state.casting == null ? -1 : state.casting.ordinal()};
+				});
+				best = Math.max(best, now[0]);
+				if (next < route.length && tick % 3 == 0) {
+					if (route[next] < 0) {
+						armed |= now[1] < Strikes.STRING;
+						if (armed && now[1] >= Strikes.STRING) {
+							armed = false;
+							next++;
+						} else {
+							context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+						}
+					}
+					if (next < route.length && route[next] >= 0) {
+						if (now[2] == BOOK[route[next]].ordinal()) {
+							next++;
+						} else {
+							context.getInput().pressKey(MagusKeys.SLOTS[route[next]]);
+						}
+					}
+				}
+				context.waitTick();
+			}
+			good += best >= 13 ? 1 : 0;
+			all += best + " ";
+		}
+		check(good >= 5, "the thirteen hit combo still works: " + all);
+	}
+
+	private static final class Marks {
+		static void put(ServerPlayer player, LivingEntity foe) {
+			player.teleportTo(player.level(), DuelManager.match(player).stage().centre().x - 0.9, player.getY(), player.getZ(), java.util.Set.of(), -90, 0, false);
+			foe.setPos(DuelManager.match(player).stage().centre().x + 0.9, DuelManager.match(player).stage().centre().y, player.getZ());
+			foe.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+			DuelManager.turn(foe, player);
+		}
+	}
+
 	/** The controller outside 2D: ordinary controls, with the spells behind one held button. */
 	void padIn3d() {
 		film.resize();
@@ -434,6 +675,22 @@ final class ArenaFilm {
 		context.waitTicks(4);
 		check(server(player -> player.getInventory().getSelectedSlot()) == (slot + 8) % 9, "a tap of LB still scrolls the hotbar");
 		check(context.computeOnClient(minecraft -> minecraft.gui.screen() == null), "nothing has opened by accident");
+		pad.hold(Buttons.LEFT_TRIGGER, true);
+		context.waitTicks(4);
+		check(!server(player -> SpellEngine.state(player).blocking), "LT does not block with only a dummy about");
+		pad.hold(Buttons.LEFT_TRIGGER, false);
+		LivingEntity mage = server(player -> DuelManager.spawnMage(player.level(), new net.minecraft.world.phys.Vec3(0.5, -60, 6), 180, "ember_adept", net.minecraft.network.chat.Component.literal("Foe")));
+		context.waitTicks(6);
+		pad.hold(Buttons.LEFT_TRIGGER, true);
+		context.waitTicks(4);
+		check(server(player -> SpellEngine.state(player).blocking), "but does with another mage there");
+		pad.hold(Buttons.LEFT_TRIGGER, false);
+		context.waitTicks(3);
+		check(!server(player -> SpellEngine.state(player).blocking), "and stops when let go");
+		server(player -> {
+			mage.discard();
+			return null;
+		});
 		pad.hold(Buttons.LEFT_BUMPER, true);
 		context.waitTicks(2);
 		press(pad, Buttons.SELECT);

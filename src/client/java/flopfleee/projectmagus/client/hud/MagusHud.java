@@ -246,6 +246,11 @@ public final class MagusHud {
 			Font font = minecraft.font;
 			icon(graphics, threat.spell, cx - 58, y, 20, 0xFFFFFFFF);
 			graphics.text(font, threat.spell.title(), cx - 34, y, colour);
+			if (threat.spell.height() != null) {
+				// Which block it takes.
+				var height = threat.spell.height();
+				graphics.text(font, height.title(), cx - 63 - font.width(height.title()), y + 6, 0xFF000000 | height.colour);
+			}
 			graphics.fill(cx - 34, y + 11, cx + 26, y + 14, 0xA0100C18);
 			graphics.fill(cx - 34, y + 11, cx - 34 + (int) (60 * left), y + 14, colour);
 			int x = cx + 32;

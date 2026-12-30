@@ -66,12 +66,42 @@ The grimoire's **Frame data** page shows startup, active and recovery ticks for 
 ### Strikes
 Left-click with an **empty hand** or your **grimoire** to strike. Strikes are fast, weak and free, and each one that lands gives back a little mana. Three make a string, and how you end it is up to you:
 
+### High, mid, low
+Every attack comes in at a height, and there are two blocks. Hold **block** (right-click) to block standing, and crouch as well to block low. A block only works on what's in front of you.
+
+| Height | Standing block | Crouching block | Other ways out |
+|---|---|---|---|
+| High | Blocked | Goes over your head | Duck it, blocking or not |
+| Mid | Blocked | Blocked | Move |
+| Low | **Hits** | Blocked | Jump |
+| Overhead | Blocked | **Hits** | Move |
+| Throw | **Hits** | **Hits** | Press strike within half a second of being grabbed, jump, or hit them first |
+
+Blocked strikes do nothing, and you get to act first. Blocked spells do 15% of their damage and never finish you off. Overheads, sweeps and throws glint before they land: amber, blue and green. Guess wrong and the game tells you which it was.
+
+**Ways to start:**
+
+| Strike with | Attack | Height | Hits after |
+|---|---|---|---|
+| nothing held | Jab, which starts a string | High | 3 ticks |
+| crouch | Poke. Quick and safe, but nothing follows it | Low | 5 |
+| crouch and back | Sweep. Knocks them up | Low | 8 |
+| crouch and forward | Uppercut. Launches, but wide open if it misses | Mid | 6 |
+| back | Overhead, which a string can follow | Overhead | 9 |
+| in the air | Jumping strike, which a string can follow | Overhead | 3 |
+| block | Throw | Throw | 6 |
+
+**Ways to finish a string:**
+
 | Third strike | Hold | What it does |
 |---|---|---|
 | Heavy | nothing | Keeps them in place, open to a spell |
 | Launcher | back (S) | Sends them up |
 | Shove | sprint | Knocks them away, into a wall if there is one |
-| Sweep | sneak | Goes under a guard. Works at any point in a string |
+| Sweep | crouch | Knocks them up. Works from the second strike on |
+| Uppercut | crouch and forward | Launches. Works from the second strike on |
+
+Each spell's height is on its **Frame data** page, and next to its name when someone casts it at you. A few, like Puppet Strings, can't be blocked at all.
 
 After a string you have to land a spell before you can start another. Aim at a block with nobody near and left-click still digs.
 
@@ -91,7 +121,7 @@ Everything cancels on hit, so go string, spell, string, spell. This one is relia
 - **Every hit does less than the one before**, down to a fifth of its usual damage. There is no cap: a long enough combo can kill from full health.
 - **Nobody can be held for more than 15 seconds.** After that they are let go, and can't be touched for a second after they land.
 - **The breaker** (**Left Alt**) is the bar above your spells. It fills once you've lost half your health. Use it mid-combo to throw everyone off you. Mirror Ward stands up to it.
-- **Guard:** sneak while facing someone to block strikes. You take nothing, and you get to act first. Sweeps go under it, so jump those. Spells go through.
+- **Block:** see [High, mid, low](#high-mid-low). Outside 2D it needs your hands free and another player or mage within 24 blocks. Otherwise right-click does what it always did.
 - **Mirror Ward** parries strikes too, and leaves the attacker wide open.
 - **Dawnflare** works while you're staggered, and Blink breaks chains.
 
@@ -116,14 +146,15 @@ The stages are `temple`, `peak` and `forge`, or a random one. Everyone can use t
 |---|---|---|
 | Move | A and D | Left stick or D-pad |
 | Jump | W or Space | Up or A |
-| Crouch and guard | S or Sneak | Down or B |
+| Crouch | S or Sneak | Down |
+| Block | Right-click | B |
 | Run | Sprint, or double-tap forwards | Click the left stick, or double-tap forwards |
 | Strike | Left click | X |
 | Spells 1 to 4 | Their usual keys | RB, RT, LB, LT |
 | Spells 5 to 8 | Their usual keys | Right stick up, right, down, left |
 | Breaker | Left Alt | Y |
 
-- You always face the other mage. Holding away on the third strike still launches, crouching still sweeps, and running still shoves.
+- You always face the other mage. "Back" means away from them and "forward" means towards them.
 - Both fighters have 40 health, and armour does nothing. Health, mana and cooldowns start fresh every round, but the breaker carries over.
 - If the clock runs out, whoever has more health takes the round.
 - Win the match by knockout and you get eight seconds to end it in style. A strike, a sweep and a spell each finish it differently.
@@ -136,6 +167,7 @@ Install [Controllable](https://www.curseforge.com/minecraft/mc-mods/controllable
 | Button | What it does |
 |---|---|
 | RT | Strike, with an empty hand or a grimoire |
+| LT | Block, with another mage about |
 | Hold LB, then X, Y, B, A | Spells 1 to 4 |
 | Hold LB, then D-pad left, up, right, down | Spells 5 to 8 |
 | Hold LB, then RB | Breaker |

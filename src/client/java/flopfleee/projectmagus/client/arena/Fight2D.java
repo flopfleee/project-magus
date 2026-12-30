@@ -1,5 +1,6 @@
 package flopfleee.projectmagus.client.arena;
 
+import flopfleee.projectmagus.client.MagusKeys;
 import flopfleee.projectmagus.client.fx.DuelCamera;
 import flopfleee.projectmagus.client.hud.ClientMagic;
 import flopfleee.projectmagus.duel.Match2D;
@@ -64,6 +65,11 @@ public final class Fight2D {
 	public static boolean fighting() {
 		LocalPlayer player = Minecraft.getInstance().player;
 		return arena != null && player != null && (player.getId() == arena.first() || player.getId() == arena.second());
+	}
+
+	/** Whether the referee is holding this player still. */
+	public static boolean waiting() {
+		return still;
 	}
 
 	static MagusNetworking.Arena arena() {
@@ -235,6 +241,9 @@ public final class Fight2D {
 		boolean low = options.keyShift.isDown() || options.keyDown.isDown() || pad.crouch();
 		boolean forwards = left != right && right == facingRight;
 		boolean back = left != right && !forwards;
+		if (MagusKeys.blocking(Minecraft.getInstance())) {
+			return new Steering(new Input(false, false, false, false, false, low, false), Vec2.ZERO); // rooted to the spot while blocking
+		}
 		boolean run = forwards && (options.keySprint.isDown() || pad.run());
 		return new Steering(new Input(forwards, back, false, false, jump, low, run), new Vec2(0, forwards ? 1 : back ? -1 : 0));
 	}

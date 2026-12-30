@@ -266,6 +266,12 @@ public final class Match2D implements DuelManager.Bout {
 		return stage;
 	}
 
+	/** For tests: the computers stop thinking for the rest of the round. */
+	public void muzzle() {
+		first.mind = null;
+		second.mind = null;
+	}
+
 	/** For tests: skips to the last second of the round. */
 	public void runDownTheClock() {
 		clock = 20;
@@ -516,7 +522,7 @@ public final class Match2D implements DuelManager.Bout {
 
 	private void begin(DamageSource source) {
 		String by = source.typeHolder().unwrapKey().map(key -> key.identifier().getPath()).orElse("");
-		finisher = !by.equals("strike") ? Finisher.JUDGEMENT : SpellEngine.state(winner.body).strike == Strikes.Kind.SWEEP ? Finisher.BURY : Finisher.SHATTER;
+		finisher = !by.equals("strike") ? Finisher.JUDGEMENT : SpellEngine.state(winner.body).strike != null && SpellEngine.state(winner.body).strike.height == flopfleee.projectmagus.magic.Height.LOW ? Finisher.BURY : Finisher.SHATTER;
 		finishedAt = other(winner).body.position();
 		banner(Component.translatable("finisher.projectmagus." + finisher.name().toLowerCase(java.util.Locale.ROOT)), finisher == Finisher.JUDGEMENT ? 0xB9A0FF : finisher == Finisher.BURY ? 0xC58A5A : 0x9FE4FF, 32);
 		enter(Phase.FINISHER);

@@ -55,7 +55,7 @@ public final class ControllableSupport {
 
 	private static final ButtonBinding JUMP = fight(Buttons.A, "jump", () -> {
 	});
-	private static final ButtonBinding CROUCH = fight(Buttons.B, "crouch", () -> {
+	private static final ButtonBinding BLOCK = fight(Buttons.B, "block", () -> {
 	});
 	private static final ButtonBinding LEFT = fight(Buttons.DPAD_LEFT, "left", () -> {
 	});
@@ -92,6 +92,8 @@ public final class ControllableSupport {
 		return true;
 	}));
 	private static final ButtonBinding STRIKE = magic(Buttons.RIGHT_TRIGGER, "strike", () -> !Fight2D.active() && MagusKeys.striking(Minecraft.getInstance()), () -> MagusKeys.strike(Minecraft.getInstance()));
+	private static final ButtonBinding PAD_BLOCK = magic(Buttons.LEFT_TRIGGER, "block", () -> !Fight2D.active() && MagusKeys.canBlock(Minecraft.getInstance()), () -> {
+	});
 	private static final ButtonBinding BREAKER = magic(Buttons.RIGHT_BUMPER, "breaker", ControllableSupport::holding, MagusKeys::breakOut);
 	private static final ButtonBinding GRIMOIRE = magic(Buttons.SELECT, "grimoire", ControllableSupport::holding, () -> MagusKeys.openGrimoire(Minecraft.getInstance()));
 	private static final ButtonBinding[] SLOTS = new ButtonBinding[Spellbook.SLOTS];
@@ -130,7 +132,7 @@ public final class ControllableSupport {
 			FIGHT_SLOTS[i] = fight(FIGHT_BUTTONS[i], "slot" + (i + 1), () -> MagusKeys.cast(Minecraft.getInstance(), slot));
 			SLOTS[i] = magic(BUTTONS[i], "slot" + (i + 1), ControllableSupport::holding, () -> MagusKeys.cast(Minecraft.getInstance(), slot));
 		}
-		for (ButtonBinding binding : new ButtonBinding[] {LEFT, RIGHT, UP, DOWN, JUMP, CROUCH, RUN, FIGHT_STRIKE, FIGHT_BREAKER, HOLD, STRIKE, BREAKER, GRIMOIRE}) {
+		for (ButtonBinding binding : new ButtonBinding[] {LEFT, RIGHT, UP, DOWN, JUMP, BLOCK, PAD_BLOCK, RUN, FIGHT_STRIKE, FIGHT_BREAKER, HOLD, STRIKE, BREAKER, GRIMOIRE}) {
 			registry.register(binding);
 		}
 		for (int i = 0; i < Spellbook.SLOTS; i++) {
@@ -190,7 +192,12 @@ public final class ControllableSupport {
 
 		@Override
 		public boolean crouch() {
-			return CROUCH.isButtonDown() || DOWN.isButtonDown() || y() > 0.6F;
+			return DOWN.isButtonDown() || y() > 0.6F;
+		}
+
+		@Override
+		public boolean block() {
+			return Fight2D.active() ? BLOCK.isButtonDown() : PAD_BLOCK.isButtonDown();
 		}
 
 		@Override

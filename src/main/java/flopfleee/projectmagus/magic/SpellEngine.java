@@ -206,9 +206,13 @@ public final class SpellEngine {
 			setModifier(entity, Attributes.JUMP_STRENGTH, id, 0);
 			setModifier(entity, Attributes.GRAVITY, id, 0);
 		}
+		if (old.guardPose > 0 && entity instanceof net.minecraft.world.entity.decoration.Mannequin mage) {
+			mage.setPose(net.minecraft.world.entity.Pose.STANDING);
+		}
 		STATES.remove(entity.getUUID());
 		CasterState fresh = state(entity);
 		fresh.breaker = old.breaker;
+		fresh.blocking = old.blocking;
 		fresh.lastBreath = old.lastBreath;
 		fresh.unbankedXp = old.unbankedXp;
 		fresh.freeCasting = old.freeCasting;
@@ -243,7 +247,7 @@ public final class SpellEngine {
 			return false;
 		}
 		CasterState state = state(caster);
-		if (state.held) {
+		if (state.held || state.grabbedBy != null) {
 			return false;
 		}
 		if (spell == Spell.SCARLET_CHAINS && state.chain != null && state.stagger == 0) {
@@ -606,6 +610,16 @@ public final class SpellEngine {
 		if (Arcana.guards(level, caster, victim, damageType, amount)) {
 			return false;
 		}
+		Spell spell = Spell.byId(damageType);
+		if (spell != null && caster != null && spell.height() != null) {
+			if (spell.height() == Height.HIGH && Strikes.isDucking(victim)) {
+				return false; // straight over their head
+			}
+			if (Strikes.blocks(victim, caster.position(), spell.height())) {
+				Strikes.absorb(victim, caster, direct, damageType, amount * MagusConfig.get().damageMultiplier * state(caster).power * spell.tier.power);
+				return false;
+			}
+		}
 		float scale = MagusConfig.get().damageMultiplier;
 		if (caster != null && state(caster).empoweredCast) {
 			scale *= 1.35F;
@@ -617,7 +631,6 @@ public final class SpellEngine {
 			scale *= state(caster).power * (1 + 0.05F * Mastery.count(caster, MagusTree.FEROCITY_1, MagusTree.FEROCITY_2, MagusTree.FEROCITY_3));
 
 		}
-		Spell spell = Spell.byId(damageType);
 		if (spell != null) {
 			scale *= spell.tier.power;
 		}

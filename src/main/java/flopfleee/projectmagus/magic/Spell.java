@@ -145,6 +145,20 @@ public enum Spell {
 		};
 	}
 
+	/** Where it hits, or null if there is nothing to block. */
+	public Height height() {
+		if (kind != SpellKind.ASSAULT) {
+			return this == SHADOW_SWIM ? Height.LOW : null;
+		}
+		return switch (this) {
+			case SPECTRAL_BLADES, SUNSPEAR, MOON_CHAKRAM, RIFT_STRIKE -> Height.HIGH;
+			case FROST_FANGS, REAPERS_CRESCENT, GRAVE_HANDS, TIDEBREAKER, TITANS_RISE, THORN_CIRCLE, SHADOW_HOUNDS, DEATH_KNELL -> Height.LOW;
+			case METEOR_DIVE, SKYBREAKER, DAMOCLES, STARFALL, COLOSSUS, WORLDSPLITTER, UPSIDE_DOWN -> Height.OVERHEAD;
+			case PUPPET_STRINGS, STASIS, SYMPATHY, INNER_SANCTUM, STANDSTILL -> null;
+			default -> Height.MID;
+		};
+	}
+
 	/** Spells that answer this one. Moving out of the way works against all of them too. */
 	public List<Spell> counters() {
 		return switch (this) {

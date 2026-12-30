@@ -32,6 +32,10 @@ public class Pad {
 		return false;
 	}
 
+	public boolean block() {
+		return false;
+	}
+
 	public boolean run() {
 		return false;
 	}

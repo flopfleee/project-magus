@@ -17,6 +17,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.decoration.Mannequin;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -33,6 +35,12 @@ public final class MagusKeys {
 	public static final KeyMapping GRIMOIRE = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.projectmagus.grimoire", InputConstants.KEY_K, CATEGORY));
 
 	public static final KeyMapping BREAKER = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.projectmagus.breaker", InputConstants.KEY_LALT, CATEGORY));
+
+	/** The right mouse button unless changed. It only blocks when there is somebody to block. */
+	public static final KeyMapping BLOCK = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.projectmagus.block", InputConstants.Type.MOUSE, InputConstants.MOUSE_BUTTON_RIGHT, CATEGORY));
+	/** How near another mage has to be for the block button to block rather than use. */
+	private static final double WARY = 24;
+	private static boolean toldBlocking;
 
 	static {
 		for (int i = 0; i < SLOTS.length; i++) {
@@ -68,6 +76,11 @@ public final class MagusKeys {
 					cast(minecraft, slot);
 				}
 			}
+			boolean block = blocking(minecraft);
+			if (block != toldBlocking || block && minecraft.player.tickCount % 10 == 0) {
+				toldBlocking = block;
+				ClientPlayNetworking.send(new MagusNetworking.Block(block));
+			}
 			while (BREAKER.consumeClick()) {
 				breakOut();
 			}
@@ -79,8 +92,25 @@ public final class MagusKeys {
 
 	public static void strike(Minecraft minecraft) {
 		var player = minecraft.player;
-		boolean back = player.input.getMoveVector().y < -0.1F;
-		ClientPlayNetworking.send(new MagusNetworking.Strike(back, player.isShiftKeyDown(), player.isSprinting()));
+		var keys = player.input.keyPresses;
+		ClientPlayNetworking.send(new MagusNetworking.Strike(new Strikes.Press(player.input.getMoveVector().y < -0.1F, keys.shift(), player.isSprinting(), player.input.getMoveVector().y > 0.1F, blocking(minecraft))));
+	}
+
+	/** Whether the block button is down, and means block. */
+	public static boolean blocking(Minecraft minecraft) {
+		var player = minecraft.player;
+		if (player == null || minecraft.gui.screen() != null || !BLOCK.isDown() && !Pad.current.block()) {
+			return false;
+		}
+		return Fight2D.active() ? Fight2D.fighting() && !Fight2D.waiting() : canBlock(minecraft);
+	}
+
+	/** Outside a match the same button opens doors and grimoires, so it only blocks with free hands and another mage about. */
+	public static boolean canBlock(Minecraft minecraft) {
+		var player = minecraft.player;
+		return player != null && !player.isSpectator() && Spellbook.of(player).awakened() && Strikes.handsFree(player)
+				&& !minecraft.level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(WARY), entity -> entity != player && entity.isAlive() && !entity.isSpectator()
+				&& (entity instanceof Player || entity instanceof Mannequin) && !entity.isAlliedTo(player)).isEmpty();
 	}
 
 	public static void cast(Minecraft minecraft, int slot) {

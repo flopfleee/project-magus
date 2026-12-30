@@ -95,11 +95,23 @@ public class CasterState {
 	public int strikeStep;
 	public LivingEntity strikeVictim;
 	public int strikeBuffer;
-	public boolean strikeBack;
-	public boolean strikeLow;
-	public boolean strikeRush;
-	/** Ticks left of a computer mage holding its guard up. Players sneak instead. */
+	/** What was held with the strike that is waiting its turn. */
+	public Strikes.Press strikePress = new Strikes.Press(false, false, false, false, false);
+	/** Ticks left of a computer mage blocking, and whether it is crouching to do it. */
 	public int guardTicks;
+	public boolean guardLow;
+	/** Whether a player is holding their block button. */
+	public boolean blocking;
+	/** The block being shown: 0 none, 1 standing, 2 crouching, -1 recoiling. */
+	public int guardPose;
+	public int guardPoseTicks;
+	/** The last spell that was blocked, so it only gets a little damage through once. */
+	public String blockedSpell = "";
+	public int blockedAt;
+	/** Who they have hold of in a throw, and how long until it goes. */
+	public LivingEntity grabbing;
+	public LivingEntity grabbedBy;
+	public int grabTicks;
 	/** Ticks left in which hitting a wall or the floor hurts. */
 	public int hurled;
 	public LivingEntity hurledBy;

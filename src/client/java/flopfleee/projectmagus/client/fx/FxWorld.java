@@ -604,7 +604,7 @@ public final class FxWorld {
 				flare(pos.add(dir).add(0, 1, 0), 9, 1.9F, violet);
 			}
 			case STRIKE -> {
-				boolean heavy = fx.power() >= Strikes.Kind.HEAVY.ordinal();
+				boolean heavy = Strikes.Kind.values()[Math.clamp((int) fx.power(), 0, Strikes.Kind.values().length - 1)].heavy();
 				int colour = heavy ? 0xFFB347 : 0xB9A6FF;
 				float size = heavy ? 1.7F : 1;
 				Vec3 across = dir.cross(new Vec3(RANDOM.triangle(0, 1), 1, RANDOM.triangle(0, 1))).normalize();

@@ -148,6 +148,12 @@ public class ShowcaseTest implements FabricClientGameTest {
 			if (wanted.contains("record2d")) {
 				arena.record(Boolean.getBoolean("magus.playing"));
 			}
+			if (wanted.contains("longcombo")) {
+				arena.longCombo();
+			}
+			if (wanted.contains("heights")) {
+				arena.heights();
+			}
 			if (wanted.contains("watch2d")) {
 				arena.watch();
 			}

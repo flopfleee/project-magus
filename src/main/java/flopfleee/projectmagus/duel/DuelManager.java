@@ -112,6 +112,11 @@ public final class DuelManager {
 		return null;
 	}
 
+	/** For tests. */
+	public static void turn(LivingEntity entity, LivingEntity towards) {
+		face(entity, towards.getEyePosition());
+	}
+
 	static void add(Bout bout) {
 		BOUTS.add(bout);
 	}

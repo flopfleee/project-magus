@@ -1,5 +1,16 @@
 package flopfleee.projectmagus.magic;
 
+import flopfleee.projectmagus.entity.BladeEntity;
+import flopfleee.projectmagus.entity.FistEntity;
+import flopfleee.projectmagus.entity.SoulEntity;
+import flopfleee.projectmagus.entity.SpearEntity;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.decoration.Mannequin;
+import net.minecraft.world.entity.player.Player;
 import flopfleee.projectmagus.MagusSounds;
 import flopfleee.projectmagus.item.MagusItems;
 import flopfleee.projectmagus.net.FxKind;
@@ -16,32 +27,68 @@ import net.minecraft.world.phys.Vec3;
 public final class Strikes {
 	/** Startup is ticks until it lands, recovery is ticks until you can act again if it didn't. */
 	public enum Kind {
-		JAB(1, 3, 6, 12),
-		CROSS(1, 3, 6, 12),
+		JAB(Height.HIGH, 1, 3, 6, 12),
+		CROSS(Height.HIGH, 1, 3, 6, 12),
 		/** Ends a string and leaves them standing there, open to a spell. */
-		HEAVY(2, 4, 10, 20),
+		HEAVY(Height.MID, 2, 4, 10, 20),
 		/** Ends a string by sending them up. */
-		LAUNCHER(1.5F, 4, 11, 20),
-		/** Goes under a guard. Slower on its own, and it misses anyone off the ground. */
-		SWEEP(1.5F, 6, 11, 17),
+		LAUNCHER(Height.MID, 1.5F, 4, 11, 20),
+		/** Takes the feet away. Slow enough to see coming, and it misses anyone off the ground. */
+		SWEEP(Height.LOW, 1.5F, 8, 11, 17),
 		/** Ends a string by knocking them away, into a wall if there is one. */
-		SHOVE(1.5F, 4, 11, 12);
+		SHOVE(Height.MID, 1.5F, 4, 11, 12),
+		/** A quick kick at the shins. Safe and annoying, but nothing follows it. */
+		POKE(Height.LOW, 0.75F, 5, 8, 9),
+		/** From a crouch, straight up through the chin. Good against anyone jumping in, and wide open if it misses. */
+		UPPERCUT(Height.MID, 2.5F, 6, 16, 20),
+		/** A slow chop down over a crouching block, which a string can follow. */
+		OVERHEAD(Height.OVERHEAD, 2, 9, 12, 18),
+		/** Coming down on them out of a jump. */
+		JUMP(Height.OVERHEAD, 1.5F, 3, 8, 14),
+		/** Takes hold of them. They have a moment to break it. */
+		THROW(Height.THROW, 4, 6, 18, 22);
 
+		public final Height height;
 		public final float damage;
 		public final int startup;
 		public final int recovery;
 		public final int stun;
 
-		Kind(float damage, int startup, int recovery, int stun) {
+		Kind(Height height, float damage, int startup, int recovery, int stun) {
+			this.height = height;
 			this.damage = damage;
 			this.startup = startup;
 			this.recovery = recovery;
 			this.stun = stun;
 		}
 
+		/** Whether a spell has to come next. */
+		public boolean endsString() {
+			return switch (this) {
+				case JAB, CROSS, OVERHEAD, JUMP, POKE -> false;
+				default -> true;
+			};
+		}
+
+		public boolean heavy() {
+			return this != JAB && this != CROSS && this != POKE;
+		}
+
 		public String animation() {
 			return "strike_" + name().toLowerCase(java.util.Locale.ROOT);
 		}
+	}
+
+	/**
+	 * The strike button, and what was held with it.
+	 *
+	 * @param back away from them: an overhead to start with, a launcher to finish with
+	 * @param low crouching: a poke, a sweep with back, an uppercut with forward
+	 * @param rush sprinting: a string ends with a shove
+	 * @param forward towards them
+	 * @param grab blocking: a throw
+	 */
+	public record Press(boolean back, boolean low, boolean rush, boolean forward, boolean grab) {
 	}
 
 	public static final int STRING = 3;
@@ -50,6 +97,11 @@ public final class Strikes {
 	public static final double STEP_IN = 4.6;
 	private static final int BUFFER = 7;
 	private static final float MANA = 4;
+	private static final double THROW_REACH = 2.7;
+	/** How long someone has to break a throw. */
+	public static final int THROW_ESCAPE = 9;
+	/** How much of a spell gets through the right block. */
+	private static final float CHIP = 0.15F;
 
 	/** Told about every strike as it starts, so a sparring partner can try to guard. */
 	public static BiConsumer<CasterState, Kind> listener = (state, kind) -> {
@@ -58,35 +110,53 @@ public final class Strikes {
 	private Strikes() {
 	}
 
-	/**
-	 * The strike button.
-	 *
-	 * @param back holding back: a string ends with a launcher
-	 * @param low sneaking: a sweep, at any point
-	 * @param rush sprinting: a string ends with a shove
-	 * @return whether a strike started, or will as soon as the last one is done
-	 */
 	public static boolean press(LivingEntity caster, boolean back, boolean low, boolean rush) {
+		return press(caster, new Press(back, low, rush, false, false));
+	}
+
+	/** @return whether a strike started, or will as soon as the last one is done */
+	public static boolean press(LivingEntity caster, Press press) {
 		if (!caster.isAlive() || caster.isSpectator() || !(caster.level() instanceof ServerLevel)) {
 			return false;
 		}
 		CasterState state = SpellEngine.state(caster);
+		if (state.grabbedBy != null) {
+			breakThrow(state);
+			return true;
+		}
 		if (state.held || state.stagger > 0 || state.frozen > 0 || state.chain != null || state.guardTicks > 0 || Arcana.forbidsAttack(state) || Arcana.isStatue(state) || Arcana.isShadow(state)) {
 			return false;
 		}
 		if (state.strike != null && !ready(state) || state.casting != null && !SpellEngine.canChain(state)) {
 			state.strikeBuffer = BUFFER;
-			state.strikeBack = back;
-			state.strikeLow = low;
-			state.strikeRush = rush;
+			state.strikePress = press;
 			return true;
 		}
 		int step = step(state);
 		if (step >= STRING) {
 			return false; // land a spell first
 		}
-		start(state, low ? Kind.SWEEP : step == 0 ? Kind.JAB : step == 1 ? Kind.CROSS : back ? Kind.LAUNCHER : rush ? Kind.SHOVE : Kind.HEAVY);
+		start(state, choose(state, press, step));
 		return true;
+	}
+
+	private static Kind choose(CasterState state, Press press, int step) {
+		LivingEntity target = target(state);
+		// The slower openers are for getting past a block. Once a combo is going, the buttons are the ones for keeping it going.
+		boolean opening = step == 0 && (target == null || SpellEngine.state(target).comboHits == 0);
+		if (opening && !state.caster.onGround() && (target == null || target.onGround())) {
+			return Kind.JUMP;
+		}
+		if (opening && press.grab && state.caster.onGround()) {
+			return Kind.THROW;
+		}
+		if (press.low) {
+			return press.forward ? Kind.UPPERCUT : opening && !press.back ? Kind.POKE : Kind.SWEEP;
+		}
+		if (opening && press.back) {
+			return Kind.OVERHEAD;
+		}
+		return step == 0 ? Kind.JAB : step == 1 ? Kind.CROSS : press.back ? Kind.LAUNCHER : press.rush ? Kind.SHOVE : Kind.HEAVY;
 	}
 
 	/** Strikes need an empty hand, or a grimoire in it. With anything else, the attack button does what it always did. */
@@ -105,7 +175,7 @@ public final class Strikes {
 
 	/** Whether the strike in progress is far enough along to flow into something else. */
 	static boolean ready(CasterState state) {
-		return state.strike == null || state.strikeLanded && state.strikeTick > state.strike.startup;
+		return state.strike == null || state.strike != Kind.POKE && state.grabbing == null && state.strikeLanded && state.strikeTick > state.strike.startup;
 	}
 
 	private static void start(CasterState state, Kind kind) {
@@ -125,8 +195,18 @@ public final class Strikes {
 		Decoys.reveal(state);
 		Arcana.attacked(state);
 		listener.accept(state, kind);
+		warn(caster, kind);
 		MagusNetworking.animate(caster, kind.animation());
 		MagusSounds.play((ServerLevel) caster.level(), caster.position(), MagusSounds.STRIKE_SWING, 0.8F, 0.9F + caster.getRandom().nextFloat() * 0.25F);
+	}
+
+	/** A glint on the ones that need the right answer: amber overhead, blue at the feet, green for a throw. */
+	private static void warn(LivingEntity caster, Kind kind) {
+		if (kind == Kind.OVERHEAD || kind == Kind.SWEEP || kind == Kind.THROW) {
+			Vec3 at = caster.position().add(Vec3.directionFromRotation(0, caster.getYRot()).scale(0.4))
+					.add(0, kind == Kind.OVERHEAD ? 2.1 : kind == Kind.SWEEP ? 0.2 : 1.1, 0);
+			((ServerLevel) caster.level()).sendParticles(new DustParticleOptions(kind.height.colour, 1.1F), at.x, at.y, at.z, 9, 0.22, 0.06, 0.22, 0);
+		}
 	}
 
 	private static LivingEntity target(CasterState state) {
@@ -157,6 +237,8 @@ public final class Strikes {
 		if (state.strikeBuffer > 0) {
 			state.strikeBuffer--;
 		}
+		hold(state);
+		pose(state);
 		if (state.strike != null) {
 			state.strikeTick++;
 			if (state.strikeTick == state.strike.startup && !state.strikeThrown) {
@@ -169,24 +251,182 @@ public final class Strikes {
 		}
 		if (state.strikeBuffer > 0 && ready(state) && (state.casting == null || SpellEngine.canChain(state))) {
 			state.strikeBuffer = 0;
-			press(state.caster, state.strikeBack, state.strikeLow, state.strikeRush);
+			press(state.caster, state.strikePress);
 		}
 	}
 
 	static void cancel(CasterState state) {
+		letGo(state);
 		state.strike = null;
 		state.strikeBuffer = 0;
 	}
 
-	/** Holding still behind raised hands, facing the blow. Players do it by sneaking. */
+	// ------------------------------------------------------------------ blocking
+
+	/** Whether they have their hands up at all, whatever is coming. */
+	private static boolean raised(CasterState state) {
+		LivingEntity victim = state.caster;
+		return (state.guardTicks > 0 || state.blocking) && state.stagger <= 0 && state.frozen <= 0 && state.casting == null && state.strike == null
+				&& state.grabbedBy == null && !state.held && victim.onGround();
+	}
+
+	/** Blocking, and facing whoever this is. */
 	public static boolean isGuarding(LivingEntity victim, Vec3 from) {
-		CasterState state = SpellEngine.state(victim);
-		if (state.stagger > 0 || state.frozen > 0 || state.casting != null || state.strike != null || !victim.onGround()
-				|| !(state.guardTicks > 0 || victim instanceof net.minecraft.world.entity.player.Player player && player.isShiftKeyDown() && (state.inArena || Spellbook.of(player).awakened()))) {
+		if (!raised(SpellEngine.state(victim))) {
 			return false;
 		}
 		Vec3 to = from.subtract(victim.getEyePosition()).multiply(1, 0, 1).normalize();
 		return Vec3.directionFromRotation(0, victim.getYRot()).dot(to) > 0.2;
+	}
+
+	/** Low enough for a high attack to go over, blocking or not. */
+	public static boolean isDucking(LivingEntity victim) {
+		CasterState state = SpellEngine.state(victim);
+		if (!victim.onGround() || state.stagger > 0 || state.frozen > 0 || state.grabbedBy != null) {
+			return false;
+		}
+		if (state.strike != null) {
+			return state.strike == Kind.POKE || state.strike == Kind.SWEEP || state.strike == Kind.UPPERCUT && state.strikeTick < Kind.UPPERCUT.startup;
+		}
+		return state.casting == null && crouched(state);
+	}
+
+	private static boolean crouched(CasterState state) {
+		return state.caster instanceof Player player ? player.isShiftKeyDown() : state.guardTicks > 0 && state.guardLow;
+	}
+
+	/** Whether the right block is up for this attack. A player who guessed wrong is told what it was. */
+	public static boolean blocks(LivingEntity victim, Vec3 from, Height height) {
+		// Something coming down on top of them has no real front or back.
+		boolean above = height == Height.OVERHEAD && from.subtract(victim.position()).horizontalDistance() < 2 && raised(SpellEngine.state(victim));
+		if (!above && !isGuarding(victim, from)) {
+			return false;
+		}
+		if (height.stoppedBy(crouched(SpellEngine.state(victim)))) {
+			return true;
+		}
+		if (victim instanceof ServerPlayer player && height != Height.THROW) {
+			player.sendOverlayMessage(Component.translatable("hint.projectmagus." + (height == Height.LOW ? "low" : "overhead")).withColor(height.colour));
+		}
+		return false;
+	}
+
+	/** A spell met the right block: a little of it gets through, but never enough to finish anyone. */
+	static void absorb(LivingEntity victim, LivingEntity caster, Entity direct, String spell, float damage) {
+		CasterState state = SpellEngine.state(victim);
+		if (direct instanceof BladeEntity || direct instanceof SoulEntity || direct instanceof FistEntity || direct instanceof SpearEntity) {
+			direct.discard(); // it stops here
+		}
+		int now = victim.tickCount;
+		if (spell.equals(state.blockedSpell) && now - state.blockedAt < 12) {
+			return; // one spell, one bite, however many times it touches them
+		}
+		state.blockedSpell = spell;
+		state.blockedAt = now;
+		victim.setHealth(Math.max(Math.min(victim.getHealth(), 1), victim.getHealth() - damage * CHIP));
+		blocked(victim, caster.position().subtract(victim.position()).multiply(1, 0, 1).normalize());
+	}
+
+	private static void blocked(LivingEntity victim, Vec3 towards) {
+		CasterState state = SpellEngine.state(victim);
+		ServerLevel level = (ServerLevel) victim.level();
+		boolean low = crouched(state);
+		MagusNetworking.animate(victim, low ? "guard_low" : "guard");
+		state.guardPose = -1;
+		state.guardPoseTicks = 9;
+		MagusSounds.play(level, victim.getBoundingBox().getCenter(), MagusSounds.STRIKE_GUARD, 1.1F, 0.95F + victim.getRandom().nextFloat() * 0.1F);
+		MagusNetworking.effect(level, FxKind.GUARD, victim, victim.getEyePosition().subtract(0, low ? 0.6 : 0.35, 0).add(towards.scale(0.5)), towards, 1);
+	}
+
+	/** Shows the block being held, and lets it drop. */
+	private static void pose(CasterState state) {
+		if (state.guardPoseTicks > 0 && --state.guardPoseTicks > 0) {
+			return;
+		}
+		int wanted = !raised(state) ? 0 : crouched(state) ? 2 : 1;
+		if (state.caster instanceof Mannequin mage) {
+			Pose pose = wanted == 2 ? Pose.CROUCHING : Pose.STANDING;
+			if (mage.getPose() != pose && (wanted == 2 || state.guardPose != 0)) {
+				mage.setPose(pose);
+			}
+		}
+		if (wanted != state.guardPose) {
+			if (wanted > 0) {
+				MagusNetworking.animate(state.caster, wanted == 2 ? "block_low" : "block");
+			} else if (state.stagger <= 0 && state.casting == null && state.strike == null && state.grabbedBy == null && !state.held) {
+				MagusNetworking.animate(state.caster, ""); // anything else has an animation of its own
+			}
+			state.guardPose = wanted;
+		}
+	}
+
+	// ------------------------------------------------------------------ throws
+
+	private static void grab(CasterState state, LivingEntity victim) {
+		LivingEntity caster = state.caster;
+		CasterState theirs = SpellEngine.state(victim);
+		if (!victim.onGround() || theirs.stagger > 0 || theirs.grabbing != null || theirs.invulnerable > 0 || theirs.comboSpent || Arcana.isStatue(theirs) || Arcana.isShadow(theirs)
+				|| victim.getBbWidth() > 1.4F || victim.distanceTo(caster) > THROW_REACH) {
+			return;
+		}
+		SpellEngine.stagger(victim, 1); // whatever they were doing, they aren't now
+		state.grabbing = victim;
+		state.grabTicks = THROW_ESCAPE;
+		theirs.grabbedBy = caster;
+		SpellEngine.setRooted(victim, THROW_ESCAPE + 1);
+		SpellEngine.setRooted(caster, THROW_ESCAPE + 1);
+		MagusNetworking.animate(victim, "grabbed");
+		MagusSounds.play((ServerLevel) caster.level(), victim.position(), MagusSounds.STRIKE_HIT, 0.9F, 0.7F);
+		if (victim instanceof ServerPlayer player) {
+			player.sendOverlayMessage(Component.translatable("hint.projectmagus.throw").withColor(Height.THROW.colour));
+		}
+	}
+
+	private static void letGo(CasterState state) {
+		if (state.grabbing != null) {
+			SpellEngine.state(state.grabbing).grabbedBy = null;
+			SpellEngine.setRooted(state.grabbing, 0);
+			SpellEngine.setRooted(state.caster, 0);
+			state.grabbing = null;
+		}
+	}
+
+	/** Counts down to the throw itself. */
+	private static void hold(CasterState state) {
+		if (state.grabbedBy != null && SpellEngine.state(state.grabbedBy).grabbing != state.caster) {
+			state.grabbedBy = null;
+		}
+		LivingEntity victim = state.grabbing;
+		if (victim == null) {
+			return;
+		}
+		if (state.strike != Kind.THROW || !victim.isAlive() || victim.level() != state.caster.level() || victim.distanceTo(state.caster) > THROW_REACH + 1.5) {
+			letGo(state);
+			return;
+		}
+		if (--state.grabTicks > 0) {
+			return;
+		}
+		letGo(state);
+		Vec3 flat = Vec3.directionFromRotation(0, state.caster.getYRot());
+		if (SpellEngine.strike(state.caster, victim, state.caster, "strike", Kind.THROW.damage, flat.scale(0.6).add(0, 0.46, 0))) {
+			landed(state, victim, flat);
+			MagusNetworking.animate(victim, "juggled");
+		}
+	}
+
+	/** Pressing strike in time gets them both out of it, with nobody hurt and nobody ahead. */
+	private static void breakThrow(CasterState state) {
+		LivingEntity caster = state.caster;
+		LivingEntity by = state.grabbedBy;
+		CasterState theirs = SpellEngine.state(by);
+		letGo(theirs);
+		cancel(theirs);
+		Vec3 away = caster.position().subtract(by.position()).multiply(1, 0, 1).normalize();
+		SpellEngine.impulse(caster, away.scale(0.5).add(0, 0.16, 0));
+		SpellEngine.impulse(by, away.scale(-0.5).add(0, 0.16, 0));
+		blocked(caster, away.scale(-1));
+		MagusNetworking.animate(by, "guard");
 	}
 
 	private static void land(CasterState state) {
@@ -205,7 +445,11 @@ public final class Strikes {
 				victim = candidate;
 			}
 		}
-		if (victim == null || kind == Kind.SWEEP && !victim.onGround()) {
+		if (victim == null || kind.height == Height.LOW && !victim.onGround() || kind.height == Height.HIGH && isDucking(victim)) {
+			return;
+		}
+		if (kind == Kind.THROW) {
+			grab(state, victim);
 			return;
 		}
 		Vec3 centre = victim.getBoundingBox().getCenter();
@@ -214,15 +458,13 @@ public final class Strikes {
 			SpellEngine.stagger(caster, 22);
 			return;
 		}
-		if (kind != Kind.SWEEP && isGuarding(victim, eye)) {
+		if (blocks(victim, eye, kind.height)) {
 			// Nobody is hurt, but whoever blocked gets to go first.
 			Vec3 back = caster.position().subtract(victim.position()).multiply(1, 0, 1).normalize();
 			SpellEngine.impulse(caster, back.scale(0.32).add(0, 0.05, 0));
 			state.strikeBuffer = 0;
 			state.strikeTick = Math.min(state.strikeTick, kind.startup + kind.recovery - 10);
-			MagusNetworking.animate(victim, "guard");
-			MagusSounds.play(level, centre, MagusSounds.STRIKE_GUARD, 1.1F, 0.95F + caster.getRandom().nextFloat() * 0.1F);
-			MagusNetworking.effect(level, FxKind.GUARD, victim, victim.getEyePosition().subtract(0, 0.35, 0).add(back.scale(0.5)), back, 1);
+			blocked(victim, back);
 			return;
 		}
 		CasterState theirs = SpellEngine.state(victim);
@@ -235,24 +477,36 @@ public final class Strikes {
 			case LAUNCHER -> flat.scale(0.1).add(0, 0.8, 0);
 			case SWEEP -> flat.scale(0.08).add(0, 0.26, 0);
 			case SHOVE -> flat.scale(1.05).add(0, 0.32, 0);
+			case POKE -> flat.scale(0.22).add(0, 0.02, 0);
+			case UPPERCUT -> flat.scale(0.08).add(0, 0.86, 0);
+			case OVERHEAD, JUMP -> aloft ? flat.scale(0.05).add(0, -0.3, 0) : flat.scale(0.06).add(0, 0.02, 0);
+			case THROW -> Vec3.ZERO;
 		};
 		if (!SpellEngine.strike(caster, victim, caster, "strike", kind.damage, knock)) {
 			return;
 		}
-		SpellEngine.stagger(victim, kind.stun);
-		if (kind == Kind.LAUNCHER || kind == Kind.SWEEP || aloft) {
+		landed(state, victim, knock.lengthSqr() < 0.02 ? look : knock.normalize());
+		if (kind == Kind.LAUNCHER || kind == Kind.UPPERCUT || kind == Kind.SWEEP || aloft) {
 			MagusNetworking.animate(victim, "juggled");
 		}
 		if (aloft && !caster.onGround()) {
 			SpellEngine.impulse(caster, new Vec3(caster.getDeltaMovement().x * 0.4, drift, caster.getDeltaMovement().z * 0.4)); // hang there with them
 		}
+	}
+
+	/** What every strike that gets through has in common. */
+	private static void landed(CasterState state, LivingEntity victim, Vec3 way) {
+		Kind kind = state.strike;
+		ServerLevel level = (ServerLevel) victim.level();
+		Vec3 centre = victim.getBoundingBox().getCenter();
+		SpellEngine.stagger(victim, kind.stun);
 		state.strikeLanded = true;
 		state.strikeVictim = victim;
-		state.strikeStep = kind.ordinal() >= Kind.HEAVY.ordinal() ? STRING : state.strikeStep + 1;
+		state.strikeStep = kind.endsString() ? STRING : kind == Kind.POKE ? 0 : state.strikeStep + 1;
 		state.mana = Math.min(state.maxMana, state.mana + MANA);
 		state.dirty = true;
-		boolean heavy = kind.ordinal() >= Kind.HEAVY.ordinal();
-		MagusSounds.play(level, centre, heavy ? MagusSounds.STRIKE_HEAVY : MagusSounds.STRIKE_HIT, heavy ? 1.2F : 1, 0.92F + 0.04F * Math.min(8, theirs.comboHits));
-		MagusNetworking.effect(level, FxKind.STRIKE, caster, centre.add(eye.subtract(centre).normalize().scale(0.35)), knock.lengthSqr() < 0.02 ? look : knock.normalize(), kind.ordinal());
+		MagusSounds.play(level, centre, kind.heavy() ? MagusSounds.STRIKE_HEAVY : MagusSounds.STRIKE_HIT, kind.heavy() ? 1.2F : 1, 0.92F + 0.04F * Math.min(8, SpellEngine.state(victim).comboHits));
+		Vec3 at = centre.add(state.caster.getEyePosition().subtract(centre).normalize().scale(0.35)).add(0, kind.height == Height.LOW ? -0.6 : kind.height == Height.OVERHEAD ? 0.5 : 0, 0);
+		MagusNetworking.effect(level, FxKind.STRIKE, state.caster, at, way, kind.ordinal());
 	}
 }

@@ -811,12 +811,12 @@ anim("strike_launcher", 18, [
     (18, "inoutquad", REST),
 ])
 # Drop low and scythe a leg round.
-anim("strike_sweep", 19, [
+anim("strike_sweep", 21, [
     (0, "linear", REST),
-    (3, "outquad", dict(b=dict(r=[24, 60, 0], p=[0, -7, 0]), h=[-16, -50, 0], ra=dict(r=[-20, 0, 40], b=-30), la=dict(r=[-40, 0, -40], b=-30), rl=dict(r=[-70, 0, 14], b=110), ll=dict(r=[-74, 0, -10], b=116))),
-    (6, "outexpo", dict(b=dict(r=[14, -80, 0], p=[0, -8, -2]), h=[-10, 60, 0], ra=dict(r=[30, 0, 40], b=-10), la=dict(r=[-60, 0, -50], b=-20), rl=dict(r=[-84, -20, 30], b=0), ll=dict(r=[-76, 0, -10], b=122))),
-    (11, "outquad", dict(b=dict(r=[14, -110, 0], p=[0, -7, -2]), rl=dict(r=[-70, -20, 34], b=16))),
-    (19, "inoutquad", REST),
+    (5, "outquad", dict(b=dict(r=[24, 60, 0], p=[0, -7, 0]), h=[-16, -50, 0], ra=dict(r=[-20, 0, 40], b=-30), la=dict(r=[-40, 0, -40], b=-30), rl=dict(r=[-70, 0, 14], b=110), ll=dict(r=[-74, 0, -10], b=116))),
+    (8, "outexpo", dict(b=dict(r=[14, -80, 0], p=[0, -8, -2]), h=[-10, 60, 0], ra=dict(r=[30, 0, 40], b=-10), la=dict(r=[-60, 0, -50], b=-20), rl=dict(r=[-84, -20, 30], b=0), ll=dict(r=[-76, 0, -10], b=122))),
+    (13, "outquad", dict(b=dict(r=[14, -110, 0], p=[0, -7, -2]), rl=dict(r=[-70, -20, 34], b=16))),
+    (21, "inoutquad", REST),
 ])
 # A side kick, hip first.
 anim("strike_shove", 18, [
@@ -830,6 +830,64 @@ anim("guard", 12, [
     (0, "linear", dict(ra=dict(r=[-90, -34, 0], b=-100), la=dict(r=[-90, 34, 0], b=-100))),
     (2, "outexpo", dict(b=dict(r=[-10, 0, 0], p=[0, -2.4, 3]), h=[10, 0, 0], ra=dict(r=[-104, -38, 0], b=-104), la=dict(r=[-104, 38, 0], b=-104), **legs(24, 8, -8))),
     (12, "inoutquad", REST),
+])
+# A quick kick at the shins from a crouch.
+anim("strike_poke", 13, [
+    (0, "linear", REST),
+    (2, "outquad", dict(b=dict(r=[14, 20, 0], p=[0, -5, 1]), h=[-10, -18, 0], ra=dict(r=[-50, -20, 10], b=-90), la=dict(r=[-50, 24, -12], b=-90), rl=dict(r=[-66, 0, 8], b=110), ll=dict(r=[-62, 0, -8], b=104))),
+    (5, "outexpo", dict(b=dict(r=[-8, 30, 0], p=[0, -6, -1]), h=[8, -28, 0], ra=dict(r=[-40, -20, 14], b=-96), la=dict(r=[10, 0, -34], b=-30), rl=dict(r=[-74, 0, 4], b=0), ll=dict(r=[-70, 0, -10], b=118))),
+    (8, "outquad", dict(rl=dict(r=[-66, 0, 6], b=26))),
+    (13, "inoutquad", REST),
+])
+# Right down, then everything into the chin, off the floor with it.
+anim("strike_uppercut", 22, [
+    (0, "linear", REST),
+    (4, "outquad", dict(b=dict(r=[34, 30, 0], p=[0, -7, 0]), h=[-28, -24, 0], ra=dict(r=[34, 0, 18], b=-70), la=dict(r=[-64, 24, -8], b=-84), **legs(60, 9, 6))),
+    (6, "outexpo", dict(b=dict(r=[-22, -34, 0], p=[0, 4, -3]), h=[-24, 28, 0], ra=dict(r=[-178, 0, 2], b=-8), la=dict(r=[24, 0, -34], b=-30), rl=dict(r=[14, 0, 4], b=8), ll=dict(r=[-54, 0, -4], b=84))),
+    (14, "inoutsine", dict(b=dict(r=[-14, -26, 0], p=[0, 1.5, -2]), ra=dict(r=[-166, 0, 8], b=-18), rl=dict(r=[6, 0, 4], b=10), ll=dict(r=[-26, 0, -4], b=40))),
+    (22, "inoutquad", REST),
+])
+# Both hands up, long enough to see, then straight down.
+anim("strike_overhead", 21, [
+    (0, "linear", REST),
+    (6, "outquad", dict(b=dict(r=[-20, 0, 0], p=[0, 1.6, 2]), h=[8, 0, 0], ra=dict(r=[-176, -8, 6], b=-34), la=dict(r=[-176, 8, -6], b=-34), **legs(8, 7, 8))),
+    (9, "outexpo", dict(b=dict(r=[38, 0, 0], p=[0, -4, -5]), h=[-26, 0, 0], ra=dict(r=[-52, -16, 0], b=0), la=dict(r=[-52, 16, 0], b=0), **legs(40, 8, 26))),
+    (14, "outquad", dict(b=dict(r=[34, 0, 0], p=[0, -3.6, -4]), ra=dict(r=[-46, -16, 2], b=-6), la=dict(r=[-46, 16, -2], b=-6))),
+    (21, "inoutquad", REST),
+])
+# A heel dropped on them out of a jump.
+anim("strike_jump", 11, [
+    (0, "linear", dict(rl=dict(r=[-60, 0, 6], b=90))),
+    (3, "outexpo", dict(b=dict(r=[-14, 24, 0], p=[0, 0, -2]), h=[20, -20, 0], ra=dict(r=[-30, 0, 60], b=-40), la=dict(r=[-60, 0, -50], b=-50), rl=dict(r=[-58, 0, 6], b=0), ll=dict(r=[-40, 0, -6], b=100))),
+    (7, "outquad", dict(rl=dict(r=[-50, 0, 6], b=10))),
+    (11, "inoutquad", REST),
+])
+# Reach, take hold, turn, and send them on their way.
+anim("strike_throw", 24, [
+    (0, "linear", REST),
+    (3, "outquad", dict(b=dict(r=[-4, 0, 0], p=[0, -1, 1]), ra=dict(r=[-60, 24, 30], b=-70), la=dict(r=[-60, -24, -30], b=-70), **legs(14, 7))),
+    (6, "outexpo", dict(b=dict(r=[16, 0, 0], p=[0, -2, -5]), h=[-10, 0, 0], ra=dict(r=[-92, 8, 0], b=-10), la=dict(r=[-92, -8, 0], b=-10), **legs(26, 8, 24))),
+    (12, "inoutsine", dict(b=dict(r=[-8, 34, 0], p=[0, -3, 0]), h=[4, -26, 0], ra=dict(r=[-84, 10, 8], b=-70), la=dict(r=[-84, -10, -8], b=-70), **legs(30, 9))),
+    (15, "outexpo", dict(b=dict(r=[24, -40, 0], p=[0, -2, -4]), h=[-14, 30, 0], ra=dict(r=[-104, -20, 10], b=0), la=dict(r=[-104, 20, -10], b=0), **legs(30, 8, 26))),
+    (24, "inoutquad", REST),
+])
+# Caught by the collar.
+anim("grabbed", 14, [
+    (0, "linear", REST),
+    (2, "outexpo", dict(b=dict(r=[-14, 0, 0], p=[0, 1.4, 0]), h=[-18, 0, 0], ra=dict(r=[-70, 20, 20], b=-60), la=dict(r=[-70, -20, -20], b=-60), rl=dict(r=[-10, 0, 8], b=20), ll=dict(r=[10, 0, -8], b=30))),
+    (7, "inoutsine", dict(b=dict(r=[-10, 10, 0], p=[0, 1.8, 0]), rl=dict(r=[12, 0, 8], b=30), ll=dict(r=[-12, 0, -8], b=20))),
+    (14, "inoutsine", dict(b=dict(r=[-14, -8, 0], p=[0, 1.4, 0]))),
+])
+# Forearms up in front of the face, and held there.
+BLOCKING = dict(b=dict(r=[4, 0, 0], p=[0, -1.6, 1]), h=[8, 0, 0], ra=dict(r=[-96, -36, 0], b=-96), la=dict(r=[-96, 36, 0], b=-96), **legs(20, 8, 8))
+anim("block", 10, [(0, "linear", {}), (3, "outquad", BLOCKING), (10, "linear", BLOCKING)], hold=True)
+# The same from down on the haunches, with the hands over the shins.
+BLOCKING_LOW = dict(b=dict(r=[18, 0, 0], p=[0, -5, 1]), h=[-10, 0, 0], ra=dict(r=[-58, -30, 0], b=-70), la=dict(r=[-58, 30, 0], b=-70), **legs(58, 9, 6))
+anim("block_low", 10, [(0, "linear", {}), (3, "outquad", BLOCKING_LOW), (10, "linear", BLOCKING_LOW)], hold=True)
+anim("guard_low", 12, [
+    (0, "linear", BLOCKING_LOW),
+    (2, "outexpo", dict(b=dict(r=[4, 0, 0], p=[0, -6, 4]), h=[0, 0, 0], ra=dict(r=[-66, -36, 0], b=-86), la=dict(r=[-66, 36, 0], b=-86), **legs(66, 9, 6))),
+    (12, "inoutquad", BLOCKING_LOW),
 ])
 # Curl up tight and throw everything outwards.
 anim("breaker", 20, [

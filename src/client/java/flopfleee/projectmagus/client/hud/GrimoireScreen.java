@@ -301,6 +301,15 @@ public class GrimoireScreen extends Screen {
 		}
 		y += 22;
 		int tx = x;
+		if (selected.height() != null) {
+			Component name = Component.translatable("height.projectmagus.hits", selected.height().title());
+			int w = font.width(name) + 6;
+			int shade = 0xFF000000 | selected.height().colour;
+			graphics.fill(tx, y, tx + w, y + 11, 0xFF241B3A);
+			graphics.fill(tx, y + 10, tx + w, y + 11, shade);
+			graphics.text(font, name, tx + 3, y + 2, shade);
+			tx += w + 3;
+		}
 		for (FrameData.Trait trait : data.traits()) {
 			Component name = trait.title();
 			int w = font.width(name) + 6;
@@ -313,7 +322,7 @@ public class GrimoireScreen extends Screen {
 			graphics.text(font, name, tx + 3, y + 2, trait.colour);
 			tx += w + 3;
 		}
-		y += data.traits().isEmpty() ? 0 : 15;
+		y += data.traits().isEmpty() && selected.height() == null ? 0 : 15;
 		if (selected.kind == SpellKind.ASSAULT) {
 			List<Spell> links = FrameData.links(selected);
 			Component label = Component.translatable(links.isEmpty() ? "screen.projectmagus.frames.nolinks" : "screen.projectmagus.frames.links");

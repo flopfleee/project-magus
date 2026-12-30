@@ -34,6 +34,8 @@ public enum Difficulty {
 	final float combos;
 	/** Chance each tick of throwing a punch when close enough. */
 	final float fists;
+	/** How often it blocks at the right height, and picks an attack that yours is wrong for. */
+	final float reads;
 	/** What its eight spells are drawn from. */
 	private final Set<Spell> spells;
 
@@ -45,7 +47,8 @@ public enum Difficulty {
 		this.power = power;
 		this.manaRegen = manaRegen;
 		this.combos = combos;
-		this.fists = 0.012F + 0.05F * reaction * reaction;
+		this.fists = 0.018F + 0.11F * reaction * reaction;
+		this.reads = 0.35F + 0.6F * reaction;
 		this.spells = spells;
 	}
 

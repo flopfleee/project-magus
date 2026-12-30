@@ -136,11 +136,11 @@ public class StrikeTests {
 	public void aSweepGoesUnderAGuard(GameTestHelper helper) {
 		Bout t = new Bout(helper, 2);
 		t.at(0, () -> {
-			t.state(t.b).guardTicks = 12;
+			t.state(t.b).guardTicks = 14;
 			t.look();
-			Strikes.press(t.a, false, true, false);
+			Strikes.press(t.a, true, true, false);
 		});
-		t.end(10, () -> check(helper, t.b.getHealth() < 20, "a guard is no use against a sweep"));
+		t.end(12, () -> check(helper, t.b.getHealth() < 20, "a standing block is no use against a sweep"));
 	}
 
 	@GameTest(maxTicks = 80, skyAccess = true, structure = ARENA)
@@ -148,10 +148,10 @@ public class StrikeTests {
 		Bout t = new Bout(helper, 2);
 		t.at(0, () -> {
 			t.look();
-			Strikes.press(t.a, false, true, false);
+			Strikes.press(t.a, true, true, false);
 		});
-		t.at(2, () -> SpellEngine.impulse(t.b, new Vec3(0, 0.42, 0)));
-		t.end(12, () -> check(helper, t.b.getHealth() == 20, "should have jumped it"));
+		t.at(4, () -> SpellEngine.impulse(t.b, new Vec3(0, 0.42, 0)));
+		t.end(14, () -> check(helper, t.b.getHealth() == 20, "should have jumped it"));
 	}
 
 	@GameTest(maxTicks = 80, skyAccess = true, structure = ARENA)
@@ -163,6 +163,217 @@ public class StrikeTests {
 			Strikes.press(t.a, false, false, false);
 		});
 		t.end(6, () -> check(helper, t.b.getHealth() == 20 && t.state(t.a).stagger > 8, "should be parried and left open"));
+	}
+
+	// ---------------------------------------------------------------- high, mid, low, overhead
+
+	private static final Strikes.Press JAB = new Strikes.Press(false, false, false, false, false);
+	private static final Strikes.Press POKE = new Strikes.Press(false, true, false, false, false);
+	private static final Strikes.Press SWEEP = new Strikes.Press(true, true, false, false, false);
+	private static final Strikes.Press UPPERCUT = new Strikes.Press(false, true, false, true, false);
+	private static final Strikes.Press OVERHEAD = new Strikes.Press(true, false, false, false, false);
+	private static final Strikes.Press THROW = new Strikes.Press(false, false, false, false, true);
+
+	/** One opener against a block held at one height. */
+	private static void against(GameTestHelper helper, Strikes.Press press, Strikes.Kind kind, boolean crouching, boolean hits) {
+		Bout t = new Bout(helper, 1.8);
+		t.watch(0, 20, () -> {
+			if (t.b.getHealth() == 20 && t.state(t.b).grabbedBy == null) {
+				t.state(t.b).guardTicks = 3;
+				t.state(t.b).guardLow = crouching;
+			}
+		});
+		t.at(2, () -> {
+			t.look();
+			check(helper, Strikes.press(t.a, press) && t.state(t.a).strike == kind, "expected a " + kind + ", not " + t.state(t.a).strike);
+		});
+		t.end(24, () -> check(helper, t.b.getHealth() < 20 == hits, kind + (crouching ? " into a crouching block" : " into a standing block") + (hits ? " should hit" : " should not") + ", health " + t.b.getHealth()));
+	}
+
+	@GameTest(maxTicks = 80, skyAccess = true, structure = ARENA)
+	public void pokeBeatsStanding(GameTestHelper helper) {
+		against(helper, POKE, Strikes.Kind.POKE, false, true);
+	}
+
+	@GameTest(maxTicks = 80, skyAccess = true, structure = ARENA)
+	public void crouchingStopsAPoke(GameTestHelper helper) {
+		against(helper, POKE, Strikes.Kind.POKE, true, false);
+	}
+
+	@GameTest(maxTicks = 80, skyAccess = true, structure = ARENA)
+	public void crouchingStopsASweep(GameTestHelper helper) {
+		against(helper, SWEEP, Strikes.Kind.SWEEP, true, false);
+	}
+
+	@GameTest(maxTicks = 80, skyAccess = true, structure = ARENA)
+	public void overheadBeatsCrouching(GameTestHelper helper) {
+		against(helper, OVERHEAD, Strikes.Kind.OVERHEAD, true, true);
+	}
+
+	@GameTest(maxTicks = 80, skyAccess = true, structure = ARENA)
+	public void standingStopsAnOverhead(GameTestHelper helper) {
+		against(helper, OVERHEAD, Strikes.Kind.OVERHEAD, false, false);
+	}
+
+	@GameTest(maxTicks = 80, skyAccess = true, structure = ARENA)
+	public void uppercutIsStoppedByStanding(GameTestHelper helper) {
+		against(helper, UPPERCUT, Strikes.Kind.UPPERCUT, false, false);
+	}
+
+	@GameTest(maxTicks = 80, skyAccess = true, structure = ARENA)
+	public void uppercutIsStoppedByCrouching(GameTestHelper helper) {
+		against(helper, UPPERCUT, Strikes.Kind.UPPERCUT, true, false);
+	}
+
+	@GameTest(maxTicks = 80, skyAccess = true, structure = ARENA)
+	public void throwBeatsStanding(GameTestHelper helper) {
+		against(helper, THROW, Strikes.Kind.THROW, false, true);
+	}
+
+	@GameTest(maxTicks = 80, skyAccess = true, structure = ARENA)
+	public void throwBeatsCrouching(GameTestHelper helper) {
+		against(helper, THROW, Strikes.Kind.THROW, true, true);
+	}
+
+	/** A jab goes over a crouch, and leaves whoever threw it open. */
+	@GameTest(maxTicks = 80, skyAccess = true, structure = ARENA)
+	public void aJabGoesOverACrouch(GameTestHelper helper) {
+		Bout t = new Bout(helper, 1.8);
+		t.at(1, () -> {
+			t.state(t.b).guardTicks = 5;
+			t.state(t.b).guardLow = true;
+		});
+		t.at(2, () -> {
+			t.look();
+			Strikes.press(t.a, JAB);
+		});
+		t.at(6, () -> {
+			check(helper, t.b.getHealth() == 20 && t.state(t.b).guardPose != -1, "should sail over, without even touching the block");
+			t.state(t.b).guardTicks = 0;
+			check(helper, Strikes.press(t.b, POKE), "should be free to answer");
+		});
+		t.end(16, () -> check(helper, t.a.getHealth() < 20, "and catch them for it"));
+	}
+
+	@GameTest(maxTicks = 80, skyAccess = true, structure = ARENA)
+	public void aJumpingStrikeIsAnOverhead(GameTestHelper helper) {
+		Bout t = new Bout(helper, 1.8);
+		t.watch(0, 20, () -> {
+			if (t.b.getHealth() == 20) {
+				t.state(t.b).guardTicks = 3;
+				t.state(t.b).guardLow = true;
+			}
+		});
+		t.at(1, () -> SpellEngine.impulse(t.a, new Vec3(0, 0.42, 0)));
+		t.at(6, () -> {
+			t.look();
+			check(helper, Strikes.press(t.a, JAB) && t.state(t.a).strike == Strikes.Kind.JUMP, "should be a jumping strike, not " + t.state(t.a).strike);
+		});
+		t.end(16, () -> check(helper, t.b.getHealth() < 20, "should get over a crouching block"));
+	}
+
+	@GameTest(maxTicks = 80, skyAccess = true, structure = ARENA)
+	public void aThrowCanBeBroken(GameTestHelper helper) {
+		Bout t = new Bout(helper, 1.8);
+		t.at(1, () -> {
+			t.look();
+			Strikes.press(t.a, THROW);
+		});
+		t.at(9, () -> {
+			check(helper, t.state(t.b).grabbedBy == t.a, "should have hold of them");
+			check(helper, !SpellEngine.tryCast(t.b, Spell.BLINK, Vec3.ZERO), "and not let them blink away");
+			check(helper, Strikes.press(t.b, JAB) && t.state(t.b).grabbedBy == null, "striking should break it");
+		});
+		t.end(24, () -> check(helper, t.a.getHealth() == 20 && t.b.getHealth() == 20 && t.a.distanceTo(t.b) > 2, "with nobody hurt, and both pushed apart"));
+	}
+
+	@GameTest(maxTicks = 80, skyAccess = true, structure = ARENA)
+	public void aStrikeBeatsAThrow(GameTestHelper helper) {
+		Bout t = new Bout(helper, 1.8);
+		t.at(1, () -> {
+			t.look();
+			Strikes.press(t.a, THROW);
+			Strikes.press(t.b, JAB);
+		});
+		t.end(24, () -> check(helper, t.a.getHealth() < 20 && t.b.getHealth() == 20, "the jab is faster"));
+	}
+
+	@GameTest(maxTicks = 80, skyAccess = true, structure = ARENA)
+	public void anOverheadStartsACombo(GameTestHelper helper) {
+		Bout t = new Bout(helper, 1.8);
+		boolean[] free = {false};
+		t.at(1, () -> {
+			t.look();
+			Strikes.press(t.a, OVERHEAD);
+		});
+		t.watch(11, 22, () -> {
+			t.look();
+			free[0] |= t.state(t.b).stagger <= 0 && t.state(t.b).comboHits < 3;
+			if (Strikes.step(t.state(t.a)) < Strikes.STRING) {
+				Strikes.press(t.a, JAB);
+			}
+		});
+		t.end(26, () -> check(helper, t.state(t.b).comboHits >= 3 && !free[0], "should run into the rest of a string, but hits " + t.state(t.b).comboHits));
+	}
+
+	/** The right block turns a spell into a scratch, the wrong one does nothing, and neither can finish anyone. */
+	private static void spell(GameTestHelper helper, Spell spell, boolean crouching, boolean hits) {
+		Bout t = new Bout(helper, 3);
+		t.state(t.a).freeCasting = true;
+		float[] least = {40};
+		t.watch(0, 60, () -> {
+			if (t.state(t.b).comboHits == 0) {
+				t.state(t.b).guardTicks = 3;
+				t.state(t.b).guardLow = crouching;
+			}
+			least[0] = Math.min(least[0], t.b.getHealth());
+			t.look();
+		});
+		t.at(2, () -> SpellEngine.tryCast(t.a, spell, Vec3.ZERO));
+		t.end(62, () -> {
+			float lost = 20 - least[0];
+			check(helper, hits ? lost > 2.5 : lost > 0 && lost < 2.5, spell + (crouching ? " crouching" : " standing") + " cost " + lost);
+		});
+	}
+
+	@GameTest(maxTicks = 120, skyAccess = true, structure = ARENA)
+	public void frostFangsAreLow(GameTestHelper helper) {
+		spell(helper, Spell.FROST_FANGS, false, true);
+	}
+
+	@GameTest(maxTicks = 120, skyAccess = true, structure = ARENA)
+	public void frostFangsCanBeBlocked(GameTestHelper helper) {
+		spell(helper, Spell.FROST_FANGS, true, false);
+	}
+
+	@GameTest(maxTicks = 120, skyAccess = true, structure = ARENA)
+	public void meteorDiveIsAnOverhead(GameTestHelper helper) {
+		spell(helper, Spell.METEOR_DIVE, true, true);
+	}
+
+	@GameTest(maxTicks = 120, skyAccess = true, structure = ARENA)
+	public void meteorDiveCanBeBlocked(GameTestHelper helper) {
+		spell(helper, Spell.METEOR_DIVE, false, false);
+	}
+
+	@GameTest(maxTicks = 120, skyAccess = true, structure = ARENA)
+	public void emberLashIsMid(GameTestHelper helper) {
+		spell(helper, Spell.EMBER_LASH, true, false);
+	}
+
+	@GameTest(maxTicks = 60, skyAccess = true, structure = ARENA)
+	public void aBlockedSpellNeverKills(GameTestHelper helper) {
+		Bout t = new Bout(helper, 3);
+		t.at(1, () -> {
+			t.b.setHealth(1.2F);
+			t.state(t.b).guardTicks = 9;
+			SpellEngine.strike(t.a, t.b, t.a, "ember_lash", 20, Vec3.ZERO);
+			check(helper, t.b.isAlive() && t.b.getHealth() == 1, "should be left on their last half heart, not " + t.b.getHealth());
+			SpellEngine.strike(t.a, t.b, t.a, "sunspear", 20, Vec3.ZERO);
+			check(helper, t.b.isAlive(), "however many they block");
+		});
+		t.end(4, () -> {
+		});
 	}
 
 	// ---------------------------------------------------------------- fairness
