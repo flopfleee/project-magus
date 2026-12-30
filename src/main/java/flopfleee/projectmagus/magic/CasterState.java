@@ -79,7 +79,7 @@ public class CasterState {
 	/** How long the combo has gone on, and for how much of it they could have acted from the ground. */
 	public int comboTime;
 	public int comboFree;
-	/** They have taken all that one combo is allowed to do. Nothing more connects until they are back on their feet. */
+	/** They have been held for as long as anyone may be. Nothing more connects until they are back on their feet. */
 	public boolean comboSpent;
 	/** What has already launched them in this combo. */
 	public final Set<String> launchers = new HashSet<>();

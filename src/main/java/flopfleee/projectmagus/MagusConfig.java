@@ -22,8 +22,6 @@ public class MagusConfig {
 	public float baseMana = 100.0F;
 	/** Extra maximum mana for each spell learnt. */
 	public float manaPerSpell = 5.0F;
-	/** The most of someone's maximum health that a single combo can take, from 0 to 1. */
-	public float comboCap = 0.8F;
 	/** Whether taking a solid hit while winding up an attack breaks the cast. */
 	public boolean damageInterruptsCasts = true;
 	/** Whether spell scrolls can be found in structure chests. */

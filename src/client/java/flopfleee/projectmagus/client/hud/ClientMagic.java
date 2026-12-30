@@ -67,8 +67,6 @@ public final class ClientMagic {
 	/** Whether someone has a combo going on you, and how full your breaker is, out of 100. */
 	public static boolean caught;
 	public static float breaker;
-	/** How much of its damage limit your own combo has used up. */
-	public static float comboShare;
 	public static int comboHits;
 	public static float comboDamage;
 	/** Ticks since the last hit of the combo. */
@@ -150,7 +148,6 @@ public final class ClientMagic {
 	public static void onCombo(MagusNetworking.Combo combo) {
 		comboHits = combo.hits();
 		comboDamage = combo.damage();
-		comboShare = combo.share();
 		comboAge = 0;
 	}
 

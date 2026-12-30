@@ -177,13 +177,6 @@ public final class MagusHud {
 		int x = (int) (font.width(String.valueOf(ClientMagic.comboHits)) * pop) + 4;
 		graphics.text(font, net.minecraft.network.chat.Component.translatable("hud.projectmagus.hits"), x, -3, Draw.alpha(0xF4ECFF, fade));
 		graphics.text(font, String.format(java.util.Locale.ROOT, "%.1f", ClientMagic.comboDamage), x, 7, Draw.alpha(0xB9A9D6, fade));
-		// How close it is to all that one combo may do.
-		boolean max = ClientMagic.comboShare > 0.98F;
-		graphics.fill(0, 19, 46, 21, Draw.alpha(0x100C18, 0.7F * fade));
-		graphics.fill(0, 19, (int) (46 * Mth.clamp(ClientMagic.comboShare, 0, 1)), 21, Draw.alpha(max ? 0xFF4A3C : 0xFFC94A, fade));
-		if (max) {
-			graphics.text(font, net.minecraft.network.chat.Component.translatable("hud.projectmagus.combo.max"), 50, 16, Draw.alpha(0xFF6A5A, fade));
-		}
 		graphics.pose().popMatrix();
 	}
 

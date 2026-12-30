@@ -162,14 +162,13 @@ public final class MagusNetworking {
 		}
 	}
 
-	/** Tells an attacker how their combo is going. The share is how much of its damage limit is used up. */
-	public record Combo(int hits, float damage, float share) implements CustomPacketPayload {
+	/** Tells an attacker how their combo is going. */
+	public record Combo(int hits, float damage) implements CustomPacketPayload {
 		public static final Type<Combo> TYPE = new Type<>(ProjectMagus.id("combo"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Combo> CODEC = StreamCodec.of((buf, p) -> {
 			buf.writeVarInt(p.hits);
 			buf.writeFloat(p.damage);
-			buf.writeFloat(p.share);
-		}, buf -> new Combo(buf.readVarInt(), buf.readFloat(), buf.readFloat()));
+		}, buf -> new Combo(buf.readVarInt(), buf.readFloat()));
 
 		@Override
 		public Type<Combo> type() {

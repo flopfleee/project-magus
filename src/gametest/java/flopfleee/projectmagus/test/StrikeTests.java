@@ -180,52 +180,27 @@ public class StrikeTests {
 	}
 
 	@GameTest(maxTicks = 160, skyAccess = true, structure = ARENA)
-	public void noComboTakesMoreThanItsShare(GameTestHelper helper) {
+	public void aLongEnoughComboCanKill(GameTestHelper helper) {
 		Bout t = new Bout(helper, 3);
 		onslaught(t, 0, 60, List.of("sunspear", "ember_lash", "strike", "meteor_dive"), 9);
-		float[] least = {20};
-		t.watch(0, 80, () -> least[0] = Math.min(least[0], t.b.getHealth()));
-		t.end(80, () -> check(helper, least[0] > 3.9 && least[0] < 4.6, "should stop at four of twenty health, but got to " + least[0]));
-	}
-
-	@GameTest(maxTicks = 160, skyAccess = true, structure = ARENA)
-	public void swordsCountTowardsTheLimitToo(GameTestHelper helper) {
-		Bout t = new Bout(helper, 3);
-		onslaught(t, 0, 16, List.of("sunspear", "ember_lash"), 8);
-		t.at(17, () -> t.b.hurtServer(helper.getLevel(), helper.getLevel().damageSources().mobAttack(t.a), 15));
-		t.at(18, () -> t.b.hurtServer(helper.getLevel(), helper.getLevel().damageSources().fall(), 15));
-		t.end(20, () -> check(helper, t.b.isAlive() && t.b.getHealth() > 3.9, "nothing should get round it, but left " + t.b.getHealth()));
-	}
-
-	@GameTest(maxTicks = 160, skyAccess = true, structure = ARENA)
-	public void twoPeopleShareOneLimit(GameTestHelper helper) {
-		Bout t = new Bout(helper, 3);
-		Mannequin c = DuelManager.spawnMage(helper.getLevel(), helper.absoluteVec(new Vec3(14.5, 1, 10.5)), 90, "tide_sage", Component.literal("C"));
-		for (int i = 0; i < 10; i++) {
-			Mannequin by = i % 2 == 0 ? t.a : c;
-			t.at(i * 3, () -> {
-				SpellEngine.strike(by, t.b, by, "sunspear", 9, Vec3.ZERO);
-				SpellEngine.stagger(t.b, 14);
-			});
-		}
-		t.end(34, () -> {
-			check(helper, t.b.getHealth() > 3.9, "taking turns shouldn't get round it, but left " + t.b.getHealth());
-			c.discard();
+		int[] hits = {0};
+		t.watch(0, 60, () -> hits[0] = Math.max(hits[0], t.state(t.b).comboHits));
+		t.end(70, () -> {
+			check(helper, !t.b.isAlive(), "there is no limit to a combo, but it left " + t.b.getHealth());
+			check(helper, hits[0] >= 5, "it should still take a good few hits, not " + hits[0]);
 		});
 	}
 
-	@GameTest(maxTicks = 160, skyAccess = true, structure = ARENA)
-	public void theyGetUpSafelyAndThenItStartsAfresh(GameTestHelper helper) {
+	@GameTest(maxTicks = 420, skyAccess = true, structure = ARENA)
+	public void nobodyCanBeHeldForever(GameTestHelper helper) {
 		Bout t = new Bout(helper, 3);
-		onslaught(t, 0, 40, List.of("sunspear"), 12);
+		onslaught(t, 0, 320, List.of("strike"), 0.5F);
 		boolean[] safe = new boolean[1];
-		t.watch(40, 80, () -> safe[0] |= t.state(t.b).invulnerable > 10 && t.state(t.b).comboHits == 0 && t.state(t.b).stagger == 0);
-		t.at(100, () -> {
-			check(helper, safe[0], "they should have a moment to get up");
+		t.watch(0, 360, () -> {
 			t.b.setHealth(20);
-			SpellEngine.strike(t.a, t.b, t.a, "sunspear", 8, Vec3.ZERO);
+			safe[0] |= t.state(t.b).invulnerable > 10 && t.state(t.b).comboHits == 0;
 		});
-		t.end(102, () -> check(helper, Math.abs(t.b.getHealth() - 10) < 0.2, "a new combo should start at full strength, but left " + t.b.getHealth()));
+		t.end(361, () -> check(helper, safe[0], "after fifteen seconds they should be let go, with a moment to get up"));
 	}
 
 	@GameTest(maxTicks = 80, skyAccess = true, structure = ARENA)
@@ -296,20 +271,21 @@ public class StrikeTests {
 
 	// ---------------------------------------------------------------- the point of it all
 
-	/** Strikes, launcher, air strikes, spells: ten hits or more on a normal amount of mana, without a kill. */
+	/** Strikes, launcher, air strikes, spells: thirteen hits on a normal amount of mana. */
 	@GameTest(maxTicks = 200, skyAccess = true, structure = ARENA)
-	public void tenHitsOnOneManaBar(GameTestHelper helper) {
+	public void thirteenHitsOnOneManaBar(GameTestHelper helper) {
 		Bout t = new Bout(helper, 2);
 		// null means a string of strikes
-		Spell[] plan = {null, Spell.PHOENIX_RISE, null, Spell.EMBER_LASH, Spell.SPECTRAL_BLADES};
+		Spell[] plan = {null, Spell.ASTRAL_PALM, null, Spell.PHOENIX_RISE, null, Spell.EMBER_LASH, Spell.METEOR_DIVE};
 		int[] next = {0};
 		int[] best = {0};
 		int[] gap = {0};
+		boolean[] fresh = {false};
 		t.watch(0, 150, () -> {
 			CasterState state = t.state(t.a);
 			CasterState theirs = t.state(t.b);
 			best[0] = Math.max(best[0], theirs.comboHits);
-			if (theirs.comboHits > 0 && theirs.comboHits < 10 && theirs.stagger <= 0) {
+			if (theirs.comboHits > 0 && theirs.comboHits < 13 && theirs.stagger <= 0) {
 				gap[0]++;
 			}
 			t.look();
@@ -317,7 +293,13 @@ public class StrikeTests {
 				return;
 			}
 			if (plan[next[0]] == null) {
+				// The spell before has to land before the hands are free again.
+				fresh[0] |= Strikes.step(state) < Strikes.STRING;
+				if (!fresh[0]) {
+					return;
+				}
 				if (Strikes.step(state) >= Strikes.STRING) {
+					fresh[0] = false;
 					next[0]++;
 				} else {
 					Strikes.press(t.a, false, false, false);
@@ -335,8 +317,7 @@ public class StrikeTests {
 		});
 		t.end(150, () -> {
 			flopfleee.projectmagus.ProjectMagus.LOGGER.info("[strike test] {} hits, {} free ticks, {} health left, got to step {}", best[0], gap[0], t.b.getHealth(), next[0]);
-			check(helper, best[0] >= 10, "expected ten hits, but got " + best[0] + " and reached step " + next[0]);
-			check(helper, t.b.isAlive() && t.b.getHealth() >= 3.9, "it should not kill from full");
+			check(helper, best[0] >= 13, "expected thirteen hits, but got " + best[0] + " and reached step " + next[0]);
 		});
 	}
 }

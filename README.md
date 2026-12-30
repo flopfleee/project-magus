@@ -75,10 +75,10 @@ Left-click with an **empty hand** or your **grimoire** to strike. Strikes are fa
 
 After a string you have to land a spell before you can start another. Aim at a block with nobody near and left-click still digs.
 
-### Putting ten hits together
+### Putting a long combo together
 Everything cancels on hit, so go string, spell, string, spell. This one is reliable from up to four blocks away:
 
-**string, Astral Palm, string, Phoenix Rise, string, Ember Lash, Meteor Dive**
+**string, Astral Palm, string, Phoenix Rise, string, Ember Lash, Meteor Dive** (13 hits)
 
 - **Keep your crosshair on them.** Strikes step in and follow people into the air.
 - **Scarlet Chains drags people.** Look around to swing them, sneak to reel them in, cast again to throw them.
@@ -88,9 +88,8 @@ Everything cancels on hit, so go string, spell, string, spell. This one is relia
 - **Doorways** takes two casts: one for each door, wherever you're looking. The second is free, and has to come within 30 seconds.
 
 ### Keeping it fair
-- **One combo can take at most 80% of someone's health**, however many people join in, and falls, fire and swords count. Change it with `comboCap` in the config.
-- **Every hit does less than the one before**, shrinking as the combo nears that limit. The bar under the hit counter shows how close it is.
-- **At the limit they are let go**, and can't be touched for a second after they land.
+- **Every hit does less than the one before**, down to a fifth of its usual damage. There is no cap: a long enough combo can kill from full health.
+- **Nobody can be held for more than 15 seconds.** After that they are let go, and can't be touched for a second after they land.
 - **The breaker** (**Left Alt**) is the bar above your spells. It fills once you've lost half your health. Use it mid-combo to throw everyone off you. Mirror Ward stands up to it.
 - **Guard:** sneak while facing someone to block strikes. You take nothing, and you get to act first. Sweeps go under it, so jump those. Spells go through.
 - **Mirror Ward** parries strikes too, and leaves the attacker wide open.

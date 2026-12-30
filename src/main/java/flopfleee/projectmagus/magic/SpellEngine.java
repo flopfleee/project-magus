@@ -58,14 +58,17 @@ public final class SpellEngine {
 	private static final int COMBO_TICKS = 45;
 	/** This long able to act with their feet on the ground, and it isn't a combo any more. */
 	private static final int COMBO_ESCAPE = 20;
-	/** No combo goes on longer than this, however little it hurts. */
+	/** Hits get weaker until a combo has taken this share of their health, and no weaker than this after that. */
+	private static final float SCALING_SHARE = 0.8F;
+	private static final float LEAST_SCALE = 0.2F;
+	/** Fifteen seconds. Nobody can be held for longer than this, so there are no infinites. */
 	private static final int COMBO_LONGEST = 300;
-	/** How long nothing can touch them after a combo has done all it can. */
+	/** How long nothing can touch them after being held for that long. */
 	private static final int GET_UP = 20;
 	public static final float BREAKER_FULL = 100;
 	/** Share of their health someone has to lose to fill the breaker. */
 	private static final float BREAKER_SHARE = 0.5F;
-	/** True while strike() is dealing damage, which it has already kept within the combo's limit. */
+	/** True while strike() is dealing damage, so the first hit of a combo is counted too. */
 	private static boolean striking;
 
 	/** Told about every cast as it begins, so a sparring partner can react to it. */
@@ -114,18 +117,6 @@ public final class SpellEngine {
 			}
 			if (state.invulnerable > 0) {
 				return false;
-			}
-			if (!striking && state.comboHits > 0) {
-				// Falls, fire and swords count towards what a combo may do as well, or the limit would mean nothing.
-				float room = comboRoom(state);
-				if (amount > room) {
-					if (room > 0.05F) {
-						striking = true;
-						entity.hurtServer((ServerLevel) entity.level(), source, room);
-						striking = false;
-					}
-					return false;
-				}
 			}
 			return true;
 		});
@@ -600,7 +591,7 @@ public final class SpellEngine {
 		}
 		float worth = amount * scale; // levels are earned for the hit itself, not for what was left of it
 		scale *= comboScale(caster, theirs);
-		amount = Math.min(amount * scale, comboRoom(theirs));
+		amount *= scale;
 		boolean reeling = theirs.stagger > 0;
 		if (knockback.y > 0.5) {
 			// The same launcher only works once a combo, and each new one lifts them less.
@@ -632,22 +623,16 @@ public final class SpellEngine {
 		return hurt;
 	}
 
-	/** Every hit in a row hurts a little less: the closer a combo gets to its limit, the less each hit adds. */
+	/**
+	 * Every hit in a row hurts a little less, depending on how much the combo has already done. There is no limit to
+	 * what it can add up to, but nobody dies to three spells either.
+	 */
 	private static float comboScale(LivingEntity caster, CasterState victim) {
 		if (caster == null || victim.comboHits == 0) {
 			return 1;
 		}
-		float left = Mth.clamp(1 - victim.comboDamage / comboLimit(victim.caster), 0, 1);
-		return Math.max(0.15F, Mastery.has(caster, MagusTree.RELENTLESS) ? (float) Math.pow(left, 0.7) : left);
-	}
-
-	/** The most health one combo may take from someone. */
-	public static float comboLimit(LivingEntity victim) {
-		return vitality(victim) * Mth.clamp(MagusConfig.get().comboCap, 0.05F, 1);
-	}
-
-	private static float comboRoom(CasterState victim) {
-		return victim.comboSpent ? 0 : Math.max(0, comboLimit(victim.caster) - victim.comboDamage);
+		float left = Mth.clamp(1 - victim.comboDamage / (vitality(victim.caster) * SCALING_SHARE), 0, 1);
+		return Math.max(LEAST_SCALE, Mastery.has(caster, MagusTree.RELENTLESS) ? (float) Math.pow(left, 0.7) : left);
 	}
 
 	/** Maximum health, except that a training dummy stands in for a player. */
@@ -661,7 +646,7 @@ public final class SpellEngine {
 		}
 		LivingEntity victim = state.caster;
 		state.comboTime++;
-		if (!state.comboSpent && (comboRoom(state) < 0.15F || state.comboTime > COMBO_LONGEST)) {
+		if (!state.comboSpent && state.comboTime > COMBO_LONGEST) {
 			state.comboSpent = true;
 			state.comboTimer = 70;
 			state.stagger = Math.min(state.stagger, 14);
@@ -746,7 +731,7 @@ public final class SpellEngine {
 		state.comboTimer = COMBO_TICKS;
 		state(caster).hitConfirm = Mastery.has(caster, MagusTree.FLOW) ? 20 : 14;
 		if (caster instanceof ServerPlayer player) {
-			MagusNetworking.send(player, new MagusNetworking.Combo(state.comboHits, state.comboDamage, state.comboDamage / comboLimit(victim)));
+			MagusNetworking.send(player, new MagusNetworking.Combo(state.comboHits, state.comboDamage));
 		}
 	}
 

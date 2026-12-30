@@ -169,7 +169,6 @@ lang = {
     "screen.projectmagus.search.more": "and %s more",
     "key.projectmagus.breaker": "Break Out of a Combo",
     "hud.projectmagus.breaker": "Break out: %s",
-    "hud.projectmagus.combo.max": "max",
     "itemGroup.projectmagus": "Project Magus",
     "item.projectmagus.grimoire": "Magus Grimoire",
     "item.projectmagus.grimoire.tooltip": "Use to awaken your magic and arrange your spells",

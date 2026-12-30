@@ -49,6 +49,6 @@ public enum FxKind {
 	GUARD,
 	/** Someone bursting out of a combo. */
 	BREAKER,
-	/** A combo has done all the damage it is allowed to. */
+	/** A combo has gone on for as long as it is allowed to. */
 	COMBO_SPENT
 }
