@@ -64,6 +64,11 @@ public final class ClientMagic {
 	public static int hush;
 	public static boolean empowered;
 	public static boolean holding;
+	/** Whether someone has a combo going on you, and how full your breaker is, out of 100. */
+	public static boolean caught;
+	public static float breaker;
+	/** How much of its damage limit your own combo has used up. */
+	public static float comboShare;
 	public static int comboHits;
 	public static float comboDamage;
 	/** Ticks since the last hit of the combo. */
@@ -135,6 +140,8 @@ public final class ClientMagic {
 		hush = status.hush();
 		empowered = status.empowered();
 		holding = status.holding();
+		caught = status.combo();
+		breaker = status.breaker();
 		if (status.cooldowns().length == cooldowns.length) {
 			cooldowns = status.cooldowns();
 		}
@@ -143,6 +150,7 @@ public final class ClientMagic {
 	public static void onCombo(MagusNetworking.Combo combo) {
 		comboHits = combo.hits();
 		comboDamage = combo.damage();
+		comboShare = combo.share();
 		comboAge = 0;
 	}
 

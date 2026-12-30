@@ -23,6 +23,7 @@ import flopfleee.projectmagus.entity.StasisEntity;
 import flopfleee.projectmagus.entity.StormEntity;
 import flopfleee.projectmagus.entity.VoidStarEntity;
 import flopfleee.projectmagus.magic.Spell;
+import flopfleee.projectmagus.magic.Strikes;
 import flopfleee.projectmagus.net.MagusNetworking;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -601,6 +602,51 @@ public final class FxWorld {
 					});
 				}
 				flare(pos.add(dir).add(0, 1, 0), 9, 1.9F, violet);
+			}
+			case STRIKE -> {
+				boolean heavy = fx.power() >= Strikes.Kind.HEAVY.ordinal();
+				int colour = heavy ? 0xFFB347 : 0xB9A6FF;
+				float size = heavy ? 1.7F : 1;
+				Vec3 across = dir.cross(new Vec3(RANDOM.triangle(0, 1), 1, RANDOM.triangle(0, 1))).normalize();
+				for (int i = 0; i < (heavy ? 2 : 1); i++) {
+					Vec3 line = i == 0 ? across : dir.cross(across).normalize();
+					add(pos, 5, (poses, out, t, age, camera, facing) -> Draw.ribbon(poses, out, MagusRenderTypes.glow("streak"), List.of(line.scale(-0.75 * size * (0.5 + t)), line.scale(0.75 * size * (0.5 + t))), camera, 0.13F * size * (1 - t), 0.13F * size * (1 - t), Draw.alpha(0xFFFFFF, 1 - t), Draw.alpha(colour, 1 - t)));
+				}
+				flare(pos, heavy ? 6 : 4, 0.62F * size, colour);
+				if (heavy) {
+					blastRing(pos, dir, 8, 1.7F, 0xFFE6B8);
+				}
+				for (int i = 0; i < (heavy ? 20 : 8); i++) {
+					MagusParticle.of(i % 3 == 0 ? MagusParticles.SHARD : MagusParticles.SPARK, pos).speed(dir.scale(0.12).add(scatter(0.1 * size))).tint(0xFFFFFF, colour).size(0.11F * size, 0).life(8 + RANDOM.nextInt(8)).gravity(0.4F).spin(0.2F).spawn();
+				}
+				ScreenFx.shake(pos, heavy ? 1.5F : 0.45F, 10);
+			}
+			case GUARD -> {
+				blastRing(pos, dir, 6, 1.1F, 0xCFE4FF);
+				for (int i = 0; i < 12; i++) {
+					MagusParticle.of(MagusParticles.SPARK, pos).speed(dir.scale(0.12).add(scatter(0.11))).tint(0xFFFFFF, 0x9CC8FF).size(0.1F, 0).life(8 + RANDOM.nextInt(8)).gravity(0.7F).spawn();
+				}
+			}
+			case BREAKER -> {
+				ScreenFx.shake(pos, 3.2F, 26);
+				ScreenFx.flash(pos, 0xFFD0C0, 0.4F, 12);
+				flare(pos, 8, 3.0F, 0xFF6A4A);
+				shockwave(pos.subtract(0, 0.9, 0), 13, 5.4F, 1.6F, 0xFF6A4A);
+				for (int i = 0; i < 3; i++) {
+					blastRing(pos, onRing(i * 1.05, 1, 0.4).normalize(), 9 + i * 2, 3.2F + i * 0.5F, i == 1 ? 0xFFFFFF : 0xFFB08A);
+				}
+				for (int i = 0; i < 60; i++) {
+					Vec3 way = scatter(1).normalize();
+					MagusParticle.of(i % 3 == 0 ? MagusParticles.SHARD : MagusParticles.SPARK, pos.add(way.scale(0.5))).speed(way.scale(0.22 + RANDOM.nextFloat() * 0.25)).tint(0xFFFFFF, 0xFF5A3A).size(0.2F, 0).life(12 + RANDOM.nextInt(14)).drag(0.9F).spin(0.25F).spawn();
+				}
+			}
+			case COMBO_SPENT -> {
+				// They are let go: a pale shell that says stop hitting them.
+				blastRing(pos, new Vec3(0, 1, 0), 12, 2.0F, 0xE8F4FF);
+				for (int i = 0; i < 24; i++) {
+					double a = i * Mth.TWO_PI / 24;
+					MagusParticle.of(MagusParticles.WISP, pos.add(onRing(a, 0.9, -0.7))).speed(new Vec3(0, 0.07, 0)).tint(0xFFFFFF, 0xA8D8FF).size(0.16F, 0).life(20).spawn();
+				}
 			}
 			case RITUAL -> MythicFx.ritual((int) fx.power(), pos, dir, entity);
 			case ARCANA -> {

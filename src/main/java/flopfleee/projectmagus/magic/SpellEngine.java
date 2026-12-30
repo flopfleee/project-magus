@@ -4,6 +4,9 @@ import flopfleee.projectmagus.MagusConfig;
 import flopfleee.projectmagus.MagusSounds;
 import flopfleee.projectmagus.ProjectMagus;
 import flopfleee.projectmagus.entity.BladeEntity;
+import flopfleee.projectmagus.entity.ChainEntity;
+import flopfleee.projectmagus.entity.ConjuredEntity;
+import flopfleee.projectmagus.entity.MagicEntity;
 import flopfleee.projectmagus.entity.TrainingDummy;
 import flopfleee.projectmagus.entity.SoulEntity;
 import flopfleee.projectmagus.net.FxKind;
@@ -53,6 +56,17 @@ public final class SpellEngine {
 	private static final Identifier STASIS = ProjectMagus.id("stasis");
 	/** How long a combo stays open between hits. */
 	private static final int COMBO_TICKS = 45;
+	/** This long able to act with their feet on the ground, and it isn't a combo any more. */
+	private static final int COMBO_ESCAPE = 20;
+	/** No combo goes on longer than this, however little it hurts. */
+	private static final int COMBO_LONGEST = 300;
+	/** How long nothing can touch them after a combo has done all it can. */
+	private static final int GET_UP = 20;
+	public static final float BREAKER_FULL = 100;
+	/** Share of their health someone has to lose to fill the breaker. */
+	private static final float BREAKER_SHARE = 0.5F;
+	/** True while strike() is dealing damage, which it has already kept within the combo's limit. */
+	private static boolean striking;
 
 	/** Told about every cast as it begins, so a sparring partner can react to it. */
 	public static Consumer<CasterState> castListener = state -> {
@@ -95,7 +109,25 @@ public final class SpellEngine {
 			if ((state.featherFall > 0 || Mastery.has(entity, MagusTree.FEATHERFALL)) && source.is(net.minecraft.tags.DamageTypeTags.IS_FALL)) {
 				return false;
 			}
-			return state.invulnerable <= 0 || source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY);
+			if (source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+				return true;
+			}
+			if (state.invulnerable > 0) {
+				return false;
+			}
+			if (!striking && state.comboHits > 0) {
+				// Falls, fire and swords count towards what a combo may do as well, or the limit would mean nothing.
+				float room = comboRoom(state);
+				if (amount > room) {
+					if (room > 0.05F) {
+						striking = true;
+						entity.hurtServer((ServerLevel) entity.level(), source, room);
+						striking = false;
+					}
+					return false;
+				}
+			}
+			return true;
 		});
 
 		ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> {
@@ -128,6 +160,15 @@ public final class SpellEngine {
 				Arcana.suffered(entity, taken);
 			}
 			CasterState state = STATES.get(entity.getUUID());
+			if (state != null && taken > 0) {
+				if (striking || state.comboHits > 0) {
+					state.comboDamage += taken;
+				}
+				if (source.getEntity() instanceof LivingEntity && source.getEntity() != entity) {
+					state.breaker = Math.min(BREAKER_FULL, state.breaker + BREAKER_FULL * taken / (vitality(entity) * BREAKER_SHARE));
+					state.dirty = true;
+				}
+			}
 			if (state != null && taken >= INTERRUPT_DAMAGE * (Mastery.has(entity, MagusTree.STONESKIN) ? 2 : 1) && MagusConfig.get().damageInterruptsCasts
 					&& state.casting != null && state.casting.kind == SpellKind.ASSAULT
 					&& (state.inWindup() || state.casting == Spell.WYRMFIRE && !state.inRecovery() || state.casting == Spell.SKYBREAKER && state.castTick < SpellActions.SKY_STRIKE_TICK)) {
@@ -242,6 +283,9 @@ public final class SpellEngine {
 			return false;
 		}
 		Spell current = state.casting;
+		if (next.kind == SpellKind.ASSAULT && !Strikes.ready(state)) {
+			return false;
+		}
 		if (current == null) {
 			return true;
 		}
@@ -249,6 +293,15 @@ public final class SpellEngine {
 			// Defence and movement can always cut an action short: you should never die watching your own animation.
 			// The exception is a missed parry, whose recovery is the price of guessing wrong.
 			return !((current == Spell.MIRROR_WARD || current == Spell.COUNTERSPELL) && state.inRecovery() && !state.landed);
+		}
+		return canChain(state);
+	}
+
+	/** Whether the current cast is far enough along, or has gone well enough, to flow into another attack. */
+	static boolean canChain(CasterState state) {
+		Spell current = state.casting;
+		if (current == null) {
+			return true;
 		}
 		if (current == Spell.SKYBREAKER && state.castTick > SpellActions.SKY_STRIKE_TICK) {
 			return true; // the bolt has landed, so chain straight out of the air
@@ -276,6 +329,7 @@ public final class SpellEngine {
 
 	private static void start(CasterState state, Spell spell, Vec3 moveInput) {
 		LivingEntity caster = state.caster;
+		Strikes.cancel(state);
 		if (state.casting != null) {
 			boolean wasteful = state.inWindup();
 			Spell cut = state.casting;
@@ -352,6 +406,7 @@ public final class SpellEngine {
 
 	public static void stagger(LivingEntity entity, int ticks) {
 		CasterState state = state(entity);
+		Strikes.cancel(state);
 		if (state.casting != null) {
 			SpellActions.interrupted(state);
 			endCast(state);
@@ -363,7 +418,7 @@ public final class SpellEngine {
 		MagusNetworking.animate(entity, "stagger");
 	}
 
-	private static void endCast(CasterState state) {
+	static void endCast(CasterState state) {
 		SpellActions.end(state);
 		state.casting = null;
 		state.empoweredCast = false;
@@ -442,12 +497,8 @@ public final class SpellEngine {
 			setModifier(state.caster, Attributes.MOVEMENT_SPEED, STASIS, 0);
 			setModifier(state.caster, Attributes.GRAVITY, STASIS, 0);
 		}
-		if (state.comboTimer > 0 && --state.comboTimer == 0) {
-			state.comboHits = 0;
-			state.comboWeight = 0;
-			state.comboDamage = 0;
-			state.comboBy = null;
-		}
+		tickCombo(state);
+		Strikes.tick(state);
 		Decoys.tick(state);
 		tickHurled(state);
 		if (state.caster.tickCount % 20 == 0) {
@@ -526,7 +577,7 @@ public final class SpellEngine {
 	 * @return whether it connected
 	 */
 	public static boolean strike(LivingEntity caster, LivingEntity victim, Entity direct, String damageType, float amount, Vec3 knockback) {
-		if (!canHarm(caster, victim) || !(victim.level() instanceof ServerLevel level) || state(victim).invulnerable > 0) {
+		if (!canHarm(caster, victim) || !(victim.level() instanceof ServerLevel level) || state(victim).invulnerable > 0 || state(victim).comboSpent) {
 			return false;
 		}
 		if (Arcana.guards(level, caster, victim, damageType, amount)) {
@@ -538,6 +589,7 @@ public final class SpellEngine {
 		}
 		Holder<DamageType> type = level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE)
 				.getOrThrow(ResourceKey.create(Registries.DAMAGE_TYPE, ProjectMagus.id(damageType)));
+		CasterState theirs = state(victim);
 		if (caster != null) {
 			scale *= state(caster).power * (1 + 0.05F * Mastery.count(caster, MagusTree.FEROCITY_1, MagusTree.FEROCITY_2, MagusTree.FEROCITY_3));
 
@@ -546,17 +598,33 @@ public final class SpellEngine {
 		if (spell != null) {
 			scale *= spell.tier.power;
 		}
-		scale *= comboScale(caster, victim);
-		boolean hurt = victim.hurtServer(level, new DamageSource(type, direct == null ? caster : direct, caster), amount * scale);
+		float worth = amount * scale; // levels are earned for the hit itself, not for what was left of it
+		scale *= comboScale(caster, theirs);
+		amount = Math.min(amount * scale, comboRoom(theirs));
+		boolean reeling = theirs.stagger > 0;
+		if (knockback.y > 0.5) {
+			// The same launcher only works once a combo, and each new one lifts them less.
+			boolean fresh = theirs.launchers.add(damageType);
+			knockback = new Vec3(knockback.x, knockback.y * (fresh ? Math.max(0.55, 1.15 - 0.15 * theirs.launchers.size()) : 0.3), knockback.z);
+		}
+		striking = true;
+		boolean hurt = victim.hurtServer(level, new DamageSource(type, direct == null ? caster : direct, caster), amount);
+		striking = false;
 		if (hurt) {
-			countCombo(caster, victim, amount * scale);
+			if (reeling) {
+				theirs.stagger = Math.max(theirs.stagger, scaledStun(10, theirs.comboWeight)); // no hit in a combo lets them go early
+			}
+			if (caster != null && spell != null) {
+				state(caster).strikeStep = 0; // a spell has landed, so the hands are free again
+			}
+			countCombo(caster, victim, amount);
 			if (caster != null) {
-				Arcana.dealt(caster, victim, damageType, amount * scale);
+				Arcana.dealt(caster, victim, damageType, amount);
 			}
 			if (Mastery.has(caster, MagusTree.SIPHON)) {
-				caster.heal(amount * scale * 0.08F);
+				caster.heal(amount * 0.08F);
 			}
-			Mastery.earn(caster, Math.min(amount * scale, 20) * (Decoys.isDecoy(victim) || victim instanceof TrainingDummy ? 0 : 1));
+			Mastery.earn(caster, Math.min(worth, 20) * (Decoys.isDecoy(victim) || victim instanceof TrainingDummy ? 0 : 1));
 			if (knockback.lengthSqr() > 0) {
 				launch(caster, victim, knockback);
 			}
@@ -564,30 +632,121 @@ public final class SpellEngine {
 		return hurt;
 	}
 
-	/** Every hit in a row hurts a little less, so a long combo is stylish rather than unfair. */
-	private static float comboScale(LivingEntity caster, LivingEntity victim) {
+	/** Every hit in a row hurts a little less: the closer a combo gets to its limit, the less each hit adds. */
+	private static float comboScale(LivingEntity caster, CasterState victim) {
+		if (caster == null || victim.comboHits == 0) {
+			return 1;
+		}
+		float left = Mth.clamp(1 - victim.comboDamage / comboLimit(victim.caster), 0, 1);
+		return Math.max(0.15F, Mastery.has(caster, MagusTree.RELENTLESS) ? (float) Math.pow(left, 0.7) : left);
+	}
+
+	/** The most health one combo may take from someone. */
+	public static float comboLimit(LivingEntity victim) {
+		return vitality(victim) * Mth.clamp(MagusConfig.get().comboCap, 0.05F, 1);
+	}
+
+	private static float comboRoom(CasterState victim) {
+		return victim.comboSpent ? 0 : Math.max(0, comboLimit(victim.caster) - victim.comboDamage);
+	}
+
+	/** Maximum health, except that a training dummy stands in for a player. */
+	private static float vitality(LivingEntity entity) {
+		return entity instanceof TrainingDummy ? 20 : entity.getMaxHealth();
+	}
+
+	private static void tickCombo(CasterState state) {
+		if (state.comboHits == 0) {
+			return;
+		}
+		LivingEntity victim = state.caster;
+		state.comboTime++;
+		if (!state.comboSpent && (comboRoom(state) < 0.15F || state.comboTime > COMBO_LONGEST)) {
+			state.comboSpent = true;
+			state.comboTimer = 70;
+			state.stagger = Math.min(state.stagger, 14);
+			setRooted(victim, 0);
+			MagusNetworking.effect((ServerLevel) victim.level(), FxKind.COMBO_SPENT, victim, victim.getBoundingBox().getCenter(), Vec3.ZERO, 1);
+		}
+		if (state.stagger > 0 || !victim.onGround()) {
+			state.comboFree = 0;
+		} else {
+			state.comboFree++;
+		}
+		if (state.comboSpent && state.comboFree > 0) {
+			state.invulnerable = Math.max(state.invulnerable, GET_UP);
+			endCombo(state);
+		} else if (state.comboFree > COMBO_ESCAPE || --state.comboTimer <= 0) {
+			if (state.comboSpent) {
+				state.invulnerable = Math.max(state.invulnerable, GET_UP);
+			}
+			endCombo(state);
+		}
+	}
+
+	private static void endCombo(CasterState state) {
+		state.comboHits = 0;
+		state.comboWeight = 0;
+		state.comboDamage = 0;
+		state.comboBy = null;
+		state.comboTimer = 0;
+		state.comboTime = 0;
+		state.comboFree = 0;
+		state.comboSpent = false;
+		state.launchers.clear();
+	}
+
+	/** The way out of a combo that everyone has: once the breaker has filled, it throws off whoever is doing it. */
+	public static boolean breakOut(LivingEntity victim) {
 		CasterState state = state(victim);
-		return caster != null && state.comboBy == caster ? Math.max(Mastery.has(caster, MagusTree.RELENTLESS) ? 0.6F : 0.45F, 1 - 0.11F * state.comboWeight) : 1;
+		boolean caught = state.stagger > 0 || state.comboHits > 1 || state.rooted > 0;
+		if (!victim.isAlive() || state.breaker < BREAKER_FULL || state.frozen > 0 || state.comboSpent || !caught || !(victim.level() instanceof ServerLevel level)) {
+			return false;
+		}
+		state.breaker = 0;
+		state.stagger = 0;
+		state.hurled = 0;
+		setRooted(victim, 0);
+		hover(victim, false);
+		endCombo(state);
+		state.invulnerable = Math.max(state.invulnerable, 16);
+		state.featherFall = Math.max(state.featherFall, 40);
+		state.dirty = true;
+		Vec3 centre = victim.getBoundingBox().getCenter();
+		for (MagicEntity magic : level.getEntitiesOfClass(MagicEntity.class, victim.getBoundingBox().inflate(24))) {
+			if (magic instanceof ChainEntity chain && chain.isHolding(victim) || magic instanceof ConjuredEntity hold && hold.spell() == Spell.PUPPET_STRINGS && hold.getTarget() == victim) {
+				magic.purge();
+			}
+		}
+		for (LivingEntity foe : level.getEntitiesOfClass(LivingEntity.class, victim.getBoundingBox().inflate(5), e -> canHarm(victim, e))) {
+			if (Wards.isParrying(foe, centre)) {
+				continue; // saw it coming
+			}
+			Vec3 away = foe.position().subtract(victim.position()).multiply(1, 0, 1);
+			away = away.lengthSqr() < 0.01 ? victim.getLookAngle().multiply(1, 0, 1).normalize() : away.normalize();
+			impulse(foe, away.scale(0.95).add(0, 0.36, 0));
+			stagger(foe, 10);
+		}
+		impulse(victim, new Vec3(0, Math.max(0.1, victim.getDeltaMovement().y * 0.2), 0));
+		MagusNetworking.animate(victim, "breaker");
+		MagusSounds.play(level, centre, MagusSounds.BREAKER, 1.8F, 1);
+		MagusNetworking.effect(level, FxKind.BREAKER, victim, centre, Vec3.ZERO, 1);
+		return true;
 	}
 
 	private static void countCombo(LivingEntity caster, LivingEntity victim, float damage) {
 		if (caster == null) {
 			return;
 		}
+		// The combo belongs to whoever is on the receiving end, so two people can't take turns to get round its limits.
 		CasterState state = state(victim);
-		if (state.comboBy != caster) {
-			state.comboBy = caster;
-			state.comboHits = 0;
-			state.comboWeight = 0;
-			state.comboDamage = 0;
-		}
+		state.comboBy = caster;
 		state.comboHits++;
 		state.comboWeight += Mth.clamp(damage / 6, 0.25F, 1); // a soul's nibble counts for less than a dropkick
-		state.comboDamage += damage;
 		state.comboTimer = COMBO_TICKS;
 		state(caster).hitConfirm = Mastery.has(caster, MagusTree.FLOW) ? 20 : 14;
 		if (caster instanceof ServerPlayer player) {
-			MagusNetworking.send(player, new MagusNetworking.Combo(state.comboHits, state.comboDamage));
+			MagusNetworking.send(player, new MagusNetworking.Combo(state.comboHits, state.comboDamage, state.comboDamage / comboLimit(victim)));
 		}
 	}
 

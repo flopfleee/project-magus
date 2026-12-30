@@ -146,6 +146,9 @@ public class ShowcaseTest implements FabricClientGameTest {
 			if (wanted.contains("gui")) {
 				gui(world);
 			}
+			if (wanted.contains("strikes")) {
+				strikes(world);
+			}
 			if (wanted.contains("book")) {
 				book(world);
 			}
@@ -590,6 +593,71 @@ public class ShowcaseTest implements FabricClientGameTest {
 			}
 			context.waitTick();
 		}
+	}
+
+	/** Strikes thrown with the real mouse button, each way a string can end, digging, a guard, and the breaker. */
+	private void strikes(TestSingleplayerContext world) {
+		stage(world);
+		resize();
+		var server = world.getServer();
+		int button = com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT;
+		server.runCommand("gamemode survival @a");
+		server.runCommand("magus learn all @a");
+		server.runCommand("clear @a");
+		context.runOnClient(minecraft -> minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+		for (String ending : new String[] {"heavy", "launcher", "sweep"}) {
+			on(world, player -> player.level().getEntities(flopfleee.projectmagus.entity.MagusEntities.TRAINING_DUMMY, e -> true).forEach(net.minecraft.world.entity.Entity::discard));
+			server.runCommand("tp @a 0.5 -60 4.5 0 8");
+			context.waitTicks(20);
+			on(world, player -> flopfleee.projectmagus.item.DummyItem.place(player.level(), new Vec3(0.5, -60, 7.0), 180));
+			context.waitTicks(12);
+			int frame = 0;
+			for (int tick = 0; tick < 40; tick++) {
+				if (ending.equals("launcher") && tick == 9) {
+					context.getInput().holdKey(options -> options.keyDown);
+				}
+				if (ending.equals("sweep") && tick == 0) {
+					context.getInput().holdKey(options -> options.keyShift);
+				}
+				if (tick == 2 || !ending.equals("sweep") && (tick == 6 || tick == 11)) {
+					context.getInput().pressMouse(button);
+				}
+				frame = film("strikes/" + ending, frame, 1);
+				context.waitTick();
+			}
+			context.getInput().releaseKey(options -> options.keyDown);
+			context.getInput().releaseKey(options -> options.keyShift);
+			on(world, player -> System.out.println("STRIKES " + ending + " " + player.level().getEntities(flopfleee.projectmagus.entity.MagusEntities.TRAINING_DUMMY, e -> true).stream().map(e -> e.getName().getString()).toList()));
+		}
+		// Nobody about: the same button digs.
+		on(world, player -> {
+			player.level().getEntities(flopfleee.projectmagus.entity.MagusEntities.TRAINING_DUMMY, e -> true).forEach(net.minecraft.world.entity.Entity::discard);
+			player.level().setBlockAndUpdate(new net.minecraft.core.BlockPos(0, -59, 6), net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState());
+		});
+		server.runCommand("tp @a 0.5 -60 4.5 0 0");
+		context.waitTicks(20);
+		context.getInput().holdMouse(button);
+		context.waitTicks(40);
+		context.getInput().releaseMouse(button);
+		on(world, player -> System.out.println("DUG " + player.level().getBlockState(new net.minecraft.core.BlockPos(0, -59, 6)).isAir()));
+		// On the wrong end of a combo, with a full breaker, and then using it.
+		context.runOnClient(minecraft -> minecraft.options.setCameraType(CameraType.FIRST_PERSON));
+		on(world, player -> {
+			var foe = DuelManager.spawnMage(player.level(), new Vec3(0.5, -60, 6.8), 180, "ember_adept", net.minecraft.network.chat.Component.literal("Foe"));
+			SpellEngine.strike(foe, player, foe, "ember_lash", 4, Vec3.ZERO);
+			SpellEngine.strike(foe, player, foe, "sunspear", 4, Vec3.ZERO);
+			SpellEngine.state(player).breaker = 100;
+			SpellEngine.state(player).stagger = 60;
+		});
+		context.waitTicks(7);
+		shot("strikes", "breaker_ready", 0);
+		context.runOnClient(minecraft -> minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+		context.waitTicks(2);
+		context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_LALT);
+		context.waitTicks(4);
+		shot("strikes", "breaker", 0);
+		on(world, player -> System.out.println("BROKE " + (SpellEngine.state(player).stagger == 0)));
+		context.waitTicks(20);
 	}
 
 	/** Searching the grimoire, item descriptions, one door at a time, and a crescent aimed upwards. */

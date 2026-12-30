@@ -1003,5 +1003,47 @@
 				"attenuation_distance": 48
 			}
 		]
+	},
+	"strike_swing": {
+		"subtitle": "subtitles.projectmagus.strike_swing",
+		"sounds": [
+			{
+				"name": "projectmagus:strike_swing"
+			}
+		]
+	},
+	"strike_hit": {
+		"subtitle": "subtitles.projectmagus.strike_hit",
+		"sounds": [
+			{
+				"name": "projectmagus:strike_hit"
+			}
+		]
+	},
+	"strike_heavy": {
+		"subtitle": "subtitles.projectmagus.strike_heavy",
+		"sounds": [
+			{
+				"name": "projectmagus:strike_heavy",
+				"attenuation_distance": 24
+			}
+		]
+	},
+	"strike_guard": {
+		"subtitle": "subtitles.projectmagus.strike_guard",
+		"sounds": [
+			{
+				"name": "projectmagus:strike_guard"
+			}
+		]
+	},
+	"breaker": {
+		"subtitle": "subtitles.projectmagus.breaker",
+		"sounds": [
+			{
+				"name": "projectmagus:breaker",
+				"attenuation_distance": 40
+			}
+		]
 	}
 }

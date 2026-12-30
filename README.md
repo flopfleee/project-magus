@@ -63,20 +63,38 @@ Landing hits, parrying, blocking and killing with magic earns magus levels, and 
 The grimoire's **Frame data** page shows startup, active and recovery ticks for every spell, when it hits, its damage and stun, whether you're ahead or behind afterwards, and which attacks are **guaranteed** if you cancel into them. Click **Live meter** there to see your casts and your opponent's play out on screen. A tick is 1/20 of a second. The game tests check the numbers against the real spells.
 
 ## Combos
-- **A hit lets you cancel** the rest of that spell straight into another attack. Whiffing doesn't.
-- **Scarlet Chains drags people.** Look around to swing them, sneak to reel them in, cast again to throw them where you're looking. Throw up to start an air combo.
-- **Slams hurt.** Anyone thrown or knocked into a wall, ceiling or floor at speed takes damage and bounces off, ready for the next hit.
-- **Staying up:** Titan's Rise launches, Spectral Blades juggles, Meteor Dive finishes.
-- **Getting out:** Dawnflare works while you're staggered. Blink breaks chains. Every hit in a row does less damage, down to 45%.
+### Strikes
+Left-click with an **empty hand** or your **grimoire** to strike. Strikes are fast, weak and free, and each one that lands gives back a little mana. Three make a string, and how you end it is up to you:
 
+| Third strike | Hold | What it does |
+|---|---|---|
+| Heavy | nothing | Keeps them in place, open to a spell |
+| Launcher | back (S) | Sends them up |
+| Shove | sprint | Knocks them away, into a wall if there is one |
+| Sweep | sneak | Goes under a guard. Works at any point in a string |
+
+After a string you have to land a spell before you can start another. Aim at a block with nobody near and left-click still digs.
+
+### Putting ten hits together
+Everything cancels on hit, so go string, spell, string, spell. This one is reliable from up to four blocks away:
+
+**string, Astral Palm, string, Phoenix Rise, string, Ember Lash, Meteor Dive**
+
+- **Keep your crosshair on them.** Strikes step in and follow people into the air.
+- **Scarlet Chains drags people.** Look around to swing them, sneak to reel them in, cast again to throw them.
+- **Slams hurt.** Anyone thrown into a wall, ceiling or floor at speed takes damage and bounces off, ready for the next hit.
+- **Ways up:** a launcher, Titan's Rise, Phoenix Rise and Upside Down. Each works once a combo.
+- **Setups:** lay Will-o'-Wisps or a Thorn Circle, then push, drag or walk people into them.
 - **Doorways** takes two casts: one for each door, wherever you're looking. The second is free, and has to come within 30 seconds.
-- **More ways up:** Phoenix Rise is an uppercut, Upside Down drops the whole room, and surfacing from Shadow Swim throws people.
-- **Setups:** lay Will-o'-Wisps or a Thorn Circle, then push, drag or walk people into them. Mark someone with Echo of Pain before a long string, not after.
 
-Strings to try:
-- **Astral Palm, Sunspear, Rift Strike.** From within three blocks. Reliable, and Mirror Ward can't stop the opener.
-- **Phoenix Rise, Meteor Dive, Sunspear.** From two blocks. Over in about a second.
-- **Scarlet Chains**, throw into a wall, **Titan's Rise, Spectral Blades, Meteor Dive.** For showing off.
+### Keeping it fair
+- **One combo can take at most 80% of someone's health**, however many people join in, and falls, fire and swords count. Change it with `comboCap` in the config.
+- **Every hit does less than the one before**, shrinking as the combo nears that limit. The bar under the hit counter shows how close it is.
+- **At the limit they are let go**, and can't be touched for a second after they land.
+- **The breaker** (**Left Alt**) is the bar above your spells. It fills once you've lost half your health. Use it mid-combo to throw everyone off you. Mirror Ward stands up to it.
+- **Guard:** sneak while facing someone to block strikes. You take nothing, and you get to act first. Sweeps go under it, so jump those. Spells go through.
+- **Mirror Ward** parries strikes too, and leaves the attacker wide open.
+- **Dawnflare** works while you're staggered, and Blink breaks chains.
 
 ### Training dummy
 Craft one (hay bale, two sticks, string, leather) or use `/magus dummy`. It never runs out of health, but it takes damage, knockback, falls and fire like any mob. Over its head it shows what your last combo did, and whether there was a way out: **no escape** means it never had a moment to act, and **a 5-tick gap** means it had five ticks. Two seconds without a hit starts the count again.

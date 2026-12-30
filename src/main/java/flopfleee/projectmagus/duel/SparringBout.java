@@ -4,6 +4,7 @@ import flopfleee.projectmagus.magic.CasterState;
 import flopfleee.projectmagus.magic.Spell;
 import flopfleee.projectmagus.magic.SpellActions;
 import flopfleee.projectmagus.magic.SpellEngine;
+import flopfleee.projectmagus.magic.Strikes;
 import java.util.Random;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -77,6 +78,13 @@ public class SparringBout implements DuelManager.Bout {
 	public void onCast(CasterState state) {
 		if (mind != null && state.caster == player) {
 			mind.onFoeCast(state);
+		}
+	}
+
+	@Override
+	public void onStrike(CasterState state, Strikes.Kind kind) {
+		if (mind != null && state.caster == player) {
+			mind.onFoeStrike(kind);
 		}
 	}
 

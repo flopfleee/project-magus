@@ -8,6 +8,7 @@ import flopfleee.projectmagus.client.fx.ScreenFx;
 import flopfleee.projectmagus.magic.MagusTree;
 import flopfleee.projectmagus.magic.Mastery;
 import flopfleee.projectmagus.magic.Spell;
+import flopfleee.projectmagus.magic.SpellEngine;
 import flopfleee.projectmagus.magic.Spellbook;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
@@ -138,6 +139,17 @@ public final class MagusHud {
 		if (ClientMagic.empowered) {
 			outline(graphics, left - 1, barY - 1, width + 2, 7, 0xFFFFC94A);
 		}
+		// The breaker sits on top of the spells, and only shows once it has something in it.
+		boolean full = ClientMagic.breaker >= SpellEngine.BREAKER_FULL;
+		if (ClientMagic.breaker > 0) {
+			graphics.fill(left, top - 5, left + width, top - 2, 0xB0100C18);
+			boolean lit = full && minecraft.player.tickCount / 4 % 2 == 0;
+			graphics.fill(left, top - 5, left + (int) (width * ClientMagic.breaker / SpellEngine.BREAKER_FULL), top - 2, lit ? 0xFFFFFFFF : full ? 0xFFFF5A4A : 0xFFB04A40);
+		}
+		if (full && (ClientMagic.stagger > 0 || ClientMagic.caught)) {
+			graphics.centeredText(font, net.minecraft.network.chat.Component.translatable("hud.projectmagus.breaker", MagusKeys.BREAKER.getTranslatedKeyMessage()), graphics.guiWidth() / 2, graphics.guiHeight() / 2 + 38,
+					minecraft.player.tickCount / 3 % 2 == 0 ? 0xFFFFFFFF : 0xFFFF7A5A);
+		}
 		if (ClientMagic.stagger > 0) {
 			graphics.centeredText(font, net.minecraft.network.chat.Component.translatable("hud.projectmagus.staggered"), graphics.guiWidth() / 2, graphics.guiHeight() / 2 + 18, 0xFFFF7A7A);
 		}
@@ -165,6 +177,13 @@ public final class MagusHud {
 		int x = (int) (font.width(String.valueOf(ClientMagic.comboHits)) * pop) + 4;
 		graphics.text(font, net.minecraft.network.chat.Component.translatable("hud.projectmagus.hits"), x, -3, Draw.alpha(0xF4ECFF, fade));
 		graphics.text(font, String.format(java.util.Locale.ROOT, "%.1f", ClientMagic.comboDamage), x, 7, Draw.alpha(0xB9A9D6, fade));
+		// How close it is to all that one combo may do.
+		boolean max = ClientMagic.comboShare > 0.98F;
+		graphics.fill(0, 19, 46, 21, Draw.alpha(0x100C18, 0.7F * fade));
+		graphics.fill(0, 19, (int) (46 * Mth.clamp(ClientMagic.comboShare, 0, 1)), 21, Draw.alpha(max ? 0xFF4A3C : 0xFFC94A, fade));
+		if (max) {
+			graphics.text(font, net.minecraft.network.chat.Component.translatable("hud.projectmagus.combo.max"), 50, 16, Draw.alpha(0xFF6A5A, fade));
+		}
 		graphics.pose().popMatrix();
 	}
 

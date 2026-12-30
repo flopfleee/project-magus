@@ -1,0 +1,342 @@
+package flopfleee.projectmagus.test;
+
+import flopfleee.projectmagus.duel.DuelManager;
+import flopfleee.projectmagus.magic.CasterState;
+import flopfleee.projectmagus.magic.Spell;
+import flopfleee.projectmagus.magic.SpellEngine;
+import flopfleee.projectmagus.magic.Strikes;
+import java.util.List;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.decoration.Mannequin;
+import net.minecraft.world.phys.Vec3;
+
+/** Hand strikes, long combos, and everything that stops a long combo being unfair. */
+public class StrikeTests {
+	private static final String ARENA = "projectmagus-test:arena";
+
+	private static void check(GameTestHelper helper, boolean condition, String message) {
+		if (!condition) {
+			throw helper.assertionException(Component.literal(message));
+		}
+	}
+
+	private static final class Bout {
+		final GameTestHelper helper;
+		final Mannequin a;
+		final Mannequin b;
+
+		/** Both are left to land before anything starts, at tick 8. */
+		Bout(GameTestHelper helper, double distance) {
+			this.helper = helper;
+			a = DuelManager.spawnMage(helper.getLevel(), helper.absoluteVec(new Vec3(8.5, 1, 10.5)), -90, "storm_caller", Component.literal("A"));
+			b = DuelManager.spawnMage(helper.getLevel(), helper.absoluteVec(new Vec3(8.5 + distance, 1, 10.5)), 90, "bone_warden", Component.literal("B"));
+			state(a).forcedTarget = b;
+			state(b).forcedTarget = a;
+		}
+
+		CasterState state(Mannequin mage) {
+			return SpellEngine.state(mage);
+		}
+
+		void at(int tick, Runnable action) {
+			helper.runAtTickTime(8 + tick, () -> action.run()); // a new object each time: the same one twice would only run once
+		}
+
+		void watch(int from, int to, Runnable action) {
+			for (int tick = from; tick < to; tick++) {
+				at(tick, action);
+			}
+		}
+
+		void look() {
+			a.lookAt(EntityAnchorArgument.Anchor.EYES, b.getEyePosition());
+		}
+
+		/** Presses the button every tick until this many strikes have been thrown. */
+		void string(int from, boolean back, boolean low) {
+			watch(from, from + 22, () -> {
+				look();
+				if (Strikes.step(state(a)) < Strikes.STRING) {
+					Strikes.press(a, back && Strikes.step(state(a)) == 2, low, false);
+				}
+			});
+		}
+
+		void end(int tick, Runnable checks) {
+			at(tick, () -> {
+				checks.run();
+				a.discard();
+				b.discard();
+				helper.succeed();
+			});
+		}
+	}
+
+	// ---------------------------------------------------------------- strikes
+
+	@GameTest(maxTicks = 80, skyAccess = true, structure = ARENA)
+	public void threeStrikesMakeAString(GameTestHelper helper) {
+		Bout t = new Bout(helper, 2);
+		boolean[] free = new boolean[1];
+		t.string(0, false, false);
+		t.watch(5, 13, () -> free[0] |= t.state(t.b).comboHits > 0 && t.state(t.b).stagger <= 0);
+		t.at(16, () -> {
+			check(helper, t.state(t.b).comboHits == 3, "three should land, not " + t.state(t.b).comboHits);
+			check(helper, t.b.getHealth() > 16 && t.b.getHealth() < 17.5, "they should only sting, but left " + t.b.getHealth());
+			check(helper, !free[0], "there should be no gap between them");
+			check(helper, !Strikes.press(t.a, false, false, false), "a fourth needs a spell first");
+		});
+		t.end(20, () -> {
+		});
+	}
+
+	@GameTest(maxTicks = 80, skyAccess = true, structure = ARENA)
+	public void aSpellFreesTheHandsAgain(GameTestHelper helper) {
+		Bout t = new Bout(helper, 2);
+		t.string(0, false, false);
+		t.at(14, () -> check(helper, SpellEngine.tryCast(t.a, Spell.EMBER_LASH, Vec3.ZERO), "should flow straight into a spell"));
+		t.end(28, () -> {
+			check(helper, t.state(t.b).comboHits >= 4, "the lash should land, but hits " + t.state(t.b).comboHits);
+			check(helper, Strikes.step(t.state(t.a)) == 0 && Strikes.press(t.a, false, false, false), "and strikes should work again");
+		});
+	}
+
+	@GameTest(maxTicks = 80, skyAccess = true, structure = ARENA)
+	public void holdingBackLaunches(GameTestHelper helper) {
+		Bout t = new Bout(helper, 2);
+		double[] top = {0, 0};
+		t.at(0, () -> top[1] = t.b.getY());
+		t.string(0, true, false);
+		t.watch(1, 40, () -> top[0] = Math.max(top[0], t.b.getY() - top[1]));
+		t.end(41, () -> check(helper, top[0] > 2, "should go up, but rose " + top[0]));
+	}
+
+	@GameTest(maxTicks = 80, skyAccess = true, structure = ARENA)
+	public void aGuardStopsStrikes(GameTestHelper helper) {
+		Bout t = new Bout(helper, 2);
+		t.at(0, () -> {
+			t.state(t.b).guardTicks = 12;
+			t.look();
+			Strikes.press(t.a, false, false, false);
+		});
+		t.at(5, () -> {
+			check(helper, t.b.getHealth() == 20, "should be blocked");
+			check(helper, !SpellEngine.tryCast(t.a, Spell.EMBER_LASH, Vec3.ZERO), "the attacker should be stuck for a moment");
+			t.state(t.a).buffered = null;
+			t.state(t.b).guardTicks = 0;
+			check(helper, Strikes.press(t.b, false, false, false), "and the defender should be able to act first");
+		});
+		t.end(12, () -> check(helper, t.a.getHealth() < 20, "with a strike of their own, but " + t.state(t.b).strike + " " + t.state(t.b).strikeTick + " from " + t.a.distanceTo(t.b) + ", stagger " + t.state(t.b).stagger));
+	}
+
+	@GameTest(maxTicks = 80, skyAccess = true, structure = ARENA)
+	public void aSweepGoesUnderAGuard(GameTestHelper helper) {
+		Bout t = new Bout(helper, 2);
+		t.at(0, () -> {
+			t.state(t.b).guardTicks = 12;
+			t.look();
+			Strikes.press(t.a, false, true, false);
+		});
+		t.end(10, () -> check(helper, t.b.getHealth() < 20, "a guard is no use against a sweep"));
+	}
+
+	@GameTest(maxTicks = 80, skyAccess = true, structure = ARENA)
+	public void aJumpClearsASweep(GameTestHelper helper) {
+		Bout t = new Bout(helper, 2);
+		t.at(0, () -> {
+			t.look();
+			Strikes.press(t.a, false, true, false);
+		});
+		t.at(2, () -> SpellEngine.impulse(t.b, new Vec3(0, 0.42, 0)));
+		t.end(12, () -> check(helper, t.b.getHealth() == 20, "should have jumped it"));
+	}
+
+	@GameTest(maxTicks = 80, skyAccess = true, structure = ARENA)
+	public void aWardPunishesStrikes(GameTestHelper helper) {
+		Bout t = new Bout(helper, 2);
+		t.at(0, () -> {
+			t.look();
+			SpellEngine.tryCast(t.b, Spell.MIRROR_WARD, Vec3.ZERO);
+			Strikes.press(t.a, false, false, false);
+		});
+		t.end(6, () -> check(helper, t.b.getHealth() == 20 && t.state(t.a).stagger > 8, "should be parried and left open"));
+	}
+
+	// ---------------------------------------------------------------- fairness
+
+	/** Hits as hard and as often as the rules allow, and reports the most health ever taken in one go. */
+	private static void onslaught(Bout t, int from, int to, List<String> types, float damage) {
+		int[] n = {0};
+		t.watch(from, to, () -> {
+			if (n[0] % 4 == 0) {
+				SpellEngine.strike(t.a, t.b, t.a, types.get(n[0] / 4 % types.size()), damage, new Vec3(0, 0.2, 0));
+				SpellEngine.stagger(t.b, 14);
+			}
+			n[0]++;
+		});
+	}
+
+	@GameTest(maxTicks = 160, skyAccess = true, structure = ARENA)
+	public void noComboTakesMoreThanItsShare(GameTestHelper helper) {
+		Bout t = new Bout(helper, 3);
+		onslaught(t, 0, 60, List.of("sunspear", "ember_lash", "strike", "meteor_dive"), 9);
+		float[] least = {20};
+		t.watch(0, 80, () -> least[0] = Math.min(least[0], t.b.getHealth()));
+		t.end(80, () -> check(helper, least[0] > 3.9 && least[0] < 4.6, "should stop at four of twenty health, but got to " + least[0]));
+	}
+
+	@GameTest(maxTicks = 160, skyAccess = true, structure = ARENA)
+	public void swordsCountTowardsTheLimitToo(GameTestHelper helper) {
+		Bout t = new Bout(helper, 3);
+		onslaught(t, 0, 16, List.of("sunspear", "ember_lash"), 8);
+		t.at(17, () -> t.b.hurtServer(helper.getLevel(), helper.getLevel().damageSources().mobAttack(t.a), 15));
+		t.at(18, () -> t.b.hurtServer(helper.getLevel(), helper.getLevel().damageSources().fall(), 15));
+		t.end(20, () -> check(helper, t.b.isAlive() && t.b.getHealth() > 3.9, "nothing should get round it, but left " + t.b.getHealth()));
+	}
+
+	@GameTest(maxTicks = 160, skyAccess = true, structure = ARENA)
+	public void twoPeopleShareOneLimit(GameTestHelper helper) {
+		Bout t = new Bout(helper, 3);
+		Mannequin c = DuelManager.spawnMage(helper.getLevel(), helper.absoluteVec(new Vec3(14.5, 1, 10.5)), 90, "tide_sage", Component.literal("C"));
+		for (int i = 0; i < 10; i++) {
+			Mannequin by = i % 2 == 0 ? t.a : c;
+			t.at(i * 3, () -> {
+				SpellEngine.strike(by, t.b, by, "sunspear", 9, Vec3.ZERO);
+				SpellEngine.stagger(t.b, 14);
+			});
+		}
+		t.end(34, () -> {
+			check(helper, t.b.getHealth() > 3.9, "taking turns shouldn't get round it, but left " + t.b.getHealth());
+			c.discard();
+		});
+	}
+
+	@GameTest(maxTicks = 160, skyAccess = true, structure = ARENA)
+	public void theyGetUpSafelyAndThenItStartsAfresh(GameTestHelper helper) {
+		Bout t = new Bout(helper, 3);
+		onslaught(t, 0, 40, List.of("sunspear"), 12);
+		boolean[] safe = new boolean[1];
+		t.watch(40, 80, () -> safe[0] |= t.state(t.b).invulnerable > 10 && t.state(t.b).comboHits == 0 && t.state(t.b).stagger == 0);
+		t.at(100, () -> {
+			check(helper, safe[0], "they should have a moment to get up");
+			t.b.setHealth(20);
+			SpellEngine.strike(t.a, t.b, t.a, "sunspear", 8, Vec3.ZERO);
+		});
+		t.end(102, () -> check(helper, Math.abs(t.b.getHealth() - 10) < 0.2, "a new combo should start at full strength, but left " + t.b.getHealth()));
+	}
+
+	@GameTest(maxTicks = 80, skyAccess = true, structure = ARENA)
+	public void eachHitDoesLess(GameTestHelper helper) {
+		Bout t = new Bout(helper, 3);
+		float[] health = new float[4];
+		health[0] = 20;
+		for (int i = 1; i < 4; i++) {
+			int n = i;
+			t.at(i * 4, () -> {
+				SpellEngine.strike(t.a, t.b, t.a, "ember_lash", 5, Vec3.ZERO);
+				SpellEngine.stagger(t.b, 10);
+				health[n] = t.b.getHealth();
+			});
+		}
+		t.end(16, () -> {
+			float first = health[0] - health[1];
+			float second = health[1] - health[2];
+			float third = health[2] - health[3];
+			check(helper, first > 4.9 && second < first * 0.75 && third < second * 0.85, "expected shrinking hits, not " + first + ", " + second + ", " + third);
+		});
+	}
+
+	@GameTest(maxTicks = 80, skyAccess = true, structure = ARENA)
+	public void aLauncherOnlyWorksOnce(GameTestHelper helper) {
+		Bout t = new Bout(helper, 3);
+		double[] up = new double[2];
+		for (int i = 0; i < 2; i++) {
+			int n = i;
+			t.at(2 + i * 6, () -> {
+				SpellEngine.strike(t.a, t.b, t.a, "titans_rise", 1, new Vec3(0, 1, 0));
+				SpellEngine.stagger(t.b, 20);
+				up[n] = t.b.getDeltaMovement().y;
+			});
+		}
+		t.end(14, () -> check(helper, up[0] > 0.9 && up[1] < 0.4, "the second should barely lift them: " + up[0] + ", " + up[1]));
+	}
+
+	// ---------------------------------------------------------------- the breaker
+
+	@GameTest(maxTicks = 120, skyAccess = true, structure = ARENA)
+	public void theBreakerFillsAndGetsYouOut(GameTestHelper helper) {
+		Bout t = new Bout(helper, 2);
+		t.at(0, () -> check(helper, !SpellEngine.breakOut(t.b), "an empty breaker does nothing"));
+		onslaught(t, 1, 10, List.of("sunspear", "ember_lash"), 7);
+		t.at(12, () -> {
+			check(helper, t.state(t.b).breaker >= SpellEngine.BREAKER_FULL, "should be full by now, not " + t.state(t.b).breaker);
+			check(helper, t.state(t.b).stagger > 0, "should still be stuck");
+			check(helper, SpellEngine.breakOut(t.b), "should break out");
+			check(helper, t.state(t.b).stagger == 0 && t.state(t.b).breaker == 0, "should be free, with the breaker spent");
+			check(helper, SpellEngine.tryCast(t.b, Spell.BLINK, Vec3.ZERO), "and able to act at once");
+			check(helper, t.a.getDeltaMovement().horizontalDistance() > 0.5, "the attacker should be thrown off");
+		});
+		t.end(24, () -> {
+		});
+	}
+
+	@GameTest(maxTicks = 60, skyAccess = true, structure = ARENA)
+	public void theBreakerCannotBeWasted(GameTestHelper helper) {
+		Bout t = new Bout(helper, 2);
+		t.at(1, () -> {
+			t.state(t.b).breaker = SpellEngine.BREAKER_FULL;
+			check(helper, !SpellEngine.breakOut(t.b) && t.state(t.b).breaker == SpellEngine.BREAKER_FULL, "nothing to break out of");
+		});
+		t.end(3, () -> {
+		});
+	}
+
+	// ---------------------------------------------------------------- the point of it all
+
+	/** Strikes, launcher, air strikes, spells: ten hits or more on a normal amount of mana, without a kill. */
+	@GameTest(maxTicks = 200, skyAccess = true, structure = ARENA)
+	public void tenHitsOnOneManaBar(GameTestHelper helper) {
+		Bout t = new Bout(helper, 2);
+		// null means a string of strikes
+		Spell[] plan = {null, Spell.PHOENIX_RISE, null, Spell.EMBER_LASH, Spell.SPECTRAL_BLADES};
+		int[] next = {0};
+		int[] best = {0};
+		int[] gap = {0};
+		t.watch(0, 150, () -> {
+			CasterState state = t.state(t.a);
+			CasterState theirs = t.state(t.b);
+			best[0] = Math.max(best[0], theirs.comboHits);
+			if (theirs.comboHits > 0 && theirs.comboHits < 10 && theirs.stagger <= 0) {
+				gap[0]++;
+			}
+			t.look();
+			if (next[0] >= plan.length) {
+				return;
+			}
+			if (plan[next[0]] == null) {
+				if (Strikes.step(state) >= Strikes.STRING) {
+					next[0]++;
+				} else {
+					Strikes.press(t.a, false, false, false);
+					return;
+				}
+			}
+			if (next[0] < plan.length && plan[next[0]] != null) {
+				if (state.casting != plan[next[0]] && (state.casting == null || state.hitConfirm > 0)) {
+					SpellEngine.tryCast(t.a, plan[next[0]], Vec3.ZERO);
+				}
+				if (state.casting == plan[next[0]]) {
+					next[0]++;
+				}
+			}
+		});
+		t.end(150, () -> {
+			flopfleee.projectmagus.ProjectMagus.LOGGER.info("[strike test] {} hits, {} free ticks, {} health left, got to step {}", best[0], gap[0], t.b.getHealth(), next[0]);
+			check(helper, best[0] >= 10, "expected ten hits, but got " + best[0] + " and reached step " + next[0]);
+			check(helper, t.b.isAlive() && t.b.getHealth() >= 3.9, "it should not kill from full");
+		});
+	}
+}

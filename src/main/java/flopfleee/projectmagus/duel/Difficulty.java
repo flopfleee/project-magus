@@ -32,6 +32,8 @@ public enum Difficulty {
 	final float manaRegen;
 	/** How eagerly it follows one hit with another. */
 	final float combos;
+	/** Chance each tick of throwing a punch when close enough. */
+	final float fists;
 	/** What its eight spells are drawn from. */
 	private final Set<Spell> spells;
 
@@ -43,6 +45,7 @@ public enum Difficulty {
 		this.power = power;
 		this.manaRegen = manaRegen;
 		this.combos = combos;
+		this.fists = 0.012F + 0.05F * reaction * reaction;
 		this.spells = spells;
 	}
 

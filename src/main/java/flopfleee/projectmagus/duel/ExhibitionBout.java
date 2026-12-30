@@ -7,6 +7,7 @@ import flopfleee.projectmagus.magic.SpellActions;
 import flopfleee.projectmagus.magic.SpellEngine;
 import flopfleee.projectmagus.magic.SpellKind;
 import flopfleee.projectmagus.magic.Spellbook;
+import flopfleee.projectmagus.magic.Strikes;
 import flopfleee.projectmagus.net.MagusNetworking;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -226,6 +227,15 @@ public class ExhibitionBout implements DuelManager.Bout {
 			second.onFoeCast(state);
 		} else if (state.caster == second.self) {
 			first.onFoeCast(state);
+		}
+	}
+
+	@Override
+	public void onStrike(CasterState state, Strikes.Kind kind) {
+		if (state.caster == first.self) {
+			second.onFoeStrike(kind);
+		} else if (state.caster == second.self) {
+			first.onFoeStrike(kind);
 		}
 	}
 

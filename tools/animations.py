@@ -759,6 +759,67 @@ def write_rig():
     json.dump(m.bbmodel(animations), open(os.path.join(ROOT, "blockbench/magus_player.bbmodel"), "w"), indent="\t")
 
 
+# ---------------------------------------------------------------- fists
+# Quick and snappy: each lands on the tick Strikes.java says it does, and settles into a guard the next can start from.
+GUARD_UP = dict(b=dict(r=[8, 18, 0], p=[0, -1.8, 0]), h=[-4, -18, 0], ra=dict(r=[-66, -20, 6], b=-70), la=dict(r=[-72, 22, -8], b=-72), **legs(18, 7, 9))
+anim("strike_jab", 11, [
+    (0, "linear", dict(la=dict(r=[-60, 24, -10], b=-86))),
+    (3, "outexpo", dict(b=dict(r=[12, -30, 0], p=[0, -1.6, -3]), h=[-8, 28, 0], la=dict(r=[-92, -8, 0], b=0), ra=dict(r=[-54, -24, 8], b=-88), **legs(20, 6, 16))),
+    (6, "outquad", dict(la=dict(r=[-84, 6, -4], b=-22))),
+    (11, "inoutquad", GUARD_UP),
+])
+anim("strike_cross", 11, [
+    (0, "linear", dict(ra=dict(r=[-56, -26, 10], b=-88))),
+    (3, "outexpo", dict(b=dict(r=[15, 42, 0], p=[0, -2, -4]), h=[-8, -38, 0], ra=dict(r=[-94, 6, 0], b=0), la=dict(r=[-50, 26, -10], b=-90), **legs(24, 7, 22))),
+    (6, "outquad", dict(ra=dict(r=[-86, -8, 4], b=-22))),
+    (11, "inoutquad", GUARD_UP),
+])
+# Both palms, with everything behind them.
+anim("strike_heavy", 18, [
+    (0, "linear", dict(ra=dict(r=[-30, -20, 24], b=-96), la=dict(r=[-30, 20, -24], b=-96))),
+    (2, "outquad", dict(b=dict(r=[-10, 0, 0], p=[0, -1, 1]), ra=dict(r=[-20, -16, 28], b=-110), la=dict(r=[-20, 16, -28], b=-110), **legs(16, 7))),
+    (4, "outexpo", dict(b=dict(r=[26, 0, 0], p=[0, -3, -5]), h=[-20, 0, 0], ra=dict(r=[-96, -12, 0], b=0), la=dict(r=[-96, 12, 0], b=0), **legs(34, 8, 26))),
+    (9, "outquad", dict(ra=dict(r=[-90, -14, 4], b=-10), la=dict(r=[-90, 14, -4], b=-10))),
+    (18, "inoutquad", REST),
+])
+# Down, then up through the chin.
+anim("strike_launcher", 18, [
+    (0, "linear", dict(ra=dict(r=[-10, 0, 14], b=-50))),
+    (2, "outquad", dict(b=dict(r=[26, 24, 0], p=[0, -5, -1]), h=[-22, -20, 0], ra=dict(r=[24, 0, 16], b=-60), la=dict(r=[-60, 24, -8], b=-80), **legs(46, 8, 8))),
+    (4, "outexpo", dict(b=dict(r=[-16, -26, 0], p=[0, 2.4, -3]), h=[-18, 22, 0], ra=dict(r=[-172, 0, 4], b=-18), la=dict(r=[10, 0, -30], b=-40), rl=dict(r=[10, 0, 4], b=6), ll=dict(r=[-40, 0, -4], b=64))),
+    (10, "inoutsine", dict(b=dict(r=[-10, -20, 0], p=[0, 1, -2]), ra=dict(r=[-160, 0, 10], b=-26))),
+    (18, "inoutquad", REST),
+])
+# Drop low and scythe a leg round.
+anim("strike_sweep", 19, [
+    (0, "linear", REST),
+    (3, "outquad", dict(b=dict(r=[24, 60, 0], p=[0, -7, 0]), h=[-16, -50, 0], ra=dict(r=[-20, 0, 40], b=-30), la=dict(r=[-40, 0, -40], b=-30), rl=dict(r=[-70, 0, 14], b=110), ll=dict(r=[-74, 0, -10], b=116))),
+    (6, "outexpo", dict(b=dict(r=[14, -80, 0], p=[0, -8, -2]), h=[-10, 60, 0], ra=dict(r=[30, 0, 40], b=-10), la=dict(r=[-60, 0, -50], b=-20), rl=dict(r=[-84, -20, 30], b=0), ll=dict(r=[-76, 0, -10], b=122))),
+    (11, "outquad", dict(b=dict(r=[14, -110, 0], p=[0, -7, -2]), rl=dict(r=[-70, -20, 34], b=16))),
+    (19, "inoutquad", REST),
+])
+# A side kick, hip first.
+anim("strike_shove", 18, [
+    (0, "linear", REST),
+    (2, "outquad", dict(b=dict(r=[0, 50, 0], p=[0, 0, 0]), h=[0, -44, 0], rl=dict(r=[-96, 0, 10], b=110), ll=dict(r=[-8, 0, -4], b=14), ra=dict(r=[-50, 0, 20], b=-80), la=dict(r=[-60, 0, -20], b=-80))),
+    (4, "outexpo", dict(b=dict(r=[-26, 62, 0], p=[0, 0, -4]), h=[18, -54, 0], rl=dict(r=[-104, 0, 22], b=0), ll=dict(r=[10, 0, -4], b=10), ra=dict(r=[10, 0, 34], b=-40), la=dict(r=[-70, 0, -30], b=-60))),
+    (9, "outquad", dict(rl=dict(r=[-92, 0, 20], b=20))),
+    (18, "inoutquad", REST),
+])
+anim("guard", 12, [
+    (0, "linear", dict(ra=dict(r=[-90, -34, 0], b=-100), la=dict(r=[-90, 34, 0], b=-100))),
+    (2, "outexpo", dict(b=dict(r=[-10, 0, 0], p=[0, -2.4, 3]), h=[10, 0, 0], ra=dict(r=[-104, -38, 0], b=-104), la=dict(r=[-104, 38, 0], b=-104), **legs(24, 8, -8))),
+    (12, "inoutquad", REST),
+])
+# Curl up tight and throw everything outwards.
+anim("breaker", 20, [
+    (0, "linear", dict(b=dict(r=[34, 0, 0], p=[0, -4, 0]), h=[26, 0, 0], ra=dict(r=[-70, -40, 0], b=-120), la=dict(r=[-70, 40, 0], b=-120), **legs(50, 4))),
+    (3, "outexpo", dict(b=dict(r=[-20, 0, 0], p=[0, 2.4, 0]), h=[-26, 0, 0], ra=dict(r=[-30, 0, 104], b=0), la=dict(r=[-30, 0, -104], b=0), rl=dict(r=[-6, 0, 16], b=16), ll=dict(r=[-6, 0, -16], b=16))),
+    (11, "inoutsine", dict(b=dict(r=[-14, 0, 0], p=[0, 1, 0]), ra=dict(r=[-26, 0, 92], b=-10), la=dict(r=[-26, 0, -92], b=-10))),
+    (20, "inoutquad", REST),
+])
+
+
 if __name__ == "__main__":
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     json.dump({"format_version": "1.8.0", "animations": ANIMS}, open(OUT, "w"), indent="\t")

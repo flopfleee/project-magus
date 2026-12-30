@@ -8,7 +8,9 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Deque;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.Mannequin;
 import net.minecraft.world.phys.Vec3;
@@ -74,6 +76,30 @@ public class CasterState {
 	public float comboWeight;
 	public float comboDamage;
 	public int comboTimer;
+	/** How long the combo has gone on, and for how much of it they could have acted from the ground. */
+	public int comboTime;
+	public int comboFree;
+	/** They have taken all that one combo is allowed to do. Nothing more connects until they are back on their feet. */
+	public boolean comboSpent;
+	/** What has already launched them in this combo. */
+	public final Set<String> launchers = new HashSet<>();
+	/** Fills as they are hurt. At 100 they can break out of anything, once. */
+	public float breaker;
+
+	/** The hand strike in progress, or null. See {@link Strikes}. */
+	public Strikes.Kind strike;
+	public int strikeTick;
+	public boolean strikeLanded;
+	/** Whether the strike has had its one chance to hit. */
+	public boolean strikeThrown;
+	public int strikeStep;
+	public LivingEntity strikeVictim;
+	public int strikeBuffer;
+	public boolean strikeBack;
+	public boolean strikeLow;
+	public boolean strikeRush;
+	/** Ticks left of a computer mage holding its guard up. Players sneak instead. */
+	public int guardTicks;
 	/** Ticks left in which hitting a wall or the floor hurts. */
 	public int hurled;
 	public LivingEntity hurledBy;

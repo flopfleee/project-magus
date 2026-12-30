@@ -316,6 +316,12 @@ S["ritual_binding"] = reverb(mix((swell(choir([110, 165, 220, 330], 3.8), 0.9), 
 S["ritual_done"] = reverb(mix((boom(130, 24, 2.0, 1.4), 0, 2.2), (env(band(noise(1.5), 60, 11000), 0.0005, 0.7), 0, 1.4), (modes([131, 262, 392, 523, 784, 1046, 1568], 3.4, 2.8, 0.0015), 0.02, 0.9), (env(choir([262, 330, 392, 523], 3.0, (700, 1250, 2900)), 0.1, 2.4), 0.05, 0.8)), 3.0, 0.5, 9000)
 S["ritual_fail"] = reverb(mix((boom(140, 26, 1.4, 1.0), 0, 2.0), (env(tone([620, 40], 1.4, "saw", 0.04, 13), 0.003, 1.1), 0, 0.35), (env(sweep(noise(1.4), 7000, 120, 0.6), 0.002, 1.0), 0, 1.2), (bones(1.0, 50, 0.9, 600, 5000), 0.03, 0.5)), 1.8, 0.45, 6000)
 
+S["strike_swing"] = mix((env(sweep(noise(0.22), 900, 3800, 0.6), 0.02, 0.18), 0, 1.0), (env(tone([420, 240], 0.2), 0.01, 0.15), 0, 0.15))
+S["strike_hit"] = reverb(mix((boom(230, 70, 0.22, 0.13), 0, 1.6), (env(band(noise(0.15), 700, 6000), 0.0005, 0.07), 0, 1.3), (modes([660, 990, 1485], 0.35, 0.2, 0.004), 0, 0.3)), 0.3, 0.2)
+S["strike_heavy"] = reverb(mix((boom(190, 42, 0.5, 0.32), 0, 1.9), (env(band(noise(0.3), 400, 8000), 0.0005, 0.14), 0, 1.4), (modes([330, 495, 742, 1485], 0.8, 0.5, 0.003), 0, 0.45)), 0.7, 0.32)
+S["strike_guard"] = reverb(mix((modes([520, 1130, 1870, 2950], 0.5, 0.28, 0.006), 0, 0.9), (boom(260, 110, 0.15, 0.08), 0, 1.0), (env(band(noise(0.08), 2000, 9000), 0.0005, 0.04), 0, 0.8)), 0.4, 0.25)
+S["breaker"] = reverb(mix((swell(sweep(noise(0.16), 400, 7000, 0.5), 0.95), 0, 0.8), (boom(170, 28, 1.2, 0.8), 0.14, 2.1), (env(band(noise(0.9), 120, 11000), 0.0005, 0.45), 0.14, 1.4), (modes([294, 440, 587, 880, 1175], 1.6, 1.2, 0.002), 0.14, 0.8)), 1.3, 0.4, 9000)
+
 SUBTITLES = {k: f"subtitles.projectmagus.{k}" for k in S}
 
 
@@ -339,7 +345,7 @@ def main():
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", path, "-c:a", "libvorbis", "-q:a", "5", os.path.join(folder, name + ".ogg")], check=True)
         os.unlink(path)
     # Big sounds carry further than the default 16 blocks.
-    far = dict(storm_strike=64, storm_charge=40, aegis_absorb=48, void_collapse=40, kick_impact=32, wall_rise=32, soul_summon=32, storm_leap=32, dawn_burst=40, dive_impact=36, titan_erupt=30, wyrm_breath=36, wyrm_rise=28, wall_slam=28, fist_punch=28, spear_strike=40, palm_strike=24, crescent_swing=24, unmaking=48, unmaking_hit=64, inner_sanctum=32, inner_sanctum_hit=48, starfall=32, starfall_hit=32, damocles_hit=32, sanctuary_hit=32, tidebreaker=24, upside_down_hit=28, shadow_hounds=28, trading_places_hit=28, worldsplitter=40, worldsplitter_hit=72, wild_hunt=96, wild_hunt_hit=32, death_knell=40, death_knell_hit=72, colossus=48, colossus_hit=48, standstill=40, standstill_hit=48, ritual_chant=48, ritual_offering=32, ritual_binding=48, ritual_done=96, ritual_fail=48)
+    far = dict(storm_strike=64, storm_charge=40, aegis_absorb=48, void_collapse=40, kick_impact=32, wall_rise=32, soul_summon=32, storm_leap=32, dawn_burst=40, dive_impact=36, titan_erupt=30, wyrm_breath=36, wyrm_rise=28, wall_slam=28, fist_punch=28, spear_strike=40, palm_strike=24, crescent_swing=24, unmaking=48, unmaking_hit=64, inner_sanctum=32, inner_sanctum_hit=48, starfall=32, starfall_hit=32, damocles_hit=32, sanctuary_hit=32, tidebreaker=24, upside_down_hit=28, shadow_hounds=28, trading_places_hit=28, worldsplitter=40, worldsplitter_hit=72, wild_hunt=96, wild_hunt_hit=32, death_knell=40, death_knell_hit=72, colossus=48, colossus_hit=48, standstill=40, standstill_hit=48, ritual_chant=48, ritual_offering=32, ritual_binding=48, ritual_done=96, ritual_fail=48, strike_heavy=24, breaker=40)
     json.dump({n: {"subtitle": SUBTITLES[n], "sounds": [{"name": f"projectmagus:{n}", **({"attenuation_distance": far[n]} if n in far else {})}]} for n in S},
               open(os.path.join(ASSETS, "sounds.json"), "w"), indent="\t")
     print(len(S), "sounds")

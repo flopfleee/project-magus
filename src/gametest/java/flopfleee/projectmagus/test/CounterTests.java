@@ -523,7 +523,7 @@ public class CounterTests {
 		}
 		pair.finish(24, () -> {
 			check(helper, hits[0] > 5.5, "the first hit should be full strength, but did " + hits[0]);
-			check(helper, hits[5] > 2 && hits[5] < hits[0] * 0.6, "the sixth hit should be weaker, but did " + hits[5]);
+			check(helper, hits[5] > 0.5 && hits[5] < hits[0] * 0.6, "the sixth hit should be weaker, but did " + hits[5]);
 			check(helper, pair.defenderState().comboHits == 6, "it should count six hits");
 		});
 	}

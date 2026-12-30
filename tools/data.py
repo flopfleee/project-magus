@@ -137,7 +137,7 @@ for spell, words in ARCANA.items():
 
 for spell, words in MYTHICS.items():
     SUBTITLES[spell], SUBTITLES[spell + "_hit"] = words[7:9]
-SUBTITLES.update(ritual_chant="A ritual begins", ritual_offering="An offering is taken", ritual_warning="The spell strains", ritual_binding="The spell is forced down", ritual_done="A relic is made", ritual_fail="A ritual breaks")
+SUBTITLES.update(ritual_chant="A ritual begins", ritual_offering="An offering is taken", ritual_warning="The spell strains", ritual_binding="The spell is forced down", ritual_done="A relic is made", ritual_fail="A ritual breaks", strike_swing="Fist swings", strike_hit="Blow lands", strike_heavy="Heavy blow lands", strike_guard="Blow is blocked", breaker="Someone breaks free")
 
 lang = {
     "tier.projectmagus.mythic": "Mythic",
@@ -167,13 +167,16 @@ lang = {
     "screen.projectmagus.search": "Search spells",
     "screen.projectmagus.search.none": "Nothing matches",
     "screen.projectmagus.search.more": "and %s more",
+    "key.projectmagus.breaker": "Break Out of a Combo",
+    "hud.projectmagus.breaker": "Break out: %s",
+    "hud.projectmagus.combo.max": "max",
     "itemGroup.projectmagus": "Project Magus",
     "item.projectmagus.grimoire": "Magus Grimoire",
     "item.projectmagus.grimoire.tooltip": "Use to awaken your magic and arrange your spells",
     "entity.projectmagus.rival": "Rival Magus",
     "key.category.projectmagus.spells": "Project Magus",
     "key.projectmagus.grimoire": "Open Grimoire",
-    "message.projectmagus.awakened": "Your magic wakes. You have learnt Blink and Mirror Ward.",
+    "message.projectmagus.awakened": "Your magic wakes. You have learnt Blink and Mirror Ward. Left-click with an empty hand to strike.",
     "message.projectmagus.need_grimoire": "Open a Magus Grimoire first",
     "message.projectmagus.already_known": "You already know %s",
     "message.projectmagus.learnt": "You have learnt %s",
@@ -330,7 +333,10 @@ lang["death.attack.projectmagus.slam"] = "%1$s was thrown into a wall"
 lang["death.attack.projectmagus.slam.item"] = lang["death.attack.projectmagus.slam.player"] = "%1$s was thrown into a wall by %2$s"
 save("data/projectmagus/damage_type/backlash.json", {"message_id": "projectmagus.backlash", "exhaustion": 0.1, "scaling": "never"})
 lang["death.attack.projectmagus.backlash"] = lang["death.attack.projectmagus.backlash.player"] = "%1$s held more than human hands can hold"
-DAMAGING = [s for s, v in SPELLS.items() if v[5]] + list(MYTHICS) + ["slam", "backlash"]
+save("data/projectmagus/damage_type/strike.json", {"message_id": "projectmagus.strike", "exhaustion": 0.1, "scaling": "when_caused_by_living_non_player"})
+lang["death.attack.projectmagus.strike"] = "%1$s lost a fist fight"
+lang["death.attack.projectmagus.strike.item"] = lang["death.attack.projectmagus.strike.player"] = "%1$s lost a fist fight with %2$s"
+DAMAGING = [s for s, v in SPELLS.items() if v[5]] + list(MYTHICS) + ["slam", "backlash", "strike"]
 save("assets/projectmagus/lang/en_us.json", lang)
 save("assets/projectmagus/lang/en_gb.json", lang)
 

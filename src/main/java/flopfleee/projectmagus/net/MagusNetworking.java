@@ -8,6 +8,7 @@ import flopfleee.projectmagus.magic.Mastery;
 import flopfleee.projectmagus.magic.Spell;
 import flopfleee.projectmagus.magic.SpellEngine;
 import flopfleee.projectmagus.magic.Spellbook;
+import flopfleee.projectmagus.magic.Strikes;
 import java.util.HashSet;
 import java.util.Set;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -36,6 +37,31 @@ public final class MagusNetworking {
 
 		@Override
 		public Type<Cast> type() {
+			return TYPE;
+		}
+	}
+
+	/** Client to server: a hand strike, and what was held at the time. */
+	public record Strike(boolean back, boolean low, boolean rush) implements CustomPacketPayload {
+		public static final Type<Strike> TYPE = new Type<>(ProjectMagus.id("strike"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Strike> CODEC = StreamCodec.of((buf, p) -> buf.writeByte((p.back ? 1 : 0) | (p.low ? 2 : 0) | (p.rush ? 4 : 0)), buf -> {
+			int bits = buf.readByte();
+			return new Strike((bits & 1) != 0, (bits & 2) != 0, (bits & 4) != 0);
+		});
+
+		@Override
+		public Type<Strike> type() {
+			return TYPE;
+		}
+	}
+
+	/** Client to server: use the breaker. */
+	public record BreakOut() implements CustomPacketPayload {
+		public static final Type<BreakOut> TYPE = new Type<>(ProjectMagus.id("break_out"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, BreakOut> CODEC = StreamCodec.unit(new BreakOut());
+
+		@Override
+		public Type<BreakOut> type() {
 			return TYPE;
 		}
 	}
@@ -116,7 +142,7 @@ public final class MagusNetworking {
 	}
 
 	/** Mana and cooldowns, sent only to the player they belong to. */
-	public record Status(float mana, float maxMana, int stagger, int hush, boolean empowered, boolean holding, int[] cooldowns) implements CustomPacketPayload {
+	public record Status(float mana, float maxMana, int stagger, int hush, boolean empowered, boolean holding, boolean combo, float breaker, int[] cooldowns) implements CustomPacketPayload {
 		public static final Type<Status> TYPE = new Type<>(ProjectMagus.id("status"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Status> CODEC = StreamCodec.of((buf, p) -> {
 			buf.writeFloat(p.mana);
@@ -125,8 +151,10 @@ public final class MagusNetworking {
 			buf.writeVarInt(p.hush);
 			buf.writeBoolean(p.empowered);
 			buf.writeBoolean(p.holding);
+			buf.writeBoolean(p.combo);
+			buf.writeFloat(p.breaker);
 			buf.writeVarIntArray(p.cooldowns);
-		}, buf -> new Status(buf.readFloat(), buf.readFloat(), buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readBoolean(), buf.readVarIntArray(64)));
+		}, buf -> new Status(buf.readFloat(), buf.readFloat(), buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean(), buf.readFloat(), buf.readVarIntArray(64)));
 
 		@Override
 		public Type<Status> type() {
@@ -134,13 +162,14 @@ public final class MagusNetworking {
 		}
 	}
 
-	/** Tells an attacker how their combo is going. */
-	public record Combo(int hits, float damage) implements CustomPacketPayload {
+	/** Tells an attacker how their combo is going. The share is how much of its damage limit is used up. */
+	public record Combo(int hits, float damage, float share) implements CustomPacketPayload {
 		public static final Type<Combo> TYPE = new Type<>(ProjectMagus.id("combo"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Combo> CODEC = StreamCodec.of((buf, p) -> {
 			buf.writeVarInt(p.hits);
 			buf.writeFloat(p.damage);
-		}, buf -> new Combo(buf.readVarInt(), buf.readFloat()));
+			buf.writeFloat(p.share);
+		}, buf -> new Combo(buf.readVarInt(), buf.readFloat(), buf.readFloat()));
 
 		@Override
 		public Type<Combo> type() {
@@ -179,6 +208,8 @@ public final class MagusNetworking {
 
 	public static void init() {
 		PayloadTypeRegistry.serverboundPlay().register(Cast.TYPE, Cast.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Strike.TYPE, Strike.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(BreakOut.TYPE, BreakOut.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Bind.TYPE, Bind.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Study.TYPE, Study.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(CastStarted.TYPE, CastStarted.CODEC);
@@ -201,6 +232,17 @@ public final class MagusNetworking {
 				move = move.lengthSqr() > 1.0E-4 ? move.normalize() : Vec3.ZERO;
 			}
 			SpellEngine.tryCast(player, spell, move);
+		});
+		ServerPlayNetworking.registerGlobalReceiver(Strike.TYPE, (payload, context) -> {
+			ServerPlayer player = context.player();
+			if (Spellbook.of(player).awakened() && Strikes.handsFree(player)) {
+				Strikes.press(player, payload.back(), payload.low(), payload.rush());
+			}
+		});
+		ServerPlayNetworking.registerGlobalReceiver(BreakOut.TYPE, (payload, context) -> {
+			if (Spellbook.of(context.player()).awakened()) {
+				SpellEngine.breakOut(context.player());
+			}
 		});
 		ServerPlayNetworking.registerGlobalReceiver(Study.TYPE, (payload, context) -> {
 			ServerPlayer player = context.player();
@@ -246,7 +288,7 @@ public final class MagusNetworking {
 	}
 
 	public static void status(ServerPlayer player, CasterState state) {
-		send(player, new Status(state.mana, state.maxMana, state.stagger, state.hush, state.empowered, state.chain != null, state.cooldowns.clone()));
+		send(player, new Status(state.mana, state.maxMana, state.stagger, state.hush, state.empowered, state.chain != null, state.comboHits > 1, state.breaker, state.cooldowns.clone()));
 	}
 
 	public static void send(ServerPlayer player, CustomPacketPayload payload) {

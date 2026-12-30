@@ -110,7 +110,7 @@ public class DummyTests {
 		}
 		combo(helper, mage, dummy, Spell.METEOR_DIVE, Spell.PHOENIX_RISE, Spell.ASTRAL_PALM);
 		helper.runAtTickTime(95, () -> {
-			check(helper, dummy.hits() >= 3 && dummy.damage() > 17, "all three should land: " + dummy.getCustomName().getString());
+			check(helper, dummy.hits() >= 3 && dummy.damage() > 13, "all three should land: " + dummy.getCustomName().getString());
 			check(helper, dummy.gap() == 0, "there should be no way out, but " + dummy.getCustomName().getString());
 			check(helper, highest[0] > 1, "it should have been launched, but rose " + highest[0]);
 			mage.discard();

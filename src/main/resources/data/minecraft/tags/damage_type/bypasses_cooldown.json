@@ -42,6 +42,7 @@
 		"projectmagus:colossus",
 		"projectmagus:standstill",
 		"projectmagus:slam",
-		"projectmagus:backlash"
+		"projectmagus:backlash",
+		"projectmagus:strike"
 	]
 }

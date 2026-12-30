@@ -3,6 +3,7 @@ package flopfleee.projectmagus.duel;
 import flopfleee.projectmagus.ProjectMagus;
 import flopfleee.projectmagus.magic.CasterState;
 import flopfleee.projectmagus.magic.SpellEngine;
+import flopfleee.projectmagus.magic.Strikes;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -36,6 +37,9 @@ public final class DuelManager {
 
 		default void onCast(CasterState state) {
 		}
+
+		default void onStrike(CasterState state, Strikes.Kind kind) {
+		}
 	}
 
 	private static final List<Bout> BOUTS = new ArrayList<>();
@@ -53,6 +57,11 @@ public final class DuelManager {
 			}
 		});
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> stopAll());
+		Strikes.listener = (state, kind) -> {
+			for (Bout bout : new ArrayList<>(BOUTS)) {
+				bout.onStrike(state, kind);
+			}
+		};
 		SpellEngine.castListener = state -> {
 			for (Bout bout : new ArrayList<>(BOUTS)) {
 				bout.onCast(state);

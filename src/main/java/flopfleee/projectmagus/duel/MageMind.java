@@ -5,6 +5,7 @@ import flopfleee.projectmagus.magic.Decoys;
 import flopfleee.projectmagus.magic.Spell;
 import flopfleee.projectmagus.magic.SpellEngine;
 import flopfleee.projectmagus.magic.SpellKind;
+import flopfleee.projectmagus.magic.Strikes;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -52,6 +53,8 @@ final class MageMind {
 	private double keepAway = 8;
 	private int chainTicks;
 	private Vec3 swingTo;
+	/** Which way the current string will end. */
+	private boolean uppercut;
 
 	MageMind(Mannequin self, LivingEntity foe, Set<Spell> book, Difficulty skill, Vec3 centre, double ring) {
 		this.self = self;
@@ -93,11 +96,53 @@ final class MageMind {
 			respond(state);
 		}
 		escape(state);
+		if (fists(state)) {
+			return;
+		}
 		move(state);
 		attack(state);
 	}
 
 	// ------------------------------------------------------------------ attacking
+
+	/** Hand strikes: started when close, and always carried on with if the last one landed. @return whether it is busy with one */
+	private boolean fists(CasterState state) {
+		if (state.guardTicks > 0) {
+			return true;
+		}
+		int step = Strikes.step(state);
+		boolean near = self.distanceTo(foe) < 3.4;
+		if (state.strike != null) {
+			if (state.strikeLanded && step < Strikes.STRING && random.nextFloat() < 0.25F + 0.6F * skill.combos) {
+				Strikes.press(self, uppercut, false, false);
+			} else if (state.strikeLanded && step >= Strikes.STRING) {
+				attack(state); // the string is over, so a spell comes next
+			}
+			return true;
+		}
+		if (answerIn >= 0 || state.stagger > 0 || !near || step >= Strikes.STRING) {
+			return false;
+		}
+		CasterState theirs = SpellEngine.state(foe);
+		if (theirs.comboSpent || theirs.invulnerable > 0 || skill.combos == 0 && theirs.stagger > 0) {
+			return false;
+		}
+		// Straight after a spell connects, or whenever there is an opening up close.
+		boolean open = theirs.comboHits > 0 && state.hitConfirm > 0;
+		if (random.nextFloat() < (open ? 0.35F * skill.combos : state.casting == null ? skill.fists : 0)) {
+			uppercut = random.nextInt(3) > 0;
+			return Strikes.press(self, false, !open && random.nextInt(6) == 0, false);
+		}
+		return false;
+	}
+
+	/** Raises a guard if it notices in time. A sweep goes under it, so that is a guess as well. */
+	void onFoeStrike(Strikes.Kind kind) {
+		CasterState state = SpellEngine.state(self);
+		if (state.casting == null && state.strike == null && state.stagger <= 0 && self.distanceTo(foe) < 5 && random.nextFloat() < skill.reaction * 0.55F) {
+			state.guardTicks = 9;
+		}
+	}
 
 	private void attack(CasterState state) {
 		CasterState theirs = SpellEngine.state(foe);
@@ -263,6 +308,8 @@ final class MageMind {
 			} else if (can(state, Spell.DAWNFLARE)) {
 				cast(Spell.DAWNFLARE);
 			}
+		} else if (state.comboHits >= 4 && state.breaker >= SpellEngine.BREAKER_FULL && random.nextFloat() < 0.09F * skill.reaction) {
+			SpellEngine.breakOut(self);
 		} else if (state.stagger > 0 && state.comboHits >= 3 && can(state, Spell.DAWNFLARE) && random.nextFloat() < 0.15F * skill.reaction) {
 			cast(Spell.DAWNFLARE);
 		}
@@ -278,7 +325,7 @@ final class MageMind {
 			strafe = -strafe;
 		}
 		if (time % 90 == 0) {
-			keepAway = 3.5 + random.nextFloat() * 7; // sometimes in their face, sometimes hanging back
+			keepAway = 1.8 + random.nextFloat() * 8; // sometimes in their face, sometimes hanging back
 		}
 		Vec3 to = foe.position().subtract(self.position()).multiply(1, 0, 1);
 		double distance = to.length();

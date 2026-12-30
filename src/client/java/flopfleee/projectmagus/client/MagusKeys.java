@@ -4,14 +4,20 @@ import com.mojang.blaze3d.platform.InputConstants;
 import flopfleee.projectmagus.ProjectMagus;
 import flopfleee.projectmagus.client.hud.GrimoireScreen;
 import flopfleee.projectmagus.magic.Spellbook;
+import flopfleee.projectmagus.magic.Strikes;
 import flopfleee.projectmagus.net.MagusNetworking;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /** Eight casting keys and one for the grimoire. Ordinary key mappings, so controller mods can bind them too. */
@@ -24,6 +30,8 @@ public final class MagusKeys {
 	public static final KeyMapping[] SLOTS = new KeyMapping[Spellbook.SLOTS];
 	public static final KeyMapping GRIMOIRE = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.projectmagus.grimoire", InputConstants.KEY_K, CATEGORY));
 
+	public static final KeyMapping BREAKER = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.projectmagus.breaker", InputConstants.KEY_LALT, CATEGORY));
+
 	static {
 		for (int i = 0; i < SLOTS.length; i++) {
 			SLOTS[i] = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.projectmagus.slot" + (i + 1), DEFAULTS[i], CATEGORY));
@@ -34,6 +42,16 @@ public final class MagusKeys {
 	}
 
 	public static void init() {
+		ClientPreAttackCallback.EVENT.register((minecraft, player, clicks) -> {
+			if (!striking(minecraft)) {
+				return false;
+			}
+			if (clicks > 0) {
+				boolean back = player.input.getMoveVector().y < -0.1F;
+				ClientPlayNetworking.send(new MagusNetworking.Strike(back, player.isShiftKeyDown(), player.isSprinting()));
+			}
+			return true;
+		});
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
 			if (minecraft.player == null) {
 				return;
@@ -48,6 +66,9 @@ public final class MagusKeys {
 					ClientPlayNetworking.send(new MagusNetworking.Cast(slot, (float) move.x, (float) move.z));
 				}
 			}
+			while (BREAKER.consumeClick()) {
+				ClientPlayNetworking.send(new MagusNetworking.BreakOut());
+			}
 			while (GRIMOIRE.consumeClick()) {
 				if (Spellbook.of(minecraft.player).awakened()) {
 					minecraft.gui.setScreen(new GrimoireScreen());
@@ -56,6 +77,24 @@ public final class MagusKeys {
 				}
 			}
 		});
+	}
+
+	/** Whether the attack button should throw a strike. Aimed at a block with nobody about, it still digs. */
+	private static boolean striking(Minecraft minecraft) {
+		var player = minecraft.player;
+		if (player.isSpectator() || !Spellbook.of(player).awakened() || !Strikes.handsFree(player)) {
+			return false;
+		}
+		if (minecraft.hitResult instanceof EntityHitResult hit) {
+			return hit.getEntity() instanceof LivingEntity && !(hit.getEntity() instanceof ArmorStand);
+		}
+		if (minecraft.hitResult == null || minecraft.hitResult.getType() == HitResult.Type.MISS) {
+			return true;
+		}
+		Vec3 eye = player.getEyePosition();
+		Vec3 look = player.getLookAngle();
+		return !minecraft.level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(Strikes.STEP_IN), entity -> entity != player && entity.isAlive() && !(entity instanceof ArmorStand)
+				&& entity.getBoundingBox().getCenter().subtract(eye).normalize().dot(look) > 0.6).isEmpty();
 	}
 
 	/** The way the movement keys are pushing, in world space, so Blink goes where you are trying to go. */

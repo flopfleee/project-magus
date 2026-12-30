@@ -43,5 +43,12 @@ public enum FxKind {
 	/** Any spell in Arcana. The power is the spell's number. */
 	ARCANA,
 	/** A moment in an imbuing ritual. The power says which: see RitualFx. */
-	RITUAL
+	RITUAL,
+	/** A hand strike landing. The power is the kind of strike. */
+	STRIKE,
+	GUARD,
+	/** Someone bursting out of a combo. */
+	BREAKER,
+	/** A combo has done all the damage it is allowed to. */
+	COMBO_SPENT
 }
