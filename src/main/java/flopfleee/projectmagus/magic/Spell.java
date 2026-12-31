@@ -76,13 +76,18 @@ public enum Spell {
 	LAST_CANDLE  (SpellKind.WARD,    SpellTier.EPIC, 0xFFC870, 30, 560, 9, 0, 6, 0),
 	WINGS_OF_WAX (SpellKind.MOTION,  SpellTier.RARE, 0xFFE9B8, 20, 300, 5, 0, 5, 0),
 	BAD_PENNY    (SpellKind.ASSAULT, SpellTier.COMMON, 0xFFCE4A, 12, 60, 7, 0, 8, 26),
-	SPILT_INK    (SpellKind.ASSAULT, SpellTier.COMMON, 0x7A78D8, 18, 150, 8, 0, 9, 9);
+	SPILT_INK    (SpellKind.ASSAULT, SpellTier.COMMON, 0x7A78D8, 18, 150, 8, 0, 9, 9),
+	// One for each School, paid for with a full meter instead of mana.
+	LIVING_FLAME (SpellKind.ASSAULT, SpellTier.ULTIMATE, 0xFF6A2A, 0, 0, 18, 0, 8, 0),
+	LIGHTS_OUT   (SpellKind.ASSAULT, SpellTier.ULTIMATE, 0x8A6CFF, 0, 0, 18, 0, 6, 0),
+	STOLEN_HOUR  (SpellKind.ASSAULT, SpellTier.ULTIMATE, 0xE6C060, 0, 0, 18, 0, 6, 0),
+	FULL_DECK    (SpellKind.ASSAULT, SpellTier.ULTIMATE, 0x4FD08A, 0, 0, 16, 0, 6, 0);
 
 	public static final Spell[] ALL = values();
 	/** Commonest first, for lists. */
 	/** The ones that can be learnt from a scroll: everything but the Mythics. */
-	public static final List<Spell> LEARNABLE = java.util.Arrays.stream(ALL).filter(spell -> !spell.needsRelic()).toList();
-	public static final List<Spell> BY_TIER = java.util.Arrays.stream(ALL).sorted(java.util.Comparator.comparing(spell -> spell.tier)).toList();
+	public static final List<Spell> LEARNABLE = java.util.Arrays.stream(ALL).filter(spell -> !spell.needsRelic() && !spell.isUltimate()).toList();
+	public static final List<Spell> BY_TIER = java.util.Arrays.stream(ALL).filter(spell -> !spell.isUltimate()).sorted(java.util.Comparator.comparing(spell -> spell.tier)).toList();
 
 	public final SpellKind kind;
 	public final SpellTier tier;
@@ -109,6 +114,11 @@ public enum Spell {
 	/** Whether it can only be cast from a relic. */
 	public boolean needsRelic() {
 		return tier == SpellTier.MYTHIC;
+	}
+
+	/** Whether it belongs to a {@link School} and costs a full meter. */
+	public boolean isUltimate() {
+		return tier == SpellTier.ULTIMATE;
 	}
 
 	public int totalTicks() {
@@ -167,7 +177,7 @@ public enum Spell {
 			case SPECTRAL_BLADES, SUNSPEAR, MOON_CHAKRAM, RIFT_STRIKE -> Height.HIGH;
 			case FROST_FANGS, REAPERS_CRESCENT, GRAVE_HANDS, TIDEBREAKER, TITANS_RISE, THORN_CIRCLE, SHADOW_HOUNDS, DEATH_KNELL -> Height.LOW;
 			case METEOR_DIVE, SKYBREAKER, DAMOCLES, STARFALL, COLOSSUS, WORLDSPLITTER, UPSIDE_DOWN, HEAVENFALL -> Height.OVERHEAD;
-			case PUPPET_STRINGS, STASIS, SYMPATHY, INNER_SANCTUM, STANDSTILL, FIRE_EATER, TRUE_NAME -> null;
+			case PUPPET_STRINGS, STASIS, SYMPATHY, INNER_SANCTUM, STANDSTILL, FIRE_EATER, TRUE_NAME, LIVING_FLAME, LIGHTS_OUT, STOLEN_HOUR -> null;
 			default -> Height.MID;
 		};
 	}
@@ -237,6 +247,10 @@ public enum Spell {
 			case WINGS_OF_WAX -> List.of(EMBER_LASH, SUNSPEAR, SPECTRAL_BLADES);
 			case BAD_PENNY -> List.of(MIRROR_WARD, OSSUARY_WALL, BOTTLED_SPELL);
 			case SPILT_INK -> List.of(MIRROR_WARD, OSSUARY_WALL, BLINK);
+			case LIVING_FLAME -> List.of(COUNTERSPELL, TIDEBREAKER, HUSH);
+			case LIGHTS_OUT -> List.of(COUNTERSPELL, DAWNFLARE, BLINK);
+			case STOLEN_HOUR -> List.of(COUNTERSPELL, HUSH, BLINK);
+			case FULL_DECK -> List.of(COUNTERSPELL, OSSUARY_WALL, MIRROR_WARD);
 		};
 	}
 

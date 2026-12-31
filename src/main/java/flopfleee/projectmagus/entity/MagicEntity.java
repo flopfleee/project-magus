@@ -157,7 +157,7 @@ public abstract class MagicEntity extends Entity {
 		super.tick();
 		this.stageTick++;
 		if (this.level() instanceof ServerLevel serverLevel) {
-			if (this.tickCount % 3 != 0 && slowable() && StasisEntity.slows(serverLevel, this)) {
+			if (this.tickCount % 3 != 0 && slowable() && (StasisEntity.slows(serverLevel, this) || UltimateEntity.slows(serverLevel, this))) {
 				this.stageTick--; // caught in slowed time: only one tick in three counts
 				return;
 			}

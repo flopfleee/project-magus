@@ -11,6 +11,13 @@ public final class Targeting {
 	}
 
 	/** The visible enemy closest to the crosshair, or null. */
+	/** The closest enemy they could see if they looked, whichever way they are facing. Leaves peaceful animals alone. */
+	public static LivingEntity nearest(LivingEntity caster, double range) {
+		return caster.level().getEntitiesOfClass(LivingEntity.class, caster.getBoundingBox().inflate(range), e -> SpellEngine.canHarm(caster, e) && e.distanceTo(caster) < range
+				&& (e instanceof net.minecraft.world.entity.player.Player || e instanceof net.minecraft.world.entity.decoration.Mannequin || e instanceof net.minecraft.world.entity.monster.Enemy || e instanceof flopfleee.projectmagus.entity.TrainingDummy) && caster.hasLineOfSight(e))
+				.stream().min(java.util.Comparator.comparingDouble(caster::distanceToSqr)).orElse(null);
+	}
+
 	public static LivingEntity find(LivingEntity caster, double range) {
 		Vec3 eye = caster.getEyePosition();
 		Vec3 look = caster.getLookAngle();

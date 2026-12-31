@@ -308,6 +308,12 @@ public class MythicTests {
 				helper.setBlock(new BlockPos(x, 5, z), Blocks.OBSIDIAN);
 			}
 		}
+		// They come down at a slant when the sun is low, so the open side near them needs a wall.
+		for (int y = 1; y < 5; y++) {
+			for (int z = 2; z < 19; z++) {
+				helper.setBlock(new BlockPos(19, y, z), Blocks.OBSIDIAN);
+			}
+		}
 		t.cast(t.a, 0, Spell.HEAVENFALL);
 		t.end(200, () -> t.safe(t.b));
 	}

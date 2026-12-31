@@ -5,11 +5,11 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 
-/** The three tabs shared by the grimoire's screens. */
+/** The four tabs shared by the grimoire's screens. */
 enum GrimoireTabs {
-	SPELLS, FRAMES, SKILLS;
+	SPELLS, FRAMES, SKILLS, SCHOOL;
 
-	static final int WIDTH = 62;
+	static final int WIDTH = 55;
 	static final int HEIGHT = 14;
 
 	private Component title() {
@@ -40,6 +40,6 @@ enum GrimoireTabs {
 
 	void open() {
 		Minecraft minecraft = Minecraft.getInstance();
-		minecraft.gui.setScreen(this == SKILLS ? new SkillTreeScreen() : new GrimoireScreen(this));
+		minecraft.gui.setScreen(this == SCHOOL ? new SchoolScreen() : this == SKILLS ? new SkillTreeScreen() : new GrimoireScreen(this));
 	}
 }

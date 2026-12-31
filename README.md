@@ -29,6 +29,27 @@ When two big attacks meet head on, they lock. **Mash the strike button** (or any
 
 Fire Eater, The Unmaking, Wyrmfire, Sunspear, Emerald Fist and Reaper's Crescent can all clash, in any combination, so a Sunspear thrown into a beam will hold it off. Presses count for more in the last second or so. Clicking faster than ten times a second doesn't help, and a hit from anybody else ends it for whoever was hit. Computer mages will try it too.
 
+## Schools of magic
+Pick a school on the **School** page of the grimoire (**K**). Your first is free, and changing later costs 10 levels. Its own spells cost 20% less mana and hit 8% harder, and everybody can see its robes on you (a chestplate covers them, and there's a button to take them off).
+
+| School | What it gives you | Ultimate |
+|---|---|---|
+| **Cinder** | Your spells set people alight, and hit 12% harder if they already are. Ordinary fire and lava can't hurt you | Living Flame |
+| **Shadow** | 20% more damage from behind. In the dark, mana comes back 30% faster | Lights Out |
+| **Hours** | Every spell is ready 12% sooner, and movement spells cost 40% less mana | Stolen Hour |
+| **Street** | Two times in five, an object spell uses nothing up. Parrying or bottling a spell gives back 10 mana | Full Deck |
+
+The emblem beside your spells fills as you deal damage, take it and parry. When it's full, press **Y**. If you're hit while casting, it doesn't go off and you keep half.
+
+| Ultimate | What it does | The answer |
+|---|---|---|
+| Living Flame | You're made of fire for 9 seconds: a quarter more damage, and anyone close burns. Die and you get straight back up at 40% health. Ends in an explosion | Water, or a Tidebreaker, puts it out. Otherwise keep away |
+| Lights Out | A dome of darkness, 12 blocks each way, for 8 seconds. Nobody in it can see you, and hits from behind do 40% more. Attacking shows you for a moment | Dawnflare ends it. So does leaving. Watch for the eyes, or land a hit to show where they are |
+| Stolen Hour | For 7 seconds you're faster and your cooldowns run four times as quickly. Enemies within 14 blocks slow down, along with everything they throw | Get out of range, or Hush them |
+| Full Deck | 21 cards circle you for 10 seconds. Every spell throws three more, they steer themselves, and object spells use nothing up | Ossuary Wall stops them, Mirror Ward sends them back, and they can't turn corners |
+
+Counterspell stops any of the four while it's being cast. Medium and hard computer mages belong to a random school and use its ultimate. Ultimates can't be used in 2D matches.
+
 ## Object spells
 Eight spells need something to work with, the way a street magician does. Learn them from scrolls like any other. The number on the slot is how many casts you're carrying, and a grey slot means you're out. You use up nothing in creative mode or in 2D matches.
 
@@ -288,6 +309,7 @@ Install [Controllable](https://www.curseforge.com/minecraft/mc-mods/controllable
 | Hold LB, then X, Y, B, A | Spells 1 to 4 |
 | Hold LB, then D-pad left, up, right, down | Spells 5 to 8 |
 | Hold LB, then RB | Breaker |
+| Hold LB, then click the right stick | Your school's ultimate |
 | Hold LB, then Select | Open the grimoire |
 
 A quick tap of LB still scrolls the hotbar. The spell slots show controller buttons while you're using one, and it rumbles when you hit or get hit. Both layouts can be changed in Controllable's settings, under "Project Magus".
@@ -369,6 +391,7 @@ Wards stop things that aren't spells too, and stop explosions throwing you.
 - `/magus duel play` puts you in as Player 2 against it.
 - `/magus duel players <player1> <player2>` walks two real players through it (stand 7 to 18 blocks apart).
 - `/magus learn <spell|all> [players]`, `/magus reload`. For a Mythic spell, `learn` hands over its relic
+- `/magus school <cinder|shadow|time|street|none> [players]` puts people in a school (`time` is Hours). `/magus school charge` fills your ultimate *(dev feature)*
 - `/magus points <amount> [players]` hands out skill points, `/magus respec [players]` gives them all back
 - `/magus dev nocooldowns`, `/magus dev unlockall` *(dev features)*. `unlockall` gives you all six relics too
 

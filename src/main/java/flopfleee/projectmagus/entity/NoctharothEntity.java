@@ -288,7 +288,7 @@ public class NoctharothEntity extends Monster implements Titan {
 			case RARE -> 1.0F;
 			case EPIC -> 0.9F;
 			case LEGENDARY -> 0.75F;
-			case MYTHIC -> 0.36F;
+			case MYTHIC, ULTIMATE -> 0.36F;
 		};
 	}
 

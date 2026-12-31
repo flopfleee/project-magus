@@ -47,6 +47,8 @@ public class CasterState {
 	public int invulnerable;
 	public int rooted;
 	public int featherFall;
+	/** How close their school's ultimate is, out of {@link School#FULL}. */
+	public float fervour;
 	/** What the spell being cast used up, and for True Name, whether it had the right name on it. */
 	public net.minecraft.world.item.ItemStack prop = net.minecraft.world.item.ItemStack.EMPTY;
 	public boolean named;

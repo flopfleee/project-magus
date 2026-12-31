@@ -141,6 +141,8 @@ public final class Arcana {
 			default -> {
 				if (s.casting.needsRelic()) {
 					Mythics.release(s);
+				} else if (s.casting.isUltimate()) {
+					Ultimates.release(s);
 				} else {
 					ObjectSpells.release(s);
 				}

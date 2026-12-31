@@ -331,6 +331,9 @@ public class ConjuredEntity extends MagicEntity {
 				return;
 			}
 			rider.clearFire();
+			if (flopfleee.projectmagus.magic.Ultimates.of(rider) != null) {
+				flopfleee.projectmagus.magic.Ultimates.of(rider).douse();
+			}
 			boolean first = this.touched.put(rider.getId(), this.tickCount) == null;
 			if (!first || SpellEngine.strike(owner, rider, this, "tidebreaker", 4, Vec3.ZERO)) {
 				SpellEngine.launch(owner, rider, this.direction.scale(0.8).add(0, 0.1, 0));

@@ -59,6 +59,11 @@ public class Pad {
 		return Component.empty();
 	}
 
+	/** The buttons for the school's ultimate. */
+	public Component ultimate() {
+		return Component.empty();
+	}
+
 	/** The button that has to be held for spells, outside 2D. */
 	public Component magic() {
 		return Component.empty();

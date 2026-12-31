@@ -5,6 +5,8 @@ import flopfleee.projectmagus.magic.Clash;
 import flopfleee.projectmagus.magic.Decoys;
 import flopfleee.projectmagus.magic.Height;
 import flopfleee.projectmagus.magic.Ringcraft;
+import flopfleee.projectmagus.magic.School;
+import flopfleee.projectmagus.magic.Ultimates;
 import flopfleee.projectmagus.magic.Spell;
 import flopfleee.projectmagus.magic.SpellEngine;
 import flopfleee.projectmagus.magic.SpellKind;
@@ -79,7 +81,13 @@ final class MageMind {
 		state.onlyHarms = foe;
 		state.power = skill.power;
 		state.manaRegen = skill.manaRegen;
+		if (skill != Difficulty.EASY && School.of(self) == null) {
+			School.set(self, School.ALL[random.nextInt(School.ALL.length)], true);
+		}
 	}
+
+	/** Where it last saw them, for when it can't. */
+	private Vec3 lastSeen;
 
 	/** Somewhere it has to be, more than it has to be fighting. */
 	Vec3 haven;
@@ -212,6 +220,12 @@ final class MageMind {
 		chainTicks = 0;
 		if (state.casting != Spell.RIFT_STRIKE || state.inWindup()) {
 			Vec3 at = Decoys.seenAs(foe).getEyePosition(); // it falls for doubles too
+			if (Ultimates.hidden(foe, self) && lastSeen != null) {
+				// Swinging at where they were, or a bit to one side of it.
+				at = lastSeen.add(random.triangle(0, 3), 0, random.triangle(0, 3));
+			} else {
+				lastSeen = at;
+			}
 			DuelManager.face(self, averted ? self.getEyePosition().scale(2).subtract(at) : at);
 		}
 		if (answerIn >= 0 && answerIn-- == 0) {
@@ -331,6 +345,10 @@ final class MageMind {
 			return; // easy mode lets you get up again
 		}
 		double distance = gap();
+		if (state.fervour >= School.FULL && distance < 11 && !line && random.nextInt(3) == 0 && cast(School.of(self).ultimate)) {
+			nextAttack = 26;
+			return;
+		}
 		if (self.getHealth() < self.getMaxHealth() * 0.4F && can(state, Spell.PHANTOM_DOUBLE) && random.nextInt(3) == 0) {
 			cast(Spell.PHANTOM_DOUBLE);
 			nextAttack = 25;

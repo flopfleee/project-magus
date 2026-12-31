@@ -1528,7 +1528,8 @@ SPELLS = dict(soul_swarm=0x5CF2D6, ossuary_wall=0xD9E8B0, skybreaker=0x7FB4FF, z
               reapers_crescent=0xD4143C, sunspear=0xFFE45C, astral_palm=0x9AD0FF, grave_hands=0xA8C090, raven_form=0x8A90C8, borrowed_time=0xE08BFF,
               phoenix_rise=0xFF7A2A, moon_chakram=0xC8D8FF, tidebreaker=0x3F9BFF, will_o_wisps=0x7FFFD0, stone_form=0xB0A898, orbit_wards=0xFFB347, golden_thread=0xFFD75A, trading_places=0xFF6FB5, hush=0xB0B8C8, thorn_circle=0x5FA83C, damocles=0xBFC8E0, thousand_hands=0xFFC9A0, counterspell=0xB58CFF, shadow_swim=0x7A64C8, echo_of_pain=0xE0407A, sympathy=0xFFB05A, upside_down=0x8C6CFF, puppet_strings=0xD9D0FF, sanctuary=0xFFF3C0, shadow_hounds=0x6A5AC0, doorways=0xFF9A30, starfall=0xFFC0F0, unmaking=0xF4FFFF, inner_sanctum=0x9A5CFF,
               worldsplitter=0xFFE27A, wild_hunt=0x8FE8FF, death_knell=0x9CCB8A, colossus=0xFF7B3A, standstill=0xE6C878, heavenfall=0xFFA23C,
-              fire_eater=0xFF5A1E, salt_circle=0xF2F0FF, bottled_spell=0x8FE0C8, true_name=0xE8D8A0, last_candle=0xFFC870, wings_of_wax=0xFFE9B8, bad_penny=0xFFCE4A, spilt_ink=0x7A78D8)
+              fire_eater=0xFF5A1E, salt_circle=0xF2F0FF, bottled_spell=0x8FE0C8, true_name=0xE8D8A0, last_candle=0xFFC870, wings_of_wax=0xFFE9B8, bad_penny=0xFFCE4A, spilt_ink=0x7A78D8,
+              living_flame=0xFF6A2A, lights_out=0x8A6CFF, stolen_hour=0xE6C060, full_deck=0x4FD08A)
 
 
 def emblem(name, d, s):
@@ -1681,7 +1682,33 @@ def emblem_two(name, d, s, p, w):
     def dot(cx, cy, k, fill=255):
         d.ellipse(p(cx - k, cy - k, cx + k, cy + k), fill=fill)
 
-    if name == "fire_eater":  # a flame with an eye in it, looking hard at something
+    if name == "living_flame":  # somebody made of it
+        dot(0.5, 0.36, 0.13)
+        d.polygon(p(0.5, 0.0, 0.64, 0.2, 0.62, 0.3, 0.38, 0.3, 0.36, 0.2), fill=255)
+        for side in (-1, 1):
+            q = lambda *xy: p(*[0.5 + side * v if i % 2 == 0 else v for i, v in enumerate(xy)])
+            d.polygon(q(0.0, 0.5, 0.2, 0.5, 0.34, 0.3, 0.32, 0.46, 0.46, 0.4, 0.34, 0.66, 0.2, 0.68, 0.24, 0.98, 0.1, 0.86, 0.0, 0.98), fill=255)
+    elif name == "lights_out":  # two eyes in a circle of nothing
+        dot(0.5, 0.5, 0.47)
+        dot(0.5, 0.5, 0.4, 0)
+        for side in (-1, 1):
+            q = lambda *xy: p(*[0.5 + side * v if i % 2 == 0 else v for i, v in enumerate(xy)])
+            d.polygon(q(0.06, 0.56, 0.3, 0.38, 0.28, 0.52, 0.16, 0.6), fill=255)
+    elif name == "stolen_hour":  # a clock with a bite out of it
+        ring(0.5, 0.5, 0.45, w * 1.2)
+        d.pieslice(p(0.5 - 0.36, 0.5 - 0.36, 0.5 + 0.36, 0.5 + 0.36), -90, 30, fill=255)
+        d.line(p(0.5, 0.5, 0.5, 0.18), fill=255, width=int(w * 0.8))
+        d.line(p(0.5, 0.5, 0.3, 0.64), fill=255, width=int(w * 0.8))
+        dot(0.5, 0.5, 0.06)
+    elif name == "full_deck":
+        for turn, cx in ((-24, 0.3), (0, 0.5), (24, 0.7)):
+            t = math.radians(turn)
+            corners = [(cx + x * math.cos(t) - y * math.sin(t), 0.52 + abs(turn) * 0.003 + x * math.sin(t) + y * math.cos(t)) for x, y in ((-0.17, -0.34), (0.17, -0.34), (0.17, 0.34), (-0.17, 0.34))]
+            flat = [v for c in corners for v in c]
+            d.polygon(p(*flat), fill=255)
+            d.line(p(*flat, *flat[:2]), fill=0, width=int(w * 0.6))
+        d.polygon(p(0.5, 0.36, 0.6, 0.52, 0.5, 0.68, 0.4, 0.52), fill=0)
+    elif name == "fire_eater":  # a flame with an eye in it, looking hard at something
         d.polygon(p(0.4, 0.02, 0.62, 0.26, 0.58, 0.36, 0.72, 0.28, 0.8, 0.58, 0.68, 0.86, 0.46, 0.98, 0.22, 0.9, 0.08, 0.66, 0.14, 0.4, 0.26, 0.5, 0.26, 0.26), fill=255)
         d.polygon(p(0.4, 0.5, 1.0, 0.42, 1.0, 0.78, 0.4, 0.7), fill=0)
         d.polygon(p(0.42, 0.56, 1.0, 0.5, 1.0, 0.7, 0.42, 0.64), fill=255)
@@ -1899,6 +1926,9 @@ def emblem_two(name, d, s, p, w):
             d.line(p(x0 + k * 0.6, y0 - k * 0.9, x0 + k * 1.9, y0 - k * 2.5), fill=255, width=int(w * 0.55))
 
 
+ULTIMATES = ("living_flame", "lights_out", "stolen_hour", "full_deck")
+
+
 def icons():
     for name, colour in SPELLS.items():
         s = 256
@@ -1917,7 +1947,7 @@ def icons():
         icon = Image.fromarray(full).resize((32, 32), Image.LANCZOS)
         icon.save(out("textures/spell", name + ".png"))
 
-        if name in RELICS:
+        if name in RELICS or name in ULTIMATES:
             continue  # no scroll can hold these
 
         # Scroll: parchment with the spell's symbol pressed into it.
@@ -1955,6 +1985,162 @@ def icons():
     big = Image.new("RGBA", (128, 128), (18, 12, 30, 255))
     big.alpha_composite(book.resize((112, 112), Image.NEAREST), (8, 8))
     big.save(out("icon.png"))
+
+
+def schools():
+    """The four schools: an emblem each, a set of robes each, and a pack of cards."""
+    colours = dict(cinder=0xFF6A2A, shadow=0x8A6CFF, time=0xE6C060, street=0x4FD08A)
+    for name, colour in colours.items():
+        s = 256
+        shape = Image.new("L", (s, s))
+        d = ImageDraw.Draw(shape)
+
+        def p(*xy):
+            return [v * s for v in xy]
+
+        # A shield, with the sign of the school cut out of it.
+        d.polygon(p(0.5, 0.02, 0.92, 0.14, 0.9, 0.56, 0.72, 0.82, 0.5, 0.98, 0.28, 0.82, 0.1, 0.56, 0.08, 0.14), fill=255)
+        d.polygon(p(0.5, 0.09, 0.85, 0.19, 0.83, 0.54, 0.67, 0.77, 0.5, 0.9, 0.33, 0.77, 0.17, 0.54, 0.15, 0.19), fill=70)
+        if name == "cinder":
+            d.polygon(p(0.48, 0.18, 0.64, 0.36, 0.61, 0.43, 0.71, 0.4, 0.73, 0.58, 0.62, 0.74, 0.48, 0.8, 0.33, 0.72, 0.27, 0.56, 0.33, 0.4, 0.4, 0.47, 0.4, 0.32), fill=255)
+            d.polygon(p(0.5, 0.5, 0.58, 0.62, 0.55, 0.72, 0.45, 0.72, 0.42, 0.62), fill=70)
+        elif name == "shadow":
+            d.ellipse(p(0.26, 0.22, 0.74, 0.7), fill=255)
+            d.ellipse(p(0.38, 0.16, 0.82, 0.6), fill=70)
+            for x in (0.36, 0.5):
+                d.ellipse(p(x - 0.03, 0.56, x + 0.03, 0.62), fill=70)
+        elif name == "time":
+            d.polygon(p(0.3, 0.2, 0.7, 0.2, 0.54, 0.48, 0.7, 0.76, 0.3, 0.76, 0.46, 0.48), fill=255)
+            d.polygon(p(0.38, 0.27, 0.62, 0.27, 0.5, 0.42), fill=70)
+            d.rectangle(p(0.26, 0.16, 0.74, 0.22), fill=255)
+            d.rectangle(p(0.26, 0.74, 0.74, 0.8), fill=255)
+        else:
+            d.polygon(p(0.5, 0.17, 0.72, 0.46, 0.5, 0.78, 0.28, 0.46), fill=255)
+            d.polygon(p(0.5, 0.29, 0.62, 0.46, 0.5, 0.64, 0.38, 0.46), fill=70)
+        mask = np.asarray(shape, float) / 255
+        glow = np.asarray(shape.filter(ImageFilter.GaussianBlur(14)), float) / 255
+        base = np.array(rgb(colour), float)
+        yy = np.linspace(0, 1, s)[:, None, None]
+        fill = (base * 0.5 + 255 * 0.5 - yy * 60) * mask[..., None] + base * 0.18 * (1 - mask[..., None])
+        alpha = np.clip(np.maximum((mask > 0.1) * 255.0, glow * 90), 0, 255)
+        Image.fromarray(np.dstack([np.clip(fill, 0, 255), alpha]).astype(np.uint8)).resize((64, 64), Image.LANCZOS).save(out("textures/school", name + ".png"))
+
+    looks = dict(  # cloth, lining, trim
+        cinder=((126, 30, 22), (52, 14, 16), (255, 168, 60)),
+        shadow=((44, 34, 72), (16, 12, 30), (150, 124, 255)),
+        time=((226, 214, 184), (150, 126, 84), (222, 172, 66)),
+        street=((104, 78, 50), (54, 40, 30), (92, 196, 128)))
+    for name, (cloth, dark, trim) in looks.items():
+        image = Image.new("RGBA", (64, 64))
+        rng = random.Random(name)
+
+        def box(u, v, w, h, d, painter):
+            faces = dict(up=(u + d, v, w, d), down=(u + d + w, v, w, d), right=(u, v + d, d, h), front=(u + d, v + d, w, h), left=(u + d + w, v + d, d, h), back=(u + 2 * d + w, v + d, w, h))
+            for face, (x, y, fw, fh) in faces.items():
+                for px in range(fw):
+                    for py in range(fh):
+                        c = painter(face, px, py, fw, fh)
+                        if c:
+                            image.putpixel((x + px, y + py), (*[int(max(0, min(255, k))) for k in c], 255))
+
+        def cloth_at(face, x, y, w, h):
+            fold = 0.84 + 0.16 * math.sin(x * 2.1 + (1.3 if face == "back" else 0)) + rng.random() * 0.08
+            return shade(lerp(cloth, dark, min(1, y / max(1, h - 1)) * 0.55), fold)
+
+        def hood(face, x, y, w, h):
+            if name in ("time", "street"):
+                return None  # hoods are for people with something to hide
+            if face == "front":
+                if y == 0 or x in (0, 7) and y < 7:
+                    return trim
+                return None
+            if face == "down":
+                return None
+            edge = x == (7 if face == "right" else 0) and face in ("left", "right")
+            return trim if edge else cloth_at(face, x, y + 2, w, h + 4)
+
+        def brim(face, x, y, w, h):  # a high collar, for those without a hood
+            return None
+
+        def coat(face, x, y, w, h):
+            if face == "down":
+                return None
+            if face == "up":
+                return cloth_at(face, x, 0, w, 12)
+            if face == "front":
+                if x in (3, 4):  # open down the front
+                    if name == "street" and y in (2, 5, 8):
+                        return trim
+                    return None if y > 0 or name == "street" else trim
+                if x in (2, 5):
+                    return trim if name != "street" else shade(cloth, 0.7)
+            if y in (7, 8):
+                return shade(dark, 1.3) if y == 7 else (trim if (x + (face == "back")) % 3 == 0 else dark)
+            if face == "back" and 1 <= y <= 6:
+                # Their sign, between the shoulders.
+                sign = dict(cinder=["...#....", "..##.#..", ".#####..", ".######.", ".##.###.", "..####.."], shadow=["..####..", ".##.....", "##......", "##......", ".##.....", "..####.."],
+                            time=[".######.", "..####..", "...##...", "...##...", "..#..#..", ".######."], street=["...##...", "..####..", ".##..##.", ".##..##.", "..####..", "...##..."])[name][y - 1]
+                if sign[x] == "#":
+                    return trim
+            return cloth_at(face, x, y, w, h)
+
+        def arm(face, x, y, w, h):
+            if face == "down" or y >= 11:
+                return None
+            if face == "up":
+                return cloth_at(face, x, 0, w, 12)
+            if y == 10:
+                return trim
+            if name == "cinder" and y in (1, 2):
+                return trim if y == 2 else shade(cloth, 1.2)
+            if name == "time" and y in (4,):
+                return trim
+            return cloth_at(face, x, y, w, h)
+
+        def tails(face, x, y, w, h):
+            if face in ("up", "down"):
+                return None
+            if face == "front" and x in (1, 2):
+                return None if y > 1 else cloth_at(face, x, y, w, h)
+            ragged = name == "shadow" and y >= 8 and (x * 5 + y * 3 + (face == "back") * 2) % 4 == 0
+            if y > 9 or ragged:
+                return None
+            if y == 9:
+                return trim
+            return cloth_at(face, x, y + 3, w, h + 2)
+
+        box(0, 0, 8, 8, 8, hood)
+        box(16, 16, 8, 12, 4, coat)
+        for u, v in ((40, 16), (32, 48)):
+            box(u, v, 4, 12, 4, arm)
+        for u, v in ((0, 16), (16, 48)):
+            box(u, v, 4, 12, 4, tails)
+        image.save(out("textures/entity/robes", name + ".png"))
+
+    # Flames for somebody to be made of. It scrolls, so it has to join up with itself.
+    n = 64
+    yy, xx = np.mgrid[0:n, 0:n] / n * 2 * math.pi
+    heat = sum(np.sin(a * xx + b * yy + c + 1.6 * np.sin(yy * d + c)) / e for a, b, c, d, e in ((1, 1, 0, 1, 1.6), (2, -1, 1.3, 2, 2), (3, 2, 4, 1, 2.6), (5, 3, 2.2, 3, 3.6), (4, -5, 5, 2, 4)))
+    heat = np.clip((heat + 0.35) / 1.9, 0, 1)
+    burn = np.dstack([np.clip(heat * 330, 0, 255), np.clip(heat ** 1.8 * 230, 0, 255), np.clip(heat ** 4 * 150, 0, 255), np.full((n, n), 255.0)])
+    Image.fromarray(burn.astype(np.uint8)).save(out("textures/entity/robes", "burning.png"))
+
+    # One side of a card with a sign on it, and the back that goes with it.
+    for side in ("card", "card_back"):
+        card = Image.new("RGBA", (24, 32))
+        d = ImageDraw.Draw(card)
+        d.rounded_rectangle([0, 0, 23, 31], radius=3, fill=(246, 242, 226, 255), outline=(40, 60, 48, 255))
+        if side == "card":
+            d.polygon([(12, 8), (18, 16), (12, 24), (6, 16)], fill=(196, 40, 52, 255))
+            for x, y in ((4, 5), (19, 26)):
+                d.polygon([(x, y - 3), (x + 2, y), (x, y + 3), (x - 2, y)], fill=(196, 40, 52, 255))
+        else:
+            d.rounded_rectangle([2, 2, 21, 29], radius=2, fill=(34, 110, 70, 255))
+            for i in range(0, 20, 4):
+                for j in range(0, 28, 4):
+                    d.point([(3 + i, 3 + j), (4 + i, 4 + j), (5 + i, 5 + j) if i < 16 and j < 24 else (4 + i, 4 + j)], fill=(120, 214, 156, 255))
+            d.polygon([(12, 10), (17, 16), (12, 22), (7, 16)], fill=(246, 242, 226, 255))
+        card.save(out("textures/fx", side + ".png"))
 
 
 def object_spells():

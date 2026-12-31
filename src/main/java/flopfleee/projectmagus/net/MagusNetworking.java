@@ -68,6 +68,31 @@ public final class MagusNetworking {
 		}
 	}
 
+	/** Client to server: join a school, or put its robes on or take them off. */
+	public record Enrol(int school, boolean robes) implements CustomPacketPayload {
+		public static final Type<Enrol> TYPE = new Type<>(ProjectMagus.id("enrol"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Enrol> CODEC = StreamCodec.of((buf, p) -> {
+			buf.writeByte(p.school);
+			buf.writeBoolean(p.robes);
+		}, buf -> new Enrol(buf.readByte(), buf.readBoolean()));
+
+		@Override
+		public Type<Enrol> type() {
+			return TYPE;
+		}
+	}
+
+	/** Client to server: the ultimate. */
+	public record Unleash() implements CustomPacketPayload {
+		public static final Type<Unleash> TYPE = new Type<>(ProjectMagus.id("unleash"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Unleash> CODEC = StreamCodec.unit(new Unleash());
+
+		@Override
+		public Type<Unleash> type() {
+			return TYPE;
+		}
+	}
+
 	/** Client to server: pushing back in a clash. */
 	public record Push() implements CustomPacketPayload {
 		public static final Type<Push> TYPE = new Type<>(ProjectMagus.id("push"));
@@ -166,7 +191,7 @@ public final class MagusNetworking {
 	}
 
 	/** Mana and cooldowns, sent only to the player they belong to. */
-	public record Status(float mana, float maxMana, int stagger, int hush, boolean empowered, boolean holding, boolean combo, float breaker, int[] cooldowns) implements CustomPacketPayload {
+	public record Status(float mana, float maxMana, int stagger, int hush, boolean empowered, boolean holding, boolean combo, float breaker, float fervour, int[] cooldowns) implements CustomPacketPayload {
 		public static final Type<Status> TYPE = new Type<>(ProjectMagus.id("status"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Status> CODEC = StreamCodec.of((buf, p) -> {
 			buf.writeFloat(p.mana);
@@ -177,8 +202,9 @@ public final class MagusNetworking {
 			buf.writeBoolean(p.holding);
 			buf.writeBoolean(p.combo);
 			buf.writeFloat(p.breaker);
+			buf.writeFloat(p.fervour);
 			buf.writeVarIntArray(p.cooldowns);
-		}, buf -> new Status(buf.readFloat(), buf.readFloat(), buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean(), buf.readFloat(), buf.readVarIntArray(256)));
+		}, buf -> new Status(buf.readFloat(), buf.readFloat(), buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean(), buf.readFloat(), buf.readFloat(), buf.readVarIntArray(256)));
 
 		@Override
 		public Type<Status> type() {
@@ -355,6 +381,8 @@ public final class MagusNetworking {
 		PayloadTypeRegistry.serverboundPlay().register(Cast.TYPE, Cast.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Strike.TYPE, Strike.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Block.TYPE, Block.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Enrol.TYPE, Enrol.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Unleash.TYPE, Unleash.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Push.TYPE, Push.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(BreakOut.TYPE, BreakOut.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Bind.TYPE, Bind.CODEC);
@@ -397,6 +425,17 @@ public final class MagusNetworking {
 			ServerPlayer player = context.player();
 			SpellEngine.state(player).blocking = payload.on() && (Spellbook.of(player).awakened() || SpellEngine.state(player).inArena) && Strikes.handsFree(player);
 		});
+		ServerPlayNetworking.registerGlobalReceiver(Enrol.TYPE, (payload, context) -> {
+			if (payload.school() >= 0 && payload.school() < flopfleee.projectmagus.magic.School.ALL.length) {
+				enrol(context.player(), flopfleee.projectmagus.magic.School.ALL[payload.school()], payload.robes());
+			}
+		});
+		ServerPlayNetworking.registerGlobalReceiver(Unleash.TYPE, (payload, context) -> {
+			var school = flopfleee.projectmagus.magic.School.of(context.player());
+			if (school != null && Spellbook.of(context.player()).awakened()) {
+				SpellEngine.tryCast(context.player(), school.ultimate, Vec3.ZERO);
+			}
+		});
 		ServerPlayNetworking.registerGlobalReceiver(Push.TYPE, (payload, context) -> flopfleee.projectmagus.magic.Clash.push(context.player()));
 		ServerPlayNetworking.registerGlobalReceiver(BreakOut.TYPE, (payload, context) -> {
 			if (Spellbook.of(context.player()).awakened() || SpellEngine.state(context.player()).inArena) {
@@ -435,6 +474,27 @@ public final class MagusNetworking {
 		});
 	}
 
+	/** The first school is free. After that it costs levels, and the new one starts from nothing. @return whether they are in it now */
+	public static boolean enrol(ServerPlayer player, flopfleee.projectmagus.magic.School school, boolean robes) {
+		var now = flopfleee.projectmagus.magic.School.of(player);
+		if (!Spellbook.of(player).awakened() || flopfleee.projectmagus.magic.Ultimates.of(player) != null) {
+			return false;
+		}
+		if (now != school) {
+			if (now != null && !player.hasInfiniteMaterials()) {
+				if (player.experienceLevel < flopfleee.projectmagus.magic.School.CHANGE) {
+					return false;
+				}
+				player.giveExperienceLevels(-flopfleee.projectmagus.magic.School.CHANGE);
+			}
+			SpellEngine.state(player).fervour = 0;
+			SpellEngine.state(player).dirty = true;
+			MagusSounds.play(player.level(), player.position(), MagusSounds.LEARN, 1, 0.8F);
+		}
+		flopfleee.projectmagus.magic.School.set(player, school, robes);
+		return true;
+	}
+
 	/** Sends to everyone who can see the entity, including the entity itself if it is a player. */
 	public static void broadcast(Entity entity, CustomPacketPayload payload) {
 		Set<ServerPlayer> viewers = new HashSet<>(PlayerLookup.tracking(entity));
@@ -458,7 +518,7 @@ public final class MagusNetworking {
 	}
 
 	public static void status(ServerPlayer player, CasterState state) {
-		send(player, new Status(state.mana, state.maxMana, state.stagger, state.hush, state.empowered, state.chain != null, state.comboHits > 1, state.breaker, state.cooldowns.clone()));
+		send(player, new Status(state.mana, state.maxMana, state.stagger, state.hush, state.empowered, state.chain != null, state.comboHits > 1, state.breaker, state.fervour, state.cooldowns.clone()));
 	}
 
 	public static void send(ServerPlayer player, CustomPacketPayload payload) {

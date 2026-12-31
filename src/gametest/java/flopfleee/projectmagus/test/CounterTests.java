@@ -645,7 +645,9 @@ public class CounterTests {
 						rival.setPos(home.add(9, 0, 0));
 					}
 					if (SpellEngine.state(rival).casting != null) {
-						seen.add(SpellEngine.state(rival).casting);
+						if (!SpellEngine.state(rival).casting.isUltimate()) {
+							seen.add(SpellEngine.state(rival).casting);
+						}
 					}
 				}
 			});

@@ -170,7 +170,7 @@ public class GrimoireScreen extends Screen {
 		}
 		Mastery mastery = Mastery.of(minecraft.player);
 		int barY = top + HEIGHT - 58;
-		graphics.text(font, Component.translatable("screen.projectmagus.known", book.learnt().size(), Spell.LEARNABLE.size()), left + 10, top + 42 + (Spell.ALL.length + COLUMNS - 1) / COLUMNS * CELL + 4, 0xFF9C8FB8);
+		graphics.text(font, Component.translatable("screen.projectmagus.known", book.learnt().size(), Spell.LEARNABLE.size()), left + 10, top + 42 + (Spell.BY_TIER.size() + COLUMNS - 1) / COLUMNS * CELL + 4, 0xFF9C8FB8);
 		graphics.fill(left + 10, barY + 2, left + 180, barY + 4, 0xFF2A2140);
 		graphics.fill(left + 10, barY + 2, left + 10 + 170 * mastery.xp() / mastery.needed(), barY + 4, 0xFFB08CFF);
 

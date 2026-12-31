@@ -33,6 +33,10 @@ public final class MagusHud {
 
 	public static void init() {
 		HudElementRegistry.attachElementBefore(VanillaHudElements.HOTBAR, ProjectMagus.id("flash"), (graphics, delta) -> {
+			float dim = DuelCamera.active() ? 0 : flopfleee.projectmagus.client.fx.UltimateFx.dim();
+			if (dim > 0) {
+				graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), Draw.alpha(0x040208, dim));
+			}
 			int colour = ScreenFx.flashArgb(delta.getGameTimeDeltaPartialTick(false));
 			if (ARGB.alpha(colour) > 2) {
 				graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), colour);
@@ -42,6 +46,7 @@ public final class MagusHud {
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, ProjectMagus.id("spells"), MagusHud::spells);
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, ProjectMagus.id("meter"), MagusHud::meter);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, ProjectMagus.id("clash"), ClashHud::draw);
+		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, ProjectMagus.id("ultimate"), UltimateHud::announce);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, ProjectMagus.id("combo"), MagusHud::combo);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, ProjectMagus.id("threats"), MagusHud::threats);
 	}
@@ -154,6 +159,9 @@ public final class MagusHud {
 				outline(graphics, left - 2, top - 2, width + 4, SLOT * 2 + 2, 0xFFFFFFFF);
 			}
 			graphics.text(font, Pad.current.magic(), left - 17, top + SLOT - 7, 0xFFFFFFFF);
+		}
+		if (!Fight2D.active()) {
+			UltimateHud.emblem(graphics, left, top + SLOT * rows);
 		}
 		int barY = top + SLOT * rows + 1;
 		float mana = Mth.lerp(delta.getGameTimeDeltaPartialTick(false), ClientMagic.manaOld, ClientMagic.mana);

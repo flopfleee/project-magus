@@ -34,6 +34,7 @@ public final class MagusEntities {
 	public static final EntityType<ConjuredEntity> CONJURED = register("conjured", ConjuredEntity::new, 0.9F, 0.9F);
 
 	public static final EntityType<ClashEntity> CLASH = register("clash", ClashEntity::new, 1.0F, 1.0F);
+	public static final EntityType<UltimateEntity> ULTIMATE = register("ultimate", UltimateEntity::new, 0.6F, 0.6F);
 	public static final EntityType<PropEntity> PROP = register("prop", PropEntity::new, 0.7F, 0.7F);
 
 	public static final EntityType<MythicEntity> MYTHIC = register("mythic", MythicEntity::new, 1.0F, 2.0F);

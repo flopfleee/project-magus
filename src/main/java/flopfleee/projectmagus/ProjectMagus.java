@@ -30,6 +30,7 @@ public class ProjectMagus implements ModInitializer {
 		MagusEntities.init();
 		Spellbook.init();
 		Mastery.init();
+		flopfleee.projectmagus.magic.School.init();
 		MagusBlocks.init();
 		MagusItems.init();
 		MagusNetworking.init();

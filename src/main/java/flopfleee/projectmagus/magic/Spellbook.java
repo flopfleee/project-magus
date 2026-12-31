@@ -66,7 +66,7 @@ public record Spellbook(boolean awakened, List<String> learnt, List<String> slot
 
 	/** Learns a spell and drops it into the first free slot. */
 	public Spellbook learn(Spell spell) {
-		if (knows(spell) || spell.needsRelic()) {
+		if (knows(spell) || spell.needsRelic() || spell.isUltimate()) {
 			return this;
 		}
 		List<String> newLearnt = new ArrayList<>(learnt);

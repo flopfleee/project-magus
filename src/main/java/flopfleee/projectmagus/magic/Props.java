@@ -102,7 +102,7 @@ public final class Props {
 			eat(s);
 			return;
 		}
-		boolean free = waived(s);
+		boolean free = waived(s) || School.spares(s.caster);
 		for (Need need : of(spell)) {
 			if (!(s.caster instanceof Player player)) {
 				s.prop = need.shown.copy();

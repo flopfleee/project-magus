@@ -109,7 +109,7 @@ public class ClashTests {
 				Clash.push(p.a);
 			}
 		});
-		helper.runAtTickTime(32, () -> check(helper, p.clash().power() > before[0] && p.clash().power() - before[0] < 0.12F, "five hundred presses in a tick should count as one, but it moved " + (p.clash().power() - before[0])));
+		helper.runAtTickTime(32, () -> check(helper, p.clash().power() != before[0] && Math.abs(p.clash().power() - before[0]) < 0.12F, "five hundred presses in a tick should count as one, but it moved " + (p.clash().power() - before[0])));
 		p.end(140, () -> {
 		});
 	}

@@ -10,7 +10,9 @@ public enum SpellTier {
 	EPIC(0xB86BFF, 1.25F, 1.2F, 3, 2),
 	LEGENDARY(0xFFB03A, 1.5F, 1.35F, 3, 1),
 	/** Too strong for human hands. Cast only from a relic: see {@link Mythics}. */
-	MYTHIC(0xFF4D6D, 1.75F, 1.5F, 3, 0);
+	MYTHIC(0xFF4D6D, 1.75F, 1.5F, 3, 0),
+	/** One for each {@link School}, and only for those in it. */
+	ULTIMATE(0xFFF2C0, 1, 1, 3, 0);
 
 	public final int colour;
 	/** Multiplies damage and mana cost alike. */

@@ -68,10 +68,11 @@ public final class MagusCommand {
 								.then(Commands.argument("spell", StringArgumentType.word())
 										.suggests((c, builder) -> {
 											builder.suggest("all");
-											return SharedSuggestionProvider.suggest(java.util.Arrays.stream(Spell.ALL).map(Spell::id), builder);
+											return SharedSuggestionProvider.suggest(java.util.Arrays.stream(Spell.ALL).filter(s -> !s.isUltimate()).map(Spell::id), builder);
 										})
 										.executes(c -> learn(c, List.of(c.getSource().getPlayerOrException())))
 										.then(Commands.argument("targets", EntityArgument.players()).executes(c -> learn(c, EntityArgument.getPlayers(c, "targets"))))))
+						.then(school(op("school")))
 						.then(op("points")
 								.then(Commands.argument("amount", IntegerArgumentType.integer(-1000, 1000)).executes(c -> points(c, List.of(c.getSource().getPlayerOrException())))
 										.then(Commands.argument("targets", EntityArgument.players()).executes(c -> points(c, EntityArgument.getPlayers(c, "targets"))))))
@@ -235,6 +236,29 @@ public final class MagusCommand {
 		ServerPlayer source = c.getSource().getPlayer();
 		ScriptedDuel.withPlayers(first, second, source == null || source == first || source == second ? List.of() : List.of(source));
 		return 1;
+	}
+
+	private static LiteralArgumentBuilder<CommandSourceStack> school(LiteralArgumentBuilder<CommandSourceStack> node) {
+		for (flopfleee.projectmagus.magic.School school : flopfleee.projectmagus.magic.School.ALL) {
+			node.then(Commands.literal(school.id()).executes(c -> join(c, school, List.of(c.getSource().getPlayerOrException())))
+					.then(Commands.argument("targets", EntityArgument.players()).executes(c -> join(c, school, EntityArgument.getPlayers(c, "targets")))));
+		}
+		node.then(Commands.literal("none").executes(c -> join(c, null, List.of(c.getSource().getPlayerOrException()))));
+		// Dev feature: a full meter, to try them out with.
+		node.then(Commands.literal("charge").executes(c -> {
+			CasterState state = SpellEngine.state(c.getSource().getPlayerOrException());
+			state.fervour = flopfleee.projectmagus.magic.School.FULL;
+			state.dirty = true;
+			c.getSource().sendSuccess(() -> Component.translatable("commands.projectmagus.school.charge"), true);
+			return 1;
+		}));
+		return node;
+	}
+
+	private static int join(CommandContext<CommandSourceStack> c, flopfleee.projectmagus.magic.School school, Collection<ServerPlayer> targets) {
+		targets.forEach(player -> flopfleee.projectmagus.magic.School.set(player, school, true));
+		c.getSource().sendSuccess(() -> school == null ? Component.translatable("commands.projectmagus.school.none", targets.size()) : Component.translatable("commands.projectmagus.school.joined", targets.size(), school.title()), true);
+		return targets.size();
 	}
 
 	private static int learn(CommandContext<CommandSourceStack> c, Collection<ServerPlayer> targets) {

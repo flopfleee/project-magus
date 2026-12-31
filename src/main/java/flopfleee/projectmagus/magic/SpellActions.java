@@ -299,6 +299,10 @@ public final class SpellActions {
 
 	static void interrupted(CasterState s) {
 		SpellEngine.dropSouls(s);
+		if (s.casting.isUltimate() && s.inWindup()) {
+			s.fervour = School.FULL / 2; // that hurt, but it isn't all lost
+			s.dirty = true;
+		}
 		if (s.casting == Spell.SKYBREAKER && s.castTick < SKY_STRIKE_TICK && s.storm != null) {
 			s.storm.fizzle();
 		}

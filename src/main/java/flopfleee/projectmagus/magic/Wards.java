@@ -53,6 +53,8 @@ public final class Wards {
 				state.empowered = true;
 			}
 			Mastery.earn(victim, 5);
+			School.charge(victim, 6);
+			ObjectSpells.streetwise(state);
 			MagusNetworking.animate(victim, "parry");
 		}
 		MagusSounds.play(level, at, MagusSounds.MIRROR_PARRY, 1.2F, 0.95F + level.getRandom().nextFloat() * 0.1F);

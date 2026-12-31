@@ -97,6 +97,7 @@ public final class ControllableSupport {
 	private static final ButtonBinding PAD_BLOCK = magic(Buttons.LEFT_TRIGGER, "block", () -> !Fight2D.active() && MagusKeys.canBlock(Minecraft.getInstance()), () -> {
 	});
 	private static final ButtonBinding BREAKER = magic(Buttons.RIGHT_BUMPER, "breaker", ControllableSupport::holding, MagusKeys::breakOut);
+	private static final ButtonBinding ULTIMATE = magic(Buttons.RIGHT_THUMB_STICK, "ultimate", ControllableSupport::holding, () -> MagusKeys.unleash(Minecraft.getInstance()));
 	private static final ButtonBinding GRIMOIRE = magic(Buttons.SELECT, "grimoire", ControllableSupport::holding, () -> MagusKeys.openGrimoire(Minecraft.getInstance()));
 	private static final ButtonBinding[] SLOTS = new ButtonBinding[Spellbook.SLOTS];
 	private static final int[] BUTTONS = {
@@ -141,7 +142,7 @@ public final class ControllableSupport {
 			FIGHT_SLOTS[i] = fight(FIGHT_BUTTONS[i], "slot" + (i + 1), () -> MagusKeys.cast(Minecraft.getInstance(), slot));
 			SLOTS[i] = magic(BUTTONS[i], "slot" + (i + 1), ControllableSupport::holding, () -> MagusKeys.cast(Minecraft.getInstance(), slot));
 		}
-		for (ButtonBinding binding : new ButtonBinding[] {LEFT, RIGHT, UP, DOWN, JUMP, BLOCK, PAD_BLOCK, RUN, FIGHT_STRIKE, FIGHT_BREAKER, DRILL, RESET, HOLD, STRIKE, BREAKER, GRIMOIRE}) {
+		for (ButtonBinding binding : new ButtonBinding[] {LEFT, RIGHT, UP, DOWN, JUMP, BLOCK, PAD_BLOCK, RUN, FIGHT_STRIKE, FIGHT_BREAKER, DRILL, RESET, HOLD, STRIKE, BREAKER, ULTIMATE, GRIMOIRE}) {
 			registry.register(binding);
 		}
 		for (int i = 0; i < Spellbook.SLOTS; i++) {
@@ -231,6 +232,11 @@ public final class ControllableSupport {
 		@Override
 		public Component breaker() {
 			return Fight2D.active() ? glyph(FIGHT_BREAKER) : Component.empty().append(glyph(HOLD)).append(glyph(BREAKER));
+		}
+
+		@Override
+		public Component ultimate() {
+			return Component.empty().append(glyph(HOLD)).append(glyph(ULTIMATE));
 		}
 
 		@Override

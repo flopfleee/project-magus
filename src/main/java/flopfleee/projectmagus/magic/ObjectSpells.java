@@ -204,7 +204,7 @@ public final class ObjectSpells {
 		CasterState state = SpellEngine.peek(victim);
 		if (state != null && corking(state)) {
 			Spell caught = Spell.byId(type);
-			if (caught != null && !caught.needsRelic()) {
+			if (caught != null && !caught.needsRelic() && !caught.isUltimate()) {
 				cork(state, caught);
 				return true;
 			}
@@ -231,6 +231,7 @@ public final class ObjectSpells {
 		state.cooldowns[Spell.BOTTLED_SPELL.ordinal()] = Math.min(state.cooldowns[Spell.BOTTLED_SPELL.ordinal()], 20);
 		state.dirty = true;
 		Mastery.earn(mage, 6);
+		streetwise(state);
 		Arcana.show((ServerLevel) mage.level(), Spell.BOTTLED_SPELL, mage, mage.getEyePosition().add(mage.getLookAngle().scale(0.7)), new Vec3(caught.ordinal(), 1, 0));
 		MagusSounds.play((ServerLevel) mage.level(), mage.position(), MagusSounds.of(Spell.BOTTLED_SPELL, true), 1.4F, 1);
 		if (!(mage instanceof ServerPlayer player) || state.inArena) {
@@ -242,6 +243,14 @@ public final class ObjectSpells {
 			player.spawnAtLocation(player.level(), bottle);
 		}
 		player.sendOverlayMessage(Component.translatable("hint.projectmagus.bottled", caught.title().copy().withColor(caught.colour)));
+	}
+
+	/** Street mages get something back for being clever. */
+	static void streetwise(CasterState state) {
+		if (School.of(state.caster) == School.STREET) {
+			state.mana = Math.min(state.maxMana, state.mana + 10);
+			School.charge(state.caster, 10);
+		}
 	}
 
 	/** Throws what was caught. @return whether there was anything to throw */

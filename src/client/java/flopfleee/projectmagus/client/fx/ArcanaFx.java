@@ -31,7 +31,9 @@ final class ArcanaFx {
 	/** The seal that opens under a caster's feet. */
 	static String sigil(Spell spell) {
 		return switch (spell) {
-			case PHOENIX_RISE, STARFALL, FIRE_EATER, TRUE_NAME, LAST_CANDLE -> "mandala_dawn";
+			case LIGHTS_OUT -> "mandala_soul";
+			case STOLEN_HOUR -> "mandala_clock";
+			case PHOENIX_RISE, LIVING_FLAME, STARFALL, FIRE_EATER, TRUE_NAME, LAST_CANDLE -> "mandala_dawn";
 			case ORBIT_WARDS -> "mandala_aegis";
 			case WILL_O_WISPS, SHADOW_HOUNDS, SHADOW_SWIM -> "mandala_soul";
 			case STONE_FORM, THORN_CIRCLE -> "cracks";
@@ -55,6 +57,10 @@ final class ArcanaFx {
 	}
 
 	static void play(Spell spell, Vec3 pos, Vec3 dir, Entity entity) {
+		if (spell.isUltimate()) {
+			UltimateFx.play(spell, pos, dir, entity);
+			return;
+		}
 		if (spell.needsRelic()) {
 			MythicFx.play(spell, pos, dir, entity);
 			return;

@@ -1,7 +1,7 @@
 """Builds language, recipes, damage types and tags. Run from the project root: python tools/data.py"""
 import json, os
 
-from arcana import MYTHICS, SPELLS as ARCANA
+from arcana import MYTHICS, ULTIMATES, SPELLS as ARCANA
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RES = os.path.join(ROOT, "src/main/resources")
@@ -135,6 +135,8 @@ SUBTITLES = dict(soul_summon="Souls wail", soul_release="A soul hunts", soul_hit
 for spell, words in ARCANA.items():
     SUBTITLES[spell], SUBTITLES[spell + "_hit"] = words[7:]
 
+for spell, words in ULTIMATES.items():
+    SUBTITLES[spell], SUBTITLES[spell + "_hit"] = words[6:8]
 for spell, words in MYTHICS.items():
     SUBTITLES[spell], SUBTITLES[spell + "_hit"] = words[7:9]
 SUBTITLES.update(god_rise="Something climbs out of the dark", god_roar="A god roars", god_whisper="Something whispers", god_limb="A limb bursts from the ground", god_gaze="A god stares", god_inhale="A god breathes in", god_snap="A god bites", god_devour="The light goes out", god_hurt="A god is hurt", god_death="A god dies")
@@ -215,6 +217,22 @@ lang = {
     "message.projectmagus.already_known": "You already know %s",
     "message.projectmagus.learnt": "You have learnt %s",
     "hud.projectmagus.hits": "hits",
+    "tier.projectmagus.ultimate": "Ultimate",
+    "key.projectmagus.ultimate": "Ultimate",
+    "screen.projectmagus.tab.school": "School",
+    "screen.projectmagus.school.first": "Pick a school. Your first is free, and changing later costs %s levels",
+    "screen.projectmagus.school.again": "Its own spells cost you 20%% less mana and hit 8%% harder",
+    "screen.projectmagus.school.spells": "Its spells",
+    "screen.projectmagus.school.join": "Join",
+    "screen.projectmagus.school.change": "Change: %s levels",
+    "screen.projectmagus.school.robes.on": "Robes: on",
+    "screen.projectmagus.school.robes.off": "Robes: off",
+    "hint.projectmagus.no_school": "You don't belong to a school yet. Pick one in the grimoire",
+    "hint.projectmagus.not_charged": "%s isn't ready yet. Hit people, or get hit, to fill it",
+    "hint.projectmagus.no_ultimates": "Ultimates can't be used in a 2D match",
+    "commands.projectmagus.school.joined": "Put %s player(s) in the school of %s",
+    "commands.projectmagus.school.none": "Took %s player(s) out of their school",
+    "commands.projectmagus.school.charge": "[Dev] Ultimate charged",
     "hud.projectmagus.clash": "CLASH!",
     "hud.projectmagus.clash.mash": "Mash %s to push it back",
     "hud.projectmagus.clash.any": "strike or any spell",
@@ -327,6 +345,7 @@ lang = {
     "key.projectmagus.pad.hold": "Hold for spells",
     "key.projectmagus.pad.strike": "Strike",
     "key.projectmagus.pad.breaker": "Breaker (while holding)",
+    "key.projectmagus.pad.ultimate": "Ultimate (while holding)",
     "key.projectmagus.pad.grimoire": "Open grimoire (while holding)",
     "key.category.projectmagus.fight_2d": "Project Magus: 2D fights",
     "key.category.projectmagus.magic": "Project Magus: magic",
@@ -433,6 +452,19 @@ for spell, (name, desc, tell, counter, ingredients, by, alone, _, _, vessel, rel
     save(f"data/projectmagus/damage_type/{spell}.json", {"message_id": f"projectmagus.{spell}", "exhaustion": 0.1, "scaling": "when_caused_by_living_non_player"})
     lang[f"death.attack.projectmagus.{spell}"] = "%1$s " + alone
     lang[f"death.attack.projectmagus.{spell}.player"] = lang[f"death.attack.projectmagus.{spell}.item"] = "%1$s " + by
+for spell, (name, desc, tell, counter, by, alone, _, _) in ULTIMATES.items():
+    base = f"spell.projectmagus.{spell}"
+    lang.update({base: name, base + ".desc": desc, base + ".tell": tell, base + ".counter": counter})
+    save(f"data/projectmagus/damage_type/{spell}.json", {"message_id": f"projectmagus.{spell}", "exhaustion": 0.1, "scaling": "when_caused_by_living_non_player"})
+    lang[f"death.attack.projectmagus.{spell}"] = "%1$s " + alone
+    lang[f"death.attack.projectmagus.{spell}.player"] = lang[f"death.attack.projectmagus.{spell}.item"] = "%1$s " + by
+SCHOOLS = dict(
+    cinder=("Cinder", "The school of fire", "Your spells set people alight, and hit 12%% harder if they already are. Fire and lava can't hurt you."),
+    shadow=("Shadow", "The school of the dark", "Your spells hit 20%% harder from behind. In the dark, your mana comes back 30%% faster."),
+    time=("Hours", "The school of time", "Every spell is ready 12%% sooner, and anything that moves you costs 40%% less mana."),
+    street=("Street", "The school of street magic", "You often still have the thing you just used up (two times in five). Parrying or bottling a spell gives you mana back."))
+for school, (name, line, gift) in SCHOOLS.items():
+    lang.update({f"school.projectmagus.{school}": name, f"school.projectmagus.{school}.line": line, f"school.projectmagus.{school}.gift": gift})
 recipe("training_dummy", ["minecraft:hay_block", "minecraft:stick", "minecraft:stick", "minecraft:string", "minecraft:leather"], "projectmagus:grimoire")
 recipe("imbuing_altar", ["minecraft:enchanting_table", "minecraft:crying_obsidian", "minecraft:netherite_scrap", "minecraft:amethyst_block"], "projectmagus:grimoire")
 recipe("offering_pedestal", ["minecraft:polished_deepslate", "minecraft:polished_deepslate", "minecraft:gold_ingot", "minecraft:amethyst_shard"], "projectmagus:grimoire")
@@ -479,7 +511,7 @@ for name, words in DARK.items():
     for end in ("", ".player", ".item"):
         lang[f"death.attack.projectmagus.{name}{end}"] = "%1$s " + words
 recipe("black_effigy", ["minecraft:nether_star", "minecraft:wither_skeleton_skull", "minecraft:echo_shard", "minecraft:echo_shard", "minecraft:crying_obsidian", "minecraft:crying_obsidian", "minecraft:ender_eye", "minecraft:ink_sac", "minecraft:nautilus_shell"], "minecraft:nether_star")
-DAMAGING = [s for s, v in SPELLS.items() if v[5]] + list(MYTHICS) + ["slam", "backlash", "strike"] + list(DARK)
+DAMAGING = [s for s, v in SPELLS.items() if v[5]] + list(MYTHICS) + list(ULTIMATES) + ["slam", "backlash", "strike"] + list(DARK)
 save("assets/projectmagus/lang/en_us.json", lang)
 save("assets/projectmagus/lang/en_gb.json", lang)
 
@@ -490,5 +522,5 @@ save("data/minecraft/tags/damage_type/bypasses_cooldown.json", {"values": [f"pro
 save("data/minecraft/tags/damage_type/no_knockback.json", {"values": [f"projectmagus:{s}" for s in DAMAGING]})
 save("data/minecraft/tags/damage_type/is_lightning.json", {"values": ["projectmagus:skybreaker"]})
 save("data/minecraft/tags/damage_type/is_freezing.json", {"values": ["projectmagus:frost_fangs"]})
-save("data/minecraft/tags/damage_type/is_fire.json", {"values": ["projectmagus:ember_lash", "projectmagus:wyrmfire", "projectmagus:phoenix_rise", "projectmagus:fire_eater"]})
+save("data/minecraft/tags/damage_type/is_fire.json", {"values": ["projectmagus:ember_lash", "projectmagus:wyrmfire", "projectmagus:phoenix_rise", "projectmagus:fire_eater", "projectmagus:living_flame"]})
 print("data done")

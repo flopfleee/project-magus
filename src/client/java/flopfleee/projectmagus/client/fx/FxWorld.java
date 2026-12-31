@@ -810,6 +810,7 @@ public final class FxWorld {
 		Vec3 pos = magic.position();
 		switch (magic) {
 			case flopfleee.projectmagus.entity.PropEntity prop -> PropFx.shed(prop);
+			case flopfleee.projectmagus.entity.UltimateEntity ultimate -> UltimateFx.shed(ultimate);
 			case flopfleee.projectmagus.entity.ClashEntity clash -> ClashFx.shed(clash);
 			case ConjuredEntity conjured -> ArcanaFx.shed(conjured);
 			case flopfleee.projectmagus.entity.MythicEntity mythic -> MythicFx.shed(mythic);

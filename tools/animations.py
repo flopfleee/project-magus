@@ -1097,6 +1097,41 @@ anim("spilt_ink", 17, [
     (17, "inoutquad", REST),
 ])
 
+# Curl up tight round it, then throw the whole body open.
+anim("living_flame", 26, [
+    (0, "linear", REST),
+    (6, "outcubic", dict(b=dict(r=[38, 0, 0], p=[0, -8, 0]), h=[34, 0, 0], ra=dict(r=[-74, -46, 0], b=-116), la=dict(r=[-74, 46, 0], b=-116), **legs(74, 5))),
+    (15, "inoutsine", dict(b=dict(r=[43, 0, 0], p=[0, -9, 0]), h=[38, 0, 0])),
+    (18, "outexpo", dict(b=dict(r=[-22, 0, 0], p=[0, 3, 0]), h=[-34, 0, 0], ra=dict(r=[-24, 0, 116], b=0), la=dict(r=[-24, 0, -116], b=0), rl=dict(r=[-8, 0, 15], b=14), ll=dict(r=[-8, 0, -15], b=14))),
+    (22, "inoutsine", dict(b=dict(r=[-16, 0, 0], p=[0, 1.4, 0]), ra=dict(r=[-20, 0, 98], b=-14), la=dict(r=[-20, 0, -98], b=-14))),
+    (26, "inoutquad", REST),
+])
+# Reach up, take hold of the light, and close the hand.
+anim("lights_out", 24, [
+    (0, "linear", REST),
+    (7, "outcubic", dict(b=dict(r=[-10, 14, 0], p=[0, 1, 0]), h=[-30, -10, 0], ra=dict(r=[-174, 0, 8], b=0), la=dict(r=[14, 0, -16], b=-20), **legs(6, 7, 5))),
+    (14, "inoutsine", dict(b=dict(r=[-12, 14, 0], p=[0, 1.4, 0]), ra=dict(r=[-178, 0, 8], b=-4))),
+    (18, "outexpo", dict(b=dict(r=[26, -10, 0], p=[0, -6, 0]), h=[24, 6, 0], ra=dict(r=[-46, -20, 0], b=-100), la=dict(r=[20, 0, -30], b=-40), **legs(54, 8, 12))),
+    (24, "inoutquad", REST),
+])
+# Wind back the hands of something as big as they are.
+anim("stolen_hour", 24, [
+    (0, "linear", REST),
+    (4, "outcubic", dict(b=dict(r=[4, -30, 0], p=[0, -1, 0]), h=[-8, 28, 0], ra=dict(r=[-160, 0, 30], b=0), la=dict(r=[-40, 20, 0], b=-40), **legs(16, 9, -6))),
+    (10, "inoutquad", dict(b=dict(r=[8, 10, 0], p=[0, -2, 0]), h=[-6, -8, 0], ra=dict(r=[-90, -56, 0], b=0))),
+    (15, "inoutquad", dict(b=dict(r=[14, 40, 0], p=[0, -4, 0]), h=[4, -34, 0], ra=dict(r=[-26, -50, 0], b=-10), **legs(34, 9, 10))),
+    (18, "outexpo", dict(b=dict(r=[-8, 0, 0], p=[0, 1, 0]), h=[-14, 0, 0], ra=dict(r=[-96, 24, 26], b=-14), la=dict(r=[-96, -24, -26], b=-14), **legs(8, 9))),
+    (24, "inoutquad", REST),
+])
+# Riffle them from one hand to the other, then let the lot go.
+anim("full_deck", 22, [
+    (0, "linear", REST),
+    (4, "outcubic", dict(b=dict(r=[6, 0, 0], p=[0, -0.6, 0]), h=[16, 0, 0], ra=dict(r=[-68, -24, 0], b=-54), la=dict(r=[-68, 24, 0], b=-54), **legs(10, 7, 5))),
+    (8, "inoutsine", dict(ra=dict(r=[-128, -14, 12], b=-60), la=dict(r=[-54, 26, 0], b=-60), h=[-2, 0, 0])),
+    (12, "inoutsine", dict(ra=dict(r=[-60, -28, 0], b=-60), la=dict(r=[-66, 28, 0], b=-60), h=[14, 0, 0])),
+    (16, "outexpo", dict(b=dict(r=[-8, 0, 0], p=[0, 0.6, 0]), h=[-12, 0, 0], ra=dict(r=[-60, 34, 60], b=0), la=dict(r=[-60, -34, -60], b=0), **legs(6, 9))),
+    (22, "inoutquad", REST),
+])
 # Both palms out against something that is pushing back. The feet slide.
 anim("clash", 20, [
     (0, "linear", dict(b=dict(r=[10, 0, 0], p=[0, -3, 0]), h=[-8, 0, 0], ra=dict(r=[-70, -14, 0], b=-50), la=dict(r=[-70, 14, 0], b=-50), rl=dict(r=[-40, 0, 9], b=54), ll=dict(r=[32, 0, -9], b=24))),

@@ -139,6 +139,26 @@ SPELLS |= {
                   ["minecraft:ink_sac", "minecraft:feather"], "drowned in %2$s's ink", "drowned in ink", "Something squelches", "Ink splashes"),
 }
 
+# id: name, description, tell, counter, death message by someone, death message alone, casting subtitle, landing subtitle
+ULTIMATES = {
+    "living_flame": ("Living Flame", "Become fire for nine seconds. Your spells hit a quarter harder, everything near you burns, and if you die you get straight back up. It ends in an explosion.",
+                     "They curl up, and light comes through the cracks.",
+                     "Counterspell or hit them before they open up. After that, water: a Tidebreaker puts them out for good. Or keep your distance.",
+                     "was burnt up by what was left of %2$s", "was burnt up", "Something catches", "A person becomes fire"),
+    "lights_out": ("Lights Out", "Put out every light for twelve blocks, for eight seconds. Nobody in there can see you, and hits from behind do far more. Attacking gives you away for a moment.",
+                   "They reach up and close a fist.",
+                   "Dawnflare ends it at once. Otherwise get out of the dark, watch for the eyes, or land one hit: that shows you where they are.",
+                   "never saw %2$s coming", "never saw it coming", "The lights flicker", "The lights go out"),
+    "stolen_hour": ("Stolen Hour", "For seven seconds, everybody else's time is yours. You move faster and your spells come back four times as quickly. Enemies within fourteen blocks slow down, and so does anything they throw.",
+                    "They wind back a clock that isn't there.",
+                    "It only reaches fourteen blocks. Leave, or Hush them so all that time is wasted.",
+                    "ran out of time, thanks to %2$s", "ran out of time", "A clock winds back", "Time is stolen"),
+    "full_deck": ("Full Deck", "Twenty-one cards circle you for ten seconds. Every spell you cast throws three of them, they find their own way, and none of your spells use anything up.",
+                  "A pack of cards, shuffled in mid air.",
+                  "Mirror Ward sends a card back, and an Ossuary Wall stops the lot. They can't follow you round a corner.",
+                  "was dealt with by %2$s", "was dealt a bad hand", "Cards shuffle", "Cards fly"),
+}
+
 MYTHICS = {
     "worldsplitter": ("Worldsplitter", "A sword of light sixty blocks long, brought down in front of you. It splits the world open and leaves a burning canyon.",
                       "It is slow to raise. A line on the floor shows where it will fall, and goes white when it is set.",

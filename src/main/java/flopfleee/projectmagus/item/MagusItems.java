@@ -42,6 +42,9 @@ public final class MagusItems {
 
 	static {
 		for (Spell spell : Spell.ALL) {
+			if (spell.isUltimate()) {
+				continue; // comes with the school
+			}
 			if (spell.needsRelic()) {
 				VESSELS.put(spell, register("vessel_" + spell.id(), p -> new VesselItem(spell, p), new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
 				RELICS.put(spell, register("relic_" + spell.id(), p -> new RelicItem(spell, p), new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()));

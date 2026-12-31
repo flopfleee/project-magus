@@ -67,6 +67,8 @@ public final class ClientMagic {
 	/** Whether someone has a combo going on you, and how full your breaker is, out of 100. */
 	public static boolean caught;
 	public static float breaker;
+	/** How close the school's ultimate is. */
+	public static float fervour;
 	public static int comboHits;
 	public static float comboDamage;
 	/** Ticks since the last hit of the combo. */
@@ -154,6 +156,7 @@ public final class ClientMagic {
 		holding = status.holding();
 		caught = status.combo();
 		breaker = status.breaker();
+		fervour = status.fervour();
 		if (status.cooldowns().length == cooldowns.length) {
 			cooldowns = status.cooldowns();
 		}

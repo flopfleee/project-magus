@@ -194,6 +194,12 @@ public class ShowcaseTest implements FabricClientGameTest {
 			if (wanted.contains("godwatch")) {
 				godWatch(world);
 			}
+			if (wanted.contains("school")) {
+				school(world);
+			}
+			if (wanted.contains("schoolui")) {
+				schoolUi(world);
+			}
 			if (wanted.contains("clash")) {
 				clash(world);
 			}
@@ -772,6 +778,191 @@ public class ShowcaseTest implements FabricClientGameTest {
 	}
 
 	/** Two spells meeting. -Dmagus.when=first:second,... The first is cast by the player, who mashes as hard as -Dmagus.mash. */
+	private static flopfleee.projectmagus.client.fx.DuelCamera.View view(String text) {
+		String[] at = text.replace('|', ' ').split(" ");
+		return new flopfleee.projectmagus.client.fx.DuelCamera.View(new Vec3(Double.parseDouble(at[0]), Double.parseDouble(at[1]), Double.parseDouble(at[2])), Float.parseFloat(at[3]), Float.parseFloat(at[4]));
+	}
+
+	private void meadow(TestSingleplayerContext world) {
+		var server = world.getServer();
+		server.runCommand("gamemode creative @a");
+		server.runCommand("kill @e[type=!player]");
+		server.runCommand("effect clear @a");
+		server.runCommand("gamerule minecraft:max_block_modifications 2000000");
+		server.runCommand("fill -30 -64 -14 30 -62 40 dirt");
+		server.runCommand("fill -30 -61 -14 30 -61 40 grass_block");
+		server.runCommand("fill -30 -60 -14 30 -40 40 air");
+		for (int[] tree : new int[][] {{14, 1}, {19, 9}, {15, 18}, {22, 14}, {20, 3}, {-16, 24}, {-4, 27}, {6, 28}}) {
+			server.runCommand("fill " + (tree[0] - 2) + " -56 " + (tree[1] - 2) + " " + (tree[0] + 2) + " -53 " + (tree[1] + 2) + " spruce_leaves[persistent=true]");
+			server.runCommand("fill " + tree[0] + " -60 " + tree[1] + " " + tree[0] + " -55 " + tree[1] + " spruce_log");
+		}
+	}
+
+	/** Dev feature: the four sets of robes, and each ultimate used by one mage on another. */
+	private void school(TestSingleplayerContext world) {
+		resize();
+		context.runOnClient(minecraft -> minecraft.gui.hud.toggle());
+		var server = world.getServer();
+		server.runCommand("time set " + System.getProperty("magus.time", "12600"));
+		String around = System.getProperty("magus.camera", "");
+		for (String when : System.getProperty("magus.when", "robes,living_flame,lights_out,stolen_hour,full_deck").split(",")) {
+			meadow(world);
+			Spell cast = Spell.byId(when);
+			var ranks = flopfleee.projectmagus.magic.School.ALL;
+			java.util.UUID[] ids = new java.util.UUID[2];
+			on(world, player -> {
+				var level = (net.minecraft.server.level.ServerLevel) player.level();
+				String[] skins = {"ember_adept", "bone_warden", "ember_adept", "bone_warden"};
+				if (cast == null) {
+					for (int i = 0; i < 4; i++) {
+						var mage = DuelManager.spawnMage(level, new Vec3(-3 + i * 2.2, -60, 8), 180, skins[i], Component.literal(ranks[i].title().getString()));
+						flopfleee.projectmagus.magic.School.set(mage, ranks[i], true);
+					}
+					return;
+				}
+				for (int i = 0; i < 2; i++) {
+					var mage = DuelManager.spawnMage(level, new Vec3(0.5, -60, i == 0 ? 4 : 11), i == 0 ? 0 : 180, skins[i], Component.literal(i == 0 ? "Vesper" : "Morwen"));
+					mage.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(100);
+					mage.setHealth(100);
+					SpellEngine.state(mage).freeCasting = true;
+					ids[i] = mage.getUUID();
+				}
+				for (var school : ranks) {
+					if (school.ultimate == cast) {
+						flopfleee.projectmagus.magic.School.set(level.getEntity(ids[0]), school, true);
+					}
+				}
+				for (int i = 0; i < 2; i++) {
+					SpellEngine.state((net.minecraft.world.entity.LivingEntity) level.getEntity(ids[i])).forcedTarget = (net.minecraft.world.entity.LivingEntity) level.getEntity(ids[1 - i]);
+					SpellEngine.state((net.minecraft.world.entity.LivingEntity) level.getEntity(ids[i])).onlyHarms = (net.minecraft.world.entity.LivingEntity) level.getEntity(ids[1 - i]);
+				}
+			});
+			server.runCommand("gamemode spectator @a");
+			server.runCommand("tp @a -9 -56 7 -90 10");
+			context.waitTicks(25);
+			String far = !around.isEmpty() ? around : cast == null ? "0.4 -58.2 3.2|0 7" : cast == Spell.LIGHTS_OUT ? "-22 -52 7.5|-90 20" : "-7.6 -57.6 5.5|-72 9";
+			context.runOnClient(minecraft -> {
+				flopfleee.projectmagus.client.fx.DuelCamera.devView = view(far);
+				minecraft.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+			});
+			int frame = 0;
+			int length = cast == null ? 80 : cast == Spell.STOLEN_HOUR ? 125 : 150;
+			for (int tick = 0; tick < length; tick++) {
+				int now = tick;
+				if (cast == null && tick == 40 && around.isEmpty()) {
+					context.runOnClient(minecraft -> flopfleee.projectmagus.client.fx.DuelCamera.devView = view("0.4 -58.2 12.8|180 7"));
+				}
+				if (cast == Spell.LIGHTS_OUT && tick == 40 && around.isEmpty()) {
+					context.runOnClient(minecraft -> flopfleee.projectmagus.client.fx.DuelCamera.devView = view("-6 -57.8 7|-80 12"));
+				}
+				on(world, player -> {
+					if (cast == null) {
+						return;
+					}
+					var level = (net.minecraft.server.level.ServerLevel) player.level();
+					if (!(level.getEntity(ids[0]) instanceof net.minecraft.world.entity.LivingEntity a) || !(level.getEntity(ids[1]) instanceof net.minecraft.world.entity.LivingEntity b)) {
+						return;
+					}
+					SpellEngine.state(a).clearCooldowns();
+					SpellEngine.state(b).clearCooldowns();
+					Spell mine = null;
+					Spell theirs = null;
+					if (now == 4) {
+						mine = cast;
+					}
+					switch (cast) {
+						case LIVING_FLAME -> {
+							mine = now == 34 ? Spell.EMBER_LASH : now == 58 ? Spell.METEOR_DIVE : mine;
+							if (now == 112) {
+								a.hurtServer(level, level.damageSources().magic(), 900);
+							}
+						}
+						case LIGHTS_OUT -> {
+							mine = now == 58 ? Spell.RIFT_STRIKE : now == 92 ? Spell.REAPERS_CRESCENT : mine;
+							theirs = now == 122 ? Spell.DAWNFLARE : null;
+						}
+						case STOLEN_HOUR -> {
+							mine = now == 36 ? Spell.SPECTRAL_BLADES : now == 56 ? Spell.EMERALD_FIST : now == 80 ? Spell.SUNSPEAR : mine;
+							theirs = now == 20 ? Spell.SOUL_SWARM : null;
+						}
+						default -> mine = now == 34 ? Spell.GALE_BURST : now == 60 ? Spell.EMBER_LASH : now == 86 ? Spell.SPECTRAL_BLADES : mine;
+					}
+					if (mine != null && !SpellEngine.tryCast(a, mine, Vec3.ZERO)) {
+						System.out.println("SCHOOL could not cast " + mine);
+					}
+					if (theirs != null) {
+						SpellEngine.tryCast(b, theirs, Vec3.ZERO);
+					}
+					if (now == 148 || now == 124) {
+						System.out.println("SCHOOL " + cast + " " + a.getHealth() + " " + b.getHealth());
+					}
+				});
+				if (tick % step == 0) {
+					frame = film("school/" + when, frame, perTick);
+				}
+				context.waitTick();
+			}
+		}
+		context.runOnClient(minecraft -> flopfleee.projectmagus.client.fx.DuelCamera.devView = null);
+	}
+
+	/** Dev feature: the grimoire's school page, and the emblem and announcement through a player's eyes. */
+	private void schoolUi(TestSingleplayerContext world) {
+		resize();
+		var server = world.getServer();
+		meadow(world);
+		server.runCommand("gamemode survival @a");
+		server.runCommand("magus learn all @a");
+		server.runCommand("clear @a");
+		server.runCommand("time set 12600");
+		server.runCommand("tp @a 0.5 -60 0.5 0 5");
+		context.waitTicks(140);
+		context.runOnClient(minecraft -> minecraft.gui.setScreen(new flopfleee.projectmagus.client.hud.SchoolScreen()));
+		context.waitTicks(3);
+		shot("schoolui", "page_first", 0);
+		server.runCommand("execute as @p run magus school shadow");
+		context.runOnClient(minecraft -> minecraft.gui.setScreen(new flopfleee.projectmagus.client.hud.SchoolScreen()));
+		context.waitTicks(3);
+		shot("schoolui", "page_joined", 0);
+		context.runOnClient(minecraft -> minecraft.gui.setScreen(null));
+		on(world, player -> {
+			SpellEngine.state(player).fervour = 62;
+			SpellEngine.state(player).dirty = true;
+			var foe = DuelManager.spawnMage((net.minecraft.server.level.ServerLevel) player.level(), new Vec3(0.5, -60, 8), 180, "ember_adept", Component.literal("Morwen"));
+			flopfleee.projectmagus.magic.School.set(foe, flopfleee.projectmagus.magic.School.CINDER, true);
+			SpellEngine.state(foe).forcedTarget = player;
+			SpellEngine.state(foe).freeCasting = true;
+		});
+		context.waitTicks(8);
+		shot("schoolui", "filling", 0);
+		server.runCommand("execute as @p run magus school charge");
+		context.waitTicks(5);
+		shot("schoolui", "ready", 0);
+		context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_Y);
+		context.waitTicks(30);
+		shot("schoolui", "dark_mine", 0);
+		on(world, player -> {
+			var level = (net.minecraft.server.level.ServerLevel) player.level();
+			level.getEntities(flopfleee.projectmagus.entity.MagusEntities.ULTIMATE, e -> true).forEach(net.minecraft.world.entity.Entity::discard);
+			for (var e : level.getAllEntities()) {
+				if (e instanceof Mannequin foe) {
+					flopfleee.projectmagus.magic.School.set(foe, flopfleee.projectmagus.magic.School.SHADOW, true);
+					SpellEngine.state(foe).clearCooldowns();
+					System.out.println("SCHOOL ui " + SpellEngine.tryCast(foe, Spell.LIGHTS_OUT, Vec3.ZERO));
+				}
+			}
+		});
+		context.waitTicks(12);
+		shot("schoolui", "threat", 0);
+		context.waitTicks(11);
+		shot("schoolui", "announced", 0);
+		context.waitTicks(25);
+		for (int i = 0; i < 6; i++) {
+			shot("schoolui", "dark_theirs" + i, 0);
+			context.waitTicks(3);
+		}
+	}
+
 	private void clash(TestSingleplayerContext world) {
 		resize();
 		var server = world.getServer();

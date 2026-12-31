@@ -126,6 +126,10 @@ public record FrameData(float damage, int hits, int stun, int hold, Set<Trait> t
 		row(Spell.WINGS_OF_WAX, 0, 0, 0, 0);
 		row(Spell.BAD_PENNY, 3, 1, 7, 0, Trait.PARRY, Trait.WALL);
 		row(Spell.SPILT_INK, 3, 1, 8, 0, Trait.PARRY, Trait.WALL);
+		row(Spell.LIVING_FLAME, 1.5, 1, 0, 0);
+		row(Spell.LIGHTS_OUT, 0, 0, 0, 0);
+		row(Spell.STOLEN_HOUR, 0, 0, 0, 0);
+		row(Spell.FULL_DECK, 2.2, 21, 5, 0, Trait.PARRY, Trait.WALL);
 		row(Spell.HEAVENFALL, 10, 11, 12, 0, Trait.PARRY, Trait.SHIELD, Trait.LAUNCH);
 	}
 
@@ -153,7 +157,7 @@ public record FrameData(float damage, int hits, int stun, int hold, Set<Trait> t
 		int stun = of(spell).openingStun();
 		List<Spell> links = new ArrayList<>();
 		for (Spell next : Spell.ALL) {
-			if (next != spell && !next.needsRelic() && next.kind == SpellKind.ASSAULT && of(next).damage > 0 && next.ticksToImpact() <= stun) {
+			if (next != spell && !next.needsRelic() && !next.isUltimate() && next.kind == SpellKind.ASSAULT && of(next).damage > 0 && next.ticksToImpact() <= stun) {
 				links.add(next);
 			}
 		}

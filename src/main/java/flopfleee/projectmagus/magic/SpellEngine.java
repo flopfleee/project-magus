@@ -93,7 +93,10 @@ public final class SpellEngine {
 		});
 		// Decoys are ordinary mannequins, so clear them before the world saves.
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> STATES.values().forEach(Decoys::forget));
-		ServerLifecycleEvents.SERVER_STOPPED.register(server -> STATES.clear());
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			STATES.clear();
+			Ultimates.clear();
+		});
 
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
 			CasterState state = STATES.get(entity.getUUID());
@@ -106,6 +109,9 @@ public final class SpellEngine {
 			}
 			if (entity.level() instanceof ServerLevel level && (state == null || state.invulnerable <= 0) && VanillaDefence.stops(level, entity, source, amount)) {
 				return false;
+			}
+			if (School.of(entity) == School.CINDER && source.is(net.minecraft.tags.DamageTypeTags.IS_FIRE) && source.getEntity() == null) {
+				return false; // it knows its own
 			}
 			if (state == null || state.caster != entity) {
 				return true;
@@ -124,6 +130,9 @@ public final class SpellEngine {
 
 		ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> {
 			CasterState state = STATES.get(entity.getUUID());
+			if (!source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY) && Ultimates.rises(entity)) {
+				return false;
+			}
 			if (state == null || state.lastBreath > 0 || source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY) || !Mastery.has(entity, MagusTree.LAST_BREATH)) {
 				return true;
 			}
@@ -215,6 +224,7 @@ public final class SpellEngine {
 		STATES.remove(entity.getUUID());
 		CasterState fresh = state(entity);
 		fresh.breaker = old.breaker;
+		fresh.fervour = old.fervour;
 		fresh.meter = old.meter;
 		fresh.blocking = old.blocking;
 		fresh.lastBreath = old.lastBreath;
@@ -243,6 +253,14 @@ public final class SpellEngine {
 		if (Ringcraft.fromTheFloor(state(caster), spell, moveInput, null)) {
 			return false;
 		}
+		if (spell.isUltimate()) {
+			CasterState state = state(caster);
+			School school = School.of(caster);
+			if (!state.freeCasting && (school == null || school.ultimate != spell || state.fervour < School.FULL) || state.inArena || Ultimates.of(caster) != null) {
+				fizzle(state);
+				return false;
+			}
+		}
 		if (spell.needsRelic() && state(caster).inArena) {
 			if (caster instanceof ServerPlayer player) {
 				player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("hint.projectmagus.no_mythics"));
@@ -264,7 +282,7 @@ public final class SpellEngine {
 				}
 				return false;
 			}
-		} else if (caster instanceof Player player && !Spellbook.of(player).knows(spell) && !state(caster).freeCasting) {
+		} else if (caster instanceof Player player && !spell.isUltimate() && !Spellbook.of(player).knows(spell) && !state(caster).freeCasting) {
 			return false;
 		}
 		CasterState state = state(caster);
@@ -292,7 +310,7 @@ public final class SpellEngine {
 			return false;
 		}
 		boolean secondDoor = spell == Spell.DOORWAYS && Arcana.openDoor(caster) != null; // paid for with the first
-		if (!state.freeCasting && !secondDoor && !canPay(state, Math.round(spell.mana * Arcana.price(caster)))) {
+		if (!state.freeCasting && !secondDoor && !canPay(state, Math.round(spell.mana * Arcana.price(caster) * School.price(caster, spell)))) {
 			fizzle(state);
 			return false;
 		}
@@ -410,10 +428,10 @@ public final class SpellEngine {
 			float price = Arcana.price(caster);
 			boolean secondDoor = spell == Spell.DOORWAYS && Arcana.openDoor(caster) != null;
 			if (!secondDoor) {
-				pay(state, Math.round(spell.mana * price));
+				pay(state, Math.round(spell.mana * price * School.price(caster, spell)));
 			}
 			float haste = 1 - 0.06F * Mastery.count(caster, MagusTree.QUICKENING_1, MagusTree.QUICKENING_2, MagusTree.QUICKENING_3);
-			state.cooldowns[spell.ordinal()] = Math.max(1, Math.round(spell.cooldown * MagusConfig.get().cooldownMultiplier * haste * price));
+			state.cooldowns[spell.ordinal()] = Math.max(1, Math.round(spell.cooldown * MagusConfig.get().cooldownMultiplier * haste * price * School.wait(caster)));
 			if (spell == Spell.DOORWAYS && !secondDoor) {
 				state.cooldowns[spell.ordinal()] = Arcana.DOOR_PAUSE;
 			}
@@ -428,6 +446,10 @@ public final class SpellEngine {
 		if (Props.isObjectSpell(spell)) {
 			Props.take(state, spell);
 		}
+		if (spell.isUltimate()) {
+			state.fervour = 0;
+		}
+		Ultimates.cast(state);
 		if (spell == Spell.DAWNFLARE) {
 			state.stagger = 0;
 		}
@@ -589,6 +611,7 @@ public final class SpellEngine {
 		if (state.caster.getHealth() < state.caster.getMaxHealth() * 0.4F && Mastery.has(state.caster, MagusTree.SECOND_WIND)) {
 			regen *= 2;
 		}
+		regen *= School.regen(state.caster);
 		if (state.smothered) {
 			regen = 0;
 		}
@@ -704,6 +727,9 @@ public final class SpellEngine {
 		if (victim instanceof Titan titan) {
 			scale *= titan.frailty(spell);
 		}
+		if (caster != null) {
+			scale *= School.might(caster, victim, spell);
+		}
 		float worth = amount * scale; // levels are earned for the hit itself, not for what was left of it
 		if (spell == null || !spell.needsRelic()) { // Mythics give a second's warning each, and are no smaller for being the third thing to land
 			scale *= comboScale(caster, theirs);
@@ -752,6 +778,7 @@ public final class SpellEngine {
 			}
 			if (caster != null) {
 				Arcana.dealt(caster, victim, damageType, amount);
+				School.landed(caster, victim, spell, amount);
 			}
 			if (Mastery.has(caster, MagusTree.SIPHON)) {
 				caster.heal(amount * 0.08F);

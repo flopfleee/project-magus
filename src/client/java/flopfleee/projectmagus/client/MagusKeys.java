@@ -36,6 +36,9 @@ public final class MagusKeys {
 
 	public static final KeyMapping BREAKER = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.projectmagus.breaker", InputConstants.KEY_LALT, CATEGORY));
 
+	/** The school's ultimate, once it's full. */
+	public static final KeyMapping ULTIMATE = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.projectmagus.ultimate", InputConstants.KEY_Y, CATEGORY));
+
 	/** The right mouse button unless changed. It only blocks when there is somebody to block. */
 	public static final KeyMapping BLOCK = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.projectmagus.block", InputConstants.Type.MOUSE, InputConstants.MOUSE_BUTTON_RIGHT, CATEGORY));
 	/** How near another mage has to be for the block button to block rather than use. */
@@ -83,6 +86,9 @@ public final class MagusKeys {
 			}
 			while (BREAKER.consumeClick()) {
 				breakOut();
+			}
+			while (ULTIMATE.consumeClick()) {
+				unleash(minecraft);
 			}
 			while (GRIMOIRE.consumeClick()) {
 				openGrimoire(minecraft);
@@ -138,6 +144,22 @@ public final class MagusKeys {
 		}
 		Vec3 move = moveDirection(minecraft);
 		ClientPlayNetworking.send(new MagusNetworking.Cast(slot, (float) move.x, (float) move.z));
+	}
+
+	public static void unleash(Minecraft minecraft) {
+		if (pushing() || !Spellbook.of(minecraft.player).awakened()) {
+			return;
+		}
+		var school = flopfleee.projectmagus.magic.School.of(minecraft.player);
+		if (school == null) {
+			minecraft.player.sendOverlayMessage(Component.translatable("hint.projectmagus.no_school"));
+		} else if (Fight2D.active()) {
+			minecraft.player.sendOverlayMessage(Component.translatable("hint.projectmagus.no_ultimates"));
+		} else if (flopfleee.projectmagus.client.hud.ClientMagic.fervour < flopfleee.projectmagus.magic.School.FULL) {
+			minecraft.player.sendOverlayMessage(Component.translatable("hint.projectmagus.not_charged", school.ultimate.title()));
+		} else {
+			ClientPlayNetworking.send(new MagusNetworking.Unleash());
+		}
 	}
 
 	public static void breakOut() {
