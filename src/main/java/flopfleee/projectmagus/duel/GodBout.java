@@ -106,7 +106,8 @@ public class GodBout implements DuelManager.Bout {
 		}
 		for (MageMind mind : mages) {
 			if (mind.self.isAlive()) {
-				mind.haven = god.lights().stream().min(java.util.Comparator.comparingDouble(light -> light.distanceToSqr(mind.self.position()))).orElse(null);
+				mind.haven = god.refuge(mind.self);
+				mind.averted = god.staring();
 				mind.tick();
 			}
 		}

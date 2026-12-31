@@ -125,22 +125,29 @@ public class GodTests {
 	}
 
 	@GameTest(maxTicks = 3600, skyAccess = true, structure = ARENA)
-	public void leftToItselfItGoesThroughAllOfThem(GameTestHelper helper) {
+	public void leftToItselfItGoesThroughItsOwnSpells(GameTestHelper helper) {
 		Fight f = new Fight(helper, 1000, false);
-		f.god.temper(500, 0.2F, 0.2F);
+		f.god.temper(500, 0.2F, 0.5F);
+		Set<Act> hurt = EnumSet.noneOf(Act.class);
+		float[] before = {1000};
 		helper.onEachTick(() -> {
-			f.mage.setHealth(1000);
-			int before = f.god.phase();
-			// It may be behind a ward, so keep trying.
-			if (before < 3 && helper.getTick() > (before == 1 ? 20 : 320) && SpellEngine.strike(f.mage, f.god, f.mage, "sunspear", 900, Vec3.ZERO)) {
-				check(helper, f.god.phase() == before + 1 && f.god.act() == Act.ECLIPSE && f.god.getHealth() > 150, "one hit should end one phase, and only one: phase " + f.god.phase() + " " + f.god.act() + " " + f.god.getHealth());
+			if (f.mage.getHealth() < before[0] - 0.01F) {
+				hurt.add(f.god.act());
 			}
-			if (helper.getTick() > 330 && f.god.getHealth() < 160) {
+			f.mage.setHealth(1000);
+			before[0] = 1000;
+			int phase = f.god.phase();
+			if (phase == 1) {
+				check(helper, f.god.told().isEmpty() && f.god.done().keySet().stream().allMatch(act -> act.phase == 1), "too soon for some of these: " + f.god.done());
+			}
+			if (phase < 3 && helper.getTick() > (phase == 1 ? 700 : 1500) && SpellEngine.strike(f.mage, f.god, f.mage, "sunspear", 900, Vec3.ZERO)) {
+				check(helper, f.god.phase() == phase + 1 && f.god.act() == Act.ECLIPSE && f.god.getHealth() > 150, "one hit should end one phase, and only one: phase " + f.god.phase() + " " + f.god.act() + " " + f.god.getHealth());
+			}
+			if (phase == 3 && f.god.getHealth() < 160) {
 				f.god.setHealth(170);
 			}
-			if (helper.getTick() % 300 == 0) {
-				CasterState state = SpellEngine.state(f.god);
-				System.out.println("GOD at " + helper.getTick() + ": phase " + f.god.phase() + " " + f.god.act() + " casting " + state.casting + " told " + f.god.told().size() + " gone " + f.god.isRemoved() + " hush " + state.hush + " frozen " + state.frozen + " apart " + f.god.distanceTo(f.mage) + " mage " + f.mage.isAlive());
+			if (helper.getTick() == 1800) {
+				SpellEngine.tryCast(f.mage, Spell.SUNSPEAR, Vec3.ZERO); // something for it to steal
 			}
 			Vec3 middle = helper.absoluteVec(new Vec3(10.5, 1, 10.5));
 			if (f.mage.position().distanceTo(middle) > 12) {
@@ -148,14 +155,111 @@ public class GodTests {
 			}
 		});
 		helper.succeedWhen(() -> {
-			Set<Spell> missing = EnumSet.allOf(Spell.class);
-			missing.removeAll(f.god.told().keySet());
-			missing.removeIf(spell -> spell.kind == flopfleee.projectmagus.magic.SpellKind.WARD); // it saves some of these for when they are needed
-			check(helper, helper.getTick() > 400 && missing.isEmpty(), "still to come: " + missing);
-			System.out.println("GOD went through everything in " + helper.getTick() + " ticks");
+			Set<Act> missing = EnumSet.copyOf(NoctharothEntity.DARK);
+			missing.removeAll(f.god.done().keySet());
+			check(helper, helper.getTick() > 1800 && missing.isEmpty() && f.god.told().containsKey(Spell.SUNSPEAR), "still to come: " + missing + ", stolen " + f.god.stolen() + ", thrown back " + f.god.told().keySet());
+			System.out.println("GOD went through its own in " + helper.getTick() + " ticks: " + f.god.done() + " hurt during " + hurt);
 			f.god.discard();
 			f.mage.discard();
 		});
+	}
+
+	/** Runs one of its spells against somebody who does something about it, or nothing. @return how much it hurt them */
+	private static void face(GameTestHelper helper, Act act, int ticks, double apart, java.util.function.Consumer<Fight> each, java.util.function.Consumer<Fight> end) {
+		Fight f = new Fight(helper, 1000, true);
+		f.mage.setPos(f.god.position().add(apart, 0, 0));
+		helper.runAtTickTime(2, () -> f.god.begin(act));
+		helper.onEachTick(() -> each.accept(f));
+		helper.runAtTickTime(ticks, () -> {
+			end.accept(f);
+			f.done();
+		});
+	}
+
+	private static void hurts(GameTestHelper helper, Act act, int ticks, double apart) {
+		face(helper, act, ticks, apart, f -> {
+		}, f -> check(helper, f.mage.getHealth() < 1000, act + " should hurt someone who ignores it"));
+	}
+
+	@GameTest(maxTicks = 120, skyAccess = true, structure = ARENA)
+	public void rendCutsWhoeverIsInTheWay(GameTestHelper helper) {
+		hurts(helper, Act.REND, 80, 8);
+	}
+
+	@GameTest(maxTicks = 120, skyAccess = true, structure = ARENA)
+	public void shadeStepComesUpUnderPeople(GameTestHelper helper) {
+		hurts(helper, Act.SHADE_STEP, 90, 9);
+	}
+
+	@GameTest(maxTicks = 160, skyAccess = true, structure = ARENA)
+	public void aPinnedShadowLetsYouStandStill(GameTestHelper helper) {
+		face(helper, Act.SHADOWSTITCH, 145, 8, f -> {
+		}, f -> check(helper, f.mage.getHealth() == 1000, "staying put should be safe"));
+	}
+
+	@GameTest(maxTicks = 160, skyAccess = true, structure = ARENA)
+	public void aPinnedShadowTearsIfYouLeave(GameTestHelper helper) {
+		face(helper, Act.SHADOWSTITCH, 100, 8, f -> {
+			if (helper.getTick() == 50) {
+				f.mage.setPos(f.mage.position().add(0, 0, 6));
+			}
+		}, f -> check(helper, f.mage.getHealth() < 1000, "leaving should hurt"));
+	}
+
+	@GameTest(maxTicks = 200, skyAccess = true, structure = ARENA)
+	public void theNightClosesOnAnyoneLeftInside(GameTestHelper helper) {
+		hurts(helper, Act.CLOSING_NIGHT, 110, 9);
+	}
+
+	@GameTest(maxTicks = 200, skyAccess = true, structure = ARENA)
+	public void thereIsAWayOutOfTheNight(GameTestHelper helper) {
+		face(helper, Act.CLOSING_NIGHT, 110, 9, f -> {
+			SpellEngine.state(f.mage).featherFall = 40; // the way out can be off the edge of the test floor
+			Vec3 way = f.god.refuge(f.mage);
+			if (way != null) {
+				Vec3 step = way.subtract(f.mage.position()).multiply(1, 0, 1);
+				f.mage.setPos(f.mage.position().add(step.length() < 0.27 ? step : step.normalize().scale(0.27))); // no faster than a sprint
+			}
+		}, f -> check(helper, f.mage.getHealth() == 1000, "running for the gap should be enough, health " + f.mage.getHealth()));
+	}
+
+	@GameTest(maxTicks = 200, skyAccess = true, structure = ARENA)
+	public void yourShadowCatchesYouIfYouStop(GameTestHelper helper) {
+		hurts(helper, Act.OWN_SHADOW, 90, 9);
+	}
+
+	@GameTest(maxTicks = 120, skyAccess = true, structure = ARENA)
+	public void theEyeHurtsThoseWhoLook(GameTestHelper helper) {
+		face(helper, Act.EYE, 70, 9, f -> DuelManager.turn(f.mage, f.god), f -> check(helper, f.mage.getHealth() < 1000, "looking should hurt"));
+	}
+
+	@GameTest(maxTicks = 120, skyAccess = true, structure = ARENA)
+	public void lookingAwayFromTheEyeIsSafe(GameTestHelper helper) {
+		face(helper, Act.EYE, 70, 9, f -> f.mage.setYRot(-90), f -> check(helper, f.mage.getHealth() == 1000, "looking away should be safe"));
+	}
+
+	@GameTest(maxTicks = 180, skyAccess = true, structure = ARENA)
+	public void theVeilGivesThingsBack(GameTestHelper helper) {
+		face(helper, Act.VEIL, 140, 12, f -> {
+			if (helper.getTick() == 14) {
+				check(helper, !SpellEngine.strike(f.mage, f.god, f.mage, "sunspear", 20, Vec3.ZERO) && f.god.getHealth() == 500, "nothing should get in from out there");
+			}
+		}, f -> check(helper, f.mage.getHealth() < 1000, "it should all have come back"));
+	}
+
+	@GameTest(maxTicks = 180, skyAccess = true, structure = ARENA)
+	public void theSunLands(GameTestHelper helper) {
+		hurts(helper, Act.SUNFALL, 115, 9);
+	}
+
+	@GameTest(maxTicks = 180, skyAccess = true, structure = ARENA)
+	public void enoughDamageMakesItDropTheSun(GameTestHelper helper) {
+		face(helper, Act.SUNFALL, 115, 9, f -> {
+			if (helper.getTick() == 60) {
+				SpellEngine.strike(f.mage, f.god, f.mage, "sunspear", 40, Vec3.ZERO);
+				check(helper, f.god.act() == Act.KNEEL, "it should have lost its grip, not " + f.god.act());
+			}
+		}, f -> check(helper, f.mage.getHealth() == 1000, "and nothing should have landed"));
 	}
 
 	@GameTest(maxTicks = 100, skyAccess = true, structure = ARENA)
@@ -204,8 +308,8 @@ public class GodTests {
 			if (hidden[0] && !f.god.lights().isEmpty()) {
 				f.mage.setPos(f.god.lights().getFirst().add(0, 0.1, 0));
 				f.mage.setDeltaMovement(Vec3.ZERO);
-				f.mage.resetFallDistance();
 			}
+			SpellEngine.state(f.mage).featherFall = 40; // some of the lights are past the edge of the test floor
 		});
 		helper.runAtTickTime(92, () -> {
 			seen[0] = f.mage.getHealth();

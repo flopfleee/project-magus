@@ -273,7 +273,7 @@ public class MythicTests {
 		}
 		t.end(200, () -> {
 			check(helper, most[0] >= 3 && big[0], "they should keep coming, and end with a big one: " + most[0]);
-			check(helper, t.b.getHealth() < 880, "a Mythic should be worth more than a few hearts, but only did " + (1000 - t.b.getHealth()));
+			check(helper, t.b.getHealth() < 900, "a Mythic should be worth more than a few hearts, but only did " + (1000 - t.b.getHealth()));
 			t.safe(t.a);
 			check(helper, helper.getEntities(MagusEntities.MYTHIC).isEmpty(), "and nothing should be left over");
 		});

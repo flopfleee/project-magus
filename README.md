@@ -25,26 +25,34 @@ Every spell has a rarity. Rarer ones hit harder and do more to the world, and co
 Meteor Dive, Rift Strike, Emerald Fist, Titan's Rise, Sunspear, Skybreaker, Void Star, Wyrmfire, Starfall, The Unmaking and every Mythic can break blocks or start fires. Only for players, only where they could break blocks by hand, and never chests or obsidian. Turn it off with `spellsBreakBlocks` in the config.
 
 ## Noctharoth, God of Darkness
-A boss fight. It knows every spell in the mod, all 56, and casts them through the same engine as you, with the same tells and the same counters. It goes through everything it is willing to show before repeating itself.
+A boss fight. It has twelve darkness spells that nobody else can use, each with its own tell and its own answer. Its name for each one comes up on screen as it starts.
 
 **Calling it:** craft a **Black Effigy** (nether star, wither skeleton skull, 2 echo shards, 2 crying obsidian, eye of ender, ink sac, nautilus shell) and use it on the ground somewhere dark with 14 blocks of open air above. World difficulty sets how hard it is, and every extra player nearby adds 60% to its health. Operators can use `/magus god [easy|medium|hard]`, `/magus god watch` (three computer mages take it on) and `/magus god banish`.
 
-| Health left | What it uses |
-|---|---|
-| Above two thirds | Common and Rare spells |
-| Above one third | Epics and Legendaries as well |
-| The rest | Mythics too, without needing the relics |
-
-| Only it can do | What happens | The answer |
+| Spell | What happens | The answer |
 |---|---|---|
-| Grasp | Black circles open under you and limbs burst out of them | Keep moving, and change direction: half of them aim where you are going |
-| Gaze | Whatever it looks at burns, and its gaze follows you | Run. It is slower than a sprint. Solid blocks and an Ossuary Wall stop it |
+| **From the start** | | |
+| Grasp of the Deep | Black circles open under you and limbs burst out of them | Keep moving, and change direction: half of them aim where you are going |
+| Gaze of the Deep | Whatever it looks at burns, and its gaze follows you | Run. It is slower than a sprint. Solid blocks and an Ossuary Wall stop it |
+| Rend the Veil | Three claw marks tear open along the ground, then burst a second later | Stand between the lines, or Mirror Ward the first cut to knock it off balance |
+| Shade Step | It sinks into its pool, which slides under you, and comes up through the middle | Get out of the ring when it stops |
+| Shadowstitch | A needle nails your shadow to the floor for five seconds | Stay inside the circle. Leaving tears you free, and hurts |
+| Closing Night | A wall of night closes in from every side | Run out through the gap with light in it. Later there are two walls |
+| **Below two thirds health** | | |
 | Swallow | Its chest opens and drags everyone in, then bites | Sprint or Blink away, or hit it hard in the mouth and it chokes |
-| Eclipse | Every light goes out but a few, two or three times over. It can't be hurt meanwhile | Stand in a ring of light before the dark closes |
+| Dead Constellation | Dead stars appear, and lines between them light up, two or three times in different patterns | Don't be on a line when it lights |
+| Your Own Shadow | Your shadow stands up and walks exactly where you walked, a second and a half behind | Never stop, and never cross your own path |
+| Veil of Nothing | For three seconds nothing from range reaches it. Then it throws it all back, and more | Stop shooting and go in close. Mirror Ward or Ossuary Wall the bolts |
+| The Eye Opens | A huge eye opens as three rings close in on it | Look away. Anyone facing it is hurt, stunned and blinded |
+| **Below a third** | | |
+| Black Sunfall | It takes down the sun behind its head and drops it on you. It leaves a crater | Get out of the ring, stand under a Zenith Aegis, or hurt it enough that it loses its grip |
+
+At two thirds and one third it calls an **Eclipse**: every light goes out but a few, and it can't be hurt. Stand in a ring of light each time the dark closes.
+
+In its last third it also throws back spells that have been used against it, so what you fight it with matters. Mythics do about a third of their usual damage when it is the one casting.
 
 - It can't be thrown, juggled or held for long. Staggers, parries and Counterspell wear down its balance instead, and when that goes it **kneels** for five seconds and takes 60% more.
 - Dawnflare, Sunspear, Phoenix Rise, Worldsplitter and Heavenfall do half as much again to it.
-- Mythics do about a third of their usual damage when it is the one casting.
 - It wrecks the ground like you would, and all of it is put back when it dies or leaves. It breaks nothing if `spellsBreakBlocks` or the `mob_griefing` game rule is off.
 - It drops a random Mythic relic and two nether stars, and everyone who hit it earns levels.
 

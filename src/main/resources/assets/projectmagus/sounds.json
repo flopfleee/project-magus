@@ -1153,5 +1153,122 @@
 				"attenuation_distance": 160
 			}
 		]
+	},
+	"dark_cast": {
+		"subtitle": "subtitles.projectmagus.dark_cast",
+		"sounds": [
+			{
+				"name": "projectmagus:dark_cast",
+				"attenuation_distance": 64
+			}
+		]
+	},
+	"dark_rend": {
+		"subtitle": "subtitles.projectmagus.dark_rend",
+		"sounds": [
+			{
+				"name": "projectmagus:dark_rend",
+				"attenuation_distance": 64
+			}
+		]
+	},
+	"dark_stitch": {
+		"subtitle": "subtitles.projectmagus.dark_stitch",
+		"sounds": [
+			{
+				"name": "projectmagus:dark_stitch",
+				"attenuation_distance": 40
+			}
+		]
+	},
+	"dark_shut": {
+		"subtitle": "subtitles.projectmagus.dark_shut",
+		"sounds": [
+			{
+				"name": "projectmagus:dark_shut",
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"dark_stars": {
+		"subtitle": "subtitles.projectmagus.dark_stars",
+		"sounds": [
+			{
+				"name": "projectmagus:dark_stars",
+				"attenuation_distance": 56
+			}
+		]
+	},
+	"dark_shade": {
+		"subtitle": "subtitles.projectmagus.dark_shade",
+		"sounds": [
+			{
+				"name": "projectmagus:dark_shade",
+				"attenuation_distance": 40
+			}
+		]
+	},
+	"dark_bolt": {
+		"subtitle": "subtitles.projectmagus.dark_bolt",
+		"sounds": [
+			{
+				"name": "projectmagus:dark_bolt",
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"dark_sink": {
+		"subtitle": "subtitles.projectmagus.dark_sink",
+		"sounds": [
+			{
+				"name": "projectmagus:dark_sink",
+				"attenuation_distance": 64
+			}
+		]
+	},
+	"dark_veil": {
+		"subtitle": "subtitles.projectmagus.dark_veil",
+		"sounds": [
+			{
+				"name": "projectmagus:dark_veil",
+				"attenuation_distance": 64
+			}
+		]
+	},
+	"dark_eye": {
+		"subtitle": "subtitles.projectmagus.dark_eye",
+		"sounds": [
+			{
+				"name": "projectmagus:dark_eye",
+				"attenuation_distance": 96
+			}
+		]
+	},
+	"dark_eye_open": {
+		"subtitle": "subtitles.projectmagus.dark_eye_open",
+		"sounds": [
+			{
+				"name": "projectmagus:dark_eye_open",
+				"attenuation_distance": 96
+			}
+		]
+	},
+	"dark_sun": {
+		"subtitle": "subtitles.projectmagus.dark_sun",
+		"sounds": [
+			{
+				"name": "projectmagus:dark_sun",
+				"attenuation_distance": 128
+			}
+		]
+	},
+	"dark_sun_land": {
+		"subtitle": "subtitles.projectmagus.dark_sun_land",
+		"sounds": [
+			{
+				"name": "projectmagus:dark_sun_land",
+				"attenuation_distance": 160
+			}
+		]
 	}
 }

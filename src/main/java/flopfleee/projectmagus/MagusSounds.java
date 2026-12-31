@@ -84,6 +84,19 @@ public final class MagusSounds {
 	public static final SoundEvent STRIKE_GUARD = register("strike_guard");
 	public static final SoundEvent BREAKER = register("breaker");
 
+	public static final SoundEvent DARK_CAST = register("dark_cast");
+	public static final SoundEvent DARK_REND = register("dark_rend");
+	public static final SoundEvent DARK_STITCH = register("dark_stitch");
+	public static final SoundEvent DARK_SHUT = register("dark_shut");
+	public static final SoundEvent DARK_STARS = register("dark_stars");
+	public static final SoundEvent DARK_SHADE = register("dark_shade");
+	public static final SoundEvent DARK_BOLT = register("dark_bolt");
+	public static final SoundEvent DARK_SINK = register("dark_sink");
+	public static final SoundEvent DARK_VEIL = register("dark_veil");
+	public static final SoundEvent DARK_EYE = register("dark_eye");
+	public static final SoundEvent DARK_EYE_OPEN = register("dark_eye_open");
+	public static final SoundEvent DARK_SUN = register("dark_sun");
+	public static final SoundEvent DARK_SUN_LAND = register("dark_sun_land");
 	public static final SoundEvent GOD_RISE = register("god_rise");
 	public static final SoundEvent GOD_ROAR = register("god_roar");
 	public static final SoundEvent GOD_WHISPER = register("god_whisper");

@@ -126,6 +126,41 @@ class NoctharothRenderer extends EntityRenderer<NoctharothEntity, NoctharothRend
 				boolean shut = into >= NoctharothEntity.SNAP_AT;
 				return new float[] {shut ? -1.5F : -0.7F, shut ? -0.25F : 1.15F, -0.6F, shut ? -1.5F : -0.7F, shut ? 0.25F : -1.15F, -0.6F, shut ? -0.05F : Math.min(1.5F, into * 0.06F), shut ? 0.5F : -0.12F, -0.3F, 1, 1, 0};
 			}
+			case REND -> {
+				boolean struck = into >= 12 + 23;
+				return struck ? new float[] {-0.55F, -0.75F, 0, 0.35F, -0.7F, -0.5F, 0.7F, 0.6F, 0.1F, -0.2F, 0, 0} : new float[] {-2.5F, 1.15F, -0.9F, 0.1F, -0.6F, -0.6F, 0.4F, -0.15F, -0.2F, 0.8F, 0, 0};
+			}
+			case SHADE_STEP -> {
+				boolean under = into > 4 && into < NoctharothEntity.STEP_LOCK + NoctharothEntity.STEP_RISE - 3;
+				float[] rise = roar();
+				rise[SINK] = 0;
+				return under ? new float[] {-2.9F, 0.15F, -0.1F, -2.9F, -0.15F, -0.1F, 0, 0.1F, 0.4F, -1, 0, 19} : rise;
+			}
+			case SHADOWSTITCH -> {
+				return into < 16 ? new float[] {-2.5F, 0.3F, -1.1F, -2.5F, -0.3F, -1.1F, 0.2F, -0.15F, -0.1F, 0.5F, 1, 0} : new float[] {-0.8F, 0.15F, 0, -0.8F, -0.15F, 0, 0.4F, 0.5F, 0.3F, 0, 0, 0};
+			}
+			case CLOSING_NIGHT -> {
+				float close = Mth.clamp((into - 14) / 30F, 0, 1);
+				return new float[] {-1.45F, 1.4F - 1.75F * close, -0.15F - 0.5F * close, -1.45F, -1.4F + 1.75F * close, -0.15F - 0.5F * close, 0.35F, 0.05F, -0.1F, 1 - 1.4F * close, 1 - close, 0};
+			}
+			case CONSTELLATION -> {
+				boolean draw = into > 14;
+				return new float[] {-2.7F, 0.5F, 0, draw ? -1.5F + 0.4F * Mth.sin(into * 0.35F) : -0.4F, draw ? -0.5F + 0.5F * Mth.cos(into * 0.35F) : -0.4F, draw ? 0 : -1, 0.2F, -0.1F, -0.5F, 0.7F, 1, 0};
+			}
+			case OWN_SHADOW -> {
+				float lift = Mth.clamp((into - 8) / 14F, 0, 1);
+				return new float[] {-0.5F - 1.1F * lift, 0.5F, -0.2F, -0.5F - 1.1F * lift, -0.5F, -0.2F, 0.3F, 0.35F - 0.4F * lift, 0.3F, 0.3F, 0.5F, 0};
+			}
+			case VEIL -> {
+				return into < NoctharothEntity.VEIL_TICKS ? new float[] {-1.3F, -0.6F, -1.0F, -1.3F, 0.6F, -1.0F, 0, 0.3F, 0.4F, -1, 0, 0.5F} : roar();
+			}
+			case EYE -> {
+				return into < NoctharothEntity.EYE_OPENS ? new float[] {-0.9F, 1.35F, -0.9F, -0.9F, -1.35F, -0.9F, 0, 0.25F, 0.35F, 1, 0, 0} : new float[] {-0.6F, 1.5F, -0.2F, -0.6F, -1.5F, -0.2F, 0.9F, -0.25F, -0.3F, 1, 1, 0};
+			}
+			case SUNFALL -> {
+				boolean thrown = into >= flopfleee.projectmagus.entity.DarkArts.SUN_LOCK + 24;
+				return thrown ? new float[] {-0.7F, 0.35F, 0, -0.7F, -0.35F, 0, 1, 0.6F, 0.2F, 0.4F, 0.5F, 0} : new float[] {-2.85F, 0.3F, -0.1F, -2.85F, -0.3F, -0.1F, 0.7F, -0.25F, -0.6F, 1, 1, 0};
+			}
 			case KNEEL -> {
 				return new float[] {-0.15F, 0.5F, -0.15F, -0.25F, -0.6F, -0.2F, 1.3F, 0.62F, 0.75F, -0.6F, 0.5F, 2.2F};
 			}
@@ -182,7 +217,7 @@ class NoctharothRenderer extends EntityRenderer<NoctharothEntity, NoctharothRend
 			body.before = body.now.clone();
 			float[] to = wanted(god);
 			for (int i = 0; i < CHANNELS; i++) {
-				float ease = i == WING || i == SINK || i == LEAN ? 0.16F : Math.abs(to[i] - body.now[i]) > 1.4F ? 0.42F : 0.24F;
+				float ease = i == SINK && Math.abs(to[i] - body.now[i]) > 4 ? 0.3F : i == WING || i == SINK || i == LEAN ? 0.16F : Math.abs(to[i] - body.now[i]) > 1.4F ? 0.42F : 0.24F;
 				body.now[i] += (to[i] - body.now[i]) * ease;
 			}
 		}
@@ -241,13 +276,17 @@ class NoctharothRenderer extends EntityRenderer<NoctharothEntity, NoctharothRend
 		// A black sun behind its head, which gets bigger the angrier it is.
 		Vec3 sun = back.scale(2.6).add(0, 13.6 + sunk, 0);
 		float corona = (4.6F + 1.3F * phase + 0.2F * Mth.sin(t * 0.11F)) * up * (1 - dying) * seen;
+		if (act == Act.SUNFALL) {
+			corona = s.act < flopfleee.projectmagus.entity.DarkArts.SUN_LOCK ? corona * (1 + 0.012F * s.act) : 0; // it has taken it down
+			sun = sun.add(0, 0.075 * Math.min(s.act, 44), 0);
+		}
 		if (corona > 0.05F) {
 			int hot = Draw.mix(0x8A4CFF, 0xFFB45A, Mth.clamp(phase / 2, 0, 1));
-			Draw.sprite(poses, out, MagusRenderTypes.glow("glow"), facing, sun, corona * 2.4F, 0, Draw.alpha(hot, 0.5F * seen));
-			Draw.sprite(poses, out, MagusRenderTypes.glow("accretion"), facing, sun, corona * 1.75F, t * 0.6F, Draw.alpha(hot, 0.75F * seen));
-			Draw.sprite(poses, out, MagusRenderTypes.glow("star"), facing, sun, corona * 2.2F, -t * 0.25F, Draw.alpha(0xFFFFFF, 0.3F * seen));
+			// Nothing bright may cross the middle of it, or it stops being black.
+			Draw.sprite(poses, out, MagusRenderTypes.glow("corona"), facing, sun, corona * 2.25F, 0, Draw.alpha(hot, 0.95F * seen));
+			Draw.sprite(poses, out, MagusRenderTypes.glow("corona"), facing, sun, corona * 2.9F, t * 0.6F, Draw.alpha(hot, 0.35F * seen));
 			for (int i = 0; i < 3; i++) {
-				Draw.sprite(poses, out, MagusRenderTypes.haze("orb"), facing, sun, corona * (1.2F - 0.06F * i), 0, Draw.alpha(0x020004, seen));
+				Draw.sprite(poses, out, MagusRenderTypes.haze("orb"), facing, sun, corona * (1.25F - 0.05F * i), 0, Draw.alpha(0x020004, seen));
 			}
 			Draw.sprite(poses, out, MagusRenderTypes.glow("ring"), facing, sun, corona * 1.12F, 0, Draw.alpha(0xFFFFFF, 0.8F * seen));
 		}

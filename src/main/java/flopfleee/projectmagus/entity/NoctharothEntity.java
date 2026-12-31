@@ -10,7 +10,6 @@ import flopfleee.projectmagus.magic.Spell;
 import flopfleee.projectmagus.magic.SpellActions;
 import flopfleee.projectmagus.magic.SpellEngine;
 import flopfleee.projectmagus.magic.SpellKind;
-import flopfleee.projectmagus.magic.SpellTier;
 import flopfleee.projectmagus.magic.Titan;
 import flopfleee.projectmagus.magic.Wards;
 import flopfleee.projectmagus.net.FxKind;
@@ -56,31 +55,59 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Noctharoth, the Dark Before Stars: a god, and the only thing that knows every spell there is. It casts through the same
- * engine as everybody else, so each one has the tell and the counters it always has. Between them it does four things of its own.
+ * Noctharoth, the Dark Before Stars. Its spells are its own: each is an {@link Act}, and what they leave behind is in
+ * {@link DarkArts}. Near the end it also throws back whatever has been cast at it, through the same engine as everybody else.
  */
 public class NoctharothEntity extends Monster implements Titan {
 	public enum Act {
 		/** Coming up out of the floor. */
-		ARRIVE(90),
-		NONE(0),
+		ARRIVE(90, 0),
+		NONE(0, 0),
 		/** Limbs burst up under people, one after another. */
-		GRASP(100),
+		GRASP(84, 1),
 		/** Looks at someone, and what it looks at burns. */
-		GAZE(120),
+		GAZE(120, 1),
 		/** Puts out every light but a few. */
-		ECLIPSE(0),
+		ECLIPSE(0, 0),
 		/** Breathes in. */
-		SWALLOW(84),
+		SWALLOW(84, 2),
 		/** Knocked off its balance, with its mouth hanging open. */
-		KNEEL(96);
+		KNEEL(96, 0),
+		/** Three claws through the world, and the tears they leave. */
+		REND(40, 1),
+		/** Goes under, and comes up beneath someone. */
+		SHADE_STEP(72, 1),
+		/** Nails people's shadows to the floor. */
+		SHADOWSTITCH(34, 1),
+		/** Darkness closes in from every side, with one way out. */
+		CLOSING_NIGHT(46, 1),
+		/** Dead stars, and then the lines between them. */
+		CONSTELLATION(44, 2),
+		/** People's shadows get up and follow them. */
+		OWN_SHADOW(36, 2),
+		/** Nothing thrown at it arrives, until it is all thrown back. */
+		VEIL(92, 2),
+		/** Not to be looked at. */
+		EYE(64, 2),
+		/** Takes down the black sun, and drops it. */
+		SUNFALL(124, 3);
 
 		public final int ticks;
+		/** The phase it first turns up in, or 0 for things that aren't attacks. */
+		public final int phase;
 
-		Act(int ticks) {
+		Act(int ticks, int phase) {
 			this.ticks = ticks;
+			this.phase = phase;
+		}
+
+		public String id() {
+			return name().toLowerCase(java.util.Locale.ROOT);
 		}
 	}
+
+	/** The spells that are its own, and nobody else's. */
+	public static final List<Act> DARK = java.util.Arrays.stream(Act.values()).filter(act -> act.phase > 0).toList();
 
 	/** What {@link FxKind#GOD} is showing. */
 	public static final int FX_GRASP = 0;
@@ -91,6 +118,27 @@ public class NoctharothEntity extends Monster implements Titan {
 	public static final int FX_ROAR = 5;
 	public static final int FX_DEATH = 6;
 	public static final int FX_KNEEL = 7;
+	public static final int FX_REND = 8;
+	public static final int FX_STITCH = 9;
+	public static final int FX_TORN = 10;
+	public static final int FX_NIGHT = 11;
+	public static final int FX_BURST = 12;
+	public static final int FX_LINE = 13;
+	public static final int FX_SHADE = 14;
+	public static final int FX_BOLT = 15;
+	public static final int FX_STEP = 16;
+	public static final int FX_VEIL = 17;
+	public static final int FX_EYE = 18;
+	public static final int FX_EYE_OPEN = 19;
+	public static final int FX_SUN = 20;
+	public static final int FX_SUN_LAND = 21;
+
+	public static final int EYE_OPENS = 42;
+	public static final int STEP_LOCK = 38;
+	public static final int STEP_RISE = 14;
+	public static final int VEIL_TICKS = 58;
+	/** How much it takes to make it drop the sun early. */
+	private static final float SUN_BREAKS = 45;
 
 	public static final int GRASP_TELL = 22;
 	public static final double GRASP_RADIUS = 2.1;
@@ -117,6 +165,13 @@ public class NoctharothEntity extends Monster implements Titan {
 	private final ServerBossEvent bar = new ServerBossEvent(UUID.randomUUID(), Component.translatable("entity.projectmagus.noctharoth"), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_10);
 	private final Map<BlockPos, Mending.Scar> scars = new HashMap<>();
 	private final Map<Spell, Integer> told = new HashMap<>();
+	private final Map<Act, Integer> done = new java.util.EnumMap<>(Act.class);
+	private final List<DarkArts.Hazard> hazards = new ArrayList<>();
+	/** What people have thrown at it. It remembers. */
+	private final Set<Spell> stolen = EnumSet.noneOf(Spell.class);
+	private Act last = Act.NONE;
+	private Vec3 mark;
+	private int drunk;
 	private final Set<UUID> fought = new HashSet<>();
 	private final List<Vec3> lights = new ArrayList<>();
 	private final List<Grab> grabs = new ArrayList<>();
@@ -125,7 +180,6 @@ public class NoctharothEntity extends Monster implements Titan {
 	private int alone;
 	private int actTick;
 	private int rest = 30;
-	private int sinceOwn;
 	private int waves;
 	private float poise;
 	private float hurtInAct;
@@ -214,7 +268,7 @@ public class NoctharothEntity extends Monster implements Titan {
 
 	@Override
 	public void jolt(int ticks) {
-		if (act() != Act.NONE && act() != Act.GRASP && act() != Act.GAZE || phase() == 0) {
+		if (act() == Act.ARRIVE || act() == Act.ECLIPSE || act() == Act.KNEEL || act() == Act.SHADE_STEP) {
 			return;
 		}
 		poise += sturdyFor > 0 ? ticks * 0.3F : ticks;
@@ -251,6 +305,10 @@ public class NoctharothEntity extends Monster implements Titan {
 		if (source.getEntity() == null || source.getEntity() == this) {
 			return false; // the world itself has nothing to say to it
 		}
+		if (act() == Act.VEIL && actTick < VEIL_TICKS && source.getEntity().distanceTo(this) > 7.5) {
+			drink(source.getDirectEntity() == null ? source.getEntity().getEyePosition() : source.getDirectEntity().position());
+			return false; // from out there, nothing gets through
+		}
 		if (act() == Act.KNEEL && !source.typeHolder().unwrapKey().filter(key -> key.identifier().getNamespace().equals("projectmagus")).isPresent()) {
 			amount *= frailty(null);
 		}
@@ -270,6 +328,9 @@ public class NoctharothEntity extends Monster implements Titan {
 			}
 			if (act() == Act.SWALLOW && hurtInAct > 24 + 8 * phase()) {
 				begin(Act.KNEEL); // hit hard enough in the mouth, it chokes
+			}
+			if (act() == Act.SUNFALL && actTick < DarkArts.SUN_LAND - 4 && hurtInAct > SUN_BREAKS * Math.max(1, getMaxHealth() / 500)) {
+				begin(Act.KNEEL); // it can't hold on to the sun as well
 			}
 			if (floor > 0 && (through || getHealth() <= floor) && isAlive()) {
 				setHealth(floor);
@@ -461,8 +522,13 @@ public class NoctharothEntity extends Monster implements Titan {
 		state.forcedTarget = prey;
 		shrugOff(level, state);
 		tickGrabs(level);
+		for (DarkArts.Hazard hazard : List.copyOf(hazards)) {
+			if (!hazard.tick()) {
+				hazards.remove(hazard);
+			}
+		}
+		learn(level);
 		actTick++;
-		sinceOwn++;
 		sturdyFor--;
 		poise = Math.max(0, poise - 0.12F);
 		if (prey == null) {
@@ -480,7 +546,7 @@ public class NoctharothEntity extends Monster implements Titan {
 		Vec3 to = Decoys.seenAs(prey).getEyePosition();
 		boolean locked = state.casting == Spell.UNMAKING && state.castTick >= Spell.UNMAKING.windup - 6 || state.casting == Spell.WORLDSPLITTER && !state.inWindup() || state.casting == Spell.RIFT_STRIKE && !state.inWindup();
 		if (!locked && act() != Act.KNEEL) {
-			face(to, state.casting == Spell.WYRMFIRE && !state.inWindup() ? 2.6F : act() == Act.GAZE ? 5 : 14);
+			face(to, state.casting == Spell.WYRMFIRE && !state.inWindup() ? 2.6F : act() == Act.GAZE ? 5 : act() == Act.REND && actTick > 12 ? 0 : 14);
 		}
 		if (act() != Act.NONE) {
 			tickAct(level, state);
@@ -528,31 +594,31 @@ public class NoctharothEntity extends Monster implements Titan {
 		}
 	}
 
-	/** Defences are for when there is something to defend against. */
-	private void react(CasterState state) {
-		wardRest--;
-		CasterState theirs = SpellEngine.state(prey);
-		if (obedient || wardRest > 0 || !theirs.inWindup() || theirs.casting.kind != SpellKind.ASSAULT || state.casting != null || getRandom().nextInt(5) != 0) {
+	/** Remembers what is thrown at it, for later. */
+	private void learn(ServerLevel level) {
+		if (tickCount % 3 != 0) {
 			return;
 		}
-		List<Spell> answers = new ArrayList<>(theirs.casting.counters());
-		answers.removeIf(spell -> spell.kind != SpellKind.WARD || !allowed(spell));
-		if (answers.isEmpty()) {
-			return;
-		}
-		Spell answer = answers.stream().min(java.util.Comparator.comparingInt(spell -> told.getOrDefault(spell, 0))).get();
-		if (tell(answer)) {
-			wardRest = Math.round((phase() == 1 ? 150 : 100) * haste);
-			rest = Math.max(rest, 12);
+		for (LivingEntity one : people(40)) {
+			Spell theirs = SpellEngine.state(one).casting;
+			if (theirs != null && theirs.kind == SpellKind.ASSAULT) {
+				stolen.add(theirs);
+			}
 		}
 	}
 
-	private boolean allowed(Spell spell) {
-		return switch (phase()) {
-			case 1 -> spell.tier.compareTo(SpellTier.EPIC) < 0;
-			case 2 -> spell.tier != SpellTier.MYTHIC;
-			default -> spell != Spell.HEAVENFALL || MythicEntity.hasHeavens(level());
-		};
+	public Set<Spell> stolen() {
+		return stolen;
+	}
+
+	/** Draws the Veil when something is about to be thrown at it from a distance. */
+	private void react(CasterState state) {
+		wardRest--;
+		CasterState theirs = SpellEngine.state(prey);
+		if (obedient || phase() < 2 || wardRest > 0 || !theirs.inWindup() || theirs.casting.range < 12 || prey.distanceTo(this) < 8 || state.casting != null || getRandom().nextInt(4) != 0) {
+			return;
+		}
+		begin(Act.VEIL);
 	}
 
 	private void decide(CasterState state) {
@@ -570,48 +636,82 @@ public class NoctharothEntity extends Monster implements Titan {
 					return;
 				}
 				refused = 0;
-				// Now and then it runs one straight into the next.
-				rest = phase() > 1 && getRandom().nextInt(3) == 0 ? 1 : Math.round((phase() == 1 ? 16 : phase() == 2 ? 10 : 5) * haste) + getRandom().nextInt(6);
+				name(wanted.title());
+				rest = 6;
 			}
 			return;
 		}
 		if (--rest > 0) {
 			return;
 		}
-		if (sinceOwn > (phase() == 3 ? 230 : 280) * Math.max(0.6F, haste)) {
-			Act[] own = {Act.GRASP, Act.GAZE, Act.SWALLOW};
-			begin(own[getRandom().nextInt(own.length)]);
-			return;
+		if (phase() == 3 && getRandom().nextInt(3) == 0) {
+			List<Spell> known = new ArrayList<>(stolen);
+			known.removeIf(spell -> spell == Spell.HEAVENFALL && !MythicEntity.hasHeavens(level()));
+			if (!known.isEmpty()) {
+				meaning = known.get(getRandom().nextInt(known.size()));
+				stalking = 0;
+				return;
+			}
 		}
-		// Never the same thing twice until it has been through everything it is prepared to show.
-		List<Spell> pool = new ArrayList<>();
+		begin(choose());
+	}
+
+	/** Whatever it has done least, but never the same thing twice running. */
+	private Act choose() {
+		List<Act> pool = new ArrayList<>();
 		int least = Integer.MAX_VALUE;
-		for (Spell spell : Spell.ALL) {
-			if (!allowed(spell) || spell == Spell.BORROWED_TIME && !worthTakingBack(state)) {
+		for (Act act : DARK) {
+			if (act.phase > phase() || act == last) {
 				continue;
 			}
-			int count = told.getOrDefault(spell, 0);
+			int count = done.getOrDefault(act, 0);
 			if (count < least) {
 				least = count;
 				pool.clear();
 			}
 			if (count == least) {
-				pool.add(spell);
+				pool.add(act);
 			}
 		}
-		if (pool.isEmpty()) {
-			return;
-		}
-		List<Spell> mythics = pool.stream().filter(Spell::needsRelic).toList();
-		if (!mythics.isEmpty() && getRandom().nextBoolean()) {
-			pool = mythics; // no sense in dying with the best of it unsaid
-		}
-		meaning = pool.get(getRandom().nextInt(pool.size()));
-		stalking = 0;
+		return pool.get(getRandom().nextInt(pool.size()));
 	}
 
-	private boolean worthTakingBack(CasterState state) {
-		return told.getOrDefault(Spell.BORROWED_TIME, 0) == 0 || state.past.stream().mapToDouble(CasterState.Moment::health).max().orElse(0) - getHealth() > 15;
+	/** How often it has done each of its own spells. */
+	public Map<Act, Integer> done() {
+		return done;
+	}
+
+	private void name(Component what) {
+		for (ServerPlayer player : ((ServerLevel) level()).players()) {
+			if (player.distanceTo(this) < SIGHT) {
+				player.sendOverlayMessage(what.copy().withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD));
+			}
+		}
+	}
+
+	/** Where someone who knew what they were doing would be standing, or null if that is where they are. */
+	public Vec3 refuge(LivingEntity who) {
+		for (DarkArts.Hazard hazard : hazards) {
+			Vec3 to = hazard.refuge(who);
+			if (to != null) {
+				return to;
+			}
+		}
+		for (Grab grab : grabs) {
+			Vec3 to = DarkArts.leave(who, grab.at, GRASP_RADIUS);
+			if (to != null) {
+				return to;
+			}
+		}
+		if (act() == Act.SUNFALL && mark != null && actTick >= DarkArts.SUN_LOCK && actTick < DarkArts.SUN_LAND) {
+			return DarkArts.leave(who, mark, DarkArts.SUN_RADIUS);
+		}
+		return lights.stream().min(java.util.Comparator.comparingDouble(light -> light.distanceToSqr(who.position()))).orElse(null);
+	}
+
+	/** Whether now is a good time to be looking somewhere else. */
+	public boolean staring() {
+		return act() == Act.EYE && actTick > 14 && actTick <= EYE_OPENS + 1;
 	}
 
 	/** From the edge of it to whoever it is after. */
@@ -632,9 +732,6 @@ public class NoctharothEntity extends Monster implements Titan {
 		if (!SpellEngine.tryCast(this, spell, aside)) {
 			SpellEngine.state(this).buffered = null;
 			return false;
-		}
-		if (spell == Spell.DOORWAYS && told.getOrDefault(spell, 0) % 2 == 0) {
-			meaning = spell; // one door isn't much use
 		}
 		told.merge(spell, 1, Integer::sum);
 		return true;
@@ -673,13 +770,20 @@ public class NoctharothEntity extends Monster implements Titan {
 		entityData.set(ACT, act.ordinal());
 		actTick = 0;
 		hurtInAct = 0;
-		sinceOwn = 0;
+		mark = null;
+		drunk = 0;
+		if (act.phase > 0) {
+			last = act;
+			done.merge(act, 1, Integer::sum);
+			name(Component.translatable("spell.projectmagus.dark." + act.id()));
+		}
 		meaning = null;
 		rest = 20;
 		switch (act) {
 			case KNEEL -> {
 				poise = 0;
 				sturdyFor = 500;
+				hazards.clear();
 				lights.clear();
 				MagusSounds.play(level, position(), MagusSounds.GOD_HURT, 5, 0.9F);
 				show(FX_KNEEL, position(), Vec3.ZERO);
@@ -696,6 +800,18 @@ public class NoctharothEntity extends Monster implements Titan {
 				MagusSounds.play(level, position(), MagusSounds.GOD_GAZE, 5, 1);
 			}
 			case SWALLOW -> MagusSounds.play(level, position(), MagusSounds.GOD_INHALE, 5, 1);
+			case REND, CONSTELLATION, CLOSING_NIGHT, SHADOWSTITCH, OWN_SHADOW -> MagusSounds.play(level, position(), MagusSounds.DARK_CAST, 4, 0.85F + 0.06F * (act.ordinal() % 5));
+			case SHADE_STEP -> MagusSounds.play(level, position(), MagusSounds.DARK_SINK, 4, 1);
+			case VEIL -> {
+				wardRest = 260;
+				MagusSounds.play(level, position(), MagusSounds.DARK_VEIL, 4, 1);
+				show(FX_VEIL, position(), new Vec3(VEIL_TICKS, 0, 0));
+			}
+			case EYE -> {
+				MagusSounds.play(level, position(), MagusSounds.DARK_EYE, 5, 1);
+				show(FX_EYE, position(), Vec3.ZERO);
+			}
+			case SUNFALL -> MagusSounds.play(level, position(), MagusSounds.DARK_SUN, 6, 1);
 			default -> {
 			}
 		}
@@ -704,11 +820,16 @@ public class NoctharothEntity extends Monster implements Titan {
 	private void over() {
 		entityData.set(ACT, Act.NONE.ordinal());
 		actTick = 0;
-		sinceOwn = 0;
+		rest = Math.round((phase() == 1 ? 20 : phase() == 2 ? 11 : 4) * haste) + getRandom().nextInt(8);
 	}
 
 	private void show(int what, Vec3 at, Vec3 more) {
-		MagusNetworking.effect((ServerLevel) level(), FxKind.GOD, this, at, more, what);
+		show(what, at, more, null);
+	}
+
+	/** @param about who it is happening to, or null for itself */
+	void show(int what, Vec3 at, Vec3 more, LivingEntity about) {
+		MagusNetworking.effect((ServerLevel) level(), FxKind.GOD, about == null ? this : about, at, more, what);
 	}
 
 	private void whisper(String line) {
@@ -720,7 +841,7 @@ public class NoctharothEntity extends Monster implements Titan {
 		}
 	}
 
-	private List<LivingEntity> foes(double range) {
+	List<LivingEntity> foes(double range) {
 		return level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(range), e -> SpellEngine.canHarm(this, e) && !(e instanceof Mannequin decoy && Decoys.isDecoy(decoy)));
 	}
 
@@ -759,13 +880,47 @@ public class NoctharothEntity extends Monster implements Titan {
 			case GAZE -> gaze(level, t);
 			case ECLIPSE -> eclipse(level, state, t);
 			case SWALLOW -> swallow(level, t);
+			case REND -> {
+				if (t == 12) {
+					hazards.add(new DarkArts.Rend(this, prey.position()));
+				}
+			}
+			case SHADOWSTITCH -> {
+				if (t == 16) {
+					people(36).stream().limit(4).forEach(victim -> hazards.add(new DarkArts.Stitch(this, victim)));
+				}
+			}
+			case CLOSING_NIGHT -> {
+				if (t == 14 || t == 44 && phase() == 3) {
+					Vec3 at = prey.position().add(prey.getKnownMovement().multiply(8, 0, 8));
+					hazards.add(new DarkArts.Night(this, at, getRandom().nextFloat() * Math.PI * 2));
+				}
+			}
+			case CONSTELLATION -> {
+				if (t == 14) {
+					hazards.add(new DarkArts.Constellation(this, prey.position(), phase() == 3 ? 7 : 5, phase()));
+				}
+			}
+			case OWN_SHADOW -> {
+				if (t == 16) {
+					people(36).stream().limit(4).forEach(victim -> hazards.add(new DarkArts.Shade(this, victim)));
+				}
+			}
+			case SHADE_STEP -> shadeStep(level, state, t);
+			case VEIL -> veil(level, t);
+			case EYE -> eye(level, t);
+			case SUNFALL -> sunfall(level, t);
 			default -> {
 			}
 		}
 		if (act() == Act.NONE) {
 			return;
 		}
-		Vec3 wander = act() == Act.SWALLOW || act() == Act.GRASP ? steer(state).scale(0.3) : Vec3.ZERO;
+		Vec3 wander = switch (act()) {
+			case SWALLOW, GRASP, SHADOWSTITCH, OWN_SHADOW, CLOSING_NIGHT, CONSTELLATION, VEIL -> steer(state).scale(0.45);
+			case SHADE_STEP -> mark == null ? steer(state).scale(0.2) : t < STEP_LOCK ? mark : Vec3.ZERO;
+			default -> Vec3.ZERO;
+		};
 		drift(state, prey == null ? Vec3.ZERO : wander);
 		if (act() != Act.ECLIPSE && t >= act().ticks) {
 			over();
@@ -870,6 +1025,119 @@ public class NoctharothEntity extends Monster implements Titan {
 		}
 	}
 
+	/** The pool goes on without it, and stops under somebody. */
+	private void shadeStep(ServerLevel level, CasterState state, int t) {
+		if (t < 14 || t > STEP_LOCK + STEP_RISE) {
+			return;
+		}
+		state.invulnerable = Math.max(state.invulnerable, 2);
+		if (t < STEP_LOCK) {
+			Vec3 to = DarkArts.flat(prey.position().subtract(position()));
+			mark = to.length() < 1.1 ? to : to.normalize().scale(1.1);
+		} else if (t == STEP_LOCK) {
+			mark = Vec3.ZERO;
+			hazards.add(new DarkArts.Surface(this, floor(), STEP_RISE));
+			MagusSounds.play(level, position(), MagusSounds.DARK_SINK, 4, 1.4F);
+		}
+	}
+
+	/** Something has gone into the dark. */
+	private void drink(Vec3 at) {
+		if (++drunk <= 10) {
+			show(FX_BURST, at, new Vec3(0.8, 0, 0));
+		}
+	}
+
+	private void veil(ServerLevel level, int t) {
+		if (t < VEIL_TICKS) {
+			for (Entity thrown : level.getEntities(this, getBoundingBox().inflate(3.4))) {
+				boolean theirs = thrown instanceof MagicEntity magic && magic.getOwner() != this && !(thrown instanceof MythicEntity) && magic.getDeltaMovement().length() + magic.position().distanceTo(new Vec3(magic.xo, magic.yo, magic.zo)) > 0.3
+						|| thrown instanceof net.minecraft.world.entity.projectile.Projectile arrow && arrow.getOwner() != this;
+				if (theirs) {
+					drink(thrown.position());
+					if (thrown instanceof MagicEntity magic) {
+						magic.purge();
+					} else {
+						thrown.discard();
+					}
+				}
+			}
+			return;
+		}
+		List<LivingEntity> people = people(44);
+		int count = Math.min(10, drunk) + 2 + phase();
+		int turn = (t - VEIL_TICKS) / 2;
+		if ((t - VEIL_TICKS) % 2 == 0 && turn < count && !people.isEmpty()) {
+			LivingEntity at = people.get(turn % people.size());
+			double angle = getRandom().nextFloat() * Math.PI * 2;
+			Vec3 from = position().add(Math.cos(angle) * 3, 2.5 + getRandom().nextFloat() * 4, Math.sin(angle) * 3);
+			hazards.add(new DarkArts.Bolt(this, from, at.getBoundingBox().getCenter()));
+		}
+	}
+
+	/** Anyone still looking at it when it opens wishes they weren't. */
+	private void eye(ServerLevel level, int t) {
+		if (t == 4) {
+			name(Component.translatable("hint.projectmagus.look_away"));
+		}
+		if (t != EYE_OPENS) {
+			return;
+		}
+		Vec3 head = headAt();
+		MagusSounds.play(level, head, MagusSounds.DARK_EYE_OPEN, 6, 1);
+		show(FX_EYE_OPEN, head, Vec3.ZERO);
+		for (LivingEntity victim : people(48)) {
+			Vec3 to = head.subtract(victim.getEyePosition());
+			boolean looking = DarkArts.flat(victim.getLookAngle()).normalize().dot(DarkArts.flat(to).normalize()) > 0.15;
+			if (!looking || Wards.wallBetween(level, victim.getEyePosition(), head, this) != null
+					|| level.clip(new ClipContext(victim.getEyePosition(), head, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, victim)).getType() != HitResult.Type.MISS) {
+				continue;
+			}
+			if (SpellEngine.strike(this, victim, this, "the_eye_opens", 12, Vec3.ZERO)) {
+				SpellEngine.stagger(victim, 24);
+				victim.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 60, 0, false, false));
+			}
+		}
+	}
+
+	private void sunfall(ServerLevel level, int t) {
+		if (t < DarkArts.SUN_LOCK) {
+			mark = SpellActions.ground(level, prey.position(), 14);
+		}
+		if (t == DarkArts.SUN_LOCK) {
+			show(FX_SUN, mark, Vec3.ZERO);
+		}
+		if (t != DarkArts.SUN_LAND) {
+			return;
+		}
+		MagusSounds.play(level, mark, MagusSounds.DARK_SUN_LAND, 8, 1);
+		show(FX_SUN_LAND, mark, Vec3.ZERO);
+		for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, new AABB(mark, mark).inflate(DarkArts.SUN_RADIUS, 9, DarkArts.SUN_RADIUS), e -> SpellEngine.canHarm(this, e))) {
+			Vec3 out = DarkArts.flat(victim.position().subtract(mark));
+			if (out.length() > DarkArts.SUN_RADIUS) {
+				continue;
+			}
+			AegisEntity aegis = Wards.aegisAbove(level, victim.position().add(0, 1, 0));
+			if (aegis != null) {
+				aegis.absorbBlast();
+				continue;
+			}
+			float near = (float) (1 - out.length() / DarkArts.SUN_RADIUS);
+			if (SpellEngine.strike(this, victim, this, "black_sunfall", 13 + 15 * near, (out.lengthSqr() < 0.01 ? Vec3.ZERO : out.normalize().scale(1.2)).add(0, 0.9, 0))) {
+				SpellEngine.stagger(victim, 18);
+			}
+		}
+		flopfleee.projectmagus.magic.Rubble.Impact hole = flopfleee.projectmagus.magic.Rubble.crush(this, mark, DarkArts.SUN_RADIUS - 1, 6);
+		if (hole != null) {
+			hazards.add(new DarkArts.Hazard(this) {
+				@Override
+				boolean tick() {
+					return hole.tick();
+				}
+			});
+		}
+	}
+
 	private void swallow(ServerLevel level, int t) {
 		if (t < SNAP_AT) {
 			if (t > 14) {
@@ -919,6 +1187,7 @@ public class NoctharothEntity extends Monster implements Titan {
 		if (first && level() instanceof ServerLevel level) {
 			lights.clear();
 			grabs.clear();
+			hazards.clear();
 			MagusSounds.play(level, position(), MagusSounds.GOD_DEATH, 7, 1);
 			show(FX_DEATH, position(), Vec3.ZERO);
 			whisper("dies");

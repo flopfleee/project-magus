@@ -990,6 +990,41 @@ def noctharoth():
     m.save()
 
 
+def great_eye():
+    n = 128
+    image = Image.new("RGBA", (n, n))
+    rng = random.Random("eye")
+    for y in range(n):
+        for x in range(n):
+            u, v = (x // 4 * 4 + 2 - n / 2) / (n / 2), (y // 4 * 4 + 2 - n / 2) / (n / 2)
+            if abs(v) > 0.98 * (1 - u * u):
+                continue
+            r = math.hypot(u, v * 0.8)
+            a = math.atan2(v, u)
+            if abs(u) < 0.09 * (1 - (v / 0.75) ** 2) and abs(v) < 0.75:
+                c = (6, 0, 12)
+            elif r < 0.55:
+                c = lerp((255, 246, 200), (255, 168, 40), min(1, r / 0.5)) if math.sin(a * 17) > -0.2 else lerp((255, 214, 120), (206, 70, 40), min(1, r / 0.5))
+            elif r < 0.62:
+                c = (96, 16, 40)
+            else:
+                c = (150, 60, 120) if math.sin(a * 9 + r * 22) > 0.86 else lerp((214, 196, 226), (92, 60, 130), min(1, (r - 0.6) * 2.6))
+            image.putpixel((x, y), (*c, 255))
+    image.save(out("textures/fx", "great_eye.png"))
+
+
+def corona():
+    """Light round something, and none in the middle of it."""
+    n = 128
+    image = Image.new("RGBA", (n, n))
+    for y in range(n):
+        for x in range(n):
+            r = math.hypot(x + 0.5 - n / 2, y + 0.5 - n / 2) / (n / 2)
+            a = 0 if r > 1 or r < 0.44 else (r - 0.44) / 0.06 if r < 0.5 else (1 - (r - 0.5) / 0.5) ** 2.2
+            image.putpixel((x, y), (255, 255, 255, int(255 * max(0, min(1, a)))))
+    image.save(out("textures/fx", "corona.png"))
+
+
 def black_effigy():
     """A little idol with too many arms, carved out of something that doesn't reflect."""
     rows = ["......x..x......", ".....x.xx.x.....", "......xhhx......", ".....xhEEhx.....", "......hhhh......", "......tttt......", ".x...hthhth...x.", ".xh.hhhhhhhh.hx.",
@@ -2046,6 +2081,6 @@ def straw_dummy():
 
 if __name__ == "__main__":
     os.makedirs(BB, exist_ok=True)
-    for build in (skull, soul, aegis, ice_fang, chain, light_fist, titan_fist, blade, dragon, grave_hand, raven, hound, statue, huntsman, great_bell, hourglass, training_dummy, colossus, noctharoth, black_effigy, sky_shards, relics, stones, effects, particles, icons, skins, straw_dummy):
+    for build in (skull, soul, aegis, ice_fang, chain, light_fist, titan_fist, blade, dragon, grave_hand, raven, hound, statue, huntsman, great_bell, hourglass, training_dummy, colossus, noctharoth, great_eye, corona, black_effigy, sky_shards, relics, stones, effects, particles, icons, skins, straw_dummy):
         build()
     print("art done")

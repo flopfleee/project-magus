@@ -81,6 +81,8 @@ final class MageMind {
 
 	/** Somewhere it has to be, more than it has to be fighting. */
 	Vec3 haven;
+	/** Whether it is better not to look at them. */
+	boolean averted;
 
 	/** How far off they are, allowing for how big they are. */
 	private double gap() {
@@ -202,7 +204,8 @@ final class MageMind {
 		}
 		chainTicks = 0;
 		if (state.casting != Spell.RIFT_STRIKE || state.inWindup()) {
-			DuelManager.face(self, Decoys.seenAs(foe).getEyePosition()); // it falls for doubles too
+			Vec3 at = Decoys.seenAs(foe).getEyePosition(); // it falls for doubles too
+			DuelManager.face(self, averted ? self.getEyePosition().scale(2).subtract(at) : at);
 		}
 		if (answerIn >= 0 && answerIn-- == 0) {
 			respond(state);
@@ -314,7 +317,7 @@ final class MageMind {
 			cast(Spell.BORROWED_TIME); // that went badly: take it back
 			return;
 		}
-		if (haven != null || --nextAttack > 0 || state.casting != null || state.stagger > 0 || answerIn >= 0) {
+		if (haven != null || averted || --nextAttack > 0 || state.casting != null || state.stagger > 0 || answerIn >= 0) {
 			return;
 		}
 		if (skill.combos == 0 && (theirs.stagger > 0 || theirs.comboTimer > 10)) {

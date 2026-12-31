@@ -599,6 +599,8 @@ public class ShowcaseTest implements FabricClientGameTest {
 	}
 
 	/** Heavenfall as a player casts it, on ground deep enough to dig a hole in, with a house to lose. */
+	private final Vec3[] follow = {null};
+
 	private void god(TestSingleplayerContext world) {
 		resize();
 		context.runOnClient(minecraft -> minecraft.gui.hud.toggle());
@@ -631,8 +633,50 @@ public class ShowcaseTest implements FabricClientGameTest {
 				}
 			}));
 			int frame = 0;
-			int long_ = what.startsWith("cast:") ? 48 : what.equals("NONE") ? 60 : 120;
+			int long_ = what.startsWith("cast:") ? 48 : what.equals("NONE") ? 60 : Integer.getInteger("magus.long", 120);
 			for (int tick = 0; tick < long_; tick++) {
+				int now = tick;
+				if (Boolean.getBoolean("magus.follow")) {
+					server.runOnServer(running -> {
+						Mannequin prey = null;
+						flopfleee.projectmagus.entity.NoctharothEntity god = null;
+						for (var e : running.overworld().getAllEntities()) {
+							prey = e instanceof Mannequin m ? m : prey;
+							god = e instanceof flopfleee.projectmagus.entity.NoctharothEntity g ? g : god;
+						}
+						if (prey == null || god == null) {
+							return;
+						}
+						if (now == 0) {
+							prey.setPos(god.position().add(0, 0, -13)); // everyone back to their marks
+						}
+						// Somebody who knows what they are doing.
+						Vec3 to = god.refuge(prey);
+						Vec3 step = to != null ? to.subtract(prey.position()).multiply(1, 0, 1) : what.equals("OWN_SHADOW") && now > 20 ? new Vec3(Math.cos(now * 0.055), 0, Math.sin(now * 0.055)) : Vec3.ZERO;
+						step = step.length() > 0.26 ? step.normalize().scale(0.26) : step;
+						prey.setDeltaMovement(step.x * 1.5, prey.getDeltaMovement().y, step.z * 1.5);
+						DuelManager.turn(prey, god);
+						if (what.equals("EYE") && now > 12 && now < 50) {
+							prey.setYRot(prey.getYRot() + 180);
+							prey.setYHeadRot(prey.getYRot());
+							prey.setYBodyRot(prey.getYRot());
+						}
+						if (what.equals("VEIL") && now == 8) {
+							SpellEngine.state(prey).freeCasting = true;
+							SpellEngine.state(prey).forcedTarget = god;
+							SpellEngine.tryCast(prey, Spell.SPECTRAL_BLADES, Vec3.ZERO);
+						}
+						Vec3 away = prey.position().subtract(god.position()).multiply(1, 0, 1);
+						away = away.lengthSqr() < 4 ? new Vec3(0, 0, -1) : away.normalize();
+						Vec3 want = prey.position().add(away.scale(10)).add(away.cross(new Vec3(0, 1, 0)).scale(5)).add(0, what.equals("CONSTELLATION") || what.equals("CLOSING_NIGHT") || what.equals("SUNFALL") ? 9 : 4.5, 0);
+						if (now == 0 || follow[0] == null) {
+							follow[0] = want;
+						}
+						follow[0] = follow[0].lerp(want, 0.08);
+						Vec3 look = prey.position().add(0, 1.5, 0).lerp(god.position().add(0, what.equals("SUNFALL") ? 14 : 6.5, 0), 0.55).subtract(follow[0].add(0, 1.62, 0));
+						running.getPlayerList().getPlayers().getFirst().teleportTo(running.overworld(), follow[0].x, follow[0].y, follow[0].z, java.util.Set.of(), (float) Math.toDegrees(Math.atan2(look.z, look.x)) - 90, (float) -Math.toDegrees(Math.atan2(look.y, look.horizontalDistance())), false);
+					});
+				}
 				if (tick % step == 0) {
 					frame = film("god/" + what.replace(':', '_'), frame, perTick);
 				}
