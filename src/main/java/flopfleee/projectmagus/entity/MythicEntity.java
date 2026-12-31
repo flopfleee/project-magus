@@ -61,7 +61,7 @@ public class MythicEntity extends MagicEntity {
 	public static final int TOLL_GAP = 28;
 
 	public static final float COLOSSUS_HEALTH = 120;
-	public static final double COLOSSUS_REACH = 24;
+	public static final double COLOSSUS_REACH = 18;
 	public static final double SLAM_RADIUS = 6;
 	public static final int SLAM_TELL = 12;
 	private static final int SLAM_GAP = 15;
@@ -85,6 +85,10 @@ public class MythicEntity extends MagicEntity {
 	private final Set<Integer> exempt = new HashSet<>();
 	private final Map<Projectile, Vec3> held = new HashMap<>();
 	private Vec3 slamAt;
+	/** Client only: where the giant is smashing, since when, and how many times it has, so that its arms can be drawn doing it. */
+	public Vec3 smashAt;
+	public int smashedAt;
+	public int smashes;
 	private double roseAt = Double.NaN;
 	private int slamIn = -1;
 	private int slamRest;

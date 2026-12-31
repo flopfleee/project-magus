@@ -25,8 +25,6 @@ import net.minecraft.world.phys.Vec3;
 
 /** Bursts and loose particles for the Mythic spells and for the ritual that binds them. */
 public final class MythicFx {
-	private static final Identifier FIST = ProjectMagus.id("textures/entity/titan_fist.png");
-	private static final Identifier FIST_GLOW = ProjectMagus.id("textures/entity/titan_fist_glow.png");
 
 	private MythicFx() {
 	}
@@ -108,23 +106,18 @@ public final class MythicFx {
 					ScreenFx.shake(pos, broken ? 8 : 1.2F, broken ? 60 : 18);
 					return;
 				}
-				// Its shadow first, then the fist.
-				float yaw = entity == null ? 0 : entity.getYRot();
-				add(pos, MythicEntity.SLAM_TELL + 7, (poses, out, t, age, camera, facing) -> {
+				// The giant itself does the hitting (see MythicRenderer). This is only the mark on the floor.
+				if (entity instanceof MythicEntity giant) {
+					giant.smashAt = pos;
+					giant.smashedAt = giant.tickCount;
+					giant.smashes++;
+				}
+				add(pos, MythicEntity.SLAM_TELL + 5, (poses, out, t, age, camera, facing) -> {
 					float fall = Mth.clamp(age / MythicEntity.SLAM_TELL, 0, 1);
-					float gone = Mth.clamp((age - MythicEntity.SLAM_TELL - 1) / 6, 0, 1);
-					poses.pushPose();
+					float gone = Mth.clamp((age - MythicEntity.SLAM_TELL) / 5, 0, 1);
 					poses.translate(0, 0.07, 0);
 					Draw.disc(poses, out, MagusRenderTypes.haze("orb"), 6.8F * fall, 0, Draw.alpha(0x100404, 0.65F * (1 - gone)));
 					Draw.disc(poses, out, MagusRenderTypes.glow("ring"), (float) MythicEntity.SLAM_RADIUS * 1.08F, 0, Draw.alpha(0xFF7B3A, 1 - gone));
-					poses.popPose();
-					poses.translate(0, 30 * (1 - fall * fall * fall) + 4.6, 0);
-					poses.rotateDegrees(Axis.YP, -yaw);
-					poses.scale(4.8F, 4.8F, 4.8F); // the titan's fist, upside down: knuckles first
-					Draw.model(poses, out, "titan_fist", RenderTypes.entityTranslucent(FIST), Draw.FULL_BRIGHT, Draw.alpha(0xD8A088, 0.95F * (1 - gone)), m -> {
-					});
-					Draw.model(poses, out, "titan_fist", RenderTypes.eyes(FIST_GLOW), Draw.FULL_BRIGHT, Draw.alpha(0xFF9A4A, 1 - gone), m -> {
-					});
 				});
 				FxWorld.later(MythicEntity.SLAM_TELL, () -> {
 					ScreenFx.shake(pos, 8, 70);

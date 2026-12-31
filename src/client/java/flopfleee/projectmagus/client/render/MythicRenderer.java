@@ -226,28 +226,110 @@ class MythicRenderer extends MagicRenderer<MythicEntity> {
 		// What's left of it, as a ring that empties.
 		disc(poses, out, "ring", 6.5F * rise * (0.35F + 0.65F * health), 0, 0xFFD9A0, 0.8F * fade);
 		poses.popPose();
-		if (own || rise <= 0) {
-			return; // from inside you only see its fists
+		Vec3 target = s.entity.smashAt;
+		float since = target == null ? 1000 : s.age - s.entity.smashedAt;
+		boolean smashing = since < SMASH_OVER;
+		if (rise <= 0 || own && !smashing) {
+			return; // from inside you only see its arms, when they come down
 		}
+		// Arms up, both feet of weight behind them, down, a moment in the crater, and back.
+		float up = smooth(since / 7);
+		float down = Mth.clamp((since - 7) / (MythicEntity.SLAM_TELL - 7), 0, 1);
+		down *= down;
+		float back = smashing ? smooth((since - MythicEntity.SLAM_TELL - 5) / (SMASH_OVER - MythicEntity.SLAM_TELL - 5)) : 1;
+		float busy = smashing ? up * (1 - back) : 0;
 		float breathe = Mth.sin(s.age * 0.09F);
-		float swing = owner == null ? 0 : owner.getSwingAnimation(s.partial);
-		float slam = Mth.sin(Mth.sqrt(swing) * Mth.PI);
-		float yaw = owner == null ? s.entity.getYRot(s.partial) : owner.yBodyRot;
-		Vec3 behind = Vec3.directionFromRotation(0, yaw).scale(-2.8);
-		poses.translate(behind.x, -0.8 - 11 * (1 - rise) + 0.2 * breathe, behind.z);
-		Draw.sprite(poses, out, MagusRenderTypes.glow("glow"), facing, new Vec3(0, 9.5, 0), 11F, 0, Draw.alpha(0xFF7B3A, 0.28F * fade * rise));
-		poses.rotateDegrees(Axis.YP, 180 - yaw);
-		poses.scale(-6.8F, -6.8F, 6.8F);
-		twoLayers(poses, out, "colossus", Draw.FULL_BRIGHT, Draw.mix(0xB4907C, 0xFFFFFF, health), (0.62F + 0.2F * health) * fade * rise, m -> {
-			m.bone("body").yRot = 0.35F * slam;
-			m.bone("head").xRot = 0.12F + 0.04F * breathe;
-			m.bone("arm_right").xRot = -0.35F - 2.1F * slam;
-			m.bone("arm_right").zRot = 0.32F + 0.04F * breathe;
-			m.bone("arm_left").xRot = -0.35F;
-			m.bone("arm_left").zRot = -0.32F - 0.04F * breathe;
-			m.bone("fore_right").xRot = -0.75F + 0.6F * slam;
-			m.bone("fore_left").xRot = -0.75F;
+		float yaw = owner == null ? s.entity.getYRot(s.partial) : Mth.rotLerp(s.partial, owner.yBodyRotO, owner.yBodyRot);
+		Vec3 root = Vec3.directionFromRotation(0, yaw).scale(-2.8);
+		Vec3 aim = Vec3.ZERO;
+		if (smashing) {
+			// It leans over whoever is wearing it, and drags itself forward if that isn't far enough.
+			Vec3 origin = owner == null ? new Vec3(s.x, s.y, s.z) : owner.getPosition(s.partial);
+			aim = target.subtract(origin);
+			Vec3 flat = aim.multiply(1, 0, 1);
+			Vec3 way = flat.lengthSqr() < 0.25 ? Vec3.directionFromRotation(0, yaw) : flat.normalize();
+			root = root.lerp(aim.subtract(way.scale(GIANT_LEAN)), busy);
+			yaw = Mth.rotLerp(busy, yaw, (float) (Mth.atan2(way.z, way.x) * Mth.RAD_TO_DEG) - 90);
+		}
+		float turned = 180 - yaw;
+		poses.translate(root.x, root.y - 0.8 - 11 * (1 - rise) + 0.2 * breathe * (1 - busy), root.z);
+		if (!own) {
+			Draw.sprite(poses, out, MagusRenderTypes.glow("glow"), facing, new Vec3(0, 9.5, 0), 11F, 0, Draw.alpha(0xFF7B3A, 0.28F * fade * rise));
+		}
+		poses.rotateDegrees(Axis.YP, turned);
+		poses.scale(-GIANT, -GIANT, GIANT);
+
+		// Which arm: right, left, then both together.
+		int turn = s.entity.smashes % 3;
+		float[] right = null;
+		float[] left = null;
+		if (smashing) {
+			org.joml.Matrix4f toModel = new org.joml.Matrix4f().rotateY(turned * Mth.DEG_TO_RAD).scale(-GIANT, -GIANT, GIANT).invert();
+			org.joml.Vector3f fist = toModel.transformPosition(aim.subtract(root).add(0, 0.8, 0).toVector3f()).mul(16);
+			right = turn != 2 ? arm(-1, new org.joml.Vector3f(fist).add(turn == 0 ? -4 : 0, 0, 0)) : null;
+			left = turn != 1 ? arm(1, new org.joml.Vector3f(fist).add(turn == 0 ? 4 : 0, 0, 0)) : null;
+		}
+		float[] rightArm = right;
+		float[] leftArm = left;
+		float raise = up;
+		float fall = down;
+		float strength = (0.62F + 0.2F * health) * fade * rise * (own ? Mth.clamp(busy * 1.4F, 0, 1) : 1);
+		twoLayers(poses, out, "colossus", Draw.FULL_BRIGHT, Draw.mix(0xB4907C, 0xFFFFFF, health), strength, m -> {
+			m.bone("body").skipDraw = own;
+			m.bone("head").visible = !own;
+			m.bone("arm_right").visible = !own || rightArm != null;
+			m.bone("arm_left").visible = !own || leftArm != null;
+			m.bone("body").xRot = Mth.lerp(back, Mth.lerp(fall, -0.22F * raise, GIANT_BEND), 0);
+			m.bone("head").xRot = 0.12F + 0.04F * breathe - 0.35F * fall * (1 - back);
+			swing(m, "right", 1, rightArm, raise, fall, back, breathe);
+			swing(m, "left", -1, leftArm, raise, fall, back, breathe);
 		});
+	}
+
+	private static final float GIANT = 6.8F;
+	private static final double GIANT_LEAN = 9.5;
+	private static final float GIANT_BEND = 0.7F;
+	private static final float SMASH_OVER = MythicEntity.SLAM_TELL + 13;
+
+	private static float smooth(float t) {
+		t = Mth.clamp(t, 0, 1);
+		return t * t * (3 - 2 * t);
+	}
+
+	/** From hanging, to over its head, to wherever {@link #arm} says, and back to hanging. */
+	private static void swing(GeoModel m, String side, int sign, float[] hit, float raise, float fall, float back, float breathe) {
+		float shoulder = -0.35F;
+		float out = sign * (0.32F + 0.04F * breathe);
+		float elbow = -0.75F;
+		if (hit != null) {
+			shoulder = Mth.lerp(back, Mth.lerp(fall, Mth.lerp(raise, shoulder, -2.9F), hit[0]), shoulder);
+			out = Mth.lerp(back, Mth.lerp(fall, Mth.lerp(raise, out, sign * 0.12F), hit[1]), out);
+			elbow = Mth.lerp(back, Mth.lerp(fall, Mth.lerp(raise, elbow, -0.55F), hit[2]), elbow);
+		}
+		m.bone("arm_" + side).xRot = shoulder;
+		m.bone("arm_" + side).zRot = out;
+		m.bone("fore_" + side).xRot = elbow;
+	}
+
+	/**
+	 * How to hold an arm so that its knuckles are on a point, once the body is bent over. Lengths are the model's own, in its pixels.
+	 * @param side -1 for the right arm, 1 for the left
+	 * @return shoulder forwards, shoulder sideways, elbow
+	 */
+	private static float[] arm(int side, org.joml.Vector3f at) {
+		float upper = 13;
+		float fore = 15;
+		float outward = 2 * side;
+		org.joml.Vector3f to = at.sub(0, -12, 0).rotateX(-GIANT_BEND).sub(9 * side, -10, 0);
+		float far = Mth.clamp(to.length(), 12, 27.9F);
+		to.normalize(far);
+		float elbow = -(float) Math.acos(Mth.clamp((far * far - outward * outward - upper * upper - fore * fore) / (2 * upper * fore), -1, 1));
+		float y = upper + fore * Mth.cos(elbow);
+		float z = fore * Mth.sin(elbow);
+		float down = Mth.sqrt(Math.max(0, y * y + z * z - to.z * to.z));
+		float shoulder = (float) (Mth.atan2(to.z, down) - Mth.atan2(z, y));
+		float sideways = (float) Mth.wrapDegrees((Mth.atan2(to.y, to.x) - Mth.atan2(down, outward)) * Mth.RAD_TO_DEG) * Mth.DEG_TO_RAD;
+		return new float[] {shoulder, sideways, elbow};
 	}
 
 	// ------------------------------------------------------------------ Heavenfall
