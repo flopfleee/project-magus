@@ -116,6 +116,14 @@ public record FrameData(float damage, int hits, int stun, int hold, Set<Trait> t
 		row(Spell.DEATH_KNELL, 10, 3, 6, 0, Trait.PARRY, Trait.LOW);
 		row(Spell.COLOSSUS, 22, 1, 12, 0, Trait.PARRY, Trait.SHIELD, Trait.LAUNCH);
 		row(Spell.STANDSTILL, 7, 1, 0, 100, Trait.PARRY);
+		row(Spell.FIRE_EATER, 3.5, 5, 7, 0, Trait.GRAB);
+		row(Spell.SALT_CIRCLE, 0, 0, 0, 0);
+		row(Spell.BOTTLED_SPELL, 0, 0, 0, 0);
+		row(Spell.TRUE_NAME, 3, 1, 0, ObjectSpells.KNEEL, Trait.PARRY);
+		row(Spell.LAST_CANDLE, 0, 0, 0, 0);
+		row(Spell.WINGS_OF_WAX, 0, 0, 0, 0);
+		row(Spell.BAD_PENNY, 3, 1, 7, 0, Trait.PARRY, Trait.WALL);
+		row(Spell.SPILT_INK, 3, 1, 8, 0, Trait.PARRY, Trait.WALL);
 		row(Spell.HEAVENFALL, 10, 11, 12, 0, Trait.PARRY, Trait.SHIELD, Trait.LAUNCH);
 	}
 

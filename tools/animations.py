@@ -1000,6 +1000,104 @@ anim("breaker", 20, [
 ])
 
 
+# ---- spells that use something up. Whatever it is goes in the left hand.
+
+# Reach down, bring the fire up and swallow it. The head goes right back, everything goes quiet, and then it comes down.
+FE_FIRE = dict(b=dict(r=[16, 0, 0], p=[0, -4.6, -2]), h=[-14, 0, 0], ra=dict(r=[34, 0, 34], b=-26), la=dict(r=[34, 0, -34], b=-26), rl=dict(r=[-46, 0, 9], b=62), ll=dict(r=[30, 0, -9], b=26))
+anim("fire_eater", 84, [
+    (0, "linear", REST),
+    (6, "outcubic", dict(b=dict(r=[34, 16, 0], p=[0, -5, 0]), h=[6, 8, 0], la=dict(r=[-52, -18, -6], b=-6), ra=dict(r=[26, 0, 20], b=-30), **legs(46, 8, 10))),
+    (12, "inoutsine", dict(b=dict(r=[8, 6, 0], p=[0, -1.4, 0]), h=[18, 4, 0], la=dict(r=[-66, 24, 0], b=-62), ra=dict(r=[8, 0, 14], b=-24), **legs(16, 7, 5))),
+    (15, "inoutsine", dict(la=dict(r=[-70, 26, 0], b=-70), h=[14, 4, 0])),
+    (19, "inoutcubic", dict(b=dict(r=[-2, 0, 0], p=[0, 0, 0]), h=[-12, 0, 0], la=dict(r=[-112, 38, 0], b=-104), ra=dict(r=[6, 0, 16], b=-20), **legs(8, 7, 3))),
+    (22, "outquad", dict(h=[8, 0, 0], b=dict(r=[6, 0, 0], p=[0, -1, 0]), la=dict(r=[-96, 34, 0], b=-110))),
+    (31, "inoutcubic", dict(b=dict(r=[-15, 0, 0], p=[0, -0.6, 1]), h=[-56, 0, 0], la=dict(r=[30, 0, -46], b=-34), ra=dict(r=[30, 0, 46], b=-34), **legs(18, 11, 4))),
+    (35, "inoutsine", dict(b=dict(r=[-18, 0, 1.4], p=[0, -0.8, 1.4]), h=[-62, 0, 2], la=dict(r=[36, 0, -52], b=-42), ra=dict(r=[36, 0, 52], b=-42))),
+    (39, "inoutsine", dict(b=dict(r=[-20, 0, -1.4], p=[0, -1, 1.8]), h=[-64, 0, -2], la=dict(r=[40, 0, -56], b=-46), ra=dict(r=[40, 0, 56], b=-46))),
+    (42, "inexpo", FE_FIRE),
+    (43, "outexpo", dict(b=dict(r=[10, 0, 0], p=[0, -4.2, 2.4]), h=[-9, 0, 0])),
+    (47, "outquad", dict(b=dict(r=[17, 0, 0], p=[0, -4.6, -1.4]), h=[-15, 0, 0])),
+    (52, "inoutsine", dict(b=dict(r=[15, 0, 1], p=[0, -4.4, -1]), h=[-13, 0, 1.5], la=dict(r=[38, 0, -38], b=-30), ra=dict(r=[30, 0, 32], b=-22))),
+    (58, "inoutsine", dict(b=dict(r=[17, 0, -1], p=[0, -4.7, -1.4]), h=[-15, 0, -1.5], la=dict(r=[31, 0, -32], b=-22), ra=dict(r=[38, 0, 38], b=-30))),
+    (64, "inoutsine", dict(b=dict(r=[15, 0, 1], p=[0, -4.4, -1]), h=[-13, 0, 1.5], la=dict(r=[38, 0, -38], b=-30), ra=dict(r=[30, 0, 32], b=-22))),
+    (70, "inoutsine", FE_FIRE),
+    (75, "outquad", dict(b=dict(r=[24, 0, 0], p=[0, -5, -2]), h=[16, 0, 0], la=dict(r=[-10, 0, -10], b=-30), ra=dict(r=[-10, 0, 10], b=-30))),
+    (84, "inoutquad", REST),
+])
+# One turn on the heel with the hand out, pouring.
+anim("salt_circle", 12, [
+    (0, "linear", REST),
+    (2, "outquad", dict(b=dict(r=[14, -60, 0], p=[0, -3, 0]), h=[10, 20, 0], la=dict(r=[-70, -30, -20], b=0), ra=dict(r=[20, 0, 40], b=-40), **legs(28, 8))),
+    (7, "linear", dict(b=dict(r=[14, 300, 0], p=[0, -3, 0]), h=[10, 10, 0])),
+    (12, "outquad", dict(b=dict(r=[0, 360, 0], p=[0, 0, 0]), h=[0, 0, 0], la=dict(r=[0, 0, 0], b=0), ra=dict(r=[0, 0, 0], b=0), rl=dict(r=[0, 0, 0], p=[0, 0, 0], b=0), ll=dict(r=[0, 0, 0], p=[0, 0, 0], b=0))),
+])
+# The bottle held out at arm's length with a thumb over the top, and the face turned away.
+anim("bottled_spell", 26, [
+    (0, "linear", REST),
+    (2, "outexpo", dict(b=dict(r=[-4, -34, 0], p=[0, -2, 1]), h=[2, 46, 0], la=dict(r=[-94, 34, 0], b=0), ra=dict(r=[-40, -20, 20], b=-96), **legs(24, 9, 14))),
+    (15, "inoutsine", dict(b=dict(r=[-8, -36, 0], p=[0, -2.4, 2]), la=dict(r=[-90, 36, 0], b=-6))),
+    (19, "outquad", dict(h=[-6, 20, 0], la=dict(r=[-112, 30, 0], b=-58))),
+    (26, "inoutquad", REST),
+])
+# Reads it off the tag, looks up, and says it.
+anim("true_name", 28, [
+    (0, "linear", REST),
+    (5, "outcubic", dict(b=dict(r=[4, 0, 0], p=[0, -0.6, 0]), h=[26, 0, 0], la=dict(r=[-74, 26, 0], b=-60), ra=dict(r=[-10, 0, 8], b=-20), **legs(10, 7, -5))),
+    (12, "inoutsine", dict(h=[22, 6, 0], la=dict(r=[-78, 26, 0], b=-66))),
+    (15, "inoutquad", dict(b=dict(r=[-8, 20, 0], p=[0, 0, 1]), h=[-6, -18, 0], ra=dict(r=[-110, 20, 30], b=-90))),
+    (18, "outexpo", dict(b=dict(r=[18, -24, 0], p=[0, -3, -4]), h=[-14, 22, 0], ra=dict(r=[-84, -18, 0], b=0), la=dict(r=[18, 0, -26], b=-40), **legs(30, 8, 26))),
+    (22, "inoutsine", dict(ra=dict(r=[-70, -18, 0], b=0))),
+    (28, "inoutquad", REST),
+])
+# What happens to whoever it belonged to.
+anim("kneel", 26, [
+    (0, "linear", REST),
+    (4, "outquad", dict(b=dict(r=[26, 0, 0], p=[0, -8, 0]), h=[34, 0, 0], ra=dict(r=[-26, 0, 6], b=0), la=dict(r=[-26, 0, -6], b=0), rl=dict(r=[-12, 0, 6], b=108), ll=dict(r=[-74, 0, -6], b=86))),
+    (12, "inoutsine", dict(b=dict(r=[30, 0, 3], p=[0, -8.4, 0]), h=[20, 0, -6])),
+    (19, "inoutsine", dict(b=dict(r=[24, 0, -3], p=[0, -8, 0]), h=[38, 0, 6])),
+    (26, "inoutquad", REST),
+])
+anim("kneel_long", 44, [
+    (0, "linear", REST),
+    (4, "outquad", dict(b=dict(r=[26, 0, 0], p=[0, -8, 0]), h=[34, 0, 0], ra=dict(r=[-26, 0, 6], b=0), la=dict(r=[-26, 0, -6], b=0), rl=dict(r=[-12, 0, 6], b=108), ll=dict(r=[-74, 0, -6], b=86))),
+    (13, "inoutsine", dict(b=dict(r=[30, 0, 3], p=[0, -8.4, 0]), h=[20, 0, -6])),
+    (22, "inoutsine", dict(b=dict(r=[23, 0, -3], p=[0, -8, 0]), h=[4, 0, 8])),
+    (30, "inoutsine", dict(b=dict(r=[31, 0, 2], p=[0, -8.4, 0]), h=[36, 0, -5])),
+    (38, "inoutsine", dict(b=dict(r=[24, 0, -2], p=[0, -8, 0]), h=[30, 0, 5])),
+    (44, "inoutquad", REST),
+])
+# Lights it, shields it with the other hand, and sets it down.
+anim("last_candle", 15, [
+    (0, "linear", REST),
+    (4, "outcubic", dict(b=dict(r=[8, 0, 0], p=[0, -1, 0]), h=[18, 0, 0], la=dict(r=[-74, 22, 0], b=-44), ra=dict(r=[-78, -26, 0], b=-64), **legs(14, 7, 6))),
+    (9, "outexpo", dict(b=dict(r=[28, 12, 0], p=[0, -5, -2]), h=[-6, -8, 0], la=dict(r=[-66, 6, 0], b=0), ra=dict(r=[10, 0, 24], b=-30), **legs(46, 8, 20))),
+    (15, "inoutquad", REST),
+])
+# Arms crossed over, then flung out as the wings catch.
+anim("wings_of_wax", 16, [
+    (0, "linear", REST),
+    (4, "outcubic", dict(b=dict(r=[20, 0, 0], p=[0, -5, 0]), h=[4, 0, 0], ra=dict(r=[-60, -40, 0], b=-90), la=dict(r=[-60, 40, 0], b=-90), **legs(52, 6))),
+    (6, "outexpo", dict(b=dict(r=[-12, 0, 0], p=[0, 2, 0]), h=[-24, 0, 0], ra=dict(r=[-10, 0, 112], b=0), la=dict(r=[-10, 0, -112], b=0), rl=dict(r=[10, 0, 4], b=6), ll=dict(r=[18, 0, -4], b=14))),
+    (11, "inoutsine", dict(b=dict(r=[24, 0, 0], p=[0, 1, 0]), h=[-30, 0, 0], ra=dict(r=[24, 0, 66], b=-10), la=dict(r=[24, 0, -66], b=-10), rl=dict(r=[24, 0, 4], b=20), ll=dict(r=[14, 0, -4], b=30))),
+    (16, "inoutquad", REST),
+])
+# Up off the thumb, down, and flicked.
+anim("bad_penny", 15, [
+    (0, "linear", REST),
+    (2, "outquad", dict(b=dict(r=[-3, 14, 0], p=[0, -0.6, 0]), h=[-14, -10, 0], la=dict(r=[-70, 10, 0], b=-50), ra=dict(r=[6, 0, 8], b=-14), **legs(10, 7, -6))),
+    (5, "inoutquad", dict(h=[-26, -10, 0], la=dict(r=[-56, 10, 0], b=-60))),
+    (7, "outexpo", dict(b=dict(r=[8, 30, 0], p=[0, -1.6, -2]), h=[-6, -28, 0], la=dict(r=[-92, 22, 0], b=0), ra=dict(r=[24, 0, 20], b=-50), **legs(20, 8, -20))),
+    (15, "inoutquad", REST),
+])
+# Bursts it in the fist and slings the lot across in front.
+anim("spilt_ink", 17, [
+    (0, "linear", REST),
+    (5, "outcubic", dict(b=dict(r=[-6, -48, 0], p=[0, -2, 2]), h=[2, 42, 0], la=dict(r=[-30, 66, -30], b=-70), ra=dict(r=[-50, -10, 10], b=-30), **legs(24, 9, 12))),
+    (8, "outexpo", dict(b=dict(r=[16, 44, 0], p=[0, -3, -4]), h=[-12, -38, 0], la=dict(r=[-88, -46, -10], b=0), ra=dict(r=[30, 0, 40], b=-40), **legs(30, 9, -26))),
+    (17, "inoutquad", REST),
+])
+
+
 if __name__ == "__main__":
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     json.dump({"format_version": "1.8.0", "animations": ANIMS}, open(OUT, "w"), indent="\t")

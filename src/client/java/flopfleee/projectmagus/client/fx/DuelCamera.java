@@ -137,9 +137,12 @@ public final class DuelCamera {
 		return new View(eye, yaw, pitch);
 	}
 
+	/** Dev feature: the capture test puts the camera here. */
+	public static View devView;
+
 	public static View view(float partial) {
-		if (scene == null) {
-			return null;
+		if (devView != null || scene == null) {
+			return devView;
 		}
 		if (!scene.scripted()) {
 			return free(partial);

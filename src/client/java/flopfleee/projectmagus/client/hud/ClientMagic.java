@@ -75,6 +75,8 @@ public final class ClientMagic {
 	public static final List<Threat> THREATS = new ArrayList<>();
 	/** The live frame meter: switched on from the grimoire, and forgotten when you close the game. */
 	public static boolean showMeter;
+	/** Whether there is fire near enough to pick up. */
+	public static boolean fireNear;
 	public static Meter ownMeter;
 	public static Meter foeMeter;
 	private static int foe;
@@ -100,6 +102,7 @@ public final class ClientMagic {
 			return;
 		}
 		manaOld = mana;
+		fireNear = minecraft.player != null && (minecraft.player.isOnFire() || flopfleee.projectmagus.magic.Props.fire(minecraft.player) != null);
 		for (Meter meter : new Meter[] {ownMeter, foeMeter}) {
 			if (meter != null && !(meter.broken && meter.tick < meter.spell.totalTicks())) {
 				meter.tick++;
@@ -129,6 +132,17 @@ public final class ClientMagic {
 			FxWorld.castAura(caster, aura.spell, aura.tick);
 			return ++aura.tick > aura.spell.windup + (aura.spell == Spell.METEOR_DIVE ? 12 : 0);
 		});
+	}
+
+	/** How many casts' worth of what a spell uses up they have, or -1 if it uses nothing up, or nothing they would miss. */
+	public static int supply(net.minecraft.world.entity.player.Player player, Spell spell) {
+		if (flopfleee.projectmagus.client.arena.Fight2D.active() || !flopfleee.projectmagus.magic.Props.isObjectSpell(spell)) {
+			return -1;
+		}
+		if (spell == Spell.FIRE_EATER) {
+			return fireNear ? -1 : 0;
+		}
+		return player.hasInfiniteMaterials() ? -1 : flopfleee.projectmagus.magic.Props.left(player, spell);
 	}
 
 	public static void onStatus(MagusNetworking.Status status) {
@@ -166,6 +180,7 @@ public final class ClientMagic {
 		}
 		if (caster != null) {
 			MagusAnimations.play(caster, spell.id());
+			flopfleee.projectmagus.client.fx.PropFx.begin(caster, spell);
 			// A new cast replaces the old one, along with whatever it was threatening.
 			AURAS.removeIf(aura -> aura.caster == cast.caster());
 			AURAS.add(new Aura(cast.caster(), spell));

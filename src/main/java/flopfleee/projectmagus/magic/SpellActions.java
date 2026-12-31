@@ -673,6 +673,7 @@ public final class SpellActions {
 					projectile.setOwner(caster);
 					projectile.needsSync = true;
 				}
+				case flopfleee.projectmagus.entity.PropEntity prop when prop.getOwner() != caster -> prop.blown();
 				case PrimedTnt tnt -> SpellEngine.impulse(tnt, look.scale(1.1).add(0, 0.3, 0));
 				case LivingEntity victim when SpellEngine.canHarm(caster, victim) -> {
 					if (Wards.wallBetween(level, eye, centre, caster) != null) {

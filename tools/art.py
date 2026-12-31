@@ -1527,7 +1527,8 @@ SPELLS = dict(soul_swarm=0x5CF2D6, ossuary_wall=0xD9E8B0, skybreaker=0x7FB4FF, z
               dawnflare=0xFFF8DC, phantom_double=0x8FA6D8, stasis=0xB8FF3A, wyrmfire=0xFF3D8C,
               reapers_crescent=0xD4143C, sunspear=0xFFE45C, astral_palm=0x9AD0FF, grave_hands=0xA8C090, raven_form=0x8A90C8, borrowed_time=0xE08BFF,
               phoenix_rise=0xFF7A2A, moon_chakram=0xC8D8FF, tidebreaker=0x3F9BFF, will_o_wisps=0x7FFFD0, stone_form=0xB0A898, orbit_wards=0xFFB347, golden_thread=0xFFD75A, trading_places=0xFF6FB5, hush=0xB0B8C8, thorn_circle=0x5FA83C, damocles=0xBFC8E0, thousand_hands=0xFFC9A0, counterspell=0xB58CFF, shadow_swim=0x7A64C8, echo_of_pain=0xE0407A, sympathy=0xFFB05A, upside_down=0x8C6CFF, puppet_strings=0xD9D0FF, sanctuary=0xFFF3C0, shadow_hounds=0x6A5AC0, doorways=0xFF9A30, starfall=0xFFC0F0, unmaking=0xF4FFFF, inner_sanctum=0x9A5CFF,
-              worldsplitter=0xFFE27A, wild_hunt=0x8FE8FF, death_knell=0x9CCB8A, colossus=0xFF7B3A, standstill=0xE6C878, heavenfall=0xFFA23C)
+              worldsplitter=0xFFE27A, wild_hunt=0x8FE8FF, death_knell=0x9CCB8A, colossus=0xFF7B3A, standstill=0xE6C878, heavenfall=0xFFA23C,
+              fire_eater=0xFF5A1E, salt_circle=0xF2F0FF, bottled_spell=0x8FE0C8, true_name=0xE8D8A0, last_candle=0xFFC870, wings_of_wax=0xFFE9B8, bad_penny=0xFFCE4A, spilt_ink=0x7A78D8)
 
 
 def emblem(name, d, s):
@@ -1680,7 +1681,53 @@ def emblem_two(name, d, s, p, w):
     def dot(cx, cy, k, fill=255):
         d.ellipse(p(cx - k, cy - k, cx + k, cy + k), fill=fill)
 
-    if name == "phoenix_rise":
+    if name == "fire_eater":  # a flame with an eye in it, looking hard at something
+        d.polygon(p(0.4, 0.02, 0.62, 0.26, 0.58, 0.36, 0.72, 0.28, 0.8, 0.58, 0.68, 0.86, 0.46, 0.98, 0.22, 0.9, 0.08, 0.66, 0.14, 0.4, 0.26, 0.5, 0.26, 0.26), fill=255)
+        d.polygon(p(0.4, 0.5, 1.0, 0.42, 1.0, 0.78, 0.4, 0.7), fill=0)
+        d.polygon(p(0.42, 0.56, 1.0, 0.5, 1.0, 0.7, 0.42, 0.64), fill=255)
+        dot(0.38, 0.6, 0.13, 0)
+        dot(0.38, 0.6, 0.075)
+    elif name == "salt_circle":
+        for k in range(22):
+            cx, cy = at(k * 360 / 22, 0.42)
+            dot(cx, cy, 0.045 if k % 2 else 0.032)
+        dot(0.5, 0.32, 0.09)
+        d.polygon(p(0.4, 0.44, 0.6, 0.44, 0.64, 0.76, 0.36, 0.76), fill=255)
+    elif name == "bottled_spell":
+        d.rounded_rectangle(p(0.2, 0.34, 0.8, 0.96), radius=s * 0.18, outline=255, width=w)
+        d.rectangle(p(0.39, 0.1, 0.61, 0.38), outline=255, width=int(w * 0.9))
+        d.rectangle(p(0.36, 0.02, 0.64, 0.14), fill=255)
+        d.polygon(p(0.56, 0.44, 0.36, 0.68, 0.49, 0.68, 0.43, 0.88, 0.66, 0.62, 0.53, 0.62), fill=255)
+    elif name == "true_name":
+        d.polygon(p(0.04, 0.5, 0.26, 0.24, 0.96, 0.24, 0.96, 0.76, 0.26, 0.76), fill=255)
+        dot(0.24, 0.5, 0.06, 0)
+        d.line(p(0.4, 0.42, 0.84, 0.42), fill=0, width=int(w * 0.8))
+        d.line(p(0.4, 0.6, 0.7, 0.6), fill=0, width=int(w * 0.8))
+    elif name == "last_candle":
+        d.rectangle(p(0.35, 0.48, 0.65, 0.9), fill=255)
+        d.rectangle(p(0.18, 0.88, 0.82, 0.97), fill=255)
+        d.polygon(p(0.5, 0.02, 0.62, 0.24, 0.58, 0.38, 0.42, 0.38, 0.38, 0.24), fill=255)
+        dot(0.5, 0.29, 0.045, 0)
+        d.line(p(0.58, 0.48, 0.58, 0.62), fill=0, width=int(w * 0.5))
+    elif name == "wings_of_wax":
+        for side in (-1, 1):
+            for k in range(4):
+                q = lambda *xy: p(*[0.5 + side * v if i % 2 == 0 else v for i, v in enumerate(xy)])
+                d.polygon(q(0.05, 0.2 + k * 0.08, 0.48 - k * 0.07, 0.1 + k * 0.17, 0.42 - k * 0.07, 0.24 + k * 0.17, 0.05, 0.34 + k * 0.1), fill=255)
+        d.polygon(p(0.5, 0.98, 0.42, 0.84, 0.5, 0.7, 0.58, 0.84), fill=255)
+    elif name == "bad_penny":
+        d.line(p(0.02, 0.6, 0.24, 0.94, 0.5, 0.56), fill=255, width=int(w * 0.8), joint="curve")
+        dot(0.64, 0.36, 0.32)
+        ring(0.64, 0.36, 0.22, w * 0.5, 0)
+        d.rectangle(p(0.61, 0.24, 0.67, 0.48), fill=0)
+    elif name == "spilt_ink":
+        dot(0.46, 0.5, 0.27)
+        for t, r, k in ((20, 0.36, 0.1), (75, 0.33, 0.08), (130, 0.35, 0.11), (195, 0.36, 0.09), (250, 0.36, 0.1), (310, 0.4, 0.08), (335, 0.5, 0.045)):
+            cx, cy = at(t, r, 0.46, 0.5)
+            d.line(p(0.46, 0.5, cx, cy), fill=255, width=int(w * 1.5))
+            dot(cx, cy, k)
+        dot(0.36, 0.4, 0.06, 0)
+    elif name == "phoenix_rise":
         for side in (-1, 1):
             q = lambda *xy: p(*[0.5 + side * v if i % 2 == 0 else v for i, v in enumerate(xy)])
             d.polygon(q(0.04, 0.44, 0.2, 0.2, 0.48, 0.04, 0.44, 0.26, 0.4, 0.32, 0.38, 0.46, 0.3, 0.48, 0.24, 0.6, 0.06, 0.62), fill=255)
@@ -1908,6 +1955,66 @@ def icons():
     big = Image.new("RGBA", (128, 128), (18, 12, 30, 255))
     big.alpha_composite(book.resize((112, 112), Image.NEAREST), (8, 8))
     big.save(out("icon.png"))
+
+
+def object_spells():
+    """Salt on the floor, a blot, a pair of feathered wings, and a bottle with something in it."""
+    rng = np.random.default_rng(11)
+    n = 512
+    y, x = np.mgrid[0:n, 0:n] / n * 2 - 1
+    r, a = np.hypot(x, y), np.arctan2(y, x)
+    # The line wanders a little, the way a poured one does.
+    line = 0.917 + 0.012 * np.sin(a * 5) + 0.008 * np.sin(a * 13 + 1)
+    chance = np.exp(-((r - line) / 0.03) ** 2) + 0.05 * np.exp(-((r - line) / 0.09) ** 2)
+    coarse = np.kron(rng.random((n // 4, n // 4)), np.ones((4, 4)))
+    alpha = (coarse < chance * 1.15) * (r < 1)
+    tone = 214 + 41 * np.kron(rng.random((n // 4, n // 4)), np.ones((4, 4)))
+    Image.fromarray(np.dstack([tone, tone, np.minimum(255, tone + 8), alpha * 255]).astype(np.uint8)).save(out("textures/fx", "salt.png"))
+
+    n = 256
+    big = Image.new("L", (n * 2, n * 2))
+    d = ImageDraw.Draw(big)
+    d.ellipse([n * 0.62, n * 0.62, n * 1.38, n * 1.38], fill=255)
+    for k in range(17):
+        t, reach = k * math.tau / 17 + rng.random() * 0.25, rng.uniform(0.42, 0.9)
+        size = rng.uniform(0.035, 0.1) * n
+        cx, cy = n + reach * n * math.cos(t), n + reach * n * math.sin(t)
+        d.line([n, n, cx, cy], fill=255, width=int(size * 1.1))
+        d.ellipse([cx - size, cy - size, cx + size, cy + size], fill=255)
+    soft = np.asarray(big.filter(ImageFilter.GaussianBlur(9)), float) / 255
+    alpha = np.clip((soft - 0.42) * 9, 0, 1)
+    Image.fromarray(np.dstack([np.full((n * 2, n * 2, 3), 255), alpha * 255]).astype(np.uint8)).resize((n, n), Image.LANCZOS).save(out("textures/fx", "blot.png"))
+
+    # Feathers, longest at the tip, laid over each other from the outside in. The shoulder is bottom left.
+    wing = Image.new("RGBA", (64, 64))
+    d = ImageDraw.Draw(wing)
+    for row, (count, long, tint) in enumerate(((11, 50, (226, 217, 196)), (9, 34, (243, 236, 220)), (7, 20, (255, 251, 240)))):
+        for k in range(count):
+            q = k / (count - 1)
+            angle = math.radians(82 - 88 * q - row * 3)
+            sx, sy = 7 + q * 9 * (3 - row), 55 - 34 * math.sin(q * 1.9) * (3 - row) / 3
+            size = long * (0.72 + 0.28 * math.sin(q * math.pi * 0.9))
+            ex, ey = sx + math.cos(angle) * size * 0.8, sy + math.sin(angle) * size * 0.55 - q * 9
+            nx, ny = -math.sin(angle) * 2.6, math.cos(angle) * 2.6
+            mx, my = sx * 0.4 + ex * 0.6, sy * 0.4 + ey * 0.6
+            shade_ = tuple(int(c * (0.88 + 0.12 * (k % 2))) for c in tint)
+            d.polygon([(sx, sy), (mx + nx, my + ny), (ex, ey), (mx - nx, my - ny)], fill=(*shade_, 255), outline=(176, 160, 130, 255))
+            d.line([(sx, sy), (ex, ey)], fill=(206, 190, 156, 255))
+    d.line([(4, 57), (12, 36), (26, 22), (40, 17)], fill=(240, 190, 84, 255), width=4, joint="curve")  # the wax
+    for cx, cy, h in ((12, 38, 6), (21, 27, 9), (33, 20, 5)):
+        d.line([(cx, cy), (cx, cy + h)], fill=(250, 206, 104, 255), width=2)
+    wing.save(out("textures/fx", "feather_wing.png"))
+
+    rows = ["......KKKK......", "......KBBK......", ".......KK.......", "......KWGK......", "......KWGK......", ".....KWGGGK.....", "....KWGLLGGK....", "...KWGLYYLGGK...",
+            "...KGLYWWYLGK...", "...KGLYWWWYLK...", "...KGGLYWYLGK...", "...KGGGLYLGGK...", "....KGGGLGGK....", ".....KKKKKK.....", "................", "................"]
+    colours = dict(K=(52, 66, 82), B=(150, 104, 62), W=(255, 255, 255), G=(120, 176, 190), L=(108, 92, 226), Y=(188, 160, 255))
+    bottle = Image.new("RGBA", (16, 16))
+    for yy, row in enumerate(rows):
+        for xx, ch in enumerate(row):
+            if ch in colours:
+                bottle.putpixel((xx, yy), (*colours[ch], 190 if ch == "G" else 255))
+    bottle.save(out("textures/item", "bottled_spell.png"))
+    item_model("bottled_spell")
 
 
 def item_model(name):

@@ -1,0 +1,12 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:paper",
+		"minecraft:lapis_lazuli",
+		"minecraft:ink_sac",
+		"minecraft:feather"
+	],
+	"result": {
+		"id": "projectmagus:scroll_spilt_ink"
+	}
+}

@@ -43,7 +43,7 @@ public abstract class CameraMixin {
 
 	@Inject(method = "calculateFov", at = @At("RETURN"), cancellable = true)
 	private void projectmagus$duelLens(float partialTicks, CallbackInfoReturnable<Float> cir) {
-		if (DuelCamera.active() || Fight2D.active()) {
+		if (DuelCamera.devView != null || DuelCamera.active() || Fight2D.active()) {
 			cir.setReturnValue(DuelCamera.FOV);
 		}
 	}

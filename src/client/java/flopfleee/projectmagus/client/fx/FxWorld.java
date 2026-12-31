@@ -678,6 +678,7 @@ public final class FxWorld {
 				}
 			}
 			case INTERRUPTED -> {
+				PropFx.stop(fx.entity());
 				for (int i = 0; i < 16; i++) {
 					MagusParticle.of(MagusParticles.RUNE, pos).speed(scatter(0.13)).tint(0xFF8080, 0x5A1A2A).size(0.2F, 0).life(14).spin(0.2F).spawn();
 				}
@@ -807,6 +808,7 @@ public final class FxWorld {
 	private static void shed(MagicEntity magic) {
 		Vec3 pos = magic.position();
 		switch (magic) {
+			case flopfleee.projectmagus.entity.PropEntity prop -> PropFx.shed(prop);
 			case ConjuredEntity conjured -> ArcanaFx.shed(conjured);
 			case flopfleee.projectmagus.entity.MythicEntity mythic -> MythicFx.shed(mythic);
 			case flopfleee.projectmagus.ritual.RitualEntity ritual -> MythicFx.shedRitual(ritual);

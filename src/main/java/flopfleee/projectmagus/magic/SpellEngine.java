@@ -276,6 +276,9 @@ public final class SpellEngine {
 			state.chain.hurl();
 			return true;
 		}
+		if (spell == Spell.BOTTLED_SPELL && ObjectSpells.uncork(state)) {
+			return true;
+		}
 		if (!state.freeCasting && state.cooldowns[spell.ordinal()] > 0) {
 			if (state.cooldowns[spell.ordinal()] <= BUFFER_TICKS) {
 				buffer(state, spell, moveInput);
@@ -290,6 +293,11 @@ public final class SpellEngine {
 		}
 		boolean secondDoor = spell == Spell.DOORWAYS && Arcana.openDoor(caster) != null; // paid for with the first
 		if (!state.freeCasting && !secondDoor && !canPay(state, Math.round(spell.mana * Arcana.price(caster)))) {
+			fizzle(state);
+			return false;
+		}
+		if (!Props.ready(state, spell)) {
+			Props.refuse(state, spell);
 			fizzle(state);
 			return false;
 		}
@@ -416,6 +424,9 @@ public final class SpellEngine {
 			if (spell.needsRelic() && caster instanceof Player player) {
 				player.getCooldowns().addCooldown(Mythics.relic(caster, spell), state.cooldowns[spell.ordinal()]);
 			}
+		}
+		if (Props.isObjectSpell(spell)) {
+			Props.take(state, spell);
 		}
 		if (spell == Spell.DAWNFLARE) {
 			state.stagger = 0;

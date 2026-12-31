@@ -28,6 +28,7 @@ public final class MagusItems {
 	public static final Item GRIMOIRE = register("grimoire", GrimoireItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
 	public static final Item TRAINING_DUMMY = register("training_dummy", DummyItem::new, new Item.Properties().stacksTo(16));
 	public static final Item BLACK_EFFIGY = register("black_effigy", EffigyItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant());
+	public static final Item BOTTLED_SPELL = register("bottled_spell", BottledSpellItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
 	public static final Map<Spell, Item> SCROLLS = new EnumMap<>(Spell.class);
 
 	/** What holds each Mythic spell, before and after the ritual. */

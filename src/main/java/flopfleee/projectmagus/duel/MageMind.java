@@ -29,11 +29,12 @@ final class MageMind {
 			Spell.EMERALD_FIST, Spell.WYRMFIRE, Spell.WYRMFIRE, Spell.METEOR_DIVE, Spell.SCARLET_CHAINS,
 			Spell.REAPERS_CRESCENT, Spell.ASTRAL_PALM, Spell.ASTRAL_PALM, Spell.ASTRAL_PALM,
 			Spell.PHOENIX_RISE, Spell.PHOENIX_RISE, Spell.PHOENIX_RISE, Spell.THOUSAND_HANDS, Spell.THOUSAND_HANDS, Spell.THOUSAND_HANDS, Spell.HUSH, Spell.MOON_CHAKRAM, Spell.TIDEBREAKER,
-			Spell.WILL_O_WISPS, Spell.THORN_CIRCLE, Spell.ECHO_OF_PAIN, Spell.UPSIDE_DOWN, Spell.COLOSSUS, Spell.STANDSTILL);
+			Spell.WILL_O_WISPS, Spell.THORN_CIRCLE, Spell.ECHO_OF_PAIN, Spell.UPSIDE_DOWN, Spell.COLOSSUS, Spell.STANDSTILL,
+			Spell.BAD_PENNY, Spell.SPILT_INK, Spell.SPILT_INK, Spell.TRUE_NAME);
 	private static final List<Spell> FAR = List.of(Spell.SOUL_SWARM, Spell.SKYBREAKER, Spell.RIFT_STRIKE, Spell.SCARLET_CHAINS, Spell.FROST_FANGS, Spell.VOID_STAR,
 			Spell.SPECTRAL_BLADES, Spell.EMERALD_FIST, Spell.METEOR_DIVE, Spell.TITANS_RISE, Spell.STASIS, Spell.SUNSPEAR, Spell.REAPERS_CRESCENT, Spell.GRAVE_HANDS,
 			Spell.MOON_CHAKRAM, Spell.TIDEBREAKER, Spell.WILL_O_WISPS, Spell.THORN_CIRCLE, Spell.DAMOCLES, Spell.DAMOCLES, Spell.ECHO_OF_PAIN, Spell.SYMPATHY, Spell.UPSIDE_DOWN,
-			Spell.PUPPET_STRINGS, Spell.SHADOW_HOUNDS, Spell.SHADOW_HOUNDS, Spell.STARFALL, Spell.UNMAKING, Spell.INNER_SANCTUM,
+			Spell.PUPPET_STRINGS, Spell.SHADOW_HOUNDS, Spell.SHADOW_HOUNDS, Spell.STARFALL, Spell.UNMAKING, Spell.INNER_SANCTUM, Spell.FIRE_EATER, Spell.FIRE_EATER, Spell.TRUE_NAME, Spell.BAD_PENNY, Spell.BAD_PENNY,
 			Spell.WORLDSPLITTER, Spell.WORLDSPLITTER, Spell.WILD_HUNT, Spell.WILD_HUNT, Spell.DEATH_KNELL, Spell.DEATH_KNELL, Spell.COLOSSUS, Spell.COLOSSUS, Spell.STANDSTILL, Spell.STANDSTILL, Spell.HEAVENFALL, Spell.HEAVENFALL);
 	private static final int SIDESTEP = -1;
 	private static final int JUMP = -2;
@@ -327,6 +328,22 @@ final class MageMind {
 		if (self.getHealth() < self.getMaxHealth() * 0.4F && can(state, Spell.PHANTOM_DOUBLE) && random.nextInt(3) == 0) {
 			cast(Spell.PHANTOM_DOUBLE);
 			nextAttack = 25;
+			return;
+		}
+		if (state.bottled != null && cast(Spell.BOTTLED_SPELL)) {
+			nextAttack = skill.gap;
+			return;
+		}
+		for (Spell ward : List.of(Spell.SALT_CIRCLE, Spell.LAST_CANDLE)) {
+			if (can(state, ward) && distance > (ward == Spell.LAST_CANDLE ? 5 : 3.5) && random.nextInt(3) == 0) {
+				cast(ward);
+				nextAttack = 20;
+				return;
+			}
+		}
+		if (distance > 6 && can(state, Spell.WINGS_OF_WAX) && random.nextInt(4) == 0) {
+			cast(Spell.WINGS_OF_WAX);
+			nextAttack = 24;
 			return;
 		}
 		if (can(state, Spell.ORBIT_WARDS) && random.nextInt(3) == 0) {

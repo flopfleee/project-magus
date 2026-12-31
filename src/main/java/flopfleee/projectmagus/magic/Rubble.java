@@ -133,6 +133,38 @@ public final class Rubble {
 		}
 	}
 
+	/** Obsidian, but not bedrock or anything that keeps items. */
+	private static final float ANYTHING = 51;
+
+	/** Cuts a clean hole through whatever is along a line, leaving what the caster is standing on. */
+	public static void slice(LivingEntity caster, Vec3 from, Vec3 dir, double length) {
+		if (!allowed(caster)) {
+			return;
+		}
+		ServerPlayer player = hand(caster);
+		ServerLevel level = player.level();
+		java.util.Set<BlockPos> seen = new java.util.HashSet<>();
+		for (double d = 0.8; d < length; d += 0.5) {
+			Vec3 at = from.add(dir.scale(d));
+			for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(at.subtract(0.8, 0.8, 0.8)), BlockPos.containing(at.add(0.8, 0.8, 0.8)))) {
+				BlockState state = level.getBlockState(pos);
+				if (state.isAir() || Vec3.atCenterOf(pos).distanceTo(at) > 1.02 || !seen.add(pos.immutable())
+						|| pos.getY() < caster.getY() - 0.1 && Vec3.atCenterOf(pos).subtract(caster.position()).horizontalDistance() < 1.6 || !breakable(level, player, pos, state, ANYTHING)) {
+					continue;
+				}
+				BlockPos cut = pos.immutable();
+				if (level.getRandom().nextInt(5) == 0) {
+					level.levelEvent(net.minecraft.world.level.block.LevelEvent.PARTICLES_DESTROY_BLOCK, cut, Block.getId(state));
+				}
+				if (!(caster instanceof Titan) && level.getRandom().nextInt(12) == 0) {
+					Block.dropResources(state, level, cut);
+				}
+				note(caster, level, cut, AIR);
+				level.setBlock(cut, AIR, Block.UPDATE_ALL);
+			}
+		}
+	}
+
 	/** Whether this caster could knock this block out of the way with something enormous. */
 	public static boolean yields(LivingEntity caster, BlockPos pos) {
 		return allowed(caster) && breakable((ServerLevel) caster.level(), hand(caster), pos, caster.level().getBlockState(pos), CATACLYSM);

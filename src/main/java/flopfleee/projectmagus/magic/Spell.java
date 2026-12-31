@@ -67,7 +67,16 @@ public enum Spell {
 	DEATH_KNELL  (SpellKind.ASSAULT, SpellTier.MYTHIC, 0x9CCB8A, 45, 760, 20, 0, 10, 38),
 	COLOSSUS     (SpellKind.ASSAULT, SpellTier.MYTHIC, 0xFF7B3A, 40, 900, 26, 0, 6, 24),
 	STANDSTILL   (SpellKind.ASSAULT, SpellTier.MYTHIC, 0xE6C878, 45, 1000, 24, 0, 4, 0),
-	HEAVENFALL   (SpellKind.ASSAULT, SpellTier.MYTHIC, 0xFFA23C, 50, 1100, 32, 6, 14, 40);
+	HEAVENFALL   (SpellKind.ASSAULT, SpellTier.MYTHIC, 0xFFA23C, 50, 1100, 32, 6, 14, 40),
+	// These use something up: see Props.
+	FIRE_EATER   (SpellKind.ASSAULT, SpellTier.LEGENDARY, 0xFF5A1E, 40, 380, 42, 28, 14, 48),
+	SALT_CIRCLE  (SpellKind.WARD,    SpellTier.RARE, 0xF2F0FF, 15, 280, 6, 0, 6, 0),
+	BOTTLED_SPELL(SpellKind.WARD,    SpellTier.RARE, 0x8FE0C8, 12, 130, 2, 13, 11, 0),
+	TRUE_NAME    (SpellKind.ASSAULT, SpellTier.EPIC, 0xE8D8A0, 30, 360, 18, 0, 10, 20),
+	LAST_CANDLE  (SpellKind.WARD,    SpellTier.EPIC, 0xFFC870, 30, 560, 9, 0, 6, 0),
+	WINGS_OF_WAX (SpellKind.MOTION,  SpellTier.RARE, 0xFFE9B8, 20, 300, 5, 0, 5, 0),
+	BAD_PENNY    (SpellKind.ASSAULT, SpellTier.COMMON, 0xFFCE4A, 12, 60, 7, 0, 8, 26),
+	SPILT_INK    (SpellKind.ASSAULT, SpellTier.COMMON, 0x7A78D8, 18, 150, 8, 0, 9, 9);
 
 	public static final Spell[] ALL = values();
 	/** Commonest first, for lists. */
@@ -143,6 +152,8 @@ public enum Spell {
 			case COLOSSUS -> windup + 14;
 			case STANDSTILL -> windup + 1;
 			case HEAVENFALL -> windup + 25;
+			case FIRE_EATER -> windup + 1;
+			case BAD_PENNY -> windup + 4;
 			default -> windup;
 		};
 	}
@@ -156,7 +167,7 @@ public enum Spell {
 			case SPECTRAL_BLADES, SUNSPEAR, MOON_CHAKRAM, RIFT_STRIKE -> Height.HIGH;
 			case FROST_FANGS, REAPERS_CRESCENT, GRAVE_HANDS, TIDEBREAKER, TITANS_RISE, THORN_CIRCLE, SHADOW_HOUNDS, DEATH_KNELL -> Height.LOW;
 			case METEOR_DIVE, SKYBREAKER, DAMOCLES, STARFALL, COLOSSUS, WORLDSPLITTER, UPSIDE_DOWN, HEAVENFALL -> Height.OVERHEAD;
-			case PUPPET_STRINGS, STASIS, SYMPATHY, INNER_SANCTUM, STANDSTILL -> null;
+			case PUPPET_STRINGS, STASIS, SYMPATHY, INNER_SANCTUM, STANDSTILL, FIRE_EATER, TRUE_NAME -> null;
 			default -> Height.MID;
 		};
 	}
@@ -184,7 +195,7 @@ public enum Spell {
 			case STASIS -> List.of(BLINK, DAWNFLARE);
 			case WYRMFIRE -> List.of(OSSUARY_WALL, MIRROR_WARD, BLINK);
 			case REAPERS_CRESCENT -> List.of(MIRROR_WARD, OSSUARY_WALL, BLINK);
-			case SUNSPEAR -> List.of(MIRROR_WARD, OSSUARY_WALL, RAVEN_FORM);
+			case SUNSPEAR -> List.of(MIRROR_WARD, BOTTLED_SPELL, OSSUARY_WALL, RAVEN_FORM);
 			case ASTRAL_PALM -> List.of(BLINK, GALE_BURST, RAVEN_FORM);
 			case GRAVE_HANDS -> List.of(BLINK, RAVEN_FORM, DAWNFLARE);
 			case RAVEN_FORM -> List.of(GALE_BURST, GRAVE_HANDS);
@@ -218,6 +229,14 @@ public enum Spell {
 			case COLOSSUS -> List.of(UNMAKING, ZENITH_AEGIS, BLINK);
 			case STANDSTILL -> List.of(MIRROR_WARD, COUNTERSPELL, HUSH);
 			case HEAVENFALL -> List.of(ZENITH_AEGIS, COUNTERSPELL, BLINK);
+			case FIRE_EATER -> List.of(COUNTERSPELL, BLINK, HUSH);
+			case SALT_CIRCLE -> List.of(TIDEBREAKER, GALE_BURST, UNMAKING);
+			case BOTTLED_SPELL -> List.of(ASTRAL_PALM, UNMAKING);
+			case TRUE_NAME -> List.of(MIRROR_WARD, COUNTERSPELL, HUSH);
+			case LAST_CANDLE -> List.of(GALE_BURST, TIDEBREAKER, BLINK);
+			case WINGS_OF_WAX -> List.of(EMBER_LASH, SUNSPEAR, SPECTRAL_BLADES);
+			case BAD_PENNY -> List.of(MIRROR_WARD, OSSUARY_WALL, BOTTLED_SPELL);
+			case SPILT_INK -> List.of(MIRROR_WARD, OSSUARY_WALL, BLINK);
 		};
 	}
 

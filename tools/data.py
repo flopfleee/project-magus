@@ -237,6 +237,20 @@ lang = {
     "commands.projectmagus.2d.accept": "[Accept]",
     "commands.projectmagus.2d.sent": "Challenge sent to %s. It lasts a minute.",
     "commands.projectmagus.2d.nobody": "Nobody is waiting for you to accept.",
+    "hint.projectmagus.needs": "%s needs %s",
+    "hint.projectmagus.bottled": "Bottled %s. Use it, or crouch and cast Bottled Spell",
+    "needs.projectmagus.fire_eater": "a fire or torch within reach",
+    "needs.projectmagus.salt_circle": "4 sugar",
+    "needs.projectmagus.bottled_spell": "a glass bottle",
+    "needs.projectmagus.true_name": "a name tag",
+    "needs.projectmagus.last_candle": "a candle",
+    "needs.projectmagus.wings_of_wax": "2 feathers, 1 honeycomb",
+    "needs.projectmagus.bad_penny": "a gold nugget",
+    "needs.projectmagus.spilt_ink": "an ink sac",
+    "screen.projectmagus.uses": "Uses %s",
+    "item.projectmagus.bottled_spell": "Bottled Spell",
+    "item.projectmagus.bottled_spell.full": "Bottled %s",
+    "item.projectmagus.bottled_spell.tooltip": "Use it to let the spell out. It costs no mana, and you don't have to know it.",
     "hint.projectmagus.no_sky": "There is no sun or moon here to break",
     "hint.projectmagus.no_mythics": "Mythics can't be used in a 2D match",
     "hud.projectmagus.stage.throw": "%s: throw it",
@@ -395,9 +409,9 @@ def recipe(name, ingredients, unlock):
 # Rarer scrolls cost more to make. Keep in step with Spell.java.
 EXTRA = dict(common=[], rare=["minecraft:gold_ingot"], epic=["minecraft:diamond"], legendary=["minecraft:diamond", "minecraft:netherite_scrap"])
 TIER = {spell: tier for tier, spells in dict(
-    rare="meteor_dive spectral_blades scarlet_chains grave_hands phantom_double astral_palm trading_places hush thorn_circle damocles thousand_hands counterspell shadow_swim echo_of_pain",
-    epic="soul_swarm rift_strike emerald_fist titans_rise sunspear stasis dawnflare raven_form sympathy upside_down puppet_strings sanctuary shadow_hounds doorways starfall",
-    legendary="skybreaker void_star wyrmfire borrowed_time unmaking inner_sanctum").items() for spell in spells.split()}
+    rare="meteor_dive spectral_blades scarlet_chains grave_hands phantom_double astral_palm trading_places hush thorn_circle damocles thousand_hands counterspell shadow_swim echo_of_pain salt_circle bottled_spell wings_of_wax",
+    epic="soul_swarm rift_strike emerald_fist titans_rise sunspear stasis dawnflare raven_form sympathy upside_down puppet_strings sanctuary shadow_hounds doorways starfall true_name last_candle",
+    legendary="skybreaker void_star wyrmfire borrowed_time unmaking inner_sanctum fire_eater").items() for spell in spells.split()}
 
 recipe("grimoire", ["minecraft:book", "minecraft:amethyst_shard", "minecraft:lapis_lazuli", "minecraft:glowstone_dust"], "minecraft:book")
 for spell, (name, desc, tell, counter, ingredients, by, alone) in SPELLS.items():
@@ -472,5 +486,5 @@ save("data/minecraft/tags/damage_type/bypasses_cooldown.json", {"values": [f"pro
 save("data/minecraft/tags/damage_type/no_knockback.json", {"values": [f"projectmagus:{s}" for s in DAMAGING]})
 save("data/minecraft/tags/damage_type/is_lightning.json", {"values": ["projectmagus:skybreaker"]})
 save("data/minecraft/tags/damage_type/is_freezing.json", {"values": ["projectmagus:frost_fangs"]})
-save("data/minecraft/tags/damage_type/is_fire.json", {"values": ["projectmagus:ember_lash", "projectmagus:wyrmfire", "projectmagus:phoenix_rise"]})
+save("data/minecraft/tags/damage_type/is_fire.json", {"values": ["projectmagus:ember_lash", "projectmagus:wyrmfire", "projectmagus:phoenix_rise", "projectmagus:fire_eater"]})
 print("data done")

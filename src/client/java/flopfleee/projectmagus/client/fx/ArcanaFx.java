@@ -31,7 +31,7 @@ final class ArcanaFx {
 	/** The seal that opens under a caster's feet. */
 	static String sigil(Spell spell) {
 		return switch (spell) {
-			case PHOENIX_RISE, STARFALL -> "mandala_dawn";
+			case PHOENIX_RISE, STARFALL, FIRE_EATER, TRUE_NAME, LAST_CANDLE -> "mandala_dawn";
 			case ORBIT_WARDS -> "mandala_aegis";
 			case WILL_O_WISPS, SHADOW_HOUNDS, SHADOW_SWIM -> "mandala_soul";
 			case STONE_FORM, THORN_CIRCLE -> "cracks";
@@ -57,6 +57,10 @@ final class ArcanaFx {
 	static void play(Spell spell, Vec3 pos, Vec3 dir, Entity entity) {
 		if (spell.needsRelic()) {
 			MythicFx.play(spell, pos, dir, entity);
+			return;
+		}
+		if (flopfleee.projectmagus.magic.Props.isObjectSpell(spell)) {
+			PropFx.play(spell, pos, dir, entity);
 			return;
 		}
 		int colour = spell.colour;
@@ -340,6 +344,10 @@ final class ArcanaFx {
 	static void casting(Entity caster, Spell spell, int tick) {
 		if (spell.needsRelic()) {
 			MythicFx.casting(caster, spell, tick);
+			return;
+		}
+		if (flopfleee.projectmagus.magic.Props.isObjectSpell(spell)) {
+			PropFx.casting(caster, spell, tick);
 			return;
 		}
 		Vec3 centre = caster.position().add(0, caster.getBbHeight() * 0.6, 0);

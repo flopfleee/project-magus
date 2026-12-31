@@ -85,6 +85,12 @@ public final class MagusRenderers {
 		EntityRendererRegistry.register(MagusEntities.GRAVE, GraveRenderer::new);
 		EntityRendererRegistry.register(MagusEntities.RAVENS, RavenRenderer::new);
 		EntityRendererRegistry.register(MagusEntities.CONJURED, ArcanaRenderer::new);
+		EntityRendererRegistry.register(MagusEntities.PROP, PropRenderer::new);
+		net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
+			if (renderer instanceof net.minecraft.client.renderer.entity.player.AvatarRenderer<?> avatar) {
+				helper.register(new PropLayer(avatar));
+			}
+		});
 		EntityRendererRegistry.register(MagusEntities.MYTHIC, MythicRenderer::new);
 		EntityRendererRegistry.register(MagusEntities.TRAINING_DUMMY, DummyRenderer::new);
 		EntityRendererRegistry.register(MagusEntities.NOCTHAROTH, NoctharothRenderer::new);

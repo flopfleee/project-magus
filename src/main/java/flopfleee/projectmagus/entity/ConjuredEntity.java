@@ -339,6 +339,7 @@ public class ConjuredEntity extends MagicEntity {
 				}
 			}
 		}
+		flopfleee.projectmagus.magic.ObjectSpells.near(level, to, 3.4, e -> e.getOwner() != owner).forEach(PropEntity::blown);
 		for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(to).offset(-2, 0, -2), BlockPos.containing(to).offset(2, 1, 2))) {
 			if (level.getBlockState(pos).getBlock() instanceof BaseFireBlock) {
 				level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());

@@ -6,6 +6,7 @@ import flopfleee.projectmagus.client.fx.Draw;
 import flopfleee.projectmagus.item.MagusItems;
 import flopfleee.projectmagus.magic.FrameData;
 import flopfleee.projectmagus.magic.Mastery;
+import flopfleee.projectmagus.magic.Props;
 import flopfleee.projectmagus.magic.Spell;
 import flopfleee.projectmagus.magic.SpellKind;
 import flopfleee.projectmagus.magic.Spellbook;
@@ -33,7 +34,7 @@ import net.minecraft.world.item.ItemStack;
  */
 public class GrimoireScreen extends Screen {
 	private static final int WIDTH = 396;
-	private static final int HEIGHT = 222;
+	private static final int HEIGHT = 238;
 	private static final int CELL = 17;
 	private static final int COLUMNS = 10;
 	/** While searching, one row per match, with its name. */
@@ -169,7 +170,7 @@ public class GrimoireScreen extends Screen {
 		}
 		Mastery mastery = Mastery.of(minecraft.player);
 		int barY = top + HEIGHT - 58;
-		graphics.text(font, Component.translatable("screen.projectmagus.known", book.learnt().size(), Spell.LEARNABLE.size()), left + 10, top + 42 + 6 * CELL + 4, 0xFF9C8FB8);
+		graphics.text(font, Component.translatable("screen.projectmagus.known", book.learnt().size(), Spell.LEARNABLE.size()), left + 10, top + 42 + (Spell.ALL.length + COLUMNS - 1) / COLUMNS * CELL + 4, 0xFF9C8FB8);
 		graphics.fill(left + 10, barY + 2, left + 180, barY + 4, 0xFF2A2140);
 		graphics.fill(left + 10, barY + 2, left + 10 + 170 * mastery.xp() / mastery.needed(), barY + 4, 0xFFB08CFF);
 
@@ -257,6 +258,17 @@ public class GrimoireScreen extends Screen {
 		int textWidth = columnWidth();
 		graphics.text(font, Component.translatable("screen.projectmagus.cost", selected.mana, String.format(Locale.ROOT, "%.1f", selected.cooldown / 20F)), x, y, 0xFF9C8FB8);
 		y += 13;
+		if (Props.isObjectSpell(selected)) {
+			// What it uses up, with a picture of it, green if they have it on them.
+			Component uses = Component.translatable("screen.projectmagus.uses", Props.wanted(selected));
+			graphics.text(font, uses, x, y, ClientMagic.supply(minecraft.player, selected) == 0 ? 0xFFFF7A7A : 0xFF7FE0B0);
+			int at = x + font.width(uses) + 4;
+			for (Props.Need need : Props.of(selected)) {
+				graphics.item(need.shown(), at, y - 5);
+				at += 17;
+			}
+			y += 13;
+		}
 		graphics.textWithWordWrap(font, selected.text("desc"), x, y, textWidth, 0xFFE6DFF5);
 		y += font.split(selected.text("desc"), textWidth).size() * 9 + 4;
 		y = section(graphics, "screen.projectmagus.tell", selected.text("tell"), x, y, textWidth, 0xFFFFC46B);

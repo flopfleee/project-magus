@@ -125,7 +125,7 @@ public class MythicTests {
 		for (Spell spell : Spell.ALL) {
 			book = book.learn(spell);
 		}
-		check(helper, book.learnt().size() == 50 && !book.knows(Spell.COLOSSUS), "Mythics should never enter the book");
+		check(helper, book.learnt().size() == 58 && !book.knows(Spell.COLOSSUS), "Mythics should never enter the book");
 		var recipes = helper.getLevel().getServer().getRecipeManager().getRecipes();
 		for (String name : new String[] {"imbuing_altar", "offering_pedestal", "vessel_worldsplitter", "vessel_wild_hunt", "vessel_death_knell", "vessel_colossus", "vessel_standstill", "vessel_heavenfall"}) {
 			check(helper, recipes.stream().anyMatch(r -> r.id().identifier().toString().equals("projectmagus:" + name)), "no working recipe for " + name);

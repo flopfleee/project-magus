@@ -99,7 +99,7 @@ public class ArcanaTests {
 
 	@GameTest(structure = ARENA)
 	public void everySpellHasWordsAndCounters(GameTestHelper helper) {
-		check(helper, Spell.LEARNABLE.size() == 50 && Spell.ALL.length == 56, "expected 50 spells to learn and 6 Mythics, found " + Spell.ALL.length);
+		check(helper, Spell.LEARNABLE.size() == 58 && Spell.ALL.length == 64, "expected 58 spells to learn and 6 Mythics, found " + Spell.ALL.length);
 		for (Spell spell : Spell.ALL) {
 			for (String part : new String[] {"desc", "tell", "counter"}) {
 				String key = "spell.projectmagus." + spell.id() + "." + part;

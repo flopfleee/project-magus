@@ -26,7 +26,7 @@ public final class Arcana {
 	/** Attacks that come up through the floor, which is no place to be when you are a shadow on it. */
 	private static final Set<String> GROUND = Set.of("frost_fangs", "grave_hands", "titans_rise", "tidebreaker", "meteor_dive", "unmaking");
 	/** Things no ward gets a say in. */
-	private static final Set<String> UNSTOPPABLE = Set.of("unmaking", "slam", "sympathy", "echo_of_pain", "standstill");
+	private static final Set<String> UNSTOPPABLE = Set.of("unmaking", "slam", "sympathy", "echo_of_pain", "standstill", "fire_eater");
 	private static final int UNMAKING_LOCK = 5;
 	private static final double UNMAKING_WIDTH = 0.75;
 
@@ -58,6 +58,8 @@ public final class Arcana {
 	static void start(CasterState s) {
 		if (s.casting.needsRelic()) {
 			Mythics.start(s);
+		} else {
+			ObjectSpells.start(s);
 		}
 		MagusSounds.play(level(s), s.caster.position(), MagusSounds.of(s.casting, false), 1.2F, 1);
 		if (s.casting == Spell.PHOENIX_RISE) {
@@ -139,6 +141,8 @@ public final class Arcana {
 			default -> {
 				if (s.casting.needsRelic()) {
 					Mythics.release(s);
+				} else {
+					ObjectSpells.release(s);
 				}
 			}
 		}
@@ -191,6 +195,7 @@ public final class Arcana {
 
 	/** Runs however the cast finished. */
 	static void end(CasterState s) {
+		ObjectSpells.end(s);
 		if (s.casting == Spell.SHADOW_SWIM && s.castTick >= Spell.SHADOW_SWIM.windup) {
 			LivingEntity caster = s.caster;
 			ServerLevel level = level(s);
@@ -471,7 +476,13 @@ public final class Arcana {
 		if (Mythics.guards(attacker, victim, type, amount)) {
 			return true;
 		}
-		if (state == null || type.equals("astral_palm")) {
+		if (type.equals("astral_palm")) {
+			return false;
+		}
+		if (ObjectSpells.guards(level, attacker, victim, type, amount)) {
+			return true;
+		}
+		if (state == null) {
 			return false;
 		}
 		if (isStatue(state)) {

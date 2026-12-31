@@ -118,9 +118,9 @@ public class ExhibitionBout implements DuelManager.Bout {
 		if (relic != null) {
 			book.add(relic);
 		}
-		pick(book, random, 2, among(from, Spell.OSSUARY_WALL, Spell.ZENITH_AEGIS, Spell.MIRROR_WARD, Spell.DAWNFLARE, Spell.STONE_FORM, Spell.ORBIT_WARDS, Spell.COUNTERSPELL, Spell.SANCTUARY));
-		pick(book, random, 1, among(from, Spell.BLINK, Spell.RAVEN_FORM, Spell.PHANTOM_DOUBLE, Spell.BORROWED_TIME, Spell.TRADING_PLACES, Spell.SHADOW_SWIM, Spell.GOLDEN_THREAD));
-		pick(book, random, 1, among(from, Spell.EMBER_LASH, Spell.FROST_FANGS, Spell.PHOENIX_RISE, Spell.MOON_CHAKRAM, Spell.REAPERS_CRESCENT)); // one cheap, quick spell
+		pick(book, random, 2, among(from, Spell.OSSUARY_WALL, Spell.ZENITH_AEGIS, Spell.MIRROR_WARD, Spell.DAWNFLARE, Spell.STONE_FORM, Spell.ORBIT_WARDS, Spell.COUNTERSPELL, Spell.SANCTUARY, Spell.SALT_CIRCLE, Spell.BOTTLED_SPELL, Spell.LAST_CANDLE));
+		pick(book, random, 1, among(from, Spell.BLINK, Spell.RAVEN_FORM, Spell.PHANTOM_DOUBLE, Spell.BORROWED_TIME, Spell.TRADING_PLACES, Spell.SHADOW_SWIM, Spell.GOLDEN_THREAD, Spell.WINGS_OF_WAX));
+		pick(book, random, 1, among(from, Spell.EMBER_LASH, Spell.FROST_FANGS, Spell.PHOENIX_RISE, Spell.MOON_CHAKRAM, Spell.REAPERS_CRESCENT, Spell.BAD_PENNY)); // one cheap, quick spell
 		List<Spell> rest = new ArrayList<>(from);
 		rest.removeIf(spell -> spell.kind != SpellKind.ASSAULT || spell.needsRelic());
 		pick(book, random, Spellbook.SLOTS - book.size(), rest);

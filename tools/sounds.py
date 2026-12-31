@@ -294,6 +294,34 @@ S["unmaking_hit"] = reverb(mix((env(band(noise(1.3), 60, 12000), 0.0004, 0.8), 0
 S["inner_sanctum"] = reverb(mix((swell(tone([55, 110], 1.0, "saw", 0.01, 5), 0.9), 0, 0.3), (swell(moan([110, 165], 1.0, (400, 750, 2200)), 0.9), 0, 0.7), (swell(sweep(noise(1.0), 200, 3000, 0.6), 0.95), 0, 0.8)), 1.0, 0.4)
 S["inner_sanctum_hit"] = reverb(mix((modes([65, 131, 196, 311, 466, 622], 2.6, 2.2, 0.003), 0, 0.9), (boom(80, 26, 1.4, 1.1), 0, 1.7), (env(sweep(noise(1.6), 5000, 150, 0.7), 0.004, 1.3), 0, 0.8), (env(moan([131, 131], 2.2, (450, 900, 2400)), 0.2, 1.8), 0, 0.5)), 2.4, 0.55, 6000)
 
+# ---- spells that use something up
+roar = lambda sec: band(noise(sec), 80, 2400) * (0.7 + 0.3 * np.sin(2 * np.pi * 23 * T(sec)))
+_tick = lambda f: mix((modes([f, f * 1.51, f * 2.3], 0.25, 0.1, 0.01), 0, 0.7), (click(f * 2, 0.02), 0, 1.0))
+# Whoosh into the hand, a gulp, six clicks up the spine, a rising whine, and then nothing at all for a moment.
+S["fire_eater"] = mix((swell(mix((roar(0.5), 0, 1), (crackle(0.5, 120), 0, 0.6)), 0.6), 0, 0.8), (env(crackle(0.7, 90), 0.02, 0.6), 0.35, 0.5),
+                      (env(tone([190, 70], 0.2), 0.006, 0.17), 0.95, 1.2), (gurgle(0.14, 4), 0.96, 0.5),
+                      *[(_tick(420 + 95 * i), 1.3 + 0.1 * i, 0.4 + 0.07 * i) for i in range(6)],
+                      (swell(tone([90, 1250], 0.82, "saw", 0.004, 28), 0.97), 1.17, 0.22), (swell(sweep(noise(0.82), 300, 7500, 0.4), 0.97), 1.17, 0.7))
+_burn = 1.5
+S["fire_eater_hit"] = reverb(mix((env(band(noise(0.7), 50, 11000), 0.0004, 0.4), 0, 1.8), (boom(150, 26, 1.1, 0.8), 0, 2.2), (env(roar(_burn), 0.02, 1.3), 0, 1.4),
+                                 (env(tone([1500, 1180], _burn, "saw", 0.012, 31), 0.01, 1.2), 0, 0.22), (env(tone([752, 590], _burn, "square", 0.012, 31), 0.01, 1.2), 0, 0.12), (env(crackle(_burn, 200, 2000, 11000), 0.02, 1.2), 0, 0.6)), 1.3, 0.35, 10000)
+S["salt_circle"] = mix((env(band(noise(0.55), 3500, 12000) * (0.6 + 0.4 * np.abs(np.sin(2 * np.pi * 14 * T(0.55)))), 0.03, 0.45), 0, 1.0), (crackle(0.5, 260, 4000, 12000), 0, 0.5))
+S["salt_circle_hit"] = reverb(mix((modes([1976, 2637, 3951], 0.5, 0.3, 0.002), 0, 0.5), (env(band(noise(0.2), 2500, 11000), 0.0005, 0.13), 0, 1.1), (boom(180, 80, 0.25, 0.15), 0, 0.9)), 0.8, 0.4, 11000)
+_pop = mix((env(tone([240, 720], 0.05), 0.001, 0.045), 0, 1.4), (click(900, 0.04), 0, 1.4))
+S["bottled_spell"] = reverb(mix((_pop, 0, 1.2), (swell(hum_(520, 0.5, 7), 0.4), 0.05, 0.25)), 0.5, 0.35)
+S["bottled_spell_hit"] = reverb(mix((swell(sweep(noise(0.32), 700, 6500, 0.4), 0.9), 0, 1.3), (swell(tone([200, 1500], 0.32), 0.92), 0, 0.5), (_pop, 0.32, 1.6), (modes([1245, 1868, 2794], 0.7, 0.45, 0.003), 0.34, 0.5), (gurgle(0.5, 9), 0.4, 0.4)), 0.8, 0.4)
+S["true_name"] = reverb(mix((swell(moan([196, 185, 208, 175], 0.9, (420, 1500, 2600)), 0.8), 0, 0.9), (swell(band(noise(0.9), 2500, 8000), 0.7), 0, 0.25), (env(band(noise(0.12), 1500, 7000), 0.004, 0.09), 0.05, 0.5)), 0.8, 0.4)
+S["true_name_hit"] = reverb(mix((env(moan([98, 98], 1.1, (560, 950, 2500)), 0.006, 0.8), 0, 1.4), (env(moan([147, 146], 1.1, (560, 950, 2500)), 0.006, 0.7), 0, 0.8), (boom(110, 36, 0.8, 0.55), 0, 1.8), (modes([196, 294, 588], 1.3, 0.9, 0.002), 0, 0.4)), 1.8, 0.5, 5000)
+S["last_candle"] = reverb(mix((env(band(noise(0.25), 1800, 9000), 0.004, 0.16), 0, 1.1), (env(roar(0.5), 0.05, 0.35), 0.1, 0.5), (modes([523, 784, 1046], 1.0, 0.8, 0.001), 0.25, 0.4)), 1.0, 0.45)
+S["last_candle_hit"] = reverb(mix((env(sweep(noise(0.4), 4500, 600, 0.6), 0.004, 0.3), 0, 1.2), (gurgle(0.3, 7), 0.05, 0.5), (modes([392, 523], 0.7, 0.5, 0.002), 0, 0.4)), 0.8, 0.4)
+S["wings_of_wax"] = reverb(mix((flaps(6, 0.3), 0, 0.8), (swell(sweep(noise(0.35), 900, 3800, 0.5), 0.8), 0, 0.8)), 0.4, 0.25)
+S["wings_of_wax_hit"] = reverb(mix((flaps(2, 0.34), 0, 1.8), (env(sweep(noise(0.6), 260, 1900, 0.7), 0.02, 0.45), 0, 1.3), (boom(100, 55, 0.35, 0.22), 0, 0.9)), 0.8, 0.3, 5000)
+_ring = lambda f, sec: modes([f, f * 1.48, f * 2.31, f * 3.1], sec, sec * 0.7, 0.003)
+S["bad_penny"] = reverb(mix((_ring(3100, 0.6), 0, 0.7), (click(3000, 0.02), 0, 1.0), (env(_ring(3150, 0.4) * (0.5 + 0.5 * np.sin(2 * np.pi * 26 * T(0.4))), 0.01, 0.35), 0.03, 0.4), (env(sweep(noise(0.15), 2000, 8000, 0.4), 0.002, 0.1), 0.34, 1.0)), 0.5, 0.3, 12000)
+S["bad_penny_hit"] = reverb(mix((_ring(2600, 0.8), 0, 0.8), (env(band(noise(0.06), 1500, 12000), 0.0003, 0.03), 0, 1.4), (env(tone([5200, 2400], 0.2), 0.001, 0.14), 0, 0.2)), 0.7, 0.35, 12000)
+S["spilt_ink"] = mix((gurgle(0.4, 16), 0, 0.9), (env(band(noise(0.3), 200, 1600), 0.01, 0.22), 0.1, 1.0), (env(tone([260, 90], 0.15), 0.003, 0.12), 0.3, 0.9))
+S["spilt_ink_hit"] = reverb(mix((env(band(noise(0.45), 250, 5200), 0.001, 0.24), 0, 1.6), (gurgle(0.5, 18), 0.02, 0.7), (boom(150, 60, 0.25, 0.14), 0, 1.2)), 0.5, 0.25, 4500)
+
 # ---- Mythics and the ritual
 choir = lambda fs, sec, v=(500, 950, 2500): mix(*[(moan([f, f * 1.004], sec, v), 0, 1 / len(fs) ** 0.5) for f in fs])
 S["worldsplitter"] = reverb(mix((swell(tone([55, 220], 1.5, "saw", 0.01, 6), 0.9), 0, 0.3), (swell(choir([147, 220, 294, 440], 1.5), 0.9), 0, 0.5), (swell(sweep(noise(1.5), 400, 7000, 0.5), 0.95), 0, 0.7), (modes([880, 1320, 2640], 1.5, 1.4, 0.001), 0.1, 0.25)), 1.4, 0.45, 9000)
@@ -376,7 +404,7 @@ def main():
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", path, "-c:a", "libvorbis", "-q:a", "5", os.path.join(folder, name + ".ogg")], check=True)
         os.unlink(path)
     # Big sounds carry further than the default 16 blocks.
-    far = dict(storm_strike=64, storm_charge=40, aegis_absorb=48, void_collapse=40, kick_impact=32, wall_rise=32, soul_summon=32, storm_leap=32, dawn_burst=40, dive_impact=36, titan_erupt=30, wyrm_breath=36, wyrm_rise=28, wall_slam=28, fist_punch=28, spear_strike=40, palm_strike=24, crescent_swing=24, unmaking=48, unmaking_hit=64, inner_sanctum=32, inner_sanctum_hit=48, starfall=32, starfall_hit=32, damocles_hit=32, sanctuary_hit=32, tidebreaker=24, upside_down_hit=28, shadow_hounds=28, trading_places_hit=28, worldsplitter=40, worldsplitter_hit=72, wild_hunt=96, wild_hunt_hit=32, death_knell=40, death_knell_hit=72, colossus=48, colossus_hit=48, standstill=40, standstill_hit=48, heavenfall=64, heavenfall_hit=96, ritual_chant=48, ritual_offering=32, ritual_binding=48, ritual_done=96, ritual_fail=48, strike_heavy=24, breaker=40, god_rise=96, god_roar=128, god_whisper=48, god_limb=40, god_gaze=80, god_inhale=80, god_snap=80, god_devour=128, god_hurt=96, god_death=160, **{f'dark_{n}': r for n, r in dict(cast=64, rend=64, stitch=40, shut=48, stars=56, shade=40, bolt=32, sink=64, veil=64, eye=96, eye_open=96, sun=128, sun_land=160).items()})
+    far = dict(storm_strike=64, storm_charge=40, aegis_absorb=48, void_collapse=40, kick_impact=32, wall_rise=32, soul_summon=32, storm_leap=32, dawn_burst=40, dive_impact=36, titan_erupt=30, wyrm_breath=36, wyrm_rise=28, wall_slam=28, fist_punch=28, spear_strike=40, palm_strike=24, crescent_swing=24, unmaking=48, unmaking_hit=64, inner_sanctum=32, inner_sanctum_hit=48, starfall=32, starfall_hit=32, damocles_hit=32, sanctuary_hit=32, tidebreaker=24, upside_down_hit=28, shadow_hounds=28, trading_places_hit=28, fire_eater=48, fire_eater_hit=80, true_name_hit=40, salt_circle_hit=28, bottled_spell_hit=28, wings_of_wax_hit=28, bad_penny_hit=28, worldsplitter=40, worldsplitter_hit=72, wild_hunt=96, wild_hunt_hit=32, death_knell=40, death_knell_hit=72, colossus=48, colossus_hit=48, standstill=40, standstill_hit=48, heavenfall=64, heavenfall_hit=96, ritual_chant=48, ritual_offering=32, ritual_binding=48, ritual_done=96, ritual_fail=48, strike_heavy=24, breaker=40, god_rise=96, god_roar=128, god_whisper=48, god_limb=40, god_gaze=80, god_inhale=80, god_snap=80, god_devour=128, god_hurt=96, god_death=160, **{f'dark_{n}': r for n, r in dict(cast=64, rend=64, stitch=40, shut=48, stars=56, shade=40, bolt=32, sink=64, veil=64, eye=96, eye_open=96, sun=128, sun_land=160).items()})
     json.dump({n: {"subtitle": SUBTITLES[n], "sounds": [{"name": f"projectmagus:{n}", **({"attenuation_distance": far[n]} if n in far else {})}]} for n in S},
               open(os.path.join(ASSETS, "sounds.json"), "w"), indent="\t")
     print(len(S), "sounds")

@@ -1,6 +1,6 @@
 # Project Magus
 
-Fluid magic PvP for Minecraft 26.3 (Fabric), by flopfleee. Fifty-five spells, each with a tell you can read and a counter you can land. Hits flow into each other, so good reads turn into combos.
+Fluid magic PvP for Minecraft 26.3 (Fabric), by flopfleee. Sixty-four spells, each with a tell you can read and a counter you can land. Hits flow into each other, so good reads turn into combos.
 
 **Needs:** Fabric Loader 0.19.5+, Fabric API, on both client and server. Player Animation Library and Bendable Cuboids are bundled.
 
@@ -16,13 +16,27 @@ Every spell has a rarity. Rarer ones hit harder and do more to the world, and co
 
 | Rarity | Damage and mana | Extra scroll cost | Spells |
 |---|---|---|---|
-| Common | x1 | none | Blink, Mirror Ward, Ember Lash, Gale Burst, Frost Fangs, Ossuary Wall, Zenith Aegis, Reaper's Crescent, Phoenix Rise, Moon Chakram, Tidebreaker, Will-o'-Wisps, Stone Form, Orbit Wards, Golden Thread |
-| Rare | x1.1 | gold ingot | Meteor Dive, Spectral Blades, Scarlet Chains, Grave Hands, Phantom Double, Astral Palm, Trading Places, Hush, Thorn Circle, Damocles, Thousand Hands, Counterspell, Shadow Swim, Echo of Pain |
-| Epic | x1.25 | diamond | Soul Swarm, Rift Strike, Emerald Fist, Titan's Rise, Sunspear, Stasis, Dawnflare, Raven Form, Sympathy, Upside Down, Puppet Strings, Sanctuary, Shadow Hounds, Doorways, Starfall |
-| Legendary | x1.5 | diamond, netherite scrap | Skybreaker, Void Star, Wyrmfire, Borrowed Time, The Unmaking, Inner Sanctum |
+| Common | x1 | none | Blink, Mirror Ward, Ember Lash, Gale Burst, Frost Fangs, Ossuary Wall, Zenith Aegis, Reaper's Crescent, Phoenix Rise, Moon Chakram, Tidebreaker, Will-o'-Wisps, Stone Form, Orbit Wards, Golden Thread, Bad Penny, Spilt Ink |
+| Rare | x1.1 | gold ingot | Meteor Dive, Spectral Blades, Scarlet Chains, Grave Hands, Phantom Double, Astral Palm, Trading Places, Hush, Thorn Circle, Damocles, Thousand Hands, Counterspell, Shadow Swim, Echo of Pain, Salt Circle, Bottled Spell, Wings of Wax |
+| Epic | x1.25 | diamond | Soul Swarm, Rift Strike, Emerald Fist, Titan's Rise, Sunspear, Stasis, Dawnflare, Raven Form, Sympathy, Upside Down, Puppet Strings, Sanctuary, Shadow Hounds, Doorways, Starfall, True Name, Last Candle |
+| Legendary | x1.5 | diamond, netherite scrap | Skybreaker, Void Star, Wyrmfire, Borrowed Time, The Unmaking, Inner Sanctum, Fire Eater |
 | Mythic | x1.75 | can't be learnt, see below | Worldsplitter, The Wild Hunt, Death Knell, Colossus, Standstill, Heavenfall |
 
-Meteor Dive, Rift Strike, Emerald Fist, Titan's Rise, Sunspear, Skybreaker, Void Star, Wyrmfire, Starfall, The Unmaking and every Mythic can break blocks or start fires. Only for players, only where they could break blocks by hand, and never chests or obsidian. Turn it off with `spellsBreakBlocks` in the config.
+Meteor Dive, Rift Strike, Emerald Fist, Titan's Rise, Sunspear, Skybreaker, Void Star, Wyrmfire, Starfall, The Unmaking, Fire Eater and every Mythic can break blocks or start fires. Only for players, only where they could break blocks by hand, and never chests. Only Fire Eater cuts obsidian. Turn it off with `spellsBreakBlocks` in the config.
+
+## Object spells
+Eight spells need something to work with, the way a street magician does. Learn them from scrolls like any other. The number on the slot is how many casts you're carrying, and a grey slot means you're out. You use up nothing in creative mode or in 2D matches.
+
+| Spell | Uses | What it does | The answer |
+|---|---|---|---|
+| Fire Eater | A fire, campfire or torch within 3 blocks, or yourself on fire | Eat the fire, head back, eyes light up, and out comes a beam that cuts through everything but bedrock. The cuts explode a moment later. Soul fire makes it blue and stronger | Hit them or Counterspell while the head is back, or get off the line |
+| Salt Circle | 4 sugar | Keeps out anything cast or thrown from outside, and monsters | Walk over the line, or wash or blow it away |
+| Bottled Spell | A glass bottle | Catches the next spell to hit you. Use the bottle later, or crouch and cast, to throw it | Bait it with something small, or Astral Palm |
+| True Name | A name tag | Drops them to their knees. Write their real name on the tag in an anvil and it lasts longer, goes through walls, and isn't used up | Mirror Ward makes them say their own |
+| Last Candle | Any candle | Burns down instead of you | Go for the candle: standing next to it puts it out, and staggers them |
+| Wings of Wax | 2 feathers, 1 honeycomb | Five seconds of flight, casting as you go | Any hit melts them. So does going up more than 20 blocks |
+| Bad Penny | A gold nugget | Bounces off walls towards whoever it can see, harder each time. It comes back if it misses | Mirror Ward, or stay off the walls |
+| Spilt Ink | An ink sac or glow ink sac | Blinds for three seconds. Glow ink lights them up too | Parry it, or stand in water |
 
 ## Noctharoth, God of Darkness
 A boss fight. It has twelve darkness spells that nobody else can use, each with its own tell and its own answer. Its name for each one comes up on screen as it starts.

@@ -69,6 +69,11 @@ public final class MagusRenderTypes {
 		return HAZE_TYPE.apply(ProjectMagus.id("textures/fx/" + texture + ".png"));
 	}
 
+	/** The same, for one of the game's own textures. */
+	public static RenderType sheet(Identifier texture) {
+		return HAZE_TYPE.apply(texture);
+	}
+
 	public static void init() {
 	}
 }

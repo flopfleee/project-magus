@@ -104,6 +104,41 @@ SPELLS["unmaking"][4][1] = "minecraft:beacon"
 
 # Mythic spells: no scroll. Each has a vessel (its recipe) and a relic instead.
 # id: the same first four, vessel ingredients, death by someone, death alone, casting subtitle, landing subtitle, vessel name, relic name
+SPELLS |= {
+    "fire_eater": ("Fire Eater", "Swallow the fire beside you. It comes back out as a beam that cuts through walls, wards and people, and the cuts blow up a moment later. Soul fire burns blue and hits harder.",
+                   "They eat fire, their head goes back, and their eyes light up.",
+                   "Nothing blocks it. Hit them or Counterspell while the head is back, or get off the line: it turns slowly.",
+                   ["minecraft:fire_charge", "minecraft:magma_cream", "minecraft:blaze_rod"], "was cut in half by what %2$s had for dinner", "stood in front of someone eating fire", "Someone swallows fire", "Fire comes back up"),
+    "salt_circle": ("Salt Circle", "Pour a ring of salt round your feet. Nothing thrown or cast from outside gets in until it is used up, and monsters can't cross it. Sugar will do. They never check.",
+                    "One quick turn, pouring something white.",
+                    "Walk over it. One footprint and it's just a mess on the floor. A wave or a gust clears it too.",
+                    ["minecraft:sugar", "minecraft:quartz", "minecraft:bone_meal"], "tried to cross %2$s's salt", "tried to cross the salt", "Salt pours", "Salt holds"),
+    "bottled_spell": ("Bottled Spell", "Hold up an empty bottle. The next spell to hit you goes in it, and it's yours to throw: use the bottle, or crouch and cast this again.",
+                      "A bottle at arm's length.",
+                      "It holds one spell. Bait it with a small one, or walk up and use an Astral Palm.",
+                      ["minecraft:glass_bottle", "minecraft:honey_bottle", "minecraft:ender_pearl"], "", "", "Bottle uncorked", "Spell caught"),
+    "true_name": ("True Name", "Read someone's name off a tag and they drop to their knees. If you wrote their real name on it first, it lasts longer, goes through walls, and you keep the tag.",
+                  "They read something in their hand, then point at you.",
+                  "Hold a Mirror Ward up to it and they say their own name instead. Or shut them up first.",
+                  ["minecraft:name_tag", "minecraft:ink_sac", "minecraft:writable_book"], "was called by name by %2$s", "was called by name", "A name is read", "A name lands"),
+    "last_candle": ("Last Candle", "Set down a candle and it burns instead of you. Every hit you would have taken melts it a bit more.",
+                    "A flame shielded by a hand, then set down.",
+                    "Leave them alone and go for the candle. Get close to it, or blow it out, and they reel.",
+                    ["minecraft:candle", "minecraft:soul_sand", "minecraft:golden_apple"], "", "", "Candle lit", "Candle burns down"),
+    "wings_of_wax": ("Wings of Wax", "Feathers and wax, and up you go. Fly where you look for five seconds, casting as you please. Crouch to drop.",
+                     "Feathers gather at their back.",
+                     "Any hit melts them, and then it's a long way down. So does flying too high.",
+                     ["minecraft:feather", "minecraft:honeycomb", "minecraft:phantom_membrane"], "", "", "Feathers gather", "Wings beat"),
+    "bad_penny": ("Bad Penny", "Flick a gold nugget. It bounces off walls, turns towards whoever it can see, and hits harder with every bounce. If it misses, it always turns up again.",
+                  "A coin flipped off the thumb.",
+                  "Mirror Ward sends it home. Stay away from walls, where it can't build up.",
+                  ["minecraft:gold_nugget", "minecraft:slime_ball"], "was hit by %2$s's bad penny", "was hit by a bad penny", "Coin flips", "Coin rings"),
+    "spilt_ink": ("Spilt Ink", "Burst an ink sac and sling it in their eyes. They can't see for three seconds. Glow ink also lights them up for everyone else.",
+                  "A fist drawn back, dripping.",
+                  "Parry it and they wear it. It doesn't stick to anyone standing in water or rain.",
+                  ["minecraft:ink_sac", "minecraft:feather"], "drowned in %2$s's ink", "drowned in ink", "Something squelches", "Ink splashes"),
+}
+
 MYTHICS = {
     "worldsplitter": ("Worldsplitter", "A sword of light sixty blocks long, brought down in front of you. It splits the world open and leaves a burning canyon.",
                       "It is slow to raise. A line on the floor shows where it will fall, and goes white when it is set.",

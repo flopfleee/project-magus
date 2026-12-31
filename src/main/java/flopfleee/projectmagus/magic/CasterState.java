@@ -44,6 +44,14 @@ public class CasterState {
 	public int invulnerable;
 	public int rooted;
 	public int featherFall;
+	/** What the spell being cast used up, and for True Name, whether it had the right name on it. */
+	public net.minecraft.world.item.ItemStack prop = net.minecraft.world.item.ItemStack.EMPTY;
+	public boolean named;
+	/** Where Fire Eater's fire came from, and whether it was the blue kind. */
+	public Vec3 fireFrom = Vec3.ZERO;
+	public boolean soulFire;
+	/** A caught spell, for those without an inventory to keep the bottle in. */
+	public Spell bottled;
 	/** Set when the Aegis drinks a blast. The next attack hits harder. */
 	public boolean empowered;
 	/** True while the current attack is spending that charge. */

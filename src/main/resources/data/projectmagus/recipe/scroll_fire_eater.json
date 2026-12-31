@@ -1,0 +1,15 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:paper",
+		"minecraft:lapis_lazuli",
+		"minecraft:diamond",
+		"minecraft:netherite_scrap",
+		"minecraft:fire_charge",
+		"minecraft:magma_cream",
+		"minecraft:blaze_rod"
+	],
+	"result": {
+		"id": "projectmagus:scroll_fire_eater"
+	}
+}

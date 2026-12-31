@@ -8,6 +8,7 @@ import flopfleee.projectmagus.client.hud.GrimoireScreen;
 import flopfleee.projectmagus.duel.DuelManager;
 import flopfleee.projectmagus.duel.ScriptedDuel;
 import flopfleee.projectmagus.magic.Spell;
+import flopfleee.projectmagus.magic.Spellbook;
 import flopfleee.projectmagus.magic.SpellEngine;
 import flopfleee.projectmagus.net.MagusNetworking;
 import java.nio.file.Files;
@@ -192,6 +193,9 @@ public class ShowcaseTest implements FabricClientGameTest {
 			}
 			if (wanted.contains("godwatch")) {
 				godWatch(world);
+			}
+			if (wanted.contains("props")) {
+				props(world);
 			}
 			if (wanted.contains("cataclysm")) {
 				cataclysm(world);
@@ -764,6 +768,145 @@ public class ShowcaseTest implements FabricClientGameTest {
 		film("godwatch_after", 0, 1);
 	}
 
+	/** The spells that use something up, done by a player and watched from one side. -Dmagus.when picks which. */
+	private void props(TestSingleplayerContext world) {
+		resize();
+		context.runOnClient(minecraft -> minecraft.gui.hud.toggle());
+		var server = world.getServer();
+		server.runCommand("time set " + System.getProperty("magus.time", "12300"));
+		server.runCommand("gamerule minecraft:max_block_modifications 2000000");
+		boolean own = Boolean.getBoolean("magus.own"); // through the caster's eyes
+		String around = System.getProperty("magus.camera", "");
+		for (String when : System.getProperty("magus.when", "fire_eater").split(",")) {
+			boolean soul = when.equals("soul");
+			Spell cast = soul ? Spell.FIRE_EATER : Spell.byId(when);
+			server.runCommand("gamemode creative @a");
+			server.runCommand("kill @e[type=!player]");
+			server.runCommand("effect clear @a");
+			server.runCommand("fill -30 -64 -14 30 -62 52 dirt");
+			server.runCommand("fill -30 -61 -14 30 -61 52 grass_block");
+			server.runCommand("fill -30 -60 -14 30 -40 52 air");
+			for (int[] tree : new int[][] {{-9, 24}, {8, 26}, {-14, 12}, {13, 15}, {2, 34}, {-4, 40}}) {
+				server.runCommand("fill " + (tree[0] - 2) + " -56 " + (tree[1] - 2) + " " + (tree[0] + 2) + " -53 " + (tree[1] + 2) + " spruce_leaves[persistent=true]");
+				server.runCommand("fill " + tree[0] + " -60 " + tree[1] + " " + tree[0] + " -55 " + tree[1] + " spruce_log");
+			}
+			if (cast == Spell.FIRE_EATER) {
+				server.runCommand("setblock 1 -60 1 " + (soul ? "soul_campfire" : "campfire"));
+				server.runCommand("fill -6 -60 13 6 -56 13 stone_bricks");
+				server.runCommand("fill -5 -60 19 5 -56 20 obsidian");
+			}
+			if (cast == Spell.BAD_PENNY) {
+				server.runCommand("fill -5 -60 9 -5 -57 14 stone_bricks");
+				server.runCommand("fill 5 -60 2 5 -57 14 stone_bricks");
+				server.runCommand("fill -3 -60 6 1 -58 6 stone_bricks");
+			}
+			server.runCommand("gamemode survival @a");
+			server.runCommand("clear @a");
+			for (String item : new String[] {"sugar 16", "glass_bottle 4", "name_tag[custom_name='Morwen']", "candle 4", "feather 8", "honeycomb 4", "gold_nugget 8", "glow_ink_sac 4"}) {
+				server.runCommand("give @a " + item);
+			}
+			server.runCommand("item replace entity @a hotbar.8 with air");
+			server.runOnServer(running -> {
+				var player = running.getPlayerList().getPlayers().getFirst();
+				Spellbook book = Spellbook.of(player);
+				for (Spell spell : Spell.LEARNABLE) {
+					book = book.learn(spell);
+				}
+				Spellbook.set(player, book);
+				player.getInventory().setSelectedSlot(8);
+				SpellEngine.state(player).clearCooldowns();
+				SpellEngine.state(player).mana = 200;
+				var foe = DuelManager.spawnMage(running.overworld(), new Vec3(0.5, -60, cast == Spell.SPILT_INK ? 5 : cast == Spell.BAD_PENNY ? 11.5 : 9), 180, "ember_adept", Component.literal("Morwen"));
+				foe.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(100);
+				foe.setHealth(100);
+				SpellEngine.state(foe).forcedTarget = player;
+				SpellEngine.state(foe).freeCasting = true;
+			});
+			String view = !around.isEmpty() ? around : switch (cast) {
+				case FIRE_EATER -> "-2.6 -58.6 3.6|-135 5";
+				case WINGS_OF_WAX -> "-13 -55 3|-80 -4";
+				case TRUE_NAME -> "-7.5 -57 3|-72 12";
+				case SPILT_INK -> "-6 -57.4 1.6|-78 12";
+				case BAD_PENNY -> "0.5 -50 -3|0 42";
+				default -> "-5.5 -57 -0.5|-65 14";
+			};
+			server.runCommand("tp @a 0.5 -60 0.5 " + (cast == Spell.BAD_PENNY ? "-58 0" : cast == Spell.WINGS_OF_WAX ? "0 -30" : cast == Spell.FIRE_EATER ? "14 2" : cast == Spell.LAST_CANDLE ? "28 24" : "0 2"));
+			context.waitTicks(30);
+			if (!own) {
+				String[] at = view.replace('|', ' ').split(" ");
+				context.runOnClient(minecraft -> {
+					flopfleee.projectmagus.client.fx.DuelCamera.devView = new flopfleee.projectmagus.client.fx.DuelCamera.View(new Vec3(Double.parseDouble(at[0]), Double.parseDouble(at[1]), Double.parseDouble(at[2])), Float.parseFloat(at[3]), Float.parseFloat(at[4]));
+					minecraft.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+				});
+			}
+			int frame = 0;
+			int length = cast == Spell.FIRE_EATER ? 112 : cast == Spell.WINGS_OF_WAX || cast == Spell.LAST_CANDLE || cast == Spell.SALT_CIRCLE ? 100 : 66;
+			for (int tick = 0; tick < length; tick++) {
+				int now = tick;
+				server.runOnServer(running -> {
+					var player = running.getPlayerList().getPlayers().getFirst();
+					Mannequin foe = null;
+					for (var e : running.overworld().getAllEntities()) {
+						foe = e instanceof Mannequin m ? m : foe;
+					}
+					if (foe == null) {
+						return;
+					}
+					if (now == 0 && cast == Spell.FIRE_EATER) {
+						return;
+					}
+					if (now == (cast == Spell.BOTTLED_SPELL ? 11 : 4) && !SpellEngine.tryCast(player, cast, Vec3.ZERO)) {
+						System.out.println("PROPS could not cast " + cast);
+					}
+					if (now == 40 && cast == Spell.FIRE_EATER) {
+						SpellEngine.tryCast(foe, Spell.OSSUARY_WALL, Vec3.ZERO);
+					}
+					if (cast == Spell.BOTTLED_SPELL && now == 4) {
+						SpellEngine.tryCast(foe, Spell.SUNSPEAR, Vec3.ZERO);
+					}
+					if (cast == Spell.BOTTLED_SPELL && now == 42) {
+						for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+							Spell caught = flopfleee.projectmagus.item.BottledSpellItem.caught(player.getInventory().getItem(i));
+							System.out.println(caught == null ? "" : "PROPS caught " + caught + ": " + flopfleee.projectmagus.magic.ObjectSpells.castCaught(player, caught));
+						}
+					}
+					if ((cast == Spell.SALT_CIRCLE || cast == Spell.LAST_CANDLE) && (now == 18 || now == 46)) {
+						SpellEngine.tryCast(foe, now == 18 ? Spell.SUNSPEAR : Spell.SPECTRAL_BLADES, Vec3.ZERO);
+					}
+				});
+				if (cast == Spell.FIRE_EATER && tick > 48 && tick < 76) {
+					server.runCommand("execute as @a at @s run tp @s ~ ~ ~ " + (14 - (tick - 48) * 1.15F) + " 2");
+				}
+				if (cast == Spell.WINGS_OF_WAX && tick > 10) {
+					server.runCommand("execute as @a at @s run rotate @s " + (tick * 3 - 30) + " " + (tick < 40 ? -22 : 6));
+				}
+				if (cast == Spell.WINGS_OF_WAX && !own && around.isEmpty()) {
+					context.runOnClient(minecraft -> {
+						Vec3 him = minecraft.player.position();
+						Vec3 from = him.add(-5.5, 3, -4.5);
+						flopfleee.projectmagus.client.fx.DuelCamera.devView = new flopfleee.projectmagus.client.fx.DuelCamera.View(from, -50, 14);
+					});
+				}
+				if (tick % step == 0) {
+					frame = film("props/" + when, frame, perTick);
+				}
+				context.waitTick();
+			}
+			System.out.println("PROPS " + when + ": foe at " + server.computeOnServer(running -> {
+				for (var e : running.overworld().getAllEntities()) {
+					if (e instanceof Mannequin m) {
+						return m.getHealth() + " of 100, caster " + running.getPlayerList().getPlayers().getFirst().getHealth();
+					}
+				}
+				return "nobody";
+			}));
+			context.runOnClient(minecraft -> {
+				flopfleee.projectmagus.client.fx.DuelCamera.devView = null;
+				minecraft.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+			});
+		}
+	}
+
 	private void cataclysm(TestSingleplayerContext world) {
 		resize();
 		context.runOnClient(minecraft -> minecraft.gui.hud.toggle());
@@ -1007,6 +1150,30 @@ public class ShowcaseTest implements FabricClientGameTest {
 		context.runOnClient(minecraft -> GrimoireScreen.show(Spell.BLINK, false));
 		context.waitTicks(3);
 		shot("book", "all", 0);
+		for (Spell spell : new Spell[] {Spell.FIRE_EATER, Spell.WINGS_OF_WAX, Spell.TRUE_NAME}) {
+			context.runOnClient(minecraft -> GrimoireScreen.show(spell, false));
+			context.waitTicks(3);
+			shot("book", spell.id(), 0);
+		}
+		on(world, player -> {
+			Spellbook book = Spellbook.of(player);
+			Spell[] mine = {Spell.FIRE_EATER, Spell.SALT_CIRCLE, Spell.BOTTLED_SPELL, Spell.TRUE_NAME, Spell.LAST_CANDLE, Spell.WINGS_OF_WAX, Spell.BAD_PENNY, Spell.SPILT_INK};
+			for (int i = 0; i < 8; i++) {
+				book = book.bind(i, mine[i]);
+			}
+			Spellbook.set(player, book);
+			SpellEngine.state(player).freeCasting = false;
+			SpellEngine.state(player).clearCooldowns();
+			player.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SUGAR, 26));
+			player.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLD_NUGGET, 12));
+			player.getInventory().add(flopfleee.projectmagus.item.BottledSpellItem.of(Spell.UNMAKING));
+		});
+		context.runOnClient(minecraft -> minecraft.gui.setScreen(null));
+		context.waitTicks(10);
+		on(world, player -> SpellEngine.tryCast(player, Spell.FIRE_EATER, Vec3.ZERO));
+		context.waitTicks(5);
+		shot("book", "hud", 0);
+		on(world, player -> SpellEngine.state(player).freeCasting = true);
 		int gui = context.computeOnClient(minecraft -> (int) minecraft.getWindow().getGuiScale());
 		int[] page = context.computeOnClient(minecraft -> new int[] {minecraft.getWindow().getGuiScaledWidth(), minecraft.getWindow().getGuiScaledHeight()});
 		context.getInput().setCursorPos((page[0] / 2.0 - 120) * gui, (page[1] / 2.0 - 80) * gui);

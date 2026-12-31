@@ -1,0 +1,14 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:paper",
+		"minecraft:lapis_lazuli",
+		"minecraft:diamond",
+		"minecraft:name_tag",
+		"minecraft:ink_sac",
+		"minecraft:writable_book"
+	],
+	"result": {
+		"id": "projectmagus:scroll_true_name"
+	}
+}

@@ -1,0 +1,14 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:paper",
+		"minecraft:lapis_lazuli",
+		"minecraft:diamond",
+		"minecraft:candle",
+		"minecraft:soul_sand",
+		"minecraft:golden_apple"
+	],
+	"result": {
+		"id": "projectmagus:scroll_last_candle"
+	}
+}

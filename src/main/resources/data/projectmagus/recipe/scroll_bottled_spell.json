@@ -1,0 +1,14 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:paper",
+		"minecraft:lapis_lazuli",
+		"minecraft:gold_ingot",
+		"minecraft:glass_bottle",
+		"minecraft:honey_bottle",
+		"minecraft:ender_pearl"
+	],
+	"result": {
+		"id": "projectmagus:scroll_bottled_spell"
+	}
+}
