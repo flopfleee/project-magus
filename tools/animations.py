@@ -1097,6 +1097,23 @@ anim("spilt_ink", 17, [
     (17, "inoutquad", REST),
 ])
 
+# Both palms out against something that is pushing back. The feet slide.
+anim("clash", 20, [
+    (0, "linear", dict(b=dict(r=[10, 0, 0], p=[0, -3, 0]), h=[-8, 0, 0], ra=dict(r=[-70, -14, 0], b=-50), la=dict(r=[-70, 14, 0], b=-50), rl=dict(r=[-40, 0, 9], b=54), ll=dict(r=[32, 0, -9], b=24))),
+    (4, "outexpo", dict(b=dict(r=[24, 0, 0], p=[0, -5, -2]), h=[-20, 0, 0], ra=dict(r=[-108, -12, 0], b=-4), la=dict(r=[-108, 12, 0], b=-4), rl=dict(r=[-60, 0, 10], b=74), ll=dict(r=[42, 0, -10], b=16))),
+    (8, "inoutsine", dict(b=dict(r=[27, 1.5, 1.2], p=[0, -5.5, -3]), h=[-23, 0, 2], ra=dict(r=[-112, -13, 0], b=-9), la=dict(r=[-110, 11, 0], b=-2))),
+    (12, "inoutsine", dict(b=dict(r=[22, -1.5, -1.2], p=[0, -4.8, -1.2]), h=[-18, 0, -2], ra=dict(r=[-105, -11, 0], b=-2), la=dict(r=[-108, 13, 0], b=-10))),
+    (16, "inoutsine", dict(b=dict(r=[27, 1, 1], p=[0, -5.4, -2.8]), h=[-24, 0, 1], ra=dict(r=[-111, -13, 0], b=-10), la=dict(r=[-109, 12, 0], b=-4))),
+    (20, "inoutsine", dict(b=dict(r=[24, 0, 0], p=[0, -5, -2]), h=[-20, 0, 0], ra=dict(r=[-108, -12, 0], b=-4), la=dict(r=[-108, 12, 0], b=-4))),
+], loop=4)
+# And straight through.
+anim("clash_win", 20, [
+    (0, "linear", dict(b=dict(r=[24, 0, 0], p=[0, -5, -2]), h=[-20, 0, 0], ra=dict(r=[-108, -12, 0], b=-4), la=dict(r=[-108, 12, 0], b=-4), rl=dict(r=[-60, 0, 10], b=74), ll=dict(r=[42, 0, -10], b=16))),
+    (3, "outexpo", dict(b=dict(r=[38, 0, 0], p=[0, -6, -7]), h=[-34, 0, 0], ra=dict(r=[-126, -6, 14], b=0), la=dict(r=[-126, 6, -14], b=0), rl=dict(r=[-82, 0, 8], b=84), ll=dict(r=[52, 0, -8], b=6))),
+    (11, "inoutsine", dict(b=dict(r=[30, 0, 0], p=[0, -5, -5]), h=[-26, 0, 0], ra=dict(r=[-80, -6, 20], b=-10), la=dict(r=[-80, 6, -20], b=-10))),
+    (20, "inoutquad", REST),
+])
+
 
 if __name__ == "__main__":
     os.makedirs(os.path.dirname(OUT), exist_ok=True)

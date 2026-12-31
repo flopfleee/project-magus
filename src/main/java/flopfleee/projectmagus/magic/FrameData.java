@@ -34,6 +34,8 @@ public record FrameData(float damage, int hits, int stun, int hold, Set<Trait> t
 		TRAP(0xFF7FFFD0),
 		/** Jump over it. */
 		LOW(0xFF9BE4FF),
+		/** Locks up with anything else like it that it meets head on. */
+		CLASH(0xFFFFE08A),
 		LAUNCH(0xFFE0A060),
 		SLAM(0xFFFF7A5A),
 		/** Nothing can touch you while it's active. */
@@ -76,13 +78,13 @@ public record FrameData(float damage, int hits, int stun, int hold, Set<Trait> t
 		row(Spell.TITANS_RISE, 5, 1, 20, 0, Trait.LAUNCH);
 		row(Spell.METEOR_DIVE, 8, 1, 12, 0, Trait.PARRY, Trait.SHIELD, Trait.LAUNCH);
 		row(Spell.SPECTRAL_BLADES, 2.3, 6, 0, 0, Trait.PARRY, Trait.WALL);
-		row(Spell.EMERALD_FIST, 6, 1, 16, 0, Trait.PARRY, Trait.WALL, Trait.SLAM);
+		row(Spell.EMERALD_FIST, 6, 1, 16, 0, Trait.PARRY, Trait.WALL, Trait.SLAM, Trait.CLASH);
 		row(Spell.DAWNFLARE, 2, 1, 12, 0, Trait.BREAKER, Trait.SLAM);
 		row(Spell.PHANTOM_DOUBLE, 4, 1, 18, 0);
 		row(Spell.STASIS, 0, 0, 0, 0);
-		row(Spell.WYRMFIRE, 1.6, 10, 0, 0, Trait.PARRY, Trait.WALL);
-		row(Spell.REAPERS_CRESCENT, 6, 1, 12, 0, Trait.PARRY, Trait.WALL, Trait.LOW);
-		row(Spell.SUNSPEAR, 8, 1, 10, 0, Trait.PARRY, Trait.WALL);
+		row(Spell.WYRMFIRE, 1.6, 10, 0, 0, Trait.PARRY, Trait.WALL, Trait.CLASH);
+		row(Spell.REAPERS_CRESCENT, 6, 1, 12, 0, Trait.PARRY, Trait.WALL, Trait.LOW, Trait.CLASH);
+		row(Spell.SUNSPEAR, 8, 1, 10, 0, Trait.PARRY, Trait.WALL, Trait.CLASH);
 		row(Spell.ASTRAL_PALM, 4, 1, 28, 0, Trait.GRAB, Trait.WALL);
 		row(Spell.GRAVE_HANDS, 3, 1, 0, 36, Trait.LOW);
 		row(Spell.RAVEN_FORM, 3, 1, 10, 0, Trait.UNTOUCHABLE);
@@ -109,14 +111,14 @@ public record FrameData(float damage, int hits, int stun, int hold, Set<Trait> t
 		row(Spell.SHADOW_HOUNDS, 3, 6, 9, 0, Trait.PARRY, Trait.WALL);
 		row(Spell.DOORWAYS, 0, 0, 0, 0);
 		row(Spell.STARFALL, 3.5, 14, 6, 0, Trait.SHIELD);
-		row(Spell.UNMAKING, 9, 1, 14, 0, Trait.GRAB);
+		row(Spell.UNMAKING, 9, 1, 14, 0, Trait.GRAB, Trait.CLASH);
 		row(Spell.INNER_SANCTUM, 0, 0, 0, 0);
 		row(Spell.WORLDSPLITTER, 40, 1, 18, 0, Trait.GRAB, Trait.SHIELD);
 		row(Spell.WILD_HUNT, 18, 1, 20, 0, Trait.PARRY, Trait.WALL, Trait.SLAM);
 		row(Spell.DEATH_KNELL, 10, 3, 6, 0, Trait.PARRY, Trait.LOW);
 		row(Spell.COLOSSUS, 22, 1, 12, 0, Trait.PARRY, Trait.SHIELD, Trait.LAUNCH);
 		row(Spell.STANDSTILL, 7, 1, 0, 100, Trait.PARRY);
-		row(Spell.FIRE_EATER, 3.5, 5, 7, 0, Trait.GRAB);
+		row(Spell.FIRE_EATER, 3.5, 5, 7, 0, Trait.GRAB, Trait.CLASH);
 		row(Spell.SALT_CIRCLE, 0, 0, 0, 0);
 		row(Spell.BOTTLED_SPELL, 0, 0, 0, 0);
 		row(Spell.TRUE_NAME, 3, 1, 0, ObjectSpells.KNEEL, Trait.PARRY);

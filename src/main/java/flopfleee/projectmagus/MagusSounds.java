@@ -84,6 +84,9 @@ public final class MagusSounds {
 	public static final SoundEvent STRIKE_GUARD = register("strike_guard");
 	public static final SoundEvent BREAKER = register("breaker");
 
+	public static final SoundEvent CLASH = register("clash");
+	public static final SoundEvent CLASH_WIN = register("clash_win");
+
 	public static final SoundEvent DARK_CAST = register("dark_cast");
 	public static final SoundEvent DARK_REND = register("dark_rend");
 	public static final SoundEvent DARK_STITCH = register("dark_stitch");

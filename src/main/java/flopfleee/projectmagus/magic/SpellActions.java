@@ -583,6 +583,9 @@ public final class SpellActions {
 		Vec3 eye = caster.getEyePosition();
 		// The fire takes a moment to reach full length, which is the time to get behind something.
 		double range = Math.min(Spell.WYRMFIRE.range, 3 + (t - Spell.WYRMFIRE.windup) * 0.75);
+		if (Clash.beam(caster, Spell.WYRMFIRE, eye, eye.add(look.scale(range)))) {
+			return;
+		}
 		if (t % 6 == 0) {
 			Rubble.scorch(caster, eye.add(look.scale(range * (0.4 + 0.5 * level.getRandom().nextFloat()))), 1.8, 2);
 		}

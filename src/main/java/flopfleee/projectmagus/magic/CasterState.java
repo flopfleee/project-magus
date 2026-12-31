@@ -41,6 +41,9 @@ public class CasterState {
 	public Vec3 bufferedMove = Vec3.ZERO;
 
 	public int stagger;
+	/** The clash they are in the middle of, and how many times a second they press if it is up to the computer. */
+	public flopfleee.projectmagus.entity.ClashEntity clash;
+	public float mash = 5.5F;
 	public int invulnerable;
 	public int rooted;
 	public int featherFall;

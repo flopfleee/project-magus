@@ -120,6 +120,10 @@ public final class Strikes {
 			return false;
 		}
 		CasterState state = SpellEngine.state(caster);
+		if (state.clash != null) {
+			state.clash.push(caster);
+			return true;
+		}
 		if (state.grabbedBy != null) {
 			breakThrow(state);
 			return true;

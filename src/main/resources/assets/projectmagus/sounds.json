@@ -996,6 +996,24 @@
 			}
 		]
 	},
+	"clash": {
+		"subtitle": "subtitles.projectmagus.clash",
+		"sounds": [
+			{
+				"name": "projectmagus:clash",
+				"attenuation_distance": 80
+			}
+		]
+	},
+	"clash_win": {
+		"subtitle": "subtitles.projectmagus.clash_win",
+		"sounds": [
+			{
+				"name": "projectmagus:clash_win",
+				"attenuation_distance": 96
+			}
+		]
+	},
 	"worldsplitter": {
 		"subtitle": "subtitles.projectmagus.worldsplitter",
 		"sounds": [

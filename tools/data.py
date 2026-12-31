@@ -139,7 +139,7 @@ for spell, words in MYTHICS.items():
     SUBTITLES[spell], SUBTITLES[spell + "_hit"] = words[7:9]
 SUBTITLES.update(god_rise="Something climbs out of the dark", god_roar="A god roars", god_whisper="Something whispers", god_limb="A limb bursts from the ground", god_gaze="A god stares", god_inhale="A god breathes in", god_snap="A god bites", god_devour="The light goes out", god_hurt="A god is hurt", god_death="A god dies")
 SUBTITLES.update(dark_cast="Darkness gathers", dark_rend="The world tears", dark_stitch="A shadow is pinned", dark_shut="The night closes", dark_stars="Dead stars ring", dark_shade="A shadow stands up", dark_bolt="Darkness flies", dark_sink="Something goes under", dark_veil="A veil is drawn", dark_eye="An eye stirs", dark_eye_open="An eye opens", dark_sun="The black sun moves", dark_sun_land="The black sun falls")
-SUBTITLES.update(ritual_chant="A ritual begins", ritual_offering="An offering is taken", ritual_warning="The spell strains", ritual_binding="The spell is forced down", ritual_done="A relic is made", ritual_fail="A ritual breaks", strike_swing="Fist swings", strike_hit="Blow lands", strike_heavy="Heavy blow lands", strike_guard="Blow is blocked", breaker="Someone breaks free")
+SUBTITLES.update(ritual_chant="A ritual begins", ritual_offering="An offering is taken", ritual_warning="The spell strains", ritual_binding="The spell is forced down", ritual_done="A relic is made", ritual_fail="A ritual breaks", strike_swing="Fist swings", strike_hit="Blow lands", strike_heavy="Heavy blow lands", strike_guard="Blow is blocked", breaker="Someone breaks free", clash="Two spells lock together", clash_win="A clash breaks")
 
 lang = {
     "entity.projectmagus.noctharoth": "Noctharoth, the Dark Before Stars",
@@ -215,6 +215,9 @@ lang = {
     "message.projectmagus.already_known": "You already know %s",
     "message.projectmagus.learnt": "You have learnt %s",
     "hud.projectmagus.hits": "hits",
+    "hud.projectmagus.clash": "CLASH!",
+    "hud.projectmagus.clash.mash": "Mash %s to push it back",
+    "hud.projectmagus.clash.any": "strike or any spell",
     "hud.projectmagus.chain": "Look to drag, %1$s to throw, %2$s to reel in",
     "hud.projectmagus.staggered": "Staggered",
     "hud.projectmagus.hushed": "Silenced: no attacks",
@@ -383,6 +386,7 @@ lang = {
     "trait.projectmagus.slam": "Wall slam",
     "trait.projectmagus.untouchable": "Untouchable",
     "trait.projectmagus.trap": "Trap",
+    "trait.projectmagus.clash": "Clashes",
     "trait.projectmagus.breaker": "Combo breaker",
     "commands.projectmagus.players_distance": "The two players need to be 7 to 18 blocks apart in the same world",
     "commands.projectmagus.unknown_spell": "There is no spell called %s",

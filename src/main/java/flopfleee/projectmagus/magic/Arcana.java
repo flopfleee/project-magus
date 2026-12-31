@@ -398,6 +398,9 @@ public final class Arcana {
 		Vec3 from = caster.getEyePosition().subtract(0, 0.25, 0);
 		Vec3 dir = s.aim;
 		double range = Spell.UNMAKING.range;
+		if (Clash.beam(caster, Spell.UNMAKING, from, from.add(dir.scale(range)))) {
+			return;
+		}
 		// Ordinary blocks don't stop it, whether or not it is allowed to break them. Obsidian and the like do.
 		double reach = 0.5;
 		while (reach < range) {

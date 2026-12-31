@@ -20,7 +20,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /** A giant fist of solid light. Carries whoever it hits along with it, ideally into something hard. */
-public class FistEntity extends MagicEntity {
+public class FistEntity extends MagicEntity implements flopfleee.projectmagus.magic.Heavy {
 	public static final int FLYING = 0;
 	public static final int SPENT = 1;
 	private static final double RANGE = 20;
@@ -45,6 +45,16 @@ public class FistEntity extends MagicEntity {
 	private void point() {
 		setYRot((float) (Mth.atan2(this.direction.z, this.direction.x) * Mth.RAD_TO_DEG) - 90);
 		setXRot((float) -(Mth.atan2(this.direction.y, this.direction.horizontalDistance()) * Mth.RAD_TO_DEG));
+	}
+
+	@Override
+	public flopfleee.projectmagus.magic.Spell heavySpell() {
+		return flopfleee.projectmagus.magic.Spell.EMERALD_FIST;
+	}
+
+	@Override
+	public Vec3 heading() {
+		return stage() == FLYING ? this.direction : null;
 	}
 
 	@Override
@@ -73,6 +83,9 @@ public class FistEntity extends MagicEntity {
 		}
 		Vec3 centre = getBoundingBox().getCenter();
 		Vec3 step = this.direction.scale(this.speed);
+		if (flopfleee.projectmagus.magic.Clash.met(this, centre, this.direction.scale(this.speed))) {
+			return;
+		}
 		this.travelled += this.speed;
 		SkullWallEntity wall = Wards.wallBetween(level, centre, centre.add(step).add(this.direction.scale(0.7)), owner);
 		if (wall != null) {

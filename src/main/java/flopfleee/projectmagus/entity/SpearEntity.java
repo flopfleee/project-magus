@@ -17,7 +17,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /** Sunlight, thrown. The fastest thing in the book, but it flies dead straight. */
-public class SpearEntity extends MagicEntity {
+public class SpearEntity extends MagicEntity implements flopfleee.projectmagus.magic.Heavy {
 	public static final int FLYING = 0;
 	public static final int SPENT = 1;
 	private static final double RANGE = 32;
@@ -46,6 +46,16 @@ public class SpearEntity extends MagicEntity {
 	}
 
 	@Override
+	public flopfleee.projectmagus.magic.Spell heavySpell() {
+		return flopfleee.projectmagus.magic.Spell.SUNSPEAR;
+	}
+
+	@Override
+	public Vec3 heading() {
+		return stage() == FLYING ? this.direction : null;
+	}
+
+	@Override
 	protected boolean slowable() {
 		return stage() == FLYING;
 	}
@@ -61,6 +71,9 @@ public class SpearEntity extends MagicEntity {
 		}
 		Vec3 from = position();
 		Vec3 to = from.add(this.direction.scale(this.speed));
+		if (flopfleee.projectmagus.magic.Clash.met(this, from, this.direction.scale(this.speed))) {
+			return;
+		}
 		this.travelled += this.speed;
 		SkullWallEntity wall = Wards.wallBetween(level, from, to, owner);
 		if (wall != null) {

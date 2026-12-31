@@ -68,6 +68,17 @@ public final class MagusNetworking {
 		}
 	}
 
+	/** Client to server: pushing back in a clash. */
+	public record Push() implements CustomPacketPayload {
+		public static final Type<Push> TYPE = new Type<>(ProjectMagus.id("push"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Push> CODEC = StreamCodec.unit(new Push());
+
+		@Override
+		public Type<Push> type() {
+			return TYPE;
+		}
+	}
+
 	/** Client to server: use the breaker. */
 	public record BreakOut() implements CustomPacketPayload {
 		public static final Type<BreakOut> TYPE = new Type<>(ProjectMagus.id("break_out"));
@@ -167,7 +178,7 @@ public final class MagusNetworking {
 			buf.writeBoolean(p.combo);
 			buf.writeFloat(p.breaker);
 			buf.writeVarIntArray(p.cooldowns);
-		}, buf -> new Status(buf.readFloat(), buf.readFloat(), buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean(), buf.readFloat(), buf.readVarIntArray(64)));
+		}, buf -> new Status(buf.readFloat(), buf.readFloat(), buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean(), buf.readFloat(), buf.readVarIntArray(256)));
 
 		@Override
 		public Type<Status> type() {
@@ -344,6 +355,7 @@ public final class MagusNetworking {
 		PayloadTypeRegistry.serverboundPlay().register(Cast.TYPE, Cast.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Strike.TYPE, Strike.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Block.TYPE, Block.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Push.TYPE, Push.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(BreakOut.TYPE, BreakOut.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Bind.TYPE, Bind.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Ring.TYPE, Ring.CODEC);
@@ -385,6 +397,7 @@ public final class MagusNetworking {
 			ServerPlayer player = context.player();
 			SpellEngine.state(player).blocking = payload.on() && (Spellbook.of(player).awakened() || SpellEngine.state(player).inArena) && Strikes.handsFree(player);
 		});
+		ServerPlayNetworking.registerGlobalReceiver(Push.TYPE, (payload, context) -> flopfleee.projectmagus.magic.Clash.push(context.player()));
 		ServerPlayNetworking.registerGlobalReceiver(BreakOut.TYPE, (payload, context) -> {
 			if (Spellbook.of(context.player()).awakened() || SpellEngine.state(context.player()).inArena) {
 				SpellEngine.breakOut(context.player());

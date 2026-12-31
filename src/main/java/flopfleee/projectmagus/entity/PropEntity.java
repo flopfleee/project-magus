@@ -251,6 +251,10 @@ public class PropEntity extends MagicEntity {
 			inside = solid;
 		}
 		Vec3 to = from.add(this.direction.scale(reach));
+		if (flopfleee.projectmagus.magic.Clash.beamMeets(owner, from, to)) {
+			setStage(AFTER);
+			return;
+		}
 		setEnd(to);
 		Rubble.slice(owner, from, this.direction, reach);
 		AABB path = new AABB(from, to).inflate(2);

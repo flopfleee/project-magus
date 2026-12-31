@@ -41,6 +41,7 @@ public final class MagusHud {
 		// Not next to the hotbar: Controllable slides that up the screen, and takes anything attached to it along.
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, ProjectMagus.id("spells"), MagusHud::spells);
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, ProjectMagus.id("meter"), MagusHud::meter);
+		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, ProjectMagus.id("clash"), ClashHud::draw);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, ProjectMagus.id("combo"), MagusHud::combo);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, ProjectMagus.id("threats"), MagusHud::threats);
 	}

@@ -1,6 +1,7 @@
 package flopfleee.projectmagus.duel;
 
 import flopfleee.projectmagus.magic.CasterState;
+import flopfleee.projectmagus.magic.Clash;
 import flopfleee.projectmagus.magic.Decoys;
 import flopfleee.projectmagus.magic.Height;
 import flopfleee.projectmagus.magic.Ringcraft;
@@ -196,6 +197,11 @@ final class MageMind {
 	void tick() {
 		time++;
 		CasterState state = SpellEngine.state(self);
+		state.mash = 3.2F + 5 * skill.reaction;
+		if (state.clash != null) {
+			answerIn = -1;
+			return; // both hands full
+		}
 		if (line && floored(state)) {
 			return;
 		}
@@ -412,6 +418,15 @@ final class MageMind {
 		}
 		CasterState state = SpellEngine.state(self);
 		int lands = lands(attack);
+		if (Clash.SPELLS.contains(attack) && random.nextFloat() < 0.4F && gap() > 5) {
+			// Meet it half way with something of its own.
+			List<Spell> own = Clash.SPELLS.stream().filter(spell -> can(state, spell) && spell.range > gap() * 0.6).toList();
+			if (!own.isEmpty()) {
+				Spell with = own.get(random.nextInt(own.size()));
+				plan(with.ordinal(), Math.max(1, attack.windup + (lands - attack.windup) / 2 - with.windup));
+				return;
+			}
+		}
 		List<Spell> options = new ArrayList<>(attack.counters());
 		if (attack == Spell.TITANS_RISE || attack == Spell.STASIS) {
 			options.remove(Spell.DAWNFLARE); // too dear for something you can step out of

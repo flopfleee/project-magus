@@ -16,7 +16,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /** A wide scythe stroke that leaves the blade and keeps going, flat and waist high. Too wide to sidestep up close, but you can jump it. */
-public class CrescentEntity extends MagicEntity {
+public class CrescentEntity extends MagicEntity implements flopfleee.projectmagus.magic.Heavy {
 	public static final int FLYING = 0;
 	public static final int SPENT = 1;
 	public static final double HALF_WIDTH = 2.0;
@@ -47,6 +47,16 @@ public class CrescentEntity extends MagicEntity {
 	}
 
 	@Override
+	public flopfleee.projectmagus.magic.Spell heavySpell() {
+		return flopfleee.projectmagus.magic.Spell.REAPERS_CRESCENT;
+	}
+
+	@Override
+	public Vec3 heading() {
+		return stage() == FLYING ? this.direction : null;
+	}
+
+	@Override
 	protected boolean slowable() {
 		return stage() == FLYING;
 	}
@@ -68,6 +78,9 @@ public class CrescentEntity extends MagicEntity {
 		Vec3 from = position();
 		Vec3 step = this.direction.scale(this.speed);
 		Vec3 to = from.add(step);
+		if (flopfleee.projectmagus.magic.Clash.met(this, from, this.direction.scale(this.speed))) {
+			return;
+		}
 		this.travelled += this.speed;
 		SkullWallEntity wall = Wards.wallBetween(level, from, to, owner);
 		if (wall != null) {

@@ -90,7 +90,20 @@ public final class MagusKeys {
 		});
 	}
 
+	/** Whether they are in a clash, where every button does the same thing. */
+	private static boolean pushing() {
+		if (flopfleee.projectmagus.client.fx.ClashFx.mine() == null) {
+			return false;
+		}
+		flopfleee.projectmagus.client.hud.ClashHud.pressed();
+		ClientPlayNetworking.send(new MagusNetworking.Push());
+		return true;
+	}
+
 	public static void strike(Minecraft minecraft) {
+		if (pushing()) {
+			return;
+		}
 		var player = minecraft.player;
 		var keys = player.input.keyPresses;
 		if (Fight2D.fighting()) {
@@ -120,6 +133,9 @@ public final class MagusKeys {
 	}
 
 	public static void cast(Minecraft minecraft, int slot) {
+		if (pushing()) {
+			return;
+		}
 		Vec3 move = moveDirection(minecraft);
 		ClientPlayNetworking.send(new MagusNetworking.Cast(slot, (float) move.x, (float) move.z));
 	}
@@ -139,7 +155,7 @@ public final class MagusKeys {
 	/** Whether the attack button should throw a strike. Aimed at a block with nobody about, it still digs. */
 	public static boolean striking(Minecraft minecraft) {
 		var player = minecraft.player;
-		if (Fight2D.active()) {
+		if (Fight2D.active() || flopfleee.projectmagus.client.fx.ClashFx.mine() != null) {
 			return true;
 		}
 		if (player.isSpectator() || !Spellbook.of(player).awakened() || !Strikes.handsFree(player)) {

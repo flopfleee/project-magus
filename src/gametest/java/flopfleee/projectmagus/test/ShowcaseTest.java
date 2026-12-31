@@ -194,6 +194,9 @@ public class ShowcaseTest implements FabricClientGameTest {
 			if (wanted.contains("godwatch")) {
 				godWatch(world);
 			}
+			if (wanted.contains("clash")) {
+				clash(world);
+			}
 			if (wanted.contains("props")) {
 				props(world);
 			}
@@ -766,6 +769,88 @@ public class ShowcaseTest implements FabricClientGameTest {
 		context.waitTicks(60);
 		System.out.println("GODWATCH ended, holes left " + server.computeOnServer(running -> net.minecraft.core.BlockPos.betweenClosedStream(-60, -60, -20, 60, -38, 85).filter(pos -> running.overworld().getBlockState(pos).isAir()).count()));
 		film("godwatch_after", 0, 1);
+	}
+
+	/** Two spells meeting. -Dmagus.when=first:second,... The first is cast by the player, who mashes as hard as -Dmagus.mash. */
+	private void clash(TestSingleplayerContext world) {
+		resize();
+		var server = world.getServer();
+		boolean own = Boolean.getBoolean("magus.own");
+		if (!own) {
+			context.runOnClient(minecraft -> minecraft.gui.hud.toggle());
+		}
+		server.runCommand("time set " + System.getProperty("magus.time", "13200"));
+		server.runCommand("gamerule minecraft:max_block_modifications 2000000");
+		String[] at = System.getProperty("magus.camera", "-10.5 -57.2 8|-90 5").replace('|', ' ').split(" ");
+		for (String when : System.getProperty("magus.when", "fire_eater:unmaking").split(",")) {
+			Spell mine = Spell.byId(when.split(":")[0]);
+			Spell theirs = Spell.byId(when.split(":")[1]);
+			server.runCommand("gamemode survival @a");
+			server.runCommand("effect clear @a");
+			server.runCommand("effect give @a minecraft:instant_health 1 5");
+			server.runCommand("kill @e[type=!player]");
+			server.runCommand("fill -30 -64 -14 30 -62 40 dirt");
+			server.runCommand("fill -30 -61 -14 30 -61 40 grass_block");
+			server.runCommand("fill -30 -60 -14 30 -45 40 air");
+			for (int[] tree : new int[][] {{14, 1}, {18, 9}, {13, 17}, {22, 14}, {20, 3}}) {
+				server.runCommand("fill " + (tree[0] - 2) + " -56 " + (tree[1] - 2) + " " + (tree[0] + 2) + " -53 " + (tree[1] + 2) + " spruce_leaves[persistent=true]");
+				server.runCommand("fill " + tree[0] + " -60 " + tree[1] + " " + tree[0] + " -55 " + tree[1] + " spruce_log");
+			}
+			server.runCommand("clear @a");
+			on(world, player -> {
+				var foe = DuelManager.spawnMage((net.minecraft.server.level.ServerLevel) player.level(), new Vec3(0.5, -60, 15), 180, "ember_adept", Component.literal("Morwen"));
+				foe.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(60);
+				foe.setHealth(60);
+				Spellbook book = Spellbook.of(player);
+				for (Spell spell : Spell.LEARNABLE) {
+					book = book.learn(spell);
+				}
+				Spellbook.set(player, book);
+				SpellEngine.state(player).freeCasting = true;
+				SpellEngine.state(foe).freeCasting = true;
+				SpellEngine.state(foe).forcedTarget = player;
+				SpellEngine.state(foe).mash = Float.parseFloat(System.getProperty("magus.foe", "5"));
+			});
+			server.runCommand("tp @a 0.5 -60 1.5 0 0");
+			context.waitTicks(25);
+			if (!own) {
+				context.runOnClient(minecraft -> {
+					flopfleee.projectmagus.client.fx.DuelCamera.devView = new flopfleee.projectmagus.client.fx.DuelCamera.View(new Vec3(Double.parseDouble(at[0]), Double.parseDouble(at[1]), Double.parseDouble(at[2])), Float.parseFloat(at[3]), Float.parseFloat(at[4]));
+					minecraft.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+				});
+			}
+			int lead = Math.max(mine.windup, theirs.windup);
+			int frame = 0;
+			int mash = Integer.getInteger("magus.mash", 3);
+			for (int tick = 0; tick < lead + 104; tick++) {
+				int now = tick;
+				on(world, player -> {
+					for (var e : ((net.minecraft.server.level.ServerLevel) player.level()).getAllEntities()) {
+						if (e instanceof Mannequin foe && now == 3 + lead - theirs.windup) {
+							SpellEngine.tryCast(foe, theirs, Vec3.ZERO);
+						}
+					}
+					if (now == 3 + lead - mine.windup) {
+						SpellEngine.tryCast(player, mine, Vec3.ZERO);
+					}
+				});
+				if (tick > lead + 14 && tick % mash == 0) {
+					context.runOnClient(minecraft -> {
+						if (flopfleee.projectmagus.client.fx.ClashFx.mine() != null) {
+							flopfleee.projectmagus.client.MagusKeys.strike(minecraft);
+						}
+					});
+				}
+				if (tick % step == 0) {
+					frame = film("clash/" + when.replace(':', '_'), frame, perTick);
+				}
+				context.waitTick();
+			}
+			context.runOnClient(minecraft -> {
+				flopfleee.projectmagus.client.fx.DuelCamera.devView = null;
+				minecraft.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+			});
+		}
 	}
 
 	/** The spells that use something up, done by a player and watched from one side. -Dmagus.when picks which. */

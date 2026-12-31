@@ -268,7 +268,7 @@ public final class SpellEngine {
 			return false;
 		}
 		CasterState state = state(caster);
-		if (state.held || state.grabbedBy != null) {
+		if (state.held || state.grabbedBy != null || state.clash != null) {
 			return false;
 		}
 		if (spell == Spell.SCARLET_CHAINS && state.chain != null && state.stagger == 0) {

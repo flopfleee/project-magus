@@ -24,6 +24,11 @@ Every spell has a rarity. Rarer ones hit harder and do more to the world, and co
 
 Meteor Dive, Rift Strike, Emerald Fist, Titan's Rise, Sunspear, Skybreaker, Void Star, Wyrmfire, Starfall, The Unmaking, Fire Eater and every Mythic can break blocks or start fires. Only for players, only where they could break blocks by hand, and never chests. Only Fire Eater cuts obsidian. Turn it off with `spellsBreakBlocks` in the config.
 
+## Clashes
+When two big attacks meet head on, they lock. **Mash the strike button** (or any spell key) to push the other one back. Win and they take both. If neither side gives in 3.5 seconds, whoever is ahead wins, and if it's level it blows up in both your faces.
+
+Fire Eater, The Unmaking, Wyrmfire, Sunspear, Emerald Fist and Reaper's Crescent can all clash, in any combination, so a Sunspear thrown into a beam will hold it off. Presses count for more in the last second or so. Clicking faster than ten times a second doesn't help, and a hit from anybody else ends it for whoever was hit. Computer mages will try it too.
+
 ## Object spells
 Eight spells need something to work with, the way a street magician does. Learn them from scrolls like any other. The number on the slot is how many casts you're carrying, and a grey slot means you're out. You use up nothing in creative mode or in 2D matches.
 
