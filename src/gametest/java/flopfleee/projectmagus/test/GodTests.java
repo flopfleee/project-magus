@@ -28,6 +28,12 @@ public class GodTests {
 		}
 	}
 
+	/** Everyone here is moved about by hand, sometimes off the edge of the test floor or into the barrier round it. Only the fight counts. */
+	static {
+		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
+				!entity.entityTags().contains("projectmagus.test_god") || source.getEntity() != null);
+	}
+
 	private static final class Fight {
 		final GameTestHelper helper;
 		final NoctharothEntity god;
@@ -43,6 +49,7 @@ public class GodTests {
 			god.obedient = obedient;
 			Vec3 there = helper.absoluteVec(new Vec3(14.5, 1, 10.5));
 			mage = DuelManager.spawnMage(helper.getLevel(), there, 90, "bone_warden", Component.literal("Mage"));
+			mage.addTag("projectmagus.test_god");
 			mage.getAttribute(Attributes.MAX_HEALTH).setBaseValue(health);
 			mage.setHealth(health);
 			SpellEngine.state(god).onlyHarms = mage;
