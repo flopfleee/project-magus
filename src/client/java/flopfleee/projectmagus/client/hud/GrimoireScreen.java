@@ -81,17 +81,24 @@ public class GrimoireScreen extends Screen {
 		addWidget(search); // drawn with the page, so that it shrinks with it
 	}
 
+	/** The dark arts aren't in the book until something has put them there. */
+	private static List<Spell> shown() {
+		return flopfleee.projectmagus.magic.Damnation.of(net.minecraft.client.Minecraft.getInstance().player).touched() ? Spell.BY_TIER : CLEAN;
+	}
+
+	private static final List<Spell> CLEAN = Spell.BY_TIER.stream().filter(spell -> !spell.isDark()).toList();
+
 	/** Every spell, or the ones that match the search: names first, then rarities, then descriptions. */
 	private static List<Spell> found() {
 		String text = query.strip().toLowerCase(Locale.ROOT);
 		if (text.isEmpty()) {
-			return Spell.BY_TIER;
+			return shown();
 		}
 		List<Spell> found = new ArrayList<>();
 		for (Predicate<Spell> matches : List.<Predicate<Spell>>of(
 				spell -> plain(spell.title()).startsWith(text), spell -> plain(spell.title()).contains(text),
 				spell -> plain(spell.tier.title()).startsWith(text), spell -> plain(spell.text("desc")).contains(text))) {
-			Spell.BY_TIER.stream().filter(matches).filter(spell -> !found.contains(spell)).forEach(found::add);
+			shown().stream().filter(matches).filter(spell -> !found.contains(spell)).forEach(found::add);
 		}
 		return found;
 	}
@@ -153,8 +160,8 @@ public class GrimoireScreen extends Screen {
 		if (searching()) {
 			matches(graphics, book, mouseX, mouseY);
 		}
-		for (int i = 0; i < Spell.BY_TIER.size() && !searching(); i++) {
-			Spell spell = Spell.BY_TIER.get(i);
+		for (int i = 0; i < shown().size() && !searching(); i++) {
+			Spell spell = shown().get(i);
 			int x = spellX(i);
 			int y = spellY(i);
 			int size = CELL - 2;
@@ -170,7 +177,7 @@ public class GrimoireScreen extends Screen {
 		}
 		Mastery mastery = Mastery.of(minecraft.player);
 		int barY = top + HEIGHT - 58;
-		graphics.text(font, Component.translatable("screen.projectmagus.known", book.learnt().size(), Spell.LEARNABLE.size()), left + 10, top + 42 + (Spell.BY_TIER.size() + COLUMNS - 1) / COLUMNS * CELL + 4, 0xFF9C8FB8);
+		graphics.text(font, Component.translatable("screen.projectmagus.known", Spell.LEARNABLE.stream().filter(book::knows).count(), Spell.LEARNABLE.size()), left + 10, top + 42 + (shown().size() + COLUMNS - 1) / COLUMNS * CELL + 4, 0xFF9C8FB8);
 		graphics.fill(left + 10, barY + 2, left + 180, barY + 4, 0xFF2A2140);
 		graphics.fill(left + 10, barY + 2, left + 10 + 170 * mastery.xp() / mastery.needed(), barY + 4, 0xFFB08CFF);
 
@@ -195,7 +202,7 @@ public class GrimoireScreen extends Screen {
 			frame(graphics, sx, sy, 28, 28, spell == null ? 0x50FFFFFF : 0xFF000000 | spell.tier.colour);
 			graphics.text(font, MagusKeys.SLOTS[slot].getTranslatedKeyMessage(), sx + 2, sy + 2, 0xFFF0D59A);
 		}
-		Component hint = Component.translatable(book.knows(selected) ? "screen.projectmagus.hint" : "screen.projectmagus.unknown");
+		Component hint = Component.translatable(book.knows(selected) ? "screen.projectmagus.hint" : selected.isDark() ? "screen.projectmagus.unknown.dark" : "screen.projectmagus.unknown");
 		graphics.centeredText(font, hint, left + WIDTH / 2, top + HEIGHT - 11, 0xFF8A7FA6);
 	}
 
@@ -421,9 +428,9 @@ public class GrimoireScreen extends Screen {
 				return true;
 			}
 		}
-		for (int i = 0; i < Spell.BY_TIER.size() && !searching(); i++) {
+		for (int i = 0; i < shown().size() && !searching(); i++) {
 			if (inside(mx, my, spellX(i), spellY(i), CELL - 2, CELL - 2)) {
-				selected = Spell.BY_TIER.get(i);
+				selected = shown().get(i);
 				return true;
 			}
 		}

@@ -93,6 +93,60 @@ public final class MagusNetworking {
 		}
 	}
 
+	/** Client to server: spend hell shards. */
+	public record Commit(int sin) implements CustomPacketPayload {
+		public static final Type<Commit> TYPE = new Type<>(ProjectMagus.id("commit"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Commit> CODEC = StreamCodec.of((buf, p) -> buf.writeByte(p.sin), buf -> new Commit(buf.readByte()));
+
+		@Override
+		public Type<Commit> type() {
+			return TYPE;
+		}
+	}
+
+	/** Client to server: ask a circle of blood for something. */
+	public record Swear(int circle, int rite) implements CustomPacketPayload {
+		public static final Type<Swear> TYPE = new Type<>(ProjectMagus.id("swear"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Swear> CODEC = StreamCodec.of((buf, p) -> {
+			buf.writeVarInt(p.circle);
+			buf.writeByte(p.rite);
+		}, buf -> new Swear(buf.readVarInt(), buf.readByte()));
+
+		@Override
+		public Type<Swear> type() {
+			return TYPE;
+		}
+	}
+
+	/** Server to client: the circle is listening. */
+	public record OpenRites(int circle) implements CustomPacketPayload {
+		public static final Type<OpenRites> TYPE = new Type<>(ProjectMagus.id("open_rites"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, OpenRites> CODEC = StreamCodec.of((buf, p) -> buf.writeVarInt(p.circle), buf -> new OpenRites(buf.readVarInt()));
+
+		@Override
+		public Type<OpenRites> type() {
+			return TYPE;
+		}
+	}
+
+	/** Server to client: what an open eye makes of whoever it is looking at. */
+	public record Gaze(int entity, float mana, float maxMana, int next, int[] slots, int[] waits) implements CustomPacketPayload {
+		public static final Type<Gaze> TYPE = new Type<>(ProjectMagus.id("gaze"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Gaze> CODEC = StreamCodec.of((buf, p) -> {
+			buf.writeVarInt(p.entity);
+			buf.writeFloat(p.mana);
+			buf.writeFloat(p.maxMana);
+			buf.writeVarInt(p.next);
+			buf.writeVarIntArray(p.slots);
+			buf.writeVarIntArray(p.waits);
+		}, buf -> new Gaze(buf.readVarInt(), buf.readFloat(), buf.readFloat(), buf.readVarInt(), buf.readVarIntArray(16), buf.readVarIntArray(16)));
+
+		@Override
+		public Type<Gaze> type() {
+			return TYPE;
+		}
+	}
+
 	/** Client to server: pushing back in a clash. */
 	public record Push() implements CustomPacketPayload {
 		public static final Type<Push> TYPE = new Type<>(ProjectMagus.id("push"));
@@ -191,7 +245,7 @@ public final class MagusNetworking {
 	}
 
 	/** Mana and cooldowns, sent only to the player they belong to. */
-	public record Status(float mana, float maxMana, int stagger, int hush, boolean empowered, boolean holding, boolean combo, float breaker, float fervour, int[] cooldowns) implements CustomPacketPayload {
+	public record Status(float mana, float maxMana, int stagger, int hush, boolean empowered, boolean holding, boolean combo, float breaker, float fervour, int devoured, int[] cooldowns) implements CustomPacketPayload {
 		public static final Type<Status> TYPE = new Type<>(ProjectMagus.id("status"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Status> CODEC = StreamCodec.of((buf, p) -> {
 			buf.writeFloat(p.mana);
@@ -203,8 +257,9 @@ public final class MagusNetworking {
 			buf.writeBoolean(p.combo);
 			buf.writeFloat(p.breaker);
 			buf.writeFloat(p.fervour);
+			buf.writeVarInt(p.devoured);
 			buf.writeVarIntArray(p.cooldowns);
-		}, buf -> new Status(buf.readFloat(), buf.readFloat(), buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean(), buf.readFloat(), buf.readFloat(), buf.readVarIntArray(256)));
+		}, buf -> new Status(buf.readFloat(), buf.readFloat(), buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean(), buf.readFloat(), buf.readFloat(), buf.readVarInt(), buf.readVarIntArray(256)));
 
 		@Override
 		public Type<Status> type() {
@@ -383,6 +438,10 @@ public final class MagusNetworking {
 		PayloadTypeRegistry.serverboundPlay().register(Block.TYPE, Block.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Enrol.TYPE, Enrol.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Unleash.TYPE, Unleash.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Commit.TYPE, Commit.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Swear.TYPE, Swear.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(OpenRites.TYPE, OpenRites.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Gaze.TYPE, Gaze.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Push.TYPE, Push.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(BreakOut.TYPE, BreakOut.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Bind.TYPE, Bind.CODEC);
@@ -434,6 +493,19 @@ public final class MagusNetworking {
 			var school = flopfleee.projectmagus.magic.School.of(context.player());
 			if (school != null && Spellbook.of(context.player()).awakened()) {
 				SpellEngine.tryCast(context.player(), school.ultimate, Vec3.ZERO);
+			}
+		});
+		ServerPlayNetworking.registerGlobalReceiver(Commit.TYPE, (payload, context) -> {
+			if (payload.sin() >= 0 && payload.sin() < flopfleee.projectmagus.magic.Sin.ALL.size()) {
+				flopfleee.projectmagus.magic.Damnation.spend(context.player(), flopfleee.projectmagus.magic.Sin.ALL.get(payload.sin()));
+			}
+		});
+		ServerPlayNetworking.registerGlobalReceiver(Swear.TYPE, (payload, context) -> {
+			if (payload.rite() >= 0 && payload.rite() < flopfleee.projectmagus.ritual.Rite.ALL.length && context.player().level().getEntity(payload.circle()) instanceof flopfleee.projectmagus.ritual.BloodCircleEntity circle) {
+				String problem = circle.begin(context.player(), flopfleee.projectmagus.ritual.Rite.ALL[payload.rite()]);
+				if (problem != null) {
+					context.player().sendOverlayMessage(Component.translatable("message.projectmagus.blood.no." + problem).withStyle(net.minecraft.ChatFormatting.RED));
+				}
 			}
 		});
 		ServerPlayNetworking.registerGlobalReceiver(Push.TYPE, (payload, context) -> flopfleee.projectmagus.magic.Clash.push(context.player()));
@@ -518,7 +590,7 @@ public final class MagusNetworking {
 	}
 
 	public static void status(ServerPlayer player, CasterState state) {
-		send(player, new Status(state.mana, state.maxMana, state.stagger, state.hush, state.empowered, state.chain != null, state.comboHits > 1, state.breaker, state.fervour, state.cooldowns.clone()));
+		send(player, new Status(state.mana, state.maxMana, state.stagger, state.hush, state.empowered, state.chain != null, state.comboHits > 1, state.breaker, state.fervour, state.devoured == null ? -1 : state.devoured.ordinal(), state.cooldowns.clone()));
 	}
 
 	public static void send(ServerPlayer player, CustomPacketPayload payload) {

@@ -46,6 +46,7 @@ public class UltimateEntity extends MagicEntity {
 	private int shownFor;
 	private int owed;
 	private float health;
+	private int length;
 	private final Map<Integer, Integer> touched = new HashMap<>();
 
 	public UltimateEntity(EntityType<? extends UltimateEntity> type, Level level) {
@@ -58,6 +59,7 @@ public class UltimateEntity extends MagicEntity {
 		setup(owner, null, spell == Spell.LIGHTS_OUT ? SpellActions.ground(level, owner.position(), 6) : owner.position(), owner.getYRot());
 		this.entityData.set(SPELL, spell.ordinal());
 		this.health = owner.getHealth();
+		this.length = flopfleee.projectmagus.magic.Damnation.has(owner, flopfleee.projectmagus.magic.Sin.ENCORE) ? lasts(spell) * 13 / 10 : lasts(spell);
 		setPower(CARDS);
 	}
 
@@ -152,7 +154,7 @@ public class UltimateEntity extends MagicEntity {
 			case FULL_DECK -> deck(level, owner);
 			default -> finish();
 		}
-		if (isLive() && this.tickCount >= lasts(spell())) {
+		if (isLive() && this.tickCount >= this.length) {
 			if (spell() == Spell.LIVING_FLAME) {
 				explode(level, owner, 8);
 			} else if (spell() == Spell.FULL_DECK) {
@@ -300,7 +302,7 @@ public class UltimateEntity extends MagicEntity {
 	/** Throws some of what is left. */
 	public void deal(int cards) {
 		this.owed = Math.min((int) power(), this.owed + cards);
-		while (stage() == LIVE && this.tickCount >= lasts(spell()) && this.owed > 0) {
+		while (stage() == LIVE && this.tickCount >= this.length && this.owed > 0) {
 			toss((ServerLevel) level(), getOwner());
 		}
 	}

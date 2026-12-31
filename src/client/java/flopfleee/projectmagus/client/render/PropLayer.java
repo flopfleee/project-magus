@@ -42,7 +42,7 @@ class PropLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 		}
 		float t = use.age(state.ageInTicks - (float) Math.floor(state.ageInTicks));
 		if (use.spell == Spell.FIRE_EATER) {
-			fire(poses, out, use.soul, t);
+			fire(poses, out, use, t);
 			return;
 		}
 		Entity holder = minecraft.level.getEntity(state.id);
@@ -72,12 +72,13 @@ class PropLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 		poses.popPose();
 	}
 
-	private void fire(PoseStack poses, SubmitNodeCollector out, boolean soul, float t) {
+	private void fire(PoseStack poses, SubmitNodeCollector out, PropFx.Use use, float t) {
+		boolean soul = use.soul;
 		PlayerModel body = getParentModel();
 		int hot = soul ? 0xD8F6FF : 0xFFE9A0;
 		int flame = soul ? 0x2A9CFF : 0xFF5A14;
 		int release = Spell.FIRE_EATER.windup;
-		int stop = release + Spell.FIRE_EATER.active;
+		int stop = release + Spell.FIRE_EATER.active + use.longer;
 
 		if (t > PropFx.IN_HAND - 2 && t < PropFx.IN_MOUTH + 1) {
 			float size = Draw.easeOutBack((t - PropFx.IN_HAND + 2) / 5) * (1 - Draw.easeOut((t - PropFx.IN_MOUTH + 3) / 4));

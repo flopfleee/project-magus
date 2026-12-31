@@ -55,5 +55,7 @@ public enum FxKind {
 	/** One hit of a 2D super. The power is which one. */
 	XRAY,
 	/** Something only Noctharoth does. The power says which: see NoctharothEntity. */
-	GOD
+	GOD,
+	/** Anything to do with the dark arts. The power says which: see HellFx. */
+	HELL
 }

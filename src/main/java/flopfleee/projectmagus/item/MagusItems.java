@@ -29,6 +29,8 @@ public final class MagusItems {
 	public static final Item TRAINING_DUMMY = register("training_dummy", DummyItem::new, new Item.Properties().stacksTo(16));
 	public static final Item BLACK_EFFIGY = register("black_effigy", EffigyItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant());
 	public static final Item BOTTLED_SPELL = register("bottled_spell", BottledSpellItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
+	public static final Item RITUAL_KNIFE = register("ritual_knife", RitualKnifeItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
+	public static final Item HELL_SHARD = register("hell_shard", Item::new, new Item.Properties().rarity(Rarity.RARE).fireResistant());
 	public static final Map<Spell, Item> SCROLLS = new EnumMap<>(Spell.class);
 
 	/** What holds each Mythic spell, before and after the ritual. */
@@ -42,8 +44,8 @@ public final class MagusItems {
 
 	static {
 		for (Spell spell : Spell.ALL) {
-			if (spell.isUltimate()) {
-				continue; // comes with the school
+			if (spell.isUltimate() || spell.isDark()) {
+				continue; // comes with the school, or doesn't come from a book at all
 			}
 			if (spell.needsRelic()) {
 				VESSELS.put(spell, register("vessel_" + spell.id(), p -> new VesselItem(spell, p), new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
@@ -74,6 +76,8 @@ public final class MagusItems {
 					output.accept(GRIMOIRE);
 					output.accept(TRAINING_DUMMY);
 					output.accept(BLACK_EFFIGY);
+					output.accept(RITUAL_KNIFE);
+					output.accept(HELL_SHARD);
 					output.accept(flopfleee.projectmagus.ritual.MagusBlocks.ALTAR_ITEM);
 					output.accept(flopfleee.projectmagus.ritual.MagusBlocks.PEDESTAL_ITEM);
 					RELICS.values().forEach(output::accept);

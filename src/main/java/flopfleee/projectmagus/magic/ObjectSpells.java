@@ -64,7 +64,7 @@ public final class ObjectSpells {
 			case FIRE_EATER -> {
 				s.aim = look; // no help with the aim: something this strong goes where you point it
 				SpellEngine.hover(caster, !caster.onGround());
-				SpellEngine.setRooted(caster, Spell.FIRE_EATER.active);
+				SpellEngine.setRooted(caster, Spell.FIRE_EATER.active + s.longer);
 				PropEntity beam = leave(s, null, caster.getEyePosition(), s.aim);
 				beam.setSoul(s.soulFire);
 				MagusSounds.play(level, feet, MagusSounds.of(s.casting, true), 2.6F, s.soulFire ? 1.12F : 1);
@@ -109,6 +109,9 @@ public final class ObjectSpells {
 		ServerLevel level = level(s);
 		if (victim == null || !victim.isAlive() || victim.distanceTo(caster) > s.casting.range + 3 || !s.named && !caster.hasLineOfSight(victim)) {
 			return;
+		}
+		if (Damnation.has(victim, Pact.BORROWED_NAME)) {
+			s.named = true; // whatever it says on the tag, it is one of theirs
 		}
 		Vec3 eye = caster.getEyePosition();
 		if (Wards.isParrying(victim, eye)) {
@@ -204,7 +207,7 @@ public final class ObjectSpells {
 		CasterState state = SpellEngine.peek(victim);
 		if (state != null && corking(state)) {
 			Spell caught = Spell.byId(type);
-			if (caught != null && !caught.needsRelic() && !caught.isUltimate()) {
+			if (caught != null && !caught.needsRelic() && !caught.isUltimate() && !caught.isDark()) {
 				cork(state, caught);
 				return true;
 			}

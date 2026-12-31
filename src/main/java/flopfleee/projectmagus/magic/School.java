@@ -156,7 +156,7 @@ public enum School {
 		}
 		CasterState state = SpellEngine.state(mage);
 		if (Ultimates.of(mage) == null) { // not while one is going
-			state.fervour = Math.min(FULL, state.fervour + amount);
+			state.fervour = Math.min(FULL, state.fervour + amount * (Damnation.has(mage, Sin.VANITY) ? 1.25F : 1));
 			state.dirty = true;
 		}
 	}

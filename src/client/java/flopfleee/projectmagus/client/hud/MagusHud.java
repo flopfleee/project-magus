@@ -47,6 +47,7 @@ public final class MagusHud {
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, ProjectMagus.id("meter"), MagusHud::meter);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, ProjectMagus.id("clash"), ClashHud::draw);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, ProjectMagus.id("ultimate"), UltimateHud::announce);
+		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, ProjectMagus.id("gaze"), GazeHud::draw);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, ProjectMagus.id("combo"), MagusHud::combo);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, ProjectMagus.id("threats"), MagusHud::threats);
 	}
@@ -116,7 +117,7 @@ public final class MagusHud {
 			graphics.fill(x, y, x + SLOT - 2, y + SLOT - 2, 0x90100C18);
 			if (spell != null) {
 				int cooldown = ClientMagic.cooldowns[spell.ordinal()];
-				boolean banned = Fight2D.active() && spell.needsRelic();
+				boolean banned = Fight2D.active() && (spell.needsRelic() || spell.isDark());
 				boolean affordable = ClientMagic.mana >= spell.mana || Mastery.has(minecraft.player, MagusTree.BLOOD_PACT);
 				int supply = ClientMagic.supply(minecraft.player, spell);
 				icon(graphics, spell, x + 2, y + 2, 16, banned || supply == 0 ? 0x50606070 : cooldown > 0 || ClientMagic.hush > 0 && spell.kind == flopfleee.projectmagus.magic.SpellKind.ASSAULT ? 0xFF6A6A78 : affordable ? 0xFFFFFFFF : 0xFF8A5A66);
@@ -134,6 +135,9 @@ public final class MagusHud {
 					edge = 0xFFFFFFFF;
 				}
 				outline(graphics, x, y, SLOT - 2, SLOT - 2, edge);
+				if (spell == Spell.DEVOUR && ClientMagic.devoured != null) {
+					icon(graphics, ClientMagic.devoured, x + 8, y + 8, 11, 0xFFFFFFFF); // still in there
+				}
 				if (supply > 0 && cooldown <= 0) {
 					String stock = supply > 99 ? "99" : String.valueOf(supply);
 					graphics.text(font, stock, x + SLOT - 8 - font.width(stock), y + SLOT - 11, 0xFFFFFFFF);

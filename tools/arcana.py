@@ -159,6 +159,30 @@ ULTIMATES = {
                   "was dealt with by %2$s", "was dealt a bad hand", "Cards shuffle", "Cards fly"),
 }
 
+# id: name, description, tell, counter, death message by someone, death message alone, casting subtitle, landing subtitle
+FORBIDDEN = {
+    "flay": ("Flay", "Tear their soul out and leave it standing behind them for five seconds. Whatever hits the soul hurts the body, and nothing they do will guard it.",
+             "A hand drawn back like a hook.",
+             "Mirror Ward turns it on whoever cast it, and an Ossuary Wall stops it. If it does land, walk back into your soul to end it.",
+             "had their soul torn out by %2$s", "lost their soul", "Something is taken hold of", "A soul tears loose"),
+    "blood_puppet": ("Blood Puppet", "Take hold of the blood in them, and make them cast one of their own spells at themselves. They can't use that spell again until it recharges.",
+                     "Fingers hooked, pulling on nothing.",
+                     "Mirror Ward, an Ossuary Wall, or Counterspell before it takes hold. It needs to see you.",
+                     "was made to do it by %2$s", "did it to themselves", "Blood stirs", "Something pulls the strings"),
+    "black_mass": ("Black Mass", "Mark the ground for 28 seconds. It drains anyone else who stands on it, and whatever dies there gets up and fights for you, up to four at a time.",
+                   "Both arms up, then both hands to the floor.",
+                   "Dawnflare wipes it away. Otherwise step off it. The dead have seven hearts each, and fall down again after 20 seconds.",
+                   "joined %2$s's congregation", "died in the wrong place", "A black circle opens", "The dead get up"),
+    "devour": ("Devour", "Open your mouth and eat the next spell that comes at you, or anything flying at you from the front. It heals you, and you can cast what you ate, once, by pressing this again.",
+               "The jaw opens much too far.",
+               "It's shut for a while afterwards, so make them miss. An Astral Palm or a Fire Eater's beam is too much to swallow.",
+               None, None, "Something opens its mouth", "A spell is eaten"),
+    "last_rites": ("Last Rites", "You and your target both lose half the health you have left. However much that is.",
+                   "Hands together, and candles light around you both.",
+                   "Counterspell, or hit them first: it takes nearly a second and a half. Mirror Ward leaves them to pay for it alone.",
+                   "was read their last rites by %2$s", "was read their last rites", "Candles light themselves", "A bell counts to a half"),
+}
+
 MYTHICS = {
     "worldsplitter": ("Worldsplitter", "A sword of light sixty blocks long, brought down in front of you. It splits the world open and leaves a burning canyon.",
                       "It is slow to raise. A line on the floor shows where it will fall, and goes white when it is set.",

@@ -189,6 +189,7 @@ public final class FxWorld {
 		Vec3 dir = fx.dir();
 		Entity entity = fx.entity() < 0 ? null : minecraft.level.getEntity(fx.entity());
 		switch (fx.kind()) {
+			case HELL -> HellFx.play((int) fx.power(), pos, dir, entity);
 			case GOD -> GodFx.play((int) fx.power(), pos, dir, entity);
 			case SOUL_RELEASE -> {
 				for (int i = 0; i < 6; i++) {
@@ -810,6 +811,8 @@ public final class FxWorld {
 		Vec3 pos = magic.position();
 		switch (magic) {
 			case flopfleee.projectmagus.entity.PropEntity prop -> PropFx.shed(prop);
+			case flopfleee.projectmagus.entity.DarkEntity dark -> HellFx.shed(dark);
+			case flopfleee.projectmagus.ritual.BloodCircleEntity circle -> HellFx.shed(circle);
 			case flopfleee.projectmagus.entity.UltimateEntity ultimate -> UltimateFx.shed(ultimate);
 			case flopfleee.projectmagus.entity.ClashEntity clash -> ClashFx.shed(clash);
 			case ConjuredEntity conjured -> ArcanaFx.shed(conjured);

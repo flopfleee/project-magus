@@ -66,7 +66,19 @@ public record Spellbook(boolean awakened, List<String> learnt, List<String> slot
 
 	/** Learns a spell and drops it into the first free slot. */
 	public Spellbook learn(Spell spell) {
-		if (knows(spell) || spell.needsRelic() || spell.isUltimate()) {
+		if (spell.needsRelic() || spell.isUltimate() || spell.isDark()) {
+			return this;
+		}
+		return add(spell);
+	}
+
+	/** The other way of learning things. */
+	public Spellbook corrupt(Spell spell) {
+		return spell.isDark() ? add(spell) : this;
+	}
+
+	private Spellbook add(Spell spell) {
+		if (knows(spell)) {
 			return this;
 		}
 		List<String> newLearnt = new ArrayList<>(learnt);
@@ -77,6 +89,18 @@ public record Spellbook(boolean awakened, List<String> learnt, List<String> slot
 			newSlots.set(free, spell.id());
 		}
 		return new Spellbook(true, List.copyOf(newLearnt), List.copyOf(newSlots));
+	}
+
+	/** Takes a spell out of the book, and out of whichever slot it was in. */
+	public Spellbook forget(Spell spell) {
+		if (spell == null || !knows(spell)) {
+			return this;
+		}
+		List<String> fewer = new ArrayList<>(learnt);
+		fewer.remove(spell.id());
+		List<String> newSlots = new ArrayList<>(slots);
+		newSlots.replaceAll(id -> id.equals(spell.id()) ? "" : id);
+		return new Spellbook(awakened, List.copyOf(fewer), List.copyOf(newSlots));
 	}
 
 	/** Puts a learnt spell in a slot. If it was already in another slot, the two swap. */

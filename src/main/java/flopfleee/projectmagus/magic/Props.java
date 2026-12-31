@@ -168,8 +168,9 @@ public final class Props {
 		Level level = caster.level();
 		Vec3 middle = caster.position().add(0, 0.8, 0);
 		BlockPos best = null;
-		double nearest = FIRE_REACH;
-		for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(middle).offset(-3, -2, -3), BlockPos.containing(middle).offset(3, 2, 3))) {
+		double nearest = Damnation.fireReach(caster);
+		int wide = (int) nearest;
+		for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(middle).offset(-wide, -2, -wide), BlockPos.containing(middle).offset(wide, wide > 3 ? 4 : 2, wide))) {
 			BlockState state = level.getBlockState(pos);
 			if (!burning(state)) {
 				continue;

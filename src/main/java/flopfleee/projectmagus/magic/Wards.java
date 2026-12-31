@@ -28,7 +28,7 @@ public final class Wards {
 	/** Whether the victim is inside their parry window and facing where the attack comes from. */
 	public static boolean isParrying(LivingEntity victim, Vec3 origin) {
 		CasterState state = SpellEngine.peek(victim);
-		if (state == null || state.casting != Spell.MIRROR_WARD || state.castTick > Spell.MIRROR_WARD.active) {
+		if (state == null || state.casting != Spell.MIRROR_WARD || state.castTick > Spell.MIRROR_WARD.active - Damnation.parryLoss(victim)) {
 			return false;
 		}
 		Vec3 to = origin.subtract(victim.getEyePosition());

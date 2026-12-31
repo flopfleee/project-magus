@@ -1495,5 +1495,128 @@
 				"attenuation_distance": 160
 			}
 		]
+	},
+	"hell_chant": {
+		"subtitle": "subtitles.projectmagus.hell_chant",
+		"sounds": [
+			{
+				"name": "projectmagus:hell_chant",
+				"attenuation_distance": 160
+			}
+		]
+	},
+	"hell_whisper": {
+		"subtitle": "subtitles.projectmagus.hell_whisper",
+		"sounds": [
+			{
+				"name": "projectmagus:hell_whisper",
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"hell_claim": {
+		"subtitle": "subtitles.projectmagus.hell_claim",
+		"sounds": [
+			{
+				"name": "projectmagus:hell_claim",
+				"attenuation_distance": 80
+			}
+		]
+	},
+	"blood_draw": {
+		"subtitle": "subtitles.projectmagus.blood_draw",
+		"sounds": [
+			{
+				"name": "projectmagus:blood_draw"
+			}
+		]
+	},
+	"flay": {
+		"subtitle": "subtitles.projectmagus.flay",
+		"sounds": [
+			{
+				"name": "projectmagus:flay"
+			}
+		]
+	},
+	"flay_hit": {
+		"subtitle": "subtitles.projectmagus.flay_hit",
+		"sounds": [
+			{
+				"name": "projectmagus:flay_hit",
+				"attenuation_distance": 40
+			}
+		]
+	},
+	"blood_puppet": {
+		"subtitle": "subtitles.projectmagus.blood_puppet",
+		"sounds": [
+			{
+				"name": "projectmagus:blood_puppet"
+			}
+		]
+	},
+	"blood_puppet_hit": {
+		"subtitle": "subtitles.projectmagus.blood_puppet_hit",
+		"sounds": [
+			{
+				"name": "projectmagus:blood_puppet_hit",
+				"attenuation_distance": 36
+			}
+		]
+	},
+	"black_mass": {
+		"subtitle": "subtitles.projectmagus.black_mass",
+		"sounds": [
+			{
+				"name": "projectmagus:black_mass",
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"black_mass_hit": {
+		"subtitle": "subtitles.projectmagus.black_mass_hit",
+		"sounds": [
+			{
+				"name": "projectmagus:black_mass_hit",
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"devour": {
+		"subtitle": "subtitles.projectmagus.devour",
+		"sounds": [
+			{
+				"name": "projectmagus:devour",
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"devour_hit": {
+		"subtitle": "subtitles.projectmagus.devour_hit",
+		"sounds": [
+			{
+				"name": "projectmagus:devour_hit",
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"last_rites": {
+		"subtitle": "subtitles.projectmagus.last_rites",
+		"sounds": [
+			{
+				"name": "projectmagus:last_rites",
+				"attenuation_distance": 36
+			}
+		]
+	},
+	"last_rites_hit": {
+		"subtitle": "subtitles.projectmagus.last_rites_hit",
+		"sounds": [
+			{
+				"name": "projectmagus:last_rites_hit",
+				"attenuation_distance": 64
+			}
+		]
 	}
 }

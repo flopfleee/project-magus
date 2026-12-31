@@ -1529,7 +1529,8 @@ SPELLS = dict(soul_swarm=0x5CF2D6, ossuary_wall=0xD9E8B0, skybreaker=0x7FB4FF, z
               phoenix_rise=0xFF7A2A, moon_chakram=0xC8D8FF, tidebreaker=0x3F9BFF, will_o_wisps=0x7FFFD0, stone_form=0xB0A898, orbit_wards=0xFFB347, golden_thread=0xFFD75A, trading_places=0xFF6FB5, hush=0xB0B8C8, thorn_circle=0x5FA83C, damocles=0xBFC8E0, thousand_hands=0xFFC9A0, counterspell=0xB58CFF, shadow_swim=0x7A64C8, echo_of_pain=0xE0407A, sympathy=0xFFB05A, upside_down=0x8C6CFF, puppet_strings=0xD9D0FF, sanctuary=0xFFF3C0, shadow_hounds=0x6A5AC0, doorways=0xFF9A30, starfall=0xFFC0F0, unmaking=0xF4FFFF, inner_sanctum=0x9A5CFF,
               worldsplitter=0xFFE27A, wild_hunt=0x8FE8FF, death_knell=0x9CCB8A, colossus=0xFF7B3A, standstill=0xE6C878, heavenfall=0xFFA23C,
               fire_eater=0xFF5A1E, salt_circle=0xF2F0FF, bottled_spell=0x8FE0C8, true_name=0xE8D8A0, last_candle=0xFFC870, wings_of_wax=0xFFE9B8, bad_penny=0xFFCE4A, spilt_ink=0x7A78D8,
-              living_flame=0xFF6A2A, lights_out=0x8A6CFF, stolen_hour=0xE6C060, full_deck=0x4FD08A)
+              living_flame=0xFF6A2A, lights_out=0x8A6CFF, stolen_hour=0xE6C060, full_deck=0x4FD08A,
+              flay=0x9ADCE8, blood_puppet=0xE0202C, black_mass=0xC03A50, devour=0xFF7A2A, last_rites=0xF0E0B0)
 
 
 def emblem(name, d, s):
@@ -1682,7 +1683,42 @@ def emblem_two(name, d, s, p, w):
     def dot(cx, cy, k, fill=255):
         d.ellipse(p(cx - k, cy - k, cx + k, cy + k), fill=fill)
 
-    if name == "living_flame":  # somebody made of it
+    if name == "flay":  # one of them coming out of the other
+        for cx, k in ((0.32, 255), (0.68, 150)):
+            d.ellipse(p(cx - 0.12, 0.1, cx + 0.12, 0.34), fill=k)
+            d.polygon(p(cx - 0.17, 0.38, cx + 0.17, 0.38, cx + 0.12, 0.9, cx, 0.78, cx - 0.12, 0.9), fill=k)
+        for y in (0.44, 0.56, 0.68):
+            d.line(p(0.4, y, 0.62, y - 0.06), fill=255, width=int(w * 0.5))
+    elif name == "blood_puppet":  # a hand, and what hangs off it
+        d.rounded_rectangle(p(0.24, 0.02, 0.76, 0.24), radius=int(w * 1.4), fill=255)
+        for x, y in ((0.3, 0.62), (0.42, 0.5), (0.58, 0.5), (0.7, 0.62)):
+            d.line(p(x, 0.22, x, y), fill=255, width=int(w * 0.5))
+        dot(0.5, 0.54, 0.1)
+        d.polygon(p(0.4, 0.66, 0.6, 0.66, 0.56, 0.84, 0.66, 0.98, 0.55, 0.98, 0.5, 0.88, 0.45, 0.98, 0.34, 0.98, 0.44, 0.84), fill=255)
+        d.line(p(0.3, 0.62, 0.42, 0.72, 0.58, 0.72, 0.7, 0.62), fill=255, width=w)
+    elif name == "black_mass":  # the wrong way up, in a ring
+        ring(0.5, 0.5, 0.46, w)
+        d.rectangle(p(0.45, 0.16, 0.55, 0.84), fill=255)
+        d.rectangle(p(0.28, 0.58, 0.72, 0.68), fill=255)
+    elif name == "devour":  # teeth
+        dot(0.5, 0.5, 0.47)
+        d.polygon(p(0.1, 0.4, 0.9, 0.4, 0.84, 0.7, 0.5, 0.84, 0.16, 0.7), fill=0)
+        for i in range(5):
+            x = 0.14 + i * 0.145
+            d.polygon(p(x, 0.38, x + 0.14, 0.38, x + 0.07, 0.56), fill=255)
+            if 0 < i < 4:
+                d.polygon(p(x + 0.0, 0.8, x + 0.14, 0.8, x + 0.07, 0.62), fill=255)
+        for x in (0.32, 0.68):
+            dot(x, 0.25, 0.055, 0)
+    elif name == "last_rites":  # a candle, half gone, and the hour
+        d.rectangle(p(0.4, 0.42, 0.6, 0.86), fill=255)
+        d.polygon(p(0.6, 0.42, 0.68, 0.6, 0.6, 0.66), fill=255)
+        d.polygon(p(0.5, 0.04, 0.6, 0.24, 0.5, 0.36, 0.4, 0.24), fill=255)
+        d.rectangle(p(0.2, 0.84, 0.8, 0.93), fill=255)
+        for side in (-1, 1):
+            d.line(p(0.5 + side * 0.24, 0.3, 0.5 + side * 0.4, 0.22), fill=255, width=int(w * 0.6))
+            d.line(p(0.5 + side * 0.26, 0.46, 0.5 + side * 0.44, 0.48), fill=255, width=int(w * 0.6))
+    elif name == "living_flame":  # somebody made of it
         dot(0.5, 0.36, 0.13)
         d.polygon(p(0.5, 0.0, 0.64, 0.2, 0.62, 0.3, 0.38, 0.3, 0.36, 0.2), fill=255)
         for side in (-1, 1):
@@ -1926,6 +1962,7 @@ def emblem_two(name, d, s, p, w):
             d.line(p(x0 + k * 0.6, y0 - k * 0.9, x0 + k * 1.9, y0 - k * 2.5), fill=255, width=int(w * 0.55))
 
 
+FORBIDDEN = ("flay", "blood_puppet", "black_mass", "devour", "last_rites")
 ULTIMATES = ("living_flame", "lights_out", "stolen_hour", "full_deck")
 
 
@@ -1947,7 +1984,7 @@ def icons():
         icon = Image.fromarray(full).resize((32, 32), Image.LANCZOS)
         icon.save(out("textures/spell", name + ".png"))
 
-        if name in RELICS or name in ULTIMATES:
+        if name in RELICS or name in ULTIMATES or name in FORBIDDEN:
             continue  # no scroll can hold these
 
         # Scroll: parchment with the spell's symbol pressed into it.
@@ -2325,6 +2362,142 @@ def skins():
         arm=lambda x, y, t, c: t if y in (0, 4) else c))
 
 
+def dark_arts():
+    """Everything the dark arts need: a star in blood, a black circle, veins, eyes, horns, a knife and a shard."""
+    # The circle. Seen from above, eight blocks across, with its points where the candles go.
+    n = 512
+    at = lambda x, y: ((x + 4) / 8 * n, (y + 4) / 8 * n)
+    points = [at(x, y) for x, y in ((0, -3), (3, -1), (2, 2), (-2, 2), (-3, -1))]
+    image = Image.new("L", (n, n))
+    d = ImageDraw.Draw(image)
+    rng = random.Random(66)
+    for r, width in ((3.55, 9), (3.3, 4)):
+        d.ellipse([*at(-r, -r), *at(r, r)], outline=255, width=width)
+    for i in range(5):
+        a, b = points[i], points[(i + 2) % 5]
+        steps = [(a[0] + (b[0] - a[0]) * k / 14 + rng.uniform(-3, 3), a[1] + (b[1] - a[1]) * k / 14 + rng.uniform(-3, 3)) for k in range(15)]
+        d.line(steps, fill=255, width=10, joint="curve")
+    for i in range(18):
+        a = i * math.pi / 9
+        rune(d, *at(3.43 * math.cos(a), 3.43 * math.sin(a)), a, 13, rng, 4)
+    for _ in range(70):  # drips
+        a, r, k = rng.uniform(0, 6.3), rng.choice((3.5, 3.3, rng.uniform(0.3, 3))), rng.uniform(1.5, 5)
+        x, y = at(r * math.cos(a), r * math.sin(a))
+        d.ellipse([x - k, y - k, x + k, y + k], fill=255)
+    wet = np.asarray(image.filter(ImageFilter.GaussianBlur(1.6)), float) / 255
+    wet = smooth(0.28, 0.62, wet * (0.62 + 0.75 * fbm(n, 16, 7)))
+    save_alpha("blood_circle", wet * (0.75 + 0.3 * fbm(n, 6, 3)))
+    # The Black Mass: rings, spikes pointing in, and the cross the wrong way up.
+    image = Image.new("L", (n, n))
+    d = ImageDraw.Draw(image)
+    c = n / 2
+    for r, width in ((0.97, 7), (0.9, 3), (0.66, 5)):
+        d.ellipse([c - r * c, c - r * c, c + r * c, c + r * c], outline=255, width=width)
+    for i in range(24):
+        a = i * math.pi / 12
+        tip, wide = 0.69 if i % 2 else 0.74, 0.05
+        d.polygon([(c + math.cos(a) * tip * c, c + math.sin(a) * tip * c), (c + math.cos(a - wide) * 0.9 * c, c + math.sin(a - wide) * 0.9 * c), (c + math.cos(a + wide) * 0.9 * c, c + math.sin(a + wide) * 0.9 * c)], fill=255)
+    d.rectangle([c - 12, c - 0.6 * c, c + 12, c + 0.6 * c], fill=255)
+    d.rectangle([c - 0.34 * c, c + 0.2 * c, c + 0.34 * c, c + 0.2 * c + 24], fill=255)
+    sharp = np.asarray(image.resize((256, 256), Image.LANCZOS), float) / 255
+    bloom = np.asarray(image.resize((256, 256), Image.LANCZOS).filter(ImageFilter.GaussianBlur(6)), float) / 255
+    save_alpha("mandala_infernal", sharp + bloom * 0.7)
+
+    # Veins, by how far gone they are. They start at the hands and climb.
+    for stage in (1, 2, 3):
+        dark, lit = Image.new("RGBA", (64, 64)), Image.new("RGBA", (64, 64))
+        rng = random.Random(13)
+
+        def crawl(x0, y0, w, h, start, count, length):
+            for _ in range(count):
+                x, y = rng.randrange(w), start
+                for step in range(length):
+                    px, py = x0 + x % w, y0 + y
+                    if 0 <= y < h:
+                        dark.putpixel((px, py), (30, 4, 12, 235))
+                        if rng.random() < 0.16 + 0.08 * stage:
+                            lit.putpixel((px, py), (120 + rng.randrange(70), 12, 18, 255))
+                    y -= 1 if rng.random() < 0.72 else 0
+                    x += rng.choice((-1, 0, 0, 1))
+        for u, v in ((40, 20), (32, 52)):  # arms, all the way round
+            crawl(u, v, 16, 12, 11, 2 + stage, 6 + stage * 3)
+        if stage >= 2:
+            crawl(16, 20, 24, 12, 11, 1 + stage * 2, 7 + stage * 2)
+        if stage >= 3:
+            crawl(0, 20, 16, 12, 9, 3, 8)
+            crawl(16, 52, 16, 12, 9, 3, 8)
+            crawl(0, 8, 32, 8, 7, 6, 4)
+        if stage >= 2:
+            for x in (9, 10, 13, 14):
+                lit.putpixel((x, 12), (255, 70 if stage == 2 else 180, 40, 255))
+                if stage == 3:
+                    lit.putpixel((x, 11), (190, 20, 20, 255))
+        dark.save(out("textures/entity/corruption", f"veins_{stage}.png"))
+        lit.save(out("textures/entity/corruption", f"glow_{stage}.png"))
+    horn = Image.new("RGBA", (32, 32))
+    for y in range(32):
+        for x in range(32):
+            k = 0.7 + 0.3 * ((y // 2) % 2) + rng.uniform(-0.08, 0.08)
+            horn.putpixel((x, y), (*shade((74, 50, 48), k), 255))
+    horn.save(out("textures/entity/corruption", "horns.png"))
+
+    ink = dict(k=(24, 16, 20), g=(150, 108, 52), G=(214, 170, 84), s=(120, 122, 134), S=(206, 210, 222), r=(150, 14, 24), R=(226, 40, 44), d=(74, 6, 18), h=(255, 126, 90), w=(255, 214, 180))
+    rows = dict(
+        ritual_knife=["..............SS", ".............SSs", "............SRs.", "...........SRs..", "..........SSr...", ".........SRs....", "........SSr.....", "..g....SSs......",
+                      "..Gg..SRs.......", "...GgSSr........", "....GGs.........", "...kkGg.........", "..kRk.Gg........", ".kkk...Gg.......", "kGk.............", "kk.............."],
+        hell_shard=["................", ".........w......", "........wh......", ".......whR......", "......whRRr.....", "......hRRrr..w..", ".....whRRrd.wh..", ".....hRRRrd.hR..",
+                    ".w...hRRrrdwRr..", ".hw.whRRrrdhRr..", ".Rh.hRRRrdhRrd..", ".rRhhRRrrdRRrd..", "..rRRRRrddRrd...", "..drRRrrdRrdd...", "...ddrrddrdd....", "................"])
+    for name, lines in rows.items():
+        item = Image.new("RGBA", (16, 16))
+        for y, row in enumerate(lines):
+            for x, ch in enumerate(row):
+                if ch != ".":
+                    item.putpixel((x, y), (*ink[ch], 255))
+        item.save(out("textures/item", name + ".png"))
+        item_model(name)
+
+    # Three bodies with nobody in them.
+    def body(name, painter):
+        image = Image.new("RGBA", (64, 64))
+        rng = random.Random(name)
+        for part, u, v, w, h, dd in (("head", 0, 0, 8, 8, 8), ("body", 16, 16, 8, 12, 4), ("arm", 40, 16, 4, 12, 4), ("arm", 32, 48, 4, 12, 4), ("leg", 0, 16, 4, 12, 4), ("leg", 16, 48, 4, 12, 4)):
+            for face, (x, y, fw, fh) in dict(up=(u + dd, v, w, dd), down=(u + dd + w, v, w, dd), right=(u, v + dd, dd, h), front=(u + dd, v + dd, w, h), left=(u + dd + w, v + dd, dd, h), back=(u + 2 * dd + w, v + dd, w, h)).items():
+                for px in range(fw):
+                    for py in range(fh):
+                        image.putpixel((x + px, y + py), tuple(int(max(0, min(255, k))) for k in painter(part, face, px, py, fw, fh, rng)))
+        image.save(out("textures/entity/mage", name + ".png"))
+
+    def shadow(part, face, x, y, w, h, rng):
+        if part == "head" and face == "front" and y == 4 and x in (1, 2, 5, 6):
+            return (190, 150, 255, 255)
+        k = rng.uniform(4, 16)
+        return (k, k * 0.8, k * 1.7, 235)
+
+    def ghost(part, face, x, y, w, h, rng):
+        if part == "head" and face == "front" and (y in (3, 4) and x in (1, 2, 5, 6) or y in (6, 7) and x in (3, 4)):
+            return (20, 50, 70, 230)
+        k = rng.uniform(0.85, 1.05) * (1 - 0.25 * y / h)
+        fade = 190 if part != "leg" else 190 - 150 * y / h
+        return (150 * k, 220 * k, 236 * k, fade)
+
+    def dead(part, face, x, y, w, h, rng):
+        k = rng.uniform(0.75, 1.1)
+        if part == "head" and face == "front":
+            if y in (3, 4) and x in (1, 2, 5, 6):
+                return (255, 60, 40, 255) if y == 4 and x in (2, 5) else (20, 8, 10, 255)
+            if y == 6 and 1 <= x <= 6:
+                return (220, 206, 180, 255) if x % 2 else (30, 8, 12, 255)
+        if part in ("body", "leg") and (y + (x * 5) % 3 < 9):
+            return (54 * k, 40 * k, 44 * k, 255) if (x + y) % 7 else (110 * k, 20 * k, 26 * k, 255)
+        if (x * 3 + y * 5 + len(face)) % 11 == 0:
+            return (120 * k, 24 * k, 28 * k, 255)
+        return (136 * k, 132 * k, 112 * k, 255)
+
+    body("second_shadow", shadow)
+    body("flayed_soul", ghost)
+    body("thrall", dead)
+
+
 def straw_dummy():
     """The training dummy as something with arms and legs, for the 2D practice stage: sacking, rope and a painted target."""
     image = Image.new("RGBA", (64, 64))
@@ -2374,6 +2547,6 @@ def straw_dummy():
 
 if __name__ == "__main__":
     os.makedirs(BB, exist_ok=True)
-    for build in (skull, soul, aegis, ice_fang, chain, light_fist, titan_fist, blade, dragon, grave_hand, raven, hound, statue, huntsman, great_bell, hourglass, training_dummy, colossus, noctharoth, great_eye, corona, black_effigy, sky_shards, relics, stones, effects, particles, icons, skins, straw_dummy):
+    for build in (skull, soul, aegis, ice_fang, chain, light_fist, titan_fist, blade, dragon, grave_hand, raven, hound, statue, huntsman, great_bell, hourglass, training_dummy, colossus, noctharoth, great_eye, corona, black_effigy, sky_shards, relics, stones, effects, particles, icons, skins, dark_arts, straw_dummy):
         build()
     print("art done")

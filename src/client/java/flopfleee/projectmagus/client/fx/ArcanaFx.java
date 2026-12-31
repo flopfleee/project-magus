@@ -32,6 +32,7 @@ final class ArcanaFx {
 	static String sigil(Spell spell) {
 		return switch (spell) {
 			case LIGHTS_OUT -> "mandala_soul";
+			case FLAY, BLOOD_PUPPET, BLACK_MASS, DEVOUR, LAST_RITES -> "mandala_infernal";
 			case STOLEN_HOUR -> "mandala_clock";
 			case PHOENIX_RISE, LIVING_FLAME, STARFALL, FIRE_EATER, TRUE_NAME, LAST_CANDLE -> "mandala_dawn";
 			case ORBIT_WARDS -> "mandala_aegis";
@@ -57,6 +58,10 @@ final class ArcanaFx {
 	}
 
 	static void play(Spell spell, Vec3 pos, Vec3 dir, Entity entity) {
+		if (spell.isDark()) {
+			HellFx.eaten(pos, dir);
+			return;
+		}
 		if (spell.isUltimate()) {
 			UltimateFx.play(spell, pos, dir, entity);
 			return;
@@ -348,6 +353,10 @@ final class ArcanaFx {
 
 	/** Once a tick while a cast is winding up. */
 	static void casting(Entity caster, Spell spell, int tick) {
+		if (spell.isDark()) {
+			HellFx.casting(caster, spell, tick);
+			return;
+		}
 		if (spell.needsRelic()) {
 			MythicFx.casting(caster, spell, tick);
 			return;

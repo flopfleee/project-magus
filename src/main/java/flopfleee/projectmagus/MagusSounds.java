@@ -111,6 +111,11 @@ public final class MagusSounds {
 	public static final SoundEvent GOD_HURT = register("god_hurt");
 	public static final SoundEvent GOD_DEATH = register("god_death");
 
+	public static final SoundEvent HELL_CHANT = register("hell_chant");
+	public static final SoundEvent HELL_WHISPER = register("hell_whisper");
+	public static final SoundEvent HELL_CLAIM = register("hell_claim");
+	public static final SoundEvent BLOOD_DRAW = register("blood_draw");
+
 	private static final Map<String, SoundEvent> BY_SPELL = new HashMap<>();
 
 	static {

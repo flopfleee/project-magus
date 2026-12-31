@@ -68,11 +68,12 @@ public final class MagusCommand {
 								.then(Commands.argument("spell", StringArgumentType.word())
 										.suggests((c, builder) -> {
 											builder.suggest("all");
-											return SharedSuggestionProvider.suggest(java.util.Arrays.stream(Spell.ALL).filter(s -> !s.isUltimate()).map(Spell::id), builder);
+											return SharedSuggestionProvider.suggest(java.util.Arrays.stream(Spell.ALL).filter(s -> !s.isUltimate() && !s.isDark()).map(Spell::id), builder);
 										})
 										.executes(c -> learn(c, List.of(c.getSource().getPlayerOrException())))
 										.then(Commands.argument("targets", EntityArgument.players()).executes(c -> learn(c, EntityArgument.getPlayers(c, "targets"))))))
 						.then(school(op("school")))
+						.then(dark(op("dark")))
 						.then(op("points")
 								.then(Commands.argument("amount", IntegerArgumentType.integer(-1000, 1000)).executes(c -> points(c, List.of(c.getSource().getPlayerOrException())))
 										.then(Commands.argument("targets", EntityArgument.players()).executes(c -> points(c, EntityArgument.getPlayers(c, "targets"))))))
@@ -253,6 +254,41 @@ public final class MagusCommand {
 			return 1;
 		}));
 		return node;
+	}
+
+	/** Dev features, all of them: trying out the dark arts without having to bleed for it. */
+	private static LiteralArgumentBuilder<CommandSourceStack> dark(LiteralArgumentBuilder<CommandSourceStack> node) {
+		LiteralArgumentBuilder<CommandSourceStack> pact = Commands.literal("pact");
+		for (flopfleee.projectmagus.magic.Pact each : flopfleee.projectmagus.magic.Pact.ALL) {
+			pact.then(Commands.literal(each.id()).executes(c -> {
+				boolean sworn = flopfleee.projectmagus.magic.Damnation.promise(c.getSource().getPlayerOrException(), each);
+				c.getSource().sendSuccess(() -> Component.translatable("commands.projectmagus.dark." + (sworn ? "sworn" : "full"), each.title()), true);
+				return sworn ? 1 : 0;
+			}));
+		}
+		return node.then(pact)
+				.then(Commands.literal("shards").then(Commands.argument("amount", IntegerArgumentType.integer(1, 64)).executes(c -> {
+					ServerPlayer player = c.getSource().getPlayerOrException();
+					ItemStack shards = new ItemStack(flopfleee.projectmagus.item.MagusItems.HELL_SHARD, IntegerArgumentType.getInteger(c, "amount"));
+					if (!player.getInventory().add(shards)) {
+						player.drop(shards, false, net.minecraft.util.Prediction.SERVER_ONLY);
+					}
+					var now = flopfleee.projectmagus.magic.Damnation.of(player);
+					if (!now.touched()) {
+						flopfleee.projectmagus.magic.Damnation.set(player, now.stained(4)); // or there would be no page to spend them on
+					}
+					return 1;
+				})))
+				.then(Commands.literal("corruption").then(Commands.argument("amount", IntegerArgumentType.integer(0, 95)).executes(c -> {
+					ServerPlayer player = c.getSource().getPlayerOrException();
+					flopfleee.projectmagus.magic.Damnation.set(player, flopfleee.projectmagus.magic.Damnation.of(player).heated(0).stained(IntegerArgumentType.getInteger(c, "amount")));
+					return 1;
+				})))
+				.then(Commands.literal("cleanse").executes(c -> {
+					flopfleee.projectmagus.magic.Damnation.cleanse(c.getSource().getPlayerOrException());
+					c.getSource().sendSuccess(() -> Component.translatable("message.projectmagus.blood.cleansed"), true);
+					return 1;
+				}));
 	}
 
 	private static int join(CommandContext<CommandSourceStack> c, flopfleee.projectmagus.magic.School school, Collection<ServerPlayer> targets) {

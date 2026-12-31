@@ -1,7 +1,7 @@
 """Builds language, recipes, damage types and tags. Run from the project root: python tools/data.py"""
 import json, os
 
-from arcana import MYTHICS, ULTIMATES, SPELLS as ARCANA
+from arcana import MYTHICS, ULTIMATES, FORBIDDEN, SPELLS as ARCANA
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RES = os.path.join(ROOT, "src/main/resources")
@@ -135,12 +135,13 @@ SUBTITLES = dict(soul_summon="Souls wail", soul_release="A soul hunts", soul_hit
 for spell, words in ARCANA.items():
     SUBTITLES[spell], SUBTITLES[spell + "_hit"] = words[7:]
 
-for spell, words in ULTIMATES.items():
+for spell, words in [*ULTIMATES.items(), *FORBIDDEN.items()]:
     SUBTITLES[spell], SUBTITLES[spell + "_hit"] = words[6:8]
 for spell, words in MYTHICS.items():
     SUBTITLES[spell], SUBTITLES[spell + "_hit"] = words[7:9]
 SUBTITLES.update(god_rise="Something climbs out of the dark", god_roar="A god roars", god_whisper="Something whispers", god_limb="A limb bursts from the ground", god_gaze="A god stares", god_inhale="A god breathes in", god_snap="A god bites", god_devour="The light goes out", god_hurt="A god is hurt", god_death="A god dies")
 SUBTITLES.update(dark_cast="Darkness gathers", dark_rend="The world tears", dark_stitch="A shadow is pinned", dark_shut="The night closes", dark_stars="Dead stars ring", dark_shade="A shadow stands up", dark_bolt="Darkness flies", dark_sink="Something goes under", dark_veil="A veil is drawn", dark_eye="An eye stirs", dark_eye_open="An eye opens", dark_sun="The black sun moves", dark_sun_land="The black sun falls")
+SUBTITLES.update(hell_chant="Something answers from below", hell_whisper="Something whispers a price", hell_claim="Something is claimed", blood_draw="Blood hits the floor")
 SUBTITLES.update(ritual_chant="A ritual begins", ritual_offering="An offering is taken", ritual_warning="The spell strains", ritual_binding="The spell is forced down", ritual_done="A relic is made", ritual_fail="A ritual breaks", strike_swing="Fist swings", strike_hit="Blow lands", strike_heavy="Heavy blow lands", strike_guard="Blow is blocked", breaker="Someone breaks free", clash="Two spells lock together", clash_win="A clash breaks")
 
 lang = {
@@ -452,12 +453,99 @@ for spell, (name, desc, tell, counter, ingredients, by, alone, _, _, vessel, rel
     save(f"data/projectmagus/damage_type/{spell}.json", {"message_id": f"projectmagus.{spell}", "exhaustion": 0.1, "scaling": "when_caused_by_living_non_player"})
     lang[f"death.attack.projectmagus.{spell}"] = "%1$s " + alone
     lang[f"death.attack.projectmagus.{spell}.player"] = lang[f"death.attack.projectmagus.{spell}.item"] = "%1$s " + by
-for spell, (name, desc, tell, counter, by, alone, _, _) in ULTIMATES.items():
+for spell, (name, desc, tell, counter, by, alone, _, _) in [*ULTIMATES.items(), *FORBIDDEN.items()]:
     base = f"spell.projectmagus.{spell}"
     lang.update({base: name, base + ".desc": desc, base + ".tell": tell, base + ".counter": counter})
+    if not by:
+        continue
     save(f"data/projectmagus/damage_type/{spell}.json", {"message_id": f"projectmagus.{spell}", "exhaustion": 0.1, "scaling": "when_caused_by_living_non_player"})
     lang[f"death.attack.projectmagus.{spell}"] = "%1$s " + alone
     lang[f"death.attack.projectmagus.{spell}.player"] = lang[f"death.attack.projectmagus.{spell}.item"] = "%1$s " + by
+PACTS = dict(
+    blood=("Blood", "Short of mana? Pay in health. And your spells hit harder the less health you have, up to 40%%.", "Three hearts, for good."),
+    hollow_heart=("Hollow Heart", "A killing blow leaves you on two and a half hearts instead. Once every 4 minutes.", "Healing works half as well."),
+    second_shadow=("Second Shadow", "Two times in five, your shadow stands up and casts the same spell you did.", "Now and then, it casts it at you."),
+    borrowed_name=("Borrowed Name", "Kill another mage and you learn one of their spells.", "Any True Name works on you as if yours were written on it."),
+    open_eye=("Open Eye", "Look at a mage to see their mana, their spells and what they are about to cast.", "You glow through walls, for everyone, always."))
+for pact, (name, gift, price) in PACTS.items():
+    lang.update({f"pact.projectmagus.{pact}": name, f"pact.projectmagus.{pact}.gift": gift, f"pact.projectmagus.{pact}.price": price})
+RITES = dict(
+    blood=(None, "10 levels"), hollow_heart=(None, "A Totem of Undying"), second_shadow=(None, "The enchanted item in your other hand"),
+    open_eye=(None, "8 levels and an Eye of Ender"), tithe=("Tithe", "8 levels"), cleansing=("Cleansing", "20 levels and a golden apple"))
+for rite, (name, price) in RITES.items():
+    lang[f"rite.projectmagus.{rite}.price"] = price
+    if name:
+        lang[f"rite.projectmagus.{rite}"] = name
+lang.update({
+    "rite.projectmagus.borrowed_name.price": "You forget the spell in your first slot (%s)",
+    "rite.projectmagus.tithe.gift": "Nothing but the shards. Do it as often as you like.",
+    "rite.projectmagus.cleansing.gift": "Undoes every pact, and everything your shards bought. You don't get the shards back.",
+    "item.projectmagus.ritual_knife": "Ritual Knife",
+    "item.projectmagus.ritual_knife.tooltip": "Use it on flat ground to draw a circle with three hearts of your own blood. Stand five lit black candles on its points, then use it on the circle again.",
+    "item.projectmagus.hell_shard": "Hell Shard",
+    "entity.projectmagus.thrall": "%s's body",
+    "tier.projectmagus.forbidden": "Forbidden",
+    "message.projectmagus.blood.grimoire": "You need to open a grimoire before anything down there will listen",
+    "message.projectmagus.blood.floor": "It has to be drawn on the ground",
+    "message.projectmagus.blood.room": "It needs flat, clear ground, three blocks each way",
+    "message.projectmagus.blood.weak": "You haven't got enough blood left. It takes three hearts",
+    "message.projectmagus.blood.drawn": "Now a lit black candle on each of its five points",
+    "message.projectmagus.blood.candles": "It needs %s more lit black candle(s), where the blue flames are",
+    "message.projectmagus.blood.heard": "Something answers a call, about %s blocks to the %s. One candle is all it would take to stop it",
+    "message.projectmagus.blood.sworn": "It is done. %s, until you are cleansed",
+    "message.projectmagus.blood.cleansed": "It lets go of you. All of it",
+    "message.projectmagus.blood.broken": "The circle breaks, and keeps what you gave it",
+    "message.projectmagus.blood.no.circle": "Stand in the circle",
+    "message.projectmagus.blood.no.closed": "It won't make you that offer",
+    "message.projectmagus.blood.no.candles": "All five candles have to be lit",
+    "message.projectmagus.blood.no.price": "You can't pay for that",
+    "message.projectmagus.reckoning": "You went too far. Something took its share",
+    "message.projectmagus.borrowed": "You took %s from %s",
+    "hint.projectmagus.no_dark": "The dark arts can't be used in a 2D match",
+    "hint.projectmagus.devoured": "You ate %s. Press Devour again to cast it",
+    "hint.projectmagus.puppet": "You are made to cast %s at yourself",
+    "commands.projectmagus.dark.sworn": "[Dev] Swore the pact of %s",
+    "commands.projectmagus.dark.full": "[Dev] Already sworn, or no room for %s",
+    "screen.projectmagus.tab.sins": "Damned",
+    "screen.projectmagus.sins.corruption": "Corruption %s%%",
+    "screen.projectmagus.sins.shards": "Hell shards: %s",
+    "screen.projectmagus.sins.branch": "%s: %s",
+    "screen.projectmagus.sins.none": "No pact",
+    "screen.projectmagus.sins.cost": "%s shard(s)",
+    "screen.projectmagus.sins.owned": "Yours",
+    "screen.projectmagus.sins.needs": "Needs the one above it",
+    "screen.projectmagus.sins.hint": "Everything here adds corruption that only a Cleansing takes away",
+    "screen.projectmagus.rites": "What will you ask for?",
+    "screen.projectmagus.rites.price": "It wants: %s",
+    "screen.projectmagus.rites.cost": "And it costs you: %s",
+    "screen.projectmagus.rites.begin": "Begin",
+    "screen.projectmagus.rites.warning": "15 seconds in the circle, bleeding. Everyone within 160 blocks will know.",
+    "screen.projectmagus.rites.shards": "Leaves %s hell shards",
+    "screen.projectmagus.unknown.dark": "Bought with hell shards, on the Damned page",
+})
+for way in ("north", "south", "east", "west"):
+    lang["compass.projectmagus." + way] = way
+BRANCHES = dict(gluttony=("Gluttony", "Your own beam burns you"), wrath=("Wrath", "Shorter Mirror Ward"), greed=("Greed", "Slower mana"), pride=("Pride", "You glow when your ultimate is ready"))
+for branch, (name, price) in BRANCHES.items():
+    lang.update({f"sin.projectmagus.branch.{branch}": name, f"sin.projectmagus.branch.{branch}.price": price})
+for sin, (name, text) in dict(
+        long_burn=("Long Burn", "Fire Eater's beam lasts half as long again."),
+        far_burn=("Far Burn", "The beam lasts twice as long as it used to, and reaches 80 blocks instead of 48."),
+        long_arm=("Long Arm", "Fire Eater can take fire from 8 blocks away."),
+        spite=("Spite", "Your spells hit up to 15% harder the less health you have."),
+        fury=("Fury", "Up to 30% harder."),
+        nothing_left=("Nothing Left", "On four hearts or less, being hurt no longer breaks your casting."),
+        harvest=("Harvest", "Killing with magic gives you 40 mana."),
+        more=("More", "Killing with magic makes every spell ready at once."),
+        leech=("Leech", "Every hit takes 4 mana off another mage and gives it to you."),
+        vanity=("Vanity", "Your ultimate charges 25% faster."),
+        encore=("Encore", "Your ultimate lasts 30% longer."),
+        unbowed=("Unbowed", "You keep the whole charge if your ultimate is interrupted, and when you die.")).items():
+    lang.update({f"sin.projectmagus.{sin}": name, f"sin.projectmagus.{sin}.desc": text})
+save("data/projectmagus/damage_type/salt_burn.json", {"message_id": "projectmagus.salt_burn", "exhaustion": 0.1, "scaling": "never"})
+for end in ("", ".player", ".item"):
+    lang[f"death.attack.projectmagus.salt_burn{end}"] = "%1$s was too far gone to cross a line of salt"
+recipe("ritual_knife", ["minecraft:iron_sword", "minecraft:obsidian", "minecraft:gold_ingot", "minecraft:nether_wart"], "projectmagus:grimoire")
 SCHOOLS = dict(
     cinder=("Cinder", "The school of fire", "Your spells set people alight, and hit 12%% harder if they already are. Fire and lava can't hurt you."),
     shadow=("Shadow", "The school of the dark", "Your spells hit 20%% harder from behind. In the dark, your mana comes back 30%% faster."),
@@ -511,7 +599,7 @@ for name, words in DARK.items():
     for end in ("", ".player", ".item"):
         lang[f"death.attack.projectmagus.{name}{end}"] = "%1$s " + words
 recipe("black_effigy", ["minecraft:nether_star", "minecraft:wither_skeleton_skull", "minecraft:echo_shard", "minecraft:echo_shard", "minecraft:crying_obsidian", "minecraft:crying_obsidian", "minecraft:ender_eye", "minecraft:ink_sac", "minecraft:nautilus_shell"], "minecraft:nether_star")
-DAMAGING = [s for s, v in SPELLS.items() if v[5]] + list(MYTHICS) + list(ULTIMATES) + ["slam", "backlash", "strike"] + list(DARK)
+DAMAGING = [s for s, v in SPELLS.items() if v[5]] + list(MYTHICS) + list(ULTIMATES) + [s for s, v in FORBIDDEN.items() if v[4]] + ["salt_burn", "slam", "backlash", "strike"] + list(DARK)
 save("assets/projectmagus/lang/en_us.json", lang)
 save("assets/projectmagus/lang/en_gb.json", lang)
 
@@ -521,6 +609,7 @@ save("data/minecraft/tags/damage_type/bypasses_cooldown.json", {"values": [f"pro
 # The mod sets its own knockback, so vanilla's shouldn't stack on top.
 save("data/minecraft/tags/damage_type/no_knockback.json", {"values": [f"projectmagus:{s}" for s in DAMAGING]})
 save("data/minecraft/tags/damage_type/is_lightning.json", {"values": ["projectmagus:skybreaker"]})
+save("data/minecraft/tags/damage_type/bypasses_armor.json", {"values": ["projectmagus:last_rites"]})
 save("data/minecraft/tags/damage_type/is_freezing.json", {"values": ["projectmagus:frost_fangs"]})
 save("data/minecraft/tags/damage_type/is_fire.json", {"values": ["projectmagus:ember_lash", "projectmagus:wyrmfire", "projectmagus:phoenix_rise", "projectmagus:fire_eater", "projectmagus:living_flame"]})
 print("data done")

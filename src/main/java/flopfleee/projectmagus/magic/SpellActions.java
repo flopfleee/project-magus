@@ -263,6 +263,7 @@ public final class SpellActions {
 
 	/** Runs every tick after the windup, until the recovery begins. */
 	static void active(CasterState s) {
+		Forbidden.active(s);
 		LivingEntity caster = s.caster;
 		ServerLevel level = level(s);
 		int t = s.castTick;
@@ -300,7 +301,7 @@ public final class SpellActions {
 	static void interrupted(CasterState s) {
 		SpellEngine.dropSouls(s);
 		if (s.casting.isUltimate() && s.inWindup()) {
-			s.fervour = School.FULL / 2; // that hurt, but it isn't all lost
+			s.fervour = Damnation.has(s.caster, Sin.UNBOWED) ? School.FULL : School.FULL / 2; // that hurt, but it isn't all lost
 			s.dirty = true;
 		}
 		if (s.casting == Spell.SKYBREAKER && s.castTick < SKY_STRIKE_TICK && s.storm != null) {

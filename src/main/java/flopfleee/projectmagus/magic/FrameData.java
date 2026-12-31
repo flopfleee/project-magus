@@ -130,6 +130,11 @@ public record FrameData(float damage, int hits, int stun, int hold, Set<Trait> t
 		row(Spell.LIGHTS_OUT, 0, 0, 0, 0);
 		row(Spell.STOLEN_HOUR, 0, 0, 0, 0);
 		row(Spell.FULL_DECK, 2.2, 21, 5, 0, Trait.PARRY, Trait.WALL);
+		row(Spell.FLAY, 4, 1, 12, 0, Trait.PARRY, Trait.WALL);
+		row(Spell.BLOOD_PUPPET, 5, 1, 20, 0, Trait.PARRY, Trait.WALL, Trait.LAUNCH);
+		row(Spell.BLACK_MASS, 0.7, 1, 0, 0, Trait.TRAP);
+		row(Spell.DEVOUR, 0, 0, 0, 0);
+		row(Spell.LAST_RITES, 0, 0, 10, 0, Trait.PARRY, Trait.WALL);
 		row(Spell.HEAVENFALL, 10, 11, 12, 0, Trait.PARRY, Trait.SHIELD, Trait.LAUNCH);
 	}
 

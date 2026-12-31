@@ -90,9 +90,13 @@ public final class SpellEngine {
 				}
 			}
 			tickAll();
+			Shades.tickAll();
 		});
 		// Decoys are ordinary mannequins, so clear them before the world saves.
-		ServerLifecycleEvents.SERVER_STOPPING.register(server -> STATES.values().forEach(Decoys::forget));
+		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+			STATES.values().forEach(Decoys::forget);
+			Shades.clear();
+		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			STATES.clear();
 			Ultimates.clear();
@@ -105,6 +109,9 @@ public final class SpellEngine {
 			}
 			if (entity instanceof Mannequin decoy && Decoys.isDecoy(decoy)) {
 				Decoys.burst(decoy);
+				return false;
+			}
+			if (entity instanceof Mannequin body && !Shades.hit(body, source, amount)) {
 				return false;
 			}
 			if (entity.level() instanceof ServerLevel level && (state == null || state.invulnerable <= 0) && VanillaDefence.stops(level, entity, source, amount)) {
@@ -130,7 +137,7 @@ public final class SpellEngine {
 
 		ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> {
 			CasterState state = STATES.get(entity.getUUID());
-			if (!source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY) && Ultimates.rises(entity)) {
+			if (!source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY) && (Ultimates.rises(entity) || Damnation.refusesToDie(entity))) {
 				return false;
 			}
 			if (state == null || state.lastBreath > 0 || source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY) || !Mastery.has(entity, MagusTree.LAST_BREATH)) {
@@ -146,8 +153,10 @@ public final class SpellEngine {
 		});
 
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+			Shades.died(entity);
 			if (source.getEntity() instanceof ServerPlayer killer && source.typeHolder().unwrapKey().filter(key -> key.identifier().getNamespace().equals(ProjectMagus.MOD_ID)).isPresent()) {
 				Mastery.earn(killer, entity instanceof Player || entity instanceof Mannequin ? 25 : 8);
+				Damnation.killed(killer, entity);
 				if (Mastery.has(killer, MagusTree.SOUL_HARVEST)) {
 					CasterState state = state(killer);
 					state.mana = Math.min(state.maxMana, state.mana + 25);
@@ -171,7 +180,7 @@ public final class SpellEngine {
 				}
 			}
 			if (state != null && taken >= INTERRUPT_DAMAGE * (Mastery.has(entity, MagusTree.STONESKIN) ? 2 : 1) && MagusConfig.get().damageInterruptsCasts
-					&& !(entity instanceof Titan) && !state.shrugging && state.casting != null && state.casting.kind == SpellKind.ASSAULT
+					&& !(entity instanceof Titan) && !state.shrugging && !Damnation.unbreakable(entity) && state.casting != null && state.casting.kind == SpellKind.ASSAULT
 					&& (state.inWindup() || state.casting == Spell.WYRMFIRE && !state.inRecovery() || state.casting == Spell.SKYBREAKER && state.castTick < SpellActions.SKY_STRIKE_TICK)) {
 				interrupt(state, 8);
 			}
@@ -186,6 +195,8 @@ public final class SpellEngine {
 				// Same player in a new body (respawn or dimension change): keep cooldowns, so dying isn't a reset button.
 				System.arraycopy(state.cooldowns, 0, fresh.cooldowns, 0, fresh.cooldowns.length);
 				fresh.lastBreath = state.lastBreath;
+				fresh.hollow = state.hollow;
+				fresh.fervour = Damnation.has(entity, Sin.UNBOWED) ? state.fervour : 0;
 			}
 			state = fresh;
 			refreshMaxMana(state);
@@ -228,6 +239,8 @@ public final class SpellEngine {
 		fresh.meter = old.meter;
 		fresh.blocking = old.blocking;
 		fresh.lastBreath = old.lastBreath;
+		fresh.hollow = old.hollow;
+		fresh.lastCast = old.lastCast;
 		fresh.unbankedXp = old.unbankedXp;
 		fresh.freeCasting = old.freeCasting;
 	}
@@ -261,9 +274,9 @@ public final class SpellEngine {
 				return false;
 			}
 		}
-		if (spell.needsRelic() && state(caster).inArena) {
+		if ((spell.needsRelic() || spell.isDark()) && state(caster).inArena) {
 			if (caster instanceof ServerPlayer player) {
-				player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("hint.projectmagus.no_mythics"));
+				player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable(spell.isDark() ? "hint.projectmagus.no_dark" : "hint.projectmagus.no_mythics"));
 				fizzle(state(caster));
 			}
 			return false;
@@ -297,6 +310,9 @@ public final class SpellEngine {
 		if (spell == Spell.BOTTLED_SPELL && ObjectSpells.uncork(state)) {
 			return true;
 		}
+		if (spell == Spell.DEVOUR && Forbidden.regurgitate(state)) {
+			return true;
+		}
 		if (!state.freeCasting && state.cooldowns[spell.ordinal()] > 0) {
 			if (state.cooldowns[spell.ordinal()] <= BUFFER_TICKS) {
 				buffer(state, spell, moveInput);
@@ -325,7 +341,7 @@ public final class SpellEngine {
 
 	/** Blood Pact lets a mage who is short of mana pay the rest with their own health. It will never quite kill them. */
 	private static boolean canPay(CasterState state, int mana) {
-		return state.mana >= mana || Mastery.has(state.caster, MagusTree.BLOOD_PACT) && state.caster.getHealth() > bloodPrice(state, mana) + 2;
+		return state.mana >= mana || Damnation.paysInBlood(state.caster) && state.caster.getHealth() > bloodPrice(state, mana) + 2;
 	}
 
 	private static float bloodPrice(CasterState state, int mana) {
@@ -386,7 +402,7 @@ public final class SpellEngine {
 		if (state.hitConfirm > 0 && (state.inRecovery() || state.landed)) {
 			return true; // a hit that connects flows straight into the next one
 		}
-		return state.castTick >= current.windup + current.active + current.recovery / 2;
+		return state.castTick >= current.windup + current.active + state.longer + current.recovery / 2;
 	}
 
 	private static void buffer(CasterState state, Spell spell, Vec3 moveInput) {
@@ -413,6 +429,8 @@ public final class SpellEngine {
 			}
 		}
 		state.casting = spell;
+		state.lastCast = spell;
+		state.longer = Damnation.longer(caster, spell);
 		state.castLevel = spell.tier.level;
 		state.castTick = 0;
 		state.armour = 0;
@@ -450,6 +468,7 @@ public final class SpellEngine {
 			state.fervour = 0;
 		}
 		Ultimates.cast(state);
+		Damnation.cast(state);
 		if (spell == Spell.DAWNFLARE) {
 			state.stagger = 0;
 		}
@@ -602,6 +621,7 @@ public final class SpellEngine {
 		tickCombo(state);
 		Ringcraft.tick(state);
 		Strikes.tick(state);
+		Damnation.tick(state);
 		Decoys.tick(state);
 		tickHurled(state);
 		if (state.caster.tickCount % 20 == 0) {
@@ -611,7 +631,7 @@ public final class SpellEngine {
 		if (state.caster.getHealth() < state.caster.getMaxHealth() * 0.4F && Mastery.has(state.caster, MagusTree.SECOND_WIND)) {
 			regen *= 2;
 		}
-		regen *= School.regen(state.caster);
+		regen *= School.regen(state.caster) * Damnation.regen(state.caster);
 		if (state.smothered) {
 			regen = 0;
 		}
@@ -650,11 +670,14 @@ public final class SpellEngine {
 				SpellActions.windup(state);
 				if (state.casting == spell && state.castTick == spell.windup) {
 					SpellActions.release(state);
+					if (state.casting == spell) {
+						Shades.echo(state);
+					}
 				}
-			} else if (state.castTick <= spell.windup + spell.active) {
+			} else if (state.castTick <= spell.windup + spell.active + state.longer) {
 				SpellActions.active(state);
 			}
-			if (state.casting == spell && state.castTick >= spell.totalTicks()) {
+			if (state.casting == spell && state.castTick >= spell.totalTicks() + state.longer) {
 				endCast(state);
 			}
 		}
@@ -669,8 +692,11 @@ public final class SpellEngine {
 		if (caster == null) {
 			return true;
 		}
+		if (living instanceof Mannequin && Shades.sameSide(caster, living)) {
+			return false;
+		}
 		LivingEntity only = state(caster).onlyHarms;
-		if (only != null && living != only && !(living instanceof Mannequin decoy && state(only).decoy == decoy)) {
+		if (only != null && living != only && Shades.soulOf(living) != only && !(living instanceof Mannequin decoy && state(only).decoy == decoy)) {
 			return false;
 		}
 		if (victim instanceof Player other && (other.isCreative() || caster instanceof Player attacker && !attacker.canHarmPlayer(other))) {
@@ -728,7 +754,7 @@ public final class SpellEngine {
 			scale *= titan.frailty(spell);
 		}
 		if (caster != null) {
-			scale *= School.might(caster, victim, spell);
+			scale *= School.might(caster, victim, spell) * Damnation.might(caster, victim, spell);
 		}
 		float worth = amount * scale; // levels are earned for the hit itself, not for what was left of it
 		if (spell == null || !spell.needsRelic()) { // Mythics give a second's warning each, and are no smaller for being the third thing to land
@@ -779,6 +805,7 @@ public final class SpellEngine {
 			if (caster != null) {
 				Arcana.dealt(caster, victim, damageType, amount);
 				School.landed(caster, victim, spell, amount);
+				Damnation.landed(caster, victim);
 			}
 			if (Mastery.has(caster, MagusTree.SIPHON)) {
 				caster.heal(amount * 0.08F);

@@ -26,7 +26,7 @@ public final class Arcana {
 	/** Attacks that come up through the floor, which is no place to be when you are a shadow on it. */
 	private static final Set<String> GROUND = Set.of("frost_fangs", "grave_hands", "titans_rise", "tidebreaker", "meteor_dive", "unmaking");
 	/** Things no ward gets a say in. */
-	private static final Set<String> UNSTOPPABLE = Set.of("unmaking", "slam", "sympathy", "echo_of_pain", "standstill", "fire_eater");
+	private static final Set<String> UNSTOPPABLE = Set.of("unmaking", "slam", "sympathy", "echo_of_pain", "standstill", "fire_eater", "salt_burn");
 	private static final int UNMAKING_LOCK = 5;
 	private static final double UNMAKING_WIDTH = 0.75;
 
@@ -141,6 +141,8 @@ public final class Arcana {
 			default -> {
 				if (s.casting.needsRelic()) {
 					Mythics.release(s);
+				} else if (s.casting.isDark()) {
+					Forbidden.release(s);
 				} else if (s.casting.isUltimate()) {
 					Ultimates.release(s);
 				} else {
@@ -483,6 +485,9 @@ public final class Arcana {
 		}
 		if (type.equals("astral_palm")) {
 			return false;
+		}
+		if (state != null && Forbidden.guards(state, type)) {
+			return true;
 		}
 		if (ObjectSpells.guards(level, attacker, victim, type, amount)) {
 			return true;

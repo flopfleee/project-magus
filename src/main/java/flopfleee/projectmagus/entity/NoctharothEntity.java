@@ -288,7 +288,7 @@ public class NoctharothEntity extends Monster implements Titan {
 			case RARE -> 1.0F;
 			case EPIC -> 0.9F;
 			case LEGENDARY -> 0.75F;
-			case MYTHIC, ULTIMATE -> 0.36F;
+			case MYTHIC, ULTIMATE, FORBIDDEN -> 0.36F;
 		};
 	}
 
@@ -601,7 +601,7 @@ public class NoctharothEntity extends Monster implements Titan {
 		}
 		for (LivingEntity one : people(40)) {
 			Spell theirs = SpellEngine.state(one).casting;
-			if (theirs != null && theirs.kind == SpellKind.ASSAULT) {
+			if (theirs != null && theirs.kind == SpellKind.ASSAULT && !theirs.isUltimate() && !theirs.isDark()) {
 				stolen.add(theirs);
 			}
 		}

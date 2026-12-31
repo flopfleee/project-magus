@@ -197,6 +197,12 @@ public class ShowcaseTest implements FabricClientGameTest {
 			if (wanted.contains("school")) {
 				school(world);
 			}
+			if (wanted.contains("dark")) {
+				dark(world);
+			}
+			if (wanted.contains("darkui")) {
+				darkUi(world);
+			}
 			if (wanted.contains("schoolui")) {
 				schoolUi(world);
 			}
@@ -796,6 +802,199 @@ public class ShowcaseTest implements FabricClientGameTest {
 			server.runCommand("fill " + (tree[0] - 2) + " -56 " + (tree[1] - 2) + " " + (tree[0] + 2) + " -53 " + (tree[1] + 2) + " spruce_leaves[persistent=true]");
 			server.runCommand("fill " + tree[0] + " -60 " + tree[1] + " " + tree[0] + " -55 " + tree[1] + " spruce_log");
 		}
+	}
+
+	private static void candles(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos middle) {
+		for (int[] at : flopfleee.projectmagus.ritual.BloodCircleEntity.POINTS) {
+			level.setBlockAndUpdate(middle.offset(at[0], 0, at[1]), net.minecraft.world.level.block.Blocks.DYED_CANDLE.pick(net.minecraft.world.item.DyeColor.BLACK).defaultBlockState().setValue(net.minecraft.world.level.block.CandleBlock.LIT, true));
+		}
+	}
+
+	/** Dev feature: what corruption does to a body, the ritual, and each dark spell. */
+	private void dark(TestSingleplayerContext world) {
+		resize();
+		context.runOnClient(minecraft -> minecraft.gui.hud.toggle());
+		var server = world.getServer();
+		server.runCommand("time set " + System.getProperty("magus.time", "12600"));
+		String around = System.getProperty("magus.camera", "");
+		for (String when : System.getProperty("magus.when", "bodies,ritual,beam,flay,blood_puppet,black_mass,devour,last_rites,shadow").split(",")) {
+			meadow(world);
+			Spell cast = Spell.byId(when);
+			java.util.UUID[] ids = new java.util.UUID[2];
+			boolean ritual = when.equals("ritual");
+			boolean pair = !ritual && !when.equals("bodies");
+			on(world, player -> {
+				var level = (net.minecraft.server.level.ServerLevel) player.level();
+				String[] skins = {"ember_adept", "bone_warden", "ember_adept", "ember_adept"};
+				if (when.equals("bodies")) {
+					for (int i = 0; i < 4; i++) {
+						var mage = DuelManager.spawnMage(level, new Vec3(-2.6 + i * 2, -60, 8.6), 180, skins[i], Component.literal(""));
+						flopfleee.projectmagus.magic.Damnation.set(mage, flopfleee.projectmagus.magic.Damnation.NONE.stained(new float[] {90, 60, 30, 0}[i]));
+					}
+				}
+				if (pair) {
+					for (int i = 0; i < 2; i++) {
+						var mage = DuelManager.spawnMage(level, new Vec3(0.5, -60, i == 0 ? 4 : cast == Spell.FLAY ? 8 : 10), i == 0 ? 0 : 180, i == 0 ? "ember_adept" : "bone_warden", Component.literal(i == 0 ? "Vesper" : "Morwen"));
+						mage.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(60);
+						mage.setHealth(60);
+						SpellEngine.state(mage).freeCasting = true;
+						ids[i] = mage.getUUID();
+					}
+					var a = (net.minecraft.world.entity.LivingEntity) level.getEntity(ids[0]);
+					var b = (net.minecraft.world.entity.LivingEntity) level.getEntity(ids[1]);
+					SpellEngine.state(a).forcedTarget = b;
+					SpellEngine.state(b).forcedTarget = a;
+					SpellEngine.state(a).onlyHarms = b;
+					SpellEngine.state(b).onlyHarms = a;
+					var damned = flopfleee.projectmagus.magic.Damnation.NONE.stained(80);
+					if (when.equals("beam")) {
+						for (var sin : flopfleee.projectmagus.magic.Sin.ALL.subList(0, 4)) {
+							damned = damned.commit(sin);
+						}
+						level.setBlockAndUpdate(new net.minecraft.core.BlockPos(1, -60, 5), net.minecraft.world.level.block.Blocks.CAMPFIRE.defaultBlockState());
+					}
+					flopfleee.projectmagus.magic.Damnation.set(a, damned);
+					SpellEngine.state(b).lastCast = Spell.STARFALL;
+				}
+				if (ritual) {
+					Spellbook.set(player, Spellbook.of(player).learn(Spell.BLINK));
+					candles(level, new net.minecraft.core.BlockPos(0, -60, 7));
+				}
+			});
+			server.runCommand(ritual ? "gamemode creative @a" : "gamemode spectator @a");
+			server.runCommand(ritual ? "tp @a 0.5 -60 7.5 0 0" : "tp @a -9 -56 7 -90 10");
+			context.waitTicks(25);
+			if (ritual) {
+				on(world, player -> {
+					var level = (net.minecraft.server.level.ServerLevel) player.level();
+					var circle = new flopfleee.projectmagus.ritual.BloodCircleEntity(level, player, new net.minecraft.core.BlockPos(0, -60, 7));
+					level.addFreshEntity(circle);
+				});
+			}
+			String far = !around.isEmpty() ? around : switch (when) {
+				case "bodies" -> "0.4 -58.3 4.4|0 4";
+				case "ritual" -> "-5.5 -58.4 0|-41 -3";
+				case "flay" -> "-6 -57.6 5.6|-82 9";
+				case "devour" -> "-4.2 -57.8 7|-122 8";
+				case "beam" -> "-6.5 -56.8 0.5|-48 12";
+				default -> "-7.6 -57.2 5.5|-76 11";
+			};
+			context.runOnClient(minecraft -> {
+				flopfleee.projectmagus.client.fx.DuelCamera.devView = view(far);
+				minecraft.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+			});
+			int frame = 0;
+			int length = switch (when) {
+				case "bodies" -> 50;
+				case "ritual" -> 345;
+				case "beam" -> 125;
+				case "black_mass" -> 190;
+				case "flay", "devour" -> 105;
+				default -> 85;
+			};
+			for (int tick = 0; tick < length; tick++) {
+				int now = tick;
+				on(world, player -> {
+					var level = (net.minecraft.server.level.ServerLevel) player.level();
+					if (ritual && now == 16) {
+						level.getEntitiesOfClass(flopfleee.projectmagus.ritual.BloodCircleEntity.class, player.getBoundingBox().inflate(5)).forEach(c -> System.out.println("DARK ritual " + c.begin(player, flopfleee.projectmagus.ritual.Rite.HOLLOW_HEART)));
+					}
+					if (!pair || !(level.getEntity(ids[0]) instanceof net.minecraft.world.entity.LivingEntity a) || !(level.getEntity(ids[1]) instanceof net.minecraft.world.entity.LivingEntity b)) {
+						return;
+					}
+					SpellEngine.state(a).clearCooldowns();
+					SpellEngine.state(b).clearCooldowns();
+					Spell mine = now == 4 && !when.equals("devour") ? when.equals("beam") ? Spell.FIRE_EATER : cast : null;
+					Spell theirs = null;
+					switch (when) {
+						case "flay" -> mine = now == 34 ? Spell.SUNSPEAR : now == 58 ? Spell.SPECTRAL_BLADES : mine;
+						case "devour" -> {
+							theirs = now == 4 ? Spell.SUNSPEAR : null;
+							mine = now == 10 || now == 48 ? Spell.DEVOUR : null;
+						}
+						case "black_mass" -> {
+							if (now == 46 || now == 54 || now == 62) {
+								var pig = net.minecraft.world.entity.EntityTypes.PIG.spawn(level, new net.minecraft.core.BlockPos(now == 46 ? -1 : now == 54 ? 2 : 1, -60, now == 54 ? 12 : 8), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+								pig.hurtServer(level, level.damageSources().magic(), 100);
+							}
+						}
+						case "shadow" -> {
+							if (now == 10 || now == 48) {
+								mine = Spell.SUNSPEAR;
+								flopfleee.projectmagus.magic.Shades.copy(SpellEngine.state(a), Spell.SUNSPEAR, now == 48);
+							}
+						}
+						default -> {
+						}
+					}
+					if (flopfleee.projectmagus.magic.Shades.isOne(a)) {
+						return;
+					}
+					if (mine != null && !SpellEngine.tryCast(a, mine, Vec3.ZERO)) {
+						System.out.println("DARK could not cast " + mine);
+					}
+					if (theirs != null) {
+						SpellEngine.tryCast(b, theirs, Vec3.ZERO);
+					}
+				});
+				if (tick % step == 0) {
+					frame = film("dark/" + when, frame, perTick);
+				}
+				context.waitTick();
+			}
+		}
+		context.runOnClient(minecraft -> flopfleee.projectmagus.client.fx.DuelCamera.devView = null);
+	}
+
+	/** Dev feature: the damned page, the circle's offers, and what an open eye sees. */
+	private void darkUi(TestSingleplayerContext world) {
+		resize();
+		var server = world.getServer();
+		meadow(world);
+		server.runCommand("gamemode survival @a");
+		server.runCommand("magus learn all @a");
+		server.runCommand("clear @a");
+		server.runCommand("time set 12600");
+		server.runCommand("tp @a 0.5 -60 0.5 0 5");
+		context.waitTicks(140);
+		on(world, player -> {
+			player.setExperienceLevels(12);
+			var level = (net.minecraft.server.level.ServerLevel) player.level();
+			candles(level, new net.minecraft.core.BlockPos(0, -60, 3));
+			var circle = new flopfleee.projectmagus.ritual.BloodCircleEntity(level, player, new net.minecraft.core.BlockPos(0, -60, 3));
+			level.addFreshEntity(circle);
+			circle.consult(player);
+		});
+		context.waitTicks(4);
+		shot("darkui", "rites", 0);
+		context.runOnClient(minecraft -> minecraft.gui.setScreen(null));
+		server.runCommand("execute as @p run magus dark pact blood");
+		server.runCommand("execute as @p run magus dark pact open_eye");
+		server.runCommand("execute as @p run magus dark shards 9");
+		on(world, player -> {
+			for (var sin : List.of(flopfleee.projectmagus.magic.Sin.LONG_BURN, flopfleee.projectmagus.magic.Sin.FAR_BURN, flopfleee.projectmagus.magic.Sin.SPITE)) {
+				flopfleee.projectmagus.magic.Damnation.spend(player, sin);
+			}
+		});
+		context.waitTicks(4);
+		context.runOnClient(minecraft -> minecraft.gui.setScreen(new flopfleee.projectmagus.client.hud.SinScreen()));
+		context.waitTicks(3);
+		shot("darkui", "sins", 0);
+		context.runOnClient(minecraft -> GrimoireScreen.show(Spell.FLAY, false));
+		context.waitTicks(3);
+		shot("darkui", "book", 0);
+		context.runOnClient(minecraft -> minecraft.gui.setScreen(null));
+		on(world, player -> {
+			Spellbook book = Spellbook.of(player).corrupt(Spell.DEVOUR);
+			Spellbook.set(player, book.bind(0, Spell.DEVOUR));
+			SpellEngine.state(player).devoured = Spell.SUNSPEAR;
+			SpellEngine.state(player).dirty = true;
+			var foe = DuelManager.spawnMage((net.minecraft.server.level.ServerLevel) player.level(), new Vec3(0.5, -60, 9), 180, "ember_adept", Component.literal("Morwen"));
+			SpellEngine.state(foe).forcedTarget = player;
+			SpellEngine.tryCast(foe, Spell.VOID_STAR, Vec3.ZERO);
+		});
+		context.waitTicks(9);
+		shot("darkui", "gaze", 0);
 	}
 
 	/** Dev feature: the four sets of robes, and each ultimate used by one mage on another. */

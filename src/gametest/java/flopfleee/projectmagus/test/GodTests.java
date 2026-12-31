@@ -71,7 +71,7 @@ public class GodTests {
 		Fight f = new Fight(helper, 1000, true);
 		Set<Spell> cast = EnumSet.noneOf(Spell.class);
 		Set<Spell> hurt = EnumSet.noneOf(Spell.class);
-		List<Spell> left = new ArrayList<>(Spell.BY_TIER);
+		List<Spell> left = new ArrayList<>(Spell.BY_TIER.stream().filter(spell -> !spell.isDark()).toList());
 		int[] wait = {0};
 		Spell[] now = {null};
 		float[] before = {1000};
@@ -94,10 +94,10 @@ public class GodTests {
 			if (left.isEmpty()) {
 				Set<Spell> missed = EnumSet.allOf(Spell.class);
 				missed.removeAll(cast);
-				missed.removeIf(Spell::isUltimate); // those belong to mages
+				missed.removeIf(spell -> spell.isUltimate() || spell.isDark()); // those belong to mages
 				Set<Spell> harmless = EnumSet.noneOf(Spell.class);
 				for (Spell spell : Spell.ALL) {
-					if (spell.kind == flopfleee.projectmagus.magic.SpellKind.ASSAULT && !spell.isUltimate() && !hurt.contains(spell)) {
+					if (spell.kind == flopfleee.projectmagus.magic.SpellKind.ASSAULT && !spell.isUltimate() && !spell.isDark() && !hurt.contains(spell)) {
 						harmless.add(spell);
 					}
 				}

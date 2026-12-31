@@ -233,7 +233,8 @@ public class PropEntity extends MagicEntity {
 		}
 		Vec3 from = owner.getEyePosition().add(this.direction.scale(0.35)).subtract(0, 0.16, 0);
 		setPos(from);
-		double range = Math.min(Spell.FIRE_EATER.range, this.tickCount * 12);
+		flopfleee.projectmagus.magic.Damnation.scald(owner, this.tickCount);
+		double range = Math.min(flopfleee.projectmagus.magic.Damnation.beamReach(owner), this.tickCount * 12);
 		double reach = 0;
 		boolean inside = false;
 		for (; reach < range; reach += 0.5) {

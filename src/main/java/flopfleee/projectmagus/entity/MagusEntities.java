@@ -35,10 +35,13 @@ public final class MagusEntities {
 
 	public static final EntityType<ClashEntity> CLASH = register("clash", ClashEntity::new, 1.0F, 1.0F);
 	public static final EntityType<UltimateEntity> ULTIMATE = register("ultimate", UltimateEntity::new, 0.6F, 0.6F);
+	public static final EntityType<DarkEntity> DARK = register("dark", DarkEntity::new, 0.8F, 1.8F);
 	public static final EntityType<PropEntity> PROP = register("prop", PropEntity::new, 0.7F, 0.7F);
 
 	public static final EntityType<MythicEntity> MYTHIC = register("mythic", MythicEntity::new, 1.0F, 2.0F);
 	public static final EntityType<flopfleee.projectmagus.ritual.RitualEntity> RITUAL = register("ritual", flopfleee.projectmagus.ritual.RitualEntity::new, 1.0F, 2.0F);
+
+	public static final EntityType<flopfleee.projectmagus.ritual.BloodCircleEntity> BLOOD_CIRCLE = register("blood_circle", flopfleee.projectmagus.ritual.BloodCircleEntity::new, 1.0F, 1.0F);
 
 	/** The one thing here that isn't a spell: a real mob, saved with the world. */
 	public static final EntityType<TrainingDummy> TRAINING_DUMMY = Registry.register(BuiltInRegistries.ENTITY_TYPE, key("training_dummy"),

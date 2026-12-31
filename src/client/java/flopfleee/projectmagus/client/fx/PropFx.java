@@ -31,6 +31,8 @@ public final class PropFx {
 		public final ItemStack item;
 		public final long since;
 		public boolean soul;
+		/** How many more ticks than usual it goes on for. */
+		public int longer;
 		Vec3 from;
 
 		Use(Spell spell, ItemStack item, long since) {
@@ -59,7 +61,7 @@ public final class PropFx {
 		if (use == null || Minecraft.getInstance().level == null) {
 			return null;
 		}
-		if (use.age(0) > use.spell.totalTicks() || use.age(0) < 0) {
+		if (use.age(0) > use.spell.totalTicks() + use.longer || use.age(0) < 0) {
 			USING.remove(entity);
 			return null;
 		}
@@ -70,8 +72,15 @@ public final class PropFx {
 		USING.remove(caster.getId());
 		if (Props.isObjectSpell(spell)) {
 			List<Props.Need> needs = Props.of(spell);
-			USING.put(caster.getId(), new Use(spell, needs.isEmpty() ? ItemStack.EMPTY : needs.getFirst().shown(), caster.level().getGameTime()));
+			Use use = new Use(spell, needs.isEmpty() ? ItemStack.EMPTY : needs.getFirst().shown(), caster.level().getGameTime());
+			use.longer = longer(caster, spell);
+			USING.put(caster.getId(), use);
 		}
+	}
+
+	/** How much longer than usual somebody's cast lasts. */
+	public static int longer(Entity caster, Spell spell) {
+		return caster instanceof LivingEntity mage && !flopfleee.projectmagus.client.arena.Fight2D.active() ? flopfleee.projectmagus.magic.Damnation.longer(mage, spell) : 0;
 	}
 
 	public static void stop(int entity) {

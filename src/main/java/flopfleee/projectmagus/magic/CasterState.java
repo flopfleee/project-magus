@@ -49,6 +49,14 @@ public class CasterState {
 	public int featherFall;
 	/** How close their school's ultimate is, out of {@link School#FULL}. */
 	public float fervour;
+	/** The last thing they started casting. */
+	public Spell lastCast;
+	/** Extra ticks on the end of the spell being cast. */
+	public int longer;
+	/** Something Devour has eaten and not brought back up yet. */
+	public Spell devoured;
+	/** Ticks until a hollow heart can refuse again. */
+	public int hollow;
 	/** What the spell being cast used up, and for True Name, whether it had the right name on it. */
 	public net.minecraft.world.item.ItemStack prop = net.minecraft.world.item.ItemStack.EMPTY;
 	public boolean named;
@@ -227,7 +235,7 @@ public class CasterState {
 	}
 
 	public boolean inRecovery() {
-		return casting != null && castTick >= casting.windup + casting.active;
+		return casting != null && castTick >= casting.windup + casting.active + longer;
 	}
 
 	public void clearCooldowns() {

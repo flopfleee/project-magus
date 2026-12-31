@@ -69,6 +69,8 @@ public final class ClientMagic {
 	public static float breaker;
 	/** How close the school's ultimate is. */
 	public static float fervour;
+	/** What Devour has in it, or null. */
+	public static Spell devoured;
 	public static int comboHits;
 	public static float comboDamage;
 	/** Ticks since the last hit of the combo. */
@@ -157,6 +159,7 @@ public final class ClientMagic {
 		caught = status.combo();
 		breaker = status.breaker();
 		fervour = status.fervour();
+		devoured = Spell.byIndex(status.devoured());
 		if (status.cooldowns().length == cooldowns.length) {
 			cooldowns = status.cooldowns();
 		}
@@ -182,7 +185,8 @@ public final class ClientMagic {
 			foe = cast.caster();
 		}
 		if (caster != null) {
-			MagusAnimations.play(caster, spell.id());
+			int longer = flopfleee.projectmagus.client.fx.PropFx.longer(caster, spell);
+			MagusAnimations.play(caster, spell.id() + (longer >= spell.active && longer > 0 ? "_longest" : longer > 0 ? "_long" : ""));
 			flopfleee.projectmagus.client.fx.PropFx.begin(caster, spell);
 			// A new cast replaces the old one, along with whatever it was threatening.
 			AURAS.removeIf(aura -> aura.caster == cast.caster());

@@ -50,6 +50,44 @@ The emblem beside your spells fills as you deal damage, take it and parry. When 
 
 Counterspell stops any of the four while it's being cast. Medium and hard computer mages belong to a random school and use its ultimate. Ultimates can't be used in 2D matches.
 
+## The dark arts
+Stronger magic, at a price that other people can use against you.
+
+**The ritual:** craft a **Ritual Knife** (iron sword, obsidian, gold ingot, nether wart) and use it on flat ground. It draws a circle with three hearts of your blood. Stand five lit black candles on its points and use the knife on the circle again to choose what to ask for. Then stay inside it for 15 seconds, bleeding. The price is taken when it starts. The sky goes red, and everyone within 160 blocks is told roughly where you are. Putting out one candle stops it, and so does leaving the circle.
+
+| Ask for | It wants | You get | It costs you |
+|---|---|---|---|
+| **Blood** | 10 levels | Short of mana, you pay in health. Spells hit up to 40% harder the less health you have | Three hearts |
+| **Hollow Heart** | Totem of Undying | A killing blow leaves you on 2½ hearts, once every 4 minutes | Healing works half as well |
+| **Second Shadow** | The enchanted item in your other hand | Two times in five, your shadow casts the same spell you did | Now and then it casts it at you |
+| **Borrowed Name** | You forget the spell in your first slot | Learn a spell from every mage you kill | Any True Name works on you as if yours were on it |
+| **Open Eye** | 8 levels, Eye of Ender | See a mage's mana, spells and next move | You glow through walls, always |
+| **Tithe** | 8 levels | Hell shards, as often as you like | |
+| **Cleansing** | 20 levels, golden apple | Undoes every pact and everything your shards bought | You don't get the shards back |
+
+You can hold three pacts. They last through death, until a Cleansing. The first one also teaches you Blood Puppet.
+
+**Hell shards** come out of every ritual: 6 for a pact, 5 for a Tithe. Players with a pact drop a few when another mage kills them. Spend them on the **Damned** page of the grimoire, which appears after your first ritual. Click once to read something and again to buy it. They cost 1, 2, 3 and 4 shards down each branch.
+
+| Branch | 1 | 2 | 3 | 4 | The price, worse with each one |
+|---|---|---|---|---|---|
+| **Gluttony** | Fire Eater's beam lasts half as long again | Twice as long, reaching 80 blocks | Take fire from 8 blocks away | Devour | Your own beam burns you |
+| **Wrath** | Up to 15% harder on low health | Up to 30% | Being hurt can't break your casting on 4 hearts or less | Flay | Shorter Mirror Ward |
+| **Greed** | Kills give 40 mana | Kills make every spell ready | Hits steal 4 mana | Black Mass | Slower mana |
+| **Pride** | Ultimate charges 25% faster | Lasts 30% longer | Keep the charge if you're interrupted or die | Last Rites | You glow when it's ready |
+
+| Dark spell | What it does | The answer |
+|---|---|---|
+| Flay | Pulls their soul out for five seconds. Hitting the soul hurts the body | Mirror Ward, Ossuary Wall, or walk back into your soul |
+| Blood Puppet | Makes them cast one of their own spells at themselves, and puts it on cooldown | Mirror Ward, Ossuary Wall, Counterspell |
+| Black Mass | A circle that drains anyone else in it. Whatever dies there gets up and fights for you | Dawnflare, or step off it |
+| Devour | Eats the next spell from the front, heals you, and lets you cast it once | Make them miss. Astral Palm and Fire Eater can't be eaten |
+| Last Rites | You both lose half the health you have left | Counterspell, or Mirror Ward so that only they pay |
+
+**Corruption** goes up with every pact and shard, and only a Cleansing lowers that part. Each dark spell adds 6 more, which wears off. It makes your dark spells up to half as strong again, but it shows: veins from 25, eyes from 50, horns from 75. Dawnflare hurts you more the higher it is, enemy Salt Circles burn you from 25, and you heal a quarter less from 75. If a spell takes you to 100, you lose half your health and all your mana on the spot.
+
+None of it works in 2D matches.
+
 ## Object spells
 Eight spells need something to work with, the way a street magician does. Learn them from scrolls like any other. The number on the slot is how many casts you're carrying, and a grey slot means you're out. You use up nothing in creative mode or in 2D matches.
 
@@ -392,6 +430,7 @@ Wards stop things that aren't spells too, and stop explosions throwing you.
 - `/magus duel players <player1> <player2>` walks two real players through it (stand 7 to 18 blocks apart).
 - `/magus learn <spell|all> [players]`, `/magus reload`. For a Mythic spell, `learn` hands over its relic
 - `/magus school <cinder|shadow|time|street|none> [players]` puts people in a school (`time` is Hours). `/magus school charge` fills your ultimate *(dev feature)*
+- `/magus dark pact <name>`, `/magus dark shards <amount>`, `/magus dark corruption <0-95>` and `/magus dark cleanse` *(dev features)* try out the dark arts without the rituals
 - `/magus points <amount> [players]` hands out skill points, `/magus respec [players]` gives them all back
 - `/magus dev nocooldowns`, `/magus dev unlockall` *(dev features)*. `unlockall` gives you all six relics too
 

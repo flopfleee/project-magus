@@ -147,6 +147,11 @@ public abstract class MagicEntity extends Entity {
 		return false;
 	}
 
+	/** Whether it is flying about, where something could get hold of it. */
+	public boolean isLoose() {
+		return slowable();
+	}
+
 	/** Dawnflare's light has touched it. Most magic simply goes out. */
 	public void purge() {
 		discard();
