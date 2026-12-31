@@ -20,6 +20,9 @@ public final class Mythics {
 
 	/** The relic of this spell in either hand, or an empty stack. */
 	public static ItemStack relic(LivingEntity caster, Spell spell) {
+		if (caster instanceof Titan) {
+			return new ItemStack(flopfleee.projectmagus.item.MagusItems.RELICS.get(spell)); // it is what the relics were made to stand in for
+		}
 		for (InteractionHand hand : InteractionHand.values()) {
 			ItemStack stack = caster.getItemInHand(hand);
 			if (stack.getItem() instanceof RelicItem relic && relic.spell == spell) {

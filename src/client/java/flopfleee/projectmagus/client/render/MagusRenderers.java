@@ -87,6 +87,7 @@ public final class MagusRenderers {
 		EntityRendererRegistry.register(MagusEntities.CONJURED, ArcanaRenderer::new);
 		EntityRendererRegistry.register(MagusEntities.MYTHIC, MythicRenderer::new);
 		EntityRendererRegistry.register(MagusEntities.TRAINING_DUMMY, DummyRenderer::new);
+		EntityRendererRegistry.register(MagusEntities.NOCTHAROTH, NoctharothRenderer::new);
 		EntityRendererRegistry.register(MagusEntities.RITUAL, RitualRenderer::new);
 		net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(flopfleee.projectmagus.ritual.MagusBlocks.PLINTH, PlinthRenderer::new);
 	}

@@ -44,6 +44,10 @@
 		"projectmagus:heavenfall",
 		"projectmagus:slam",
 		"projectmagus:backlash",
-		"projectmagus:strike"
+		"projectmagus:strike",
+		"projectmagus:grasp_of_the_deep",
+		"projectmagus:gaze_of_the_deep",
+		"projectmagus:devouring_dark",
+		"projectmagus:swallowed"
 	]
 }

@@ -79,6 +79,14 @@ final class MageMind {
 		state.manaRegen = skill.manaRegen;
 	}
 
+	/** Somewhere it has to be, more than it has to be fighting. */
+	Vec3 haven;
+
+	/** How far off they are, allowing for how big they are. */
+	private double gap() {
+		return Math.max(0.1, self.distanceTo(foe) - Math.max(0, foe.getBbWidth() / 2 - 0.4));
+	}
+
 	/** Set in 2D matches, where there is no going round anybody: only towards them and away. */
 	private boolean line;
 
@@ -143,7 +151,7 @@ final class MageMind {
 	private boolean footwork(CasterState state) {
 		state.running = false;
 		if (state.arcing) {
-			if (state.strike == null && random.nextFloat() < 0.25F * skill.reaction && self.getDeltaMovement().y < 0.1 && self.distanceTo(foe) < 3) {
+			if (state.strike == null && random.nextFloat() < 0.25F * skill.reaction && self.getDeltaMovement().y < 0.1 && gap() < 3) {
 				Strikes.press(self, false, false, false);
 			}
 			return true;
@@ -218,7 +226,7 @@ final class MageMind {
 			return true;
 		}
 		int step = Strikes.step(state);
-		boolean near = self.distanceTo(foe) < 3.4;
+		boolean near = gap() < 3.4;
 		if (state.strike != null) {
 			if ((state.strikeLanded || state.strikeBlocked) && step < Strikes.STRING && random.nextFloat() < 0.25F + 0.6F * skill.combos) {
 				Strikes.press(self, uppercut, false, false);
@@ -282,7 +290,7 @@ final class MageMind {
 			slip = random.nextFloat() < skill.reaction * 0.6F ? 2 + random.nextInt(5) : -1;
 			return;
 		}
-		if (state.casting == null && state.strike == null && state.stagger <= 0 && self.distanceTo(foe) < 5 && random.nextFloat() < skill.reaction * 0.62F) {
+		if (state.casting == null && state.strike == null && state.stagger <= 0 && gap() < 5 && random.nextFloat() < skill.reaction * 0.62F) {
 			block(kind.height, kind.startup + 6);
 		}
 	}
@@ -294,7 +302,7 @@ final class MageMind {
 			List<Spell> next = new ArrayList<>(foe.onGround()
 					? List.of(Spell.ASTRAL_PALM, Spell.PHOENIX_RISE, Spell.THOUSAND_HANDS, Spell.EMBER_LASH, Spell.TITANS_RISE, Spell.EMERALD_FIST, Spell.SCARLET_CHAINS, Spell.RIFT_STRIKE, Spell.REAPERS_CRESCENT, Spell.SUNSPEAR)
 					: List.of(Spell.PHOENIX_RISE, Spell.ASTRAL_PALM, Spell.METEOR_DIVE, Spell.SPECTRAL_BLADES, Spell.EMERALD_FIST, Spell.RIFT_STRIKE, Spell.SUNSPEAR));
-			next.removeIf(spell -> !can(state, spell) || spell.range + 1 < self.distanceTo(foe));
+			next.removeIf(spell -> !can(state, spell) || spell.range + 1 < gap());
 			state.enhanceNext = line && state.meter >= Ringcraft.BAR && random.nextInt(4) == 0;
 			if (!next.isEmpty() && cast(next.get(random.nextInt(next.size())))) {
 				nextAttack = skill.gap;
@@ -306,13 +314,13 @@ final class MageMind {
 			cast(Spell.BORROWED_TIME); // that went badly: take it back
 			return;
 		}
-		if (--nextAttack > 0 || state.casting != null || state.stagger > 0 || answerIn >= 0) {
+		if (haven != null || --nextAttack > 0 || state.casting != null || state.stagger > 0 || answerIn >= 0) {
 			return;
 		}
 		if (skill.combos == 0 && (theirs.stagger > 0 || theirs.comboTimer > 10)) {
 			return; // easy mode lets you get up again
 		}
-		double distance = self.distanceTo(foe);
+		double distance = gap();
 		if (self.getHealth() < self.getMaxHealth() * 0.4F && can(state, Spell.PHANTOM_DOUBLE) && random.nextInt(3) == 0) {
 			cast(Spell.PHANTOM_DOUBLE);
 			nextAttack = 25;
@@ -418,7 +426,7 @@ final class MageMind {
 
 	/** Roughly how many ticks after pressing the key it arrives, from this far away. */
 	private int lands(Spell attack) {
-		double distance = self.distanceTo(foe);
+		double distance = gap();
 		return switch (attack) {
 			case SCARLET_CHAINS, SPECTRAL_BLADES -> attack.windup + (int) (distance / 1.35);
 			case FROST_FANGS -> attack.windup + (int) (distance / 1.15);
@@ -453,7 +461,7 @@ final class MageMind {
 			// With nowhere to step aside to, hop back out of reach instead, or right over it.
 			boolean over = answer == JUMP || line && random.nextBoolean();
 			if (line && over) {
-				Ringcraft.jump(self, self.distanceTo(foe) < 5 ? Math.signum(foe.getX() - self.getX()) : 0);
+				Ringcraft.jump(self, gap() < 5 ? Math.signum(foe.getX() - self.getX()) : 0);
 				return;
 			}
 			side = line ? onwards(0.25F).scale(over ? 0.25 : 0.55) : side;
@@ -492,7 +500,13 @@ final class MageMind {
 			keepAway = random.nextInt(line ? 6 : 3) > 0 ? 1.4 : 1.8 + random.nextFloat() * (line ? 5 : 8); // mostly in their face, sometimes hanging back
 		}
 		Vec3 to = foe.position().subtract(self.position()).multiply(1, 0, 1);
-		double distance = to.length();
+		if (haven != null) {
+			Vec3 way = haven.subtract(self.position()).multiply(1, 0, 1);
+			way = way.length() < 1.2 ? Vec3.ZERO : way.normalize().scale(0.27);
+			self.setDeltaMovement(way.x, self.horizontalCollision ? 0.42 : self.getDeltaMovement().y, way.z);
+			return;
+		}
+		double distance = to.length() - Math.max(0, foe.getBbWidth() / 2 - 0.4);
 		Vec3 dir = to.normalize();
 		double approach = distance > keepAway + (keepAway < 2 ? 0.7 : 2) ? line ? 0.26 : 0.15 : distance < keepAway - 2 ? -0.09 : 0;
 		Vec3 step = dir.scale(approach).add(dir.cross(new Vec3(0, 1, 0)).scale(0.08 * strafe));

@@ -154,7 +154,7 @@ class ArcanaRenderer extends MagicRenderer<ConjuredEntity> {
 		c.poses.pushPose();
 		c.poses.rotateDegrees(Axis.YP, 180 - (owner == null ? c.s.entity.getYRot(c.s.partial) : owner.yBodyRot));
 		float squash = 1 + 0.16F * (1 - Draw.easeOutBack(c.s.age / 5));
-		float size = 0.97F;
+		float size = 0.97F * (owner instanceof flopfleee.projectmagus.magic.Titan ? 6.5F : 1);
 		c.poses.scale(-size * squash, -size / squash, size * squash);
 		Draw.model(c.poses, c.out, "statue", RenderTypes.entityCutout(STATUE), c.s.lightCoords, 0xFFFFFFFF, m -> {
 		});

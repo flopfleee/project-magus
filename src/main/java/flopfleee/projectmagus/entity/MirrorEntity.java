@@ -26,7 +26,7 @@ public class MirrorEntity extends MagicEntity {
 	}
 
 	private static Vec3 inFront(LivingEntity owner) {
-		return owner.position().add(0, owner.getBbHeight() * 0.68, 0).add(owner.getLookAngle().scale(1.05));
+		return owner.position().add(0, flopfleee.projectmagus.magic.Titan.height(owner) * 0.68, 0).add(owner.getLookAngle().scale(1.05));
 	}
 
 	@Override

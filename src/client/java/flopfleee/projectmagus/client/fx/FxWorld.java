@@ -189,6 +189,7 @@ public final class FxWorld {
 		Vec3 dir = fx.dir();
 		Entity entity = fx.entity() < 0 ? null : minecraft.level.getEntity(fx.entity());
 		switch (fx.kind()) {
+			case GOD -> GodFx.play((int) fx.power(), pos, dir, entity);
 			case SOUL_RELEASE -> {
 				for (int i = 0; i < 6; i++) {
 					MagusParticle.of(MagusParticles.WISP, pos).speed(dir.scale(0.2).add(scatter(0.05))).tint(0x9DFBE6, 0x1FA8B8).size(0.18F, 0).life(12).spawn();

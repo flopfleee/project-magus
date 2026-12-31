@@ -392,7 +392,7 @@ public class MythicEntity extends MagicEntity {
 		this.slamRest--;
 		boolean swinging = owner.isSwinging();
 		CasterState state = SpellEngine.state(owner);
-		LivingEntity prey = !(owner instanceof Mannequin) ? null : state.forcedTarget != null ? state.forcedTarget : state.target;
+		LivingEntity prey = !(owner instanceof Mannequin || owner instanceof flopfleee.projectmagus.magic.Titan) ? null : state.forcedTarget != null ? state.forcedTarget : state.target;
 		if (this.slamIn < 0 && this.slamRest <= 0) {
 			if (prey != null && prey.isAlive() && prey.distanceTo(owner) < COLOSSUS_REACH) {
 				slam(level, prey.position());
@@ -406,7 +406,7 @@ public class MythicEntity extends MagicEntity {
 		if (this.slamIn >= 0 && this.slamIn-- == 0) {
 			land(level, owner);
 		}
-		if (this.stageTick > COLOSSUS_TICKS) {
+		if (this.stageTick > COLOSSUS_TICKS / (owner instanceof flopfleee.projectmagus.magic.Titan ? 2 : 1)) {
 			finish();
 		}
 	}

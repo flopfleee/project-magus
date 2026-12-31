@@ -228,13 +228,18 @@ public final class Strikes {
 
 	private static LivingEntity target(CasterState state) {
 		LivingEntity target = state.forcedTarget != null ? Decoys.seenAs(state.forcedTarget) : Targeting.find(state.caster, STEP_IN + 1);
-		return target != null && target.distanceTo(state.caster) <= STEP_IN + 1 ? target : null;
+		return target != null && target.distanceTo(state.caster) - girth(target) <= STEP_IN + 1 ? target : null;
+	}
+
+	/** How much closer the edge of someone is than the middle of them, compared with a person. */
+	private static double girth(LivingEntity entity) {
+		return Math.max(0, entity.getBbWidth() / 2 - 0.4);
 	}
 
 	/** Closes a small gap, and follows them up into the air. */
 	private static void stepIn(LivingEntity caster, LivingEntity target) {
 		Vec3 to = target.position().subtract(caster.position());
-		double gap = to.horizontalDistance() - 1.5;
+		double gap = to.horizontalDistance() - 1.5 - girth(target);
 		boolean aloft = !target.onGround() && (to.y > 0.5 || !caster.onGround());
 		if (gap < 0.1 && !aloft) {
 			return;
@@ -495,7 +500,7 @@ public final class Strikes {
 		LivingEntity victim = null;
 		double nearest = Double.MAX_VALUE;
 		for (LivingEntity candidate : level.getEntitiesOfClass(LivingEntity.class, caster.getBoundingBox().inflate(REACH), e -> SpellEngine.canHarm(caster, e))) {
-			Vec3 centre = candidate.getBoundingBox().getCenter();
+			Vec3 centre = Titan.middle(candidate, caster);
 			double distance = centre.distanceTo(eye);
 			if (distance < nearest && SpellActions.inCone(eye, look, centre, REACH, 0.55) && Wards.wallBetween(level, eye, centre, caster) == null && caster.hasLineOfSight(candidate)) {
 				nearest = distance;
@@ -509,7 +514,7 @@ public final class Strikes {
 			grab(state, victim);
 			return;
 		}
-		Vec3 centre = victim.getBoundingBox().getCenter();
+		Vec3 centre = Titan.middle(victim, caster);
 		if (Wards.isParrying(victim, eye)) {
 			Wards.parried(victim, victim.getEyePosition());
 			SpellEngine.stagger(caster, 22);
@@ -567,7 +572,7 @@ public final class Strikes {
 	private static void landed(CasterState state, LivingEntity victim, Vec3 way) {
 		Kind kind = state.strike;
 		ServerLevel level = (ServerLevel) victim.level();
-		Vec3 centre = victim.getBoundingBox().getCenter();
+		Vec3 centre = Titan.middle(victim, state.caster);
 		SpellEngine.stagger(victim, kind.stun);
 		state.strikeLanded = true;
 		state.strikeVictim = victim;

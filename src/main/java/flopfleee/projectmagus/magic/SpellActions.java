@@ -220,7 +220,7 @@ public final class SpellActions {
 			case WYRMFIRE -> MagusSounds.play(level, caster.position(), MagusSounds.WYRM_BREATH, 1.8F, 1);
 			case REAPERS_CRESCENT -> {
 				// It leaves from the hands and goes to whatever the crosshair is on, up, down or level.
-				Vec3 hands = caster.position().add(0, caster.getBbHeight() * 0.6, 0);
+				Vec3 hands = caster.position().add(0, Titan.height(caster) * 0.6, 0);
 				Vec3 goal = caster.getEyePosition().add(look.scale(CrescentEntity.RANGE));
 				HitResult block = level.clip(new ClipContext(caster.getEyePosition(), goal, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
 				if (block.getType() != HitResult.Type.MISS) {
@@ -352,7 +352,7 @@ public final class SpellActions {
 		Vec3 back = Vec3.directionFromRotation(0, target.getYRot()).scale(-1);
 		for (double distance = 3.4; distance >= 1.0; distance -= 0.6) {
 			Vec3 spot = target.position().add(back.scale(distance)).add(0, 0.55, 0);
-			boolean fits = caster.level().noCollision(caster, caster.getDimensions(caster.getPose()).makeBoundingBox(spot));
+			boolean fits = caster instanceof Titan || caster.level().noCollision(caster, caster.getDimensions(caster.getPose()).makeBoundingBox(spot));
 			boolean open = caster.level().clip(new ClipContext(target.getEyePosition(), spot.add(0, 1, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster)).getType() == HitResult.Type.MISS;
 			if (fits && open) {
 				return spot;
@@ -493,7 +493,7 @@ public final class SpellActions {
 				return;
 			}
 		}
-		boolean touched = caster.onGround() || !level.noCollision(caster, caster.getBoundingBox().expandTowards(s.aim.scale(0.6)));
+		boolean touched = caster.onGround() || !(caster instanceof Titan) && !level.noCollision(caster, caster.getBoundingBox().expandTowards(s.aim.scale(0.6)));
 		if (touched || t >= Spell.METEOR_DIVE.windup + Spell.METEOR_DIVE.active) {
 			s.landed = true;
 			SpellEngine.hover(caster, false);
@@ -544,7 +544,7 @@ public final class SpellActions {
 		}
 		caster.clearFire();
 		for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, caster.getBoundingBox().inflate(DAWN_RADIUS), e -> SpellEngine.canHarm(caster, e))) {
-			Vec3 away = victim.getBoundingBox().getCenter().subtract(centre);
+			Vec3 away = Titan.middle(victim, caster).subtract(centre);
 			if (away.length() < DAWN_RADIUS + 0.5) {
 				Vec3 flat = new Vec3(away.x, 0, away.z);
 				flat = flat.lengthSqr() < 0.01 ? caster.getLookAngle().multiply(1, 0, 1) : flat.normalize();
@@ -591,7 +591,7 @@ public final class SpellActions {
 			wall.absorb(wall.position().add(0, 1.4, 0).add(wall.facing().scale(0.3)), 1);
 		}
 		for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, caster.getBoundingBox().inflate(range), e -> SpellEngine.canHarm(caster, e))) {
-			Vec3 centre = victim.getBoundingBox().getCenter();
+			Vec3 centre = Titan.middle(victim, caster);
 			if (!inCone(eye, look, centre, range, 0.88) || !caster.hasLineOfSight(victim) || Wards.wallBetween(level, eye, centre, caster) != null) {
 				continue;
 			}
@@ -633,7 +633,7 @@ public final class SpellActions {
 			}
 		}
 		for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, caster.getBoundingBox().inflate(range), e -> SpellEngine.canHarm(caster, e))) {
-			Vec3 centre = victim.getBoundingBox().getCenter();
+			Vec3 centre = Titan.middle(victim, caster);
 			if (!inCone(eye, look, centre, range, 0.62) || !caster.hasLineOfSight(victim)) {
 				continue;
 			}
@@ -659,7 +659,7 @@ public final class SpellActions {
 		double range = Spell.GALE_BURST.range;
 		MagusNetworking.effect(level, FxKind.GALE, caster, eye, look, 1);
 		for (Entity entity : level.getEntities(caster, caster.getBoundingBox().inflate(range))) {
-			Vec3 centre = entity.getBoundingBox().getCenter();
+			Vec3 centre = entity instanceof LivingEntity body ? Titan.middle(body, caster) : entity.getBoundingBox().getCenter();
 			if (!inCone(eye, look, centre, range, 0.72)) {
 				continue;
 			}
@@ -714,7 +714,7 @@ public final class SpellActions {
 			Vec3 step = from.add(dir.scale(d));
 			Vec3 spot = null;
 			for (double up : new double[] {0, 0.5, 1.0}) {
-				if (level.noCollision(caster, caster.getDimensions(caster.getPose()).makeBoundingBox(step.add(0, up, 0)))) {
+				if (caster instanceof Titan || level.noCollision(caster, caster.getDimensions(caster.getPose()).makeBoundingBox(step.add(0, up, 0)))) {
 					spot = step.add(0, up, 0);
 					break;
 				}
@@ -755,7 +755,7 @@ public final class SpellActions {
 		double range = Spell.ASTRAL_PALM.range;
 		LivingEntity hit = null;
 		for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, caster.getBoundingBox().inflate(range), e -> SpellEngine.canHarm(caster, e))) {
-			Vec3 centre = victim.getBoundingBox().getCenter();
+			Vec3 centre = Titan.middle(victim, caster);
 			if (inCone(eye, look, centre, range, 0.72) && caster.hasLineOfSight(victim) && Wards.wallBetween(level, eye, centre, caster) == null
 					&& (hit == null || victim.distanceToSqr(caster) < hit.distanceToSqr(caster))) {
 				hit = victim;
@@ -835,7 +835,7 @@ public final class SpellActions {
 
 	public static Vec3 handPosition(LivingEntity caster) {
 		Vec3 flat = Vec3.directionFromRotation(0, caster.getYRot());
-		return caster.position().add(0, caster.getBbHeight() * 0.72, 0).add(flat.scale(0.6));
+		return caster.position().add(0, Titan.height(caster) * 0.72, 0).add(flat.scale(0.6));
 	}
 
 	public static Vec3 lookPoint(LivingEntity caster, double range) {

@@ -25,7 +25,7 @@ public class DragonEntity extends MagicEntity {
 	}
 
 	private static Vec3 above(LivingEntity owner) {
-		return owner.position().add(0, owner.getBbHeight() + 0.55, 0).add(Vec3.directionFromRotation(0, owner.getYRot()).scale(-0.2));
+		return owner.position().add(0, flopfleee.projectmagus.magic.Titan.height(owner) + 0.55, 0).add(Vec3.directionFromRotation(0, owner.getYRot()).scale(-0.2));
 	}
 
 	@Override

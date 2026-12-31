@@ -137,9 +137,28 @@ for spell, words in ARCANA.items():
 
 for spell, words in MYTHICS.items():
     SUBTITLES[spell], SUBTITLES[spell + "_hit"] = words[7:9]
+SUBTITLES.update(god_rise="Something climbs out of the dark", god_roar="A god roars", god_whisper="Something whispers", god_limb="A limb bursts from the ground", god_gaze="A god stares", god_inhale="A god breathes in", god_snap="A god bites", god_devour="The light goes out", god_hurt="A god is hurt", god_death="A god dies")
 SUBTITLES.update(ritual_chant="A ritual begins", ritual_offering="An offering is taken", ritual_warning="The spell strains", ritual_binding="The spell is forced down", ritual_done="A relic is made", ritual_fail="A ritual breaks", strike_swing="Fist swings", strike_hit="Blow lands", strike_heavy="Heavy blow lands", strike_guard="Blow is blocked", breaker="Someone breaks free")
 
 lang = {
+    "entity.projectmagus.noctharoth": "Noctharoth, the Dark Before Stars",
+    "item.projectmagus.black_effigy": "Black Effigy",
+    "item.projectmagus.black_effigy.tooltip": "Set it on the ground somewhere dark, under open air. It calls Noctharoth, God of Darkness, who knows every spell there is.",
+    "hint.projectmagus.effigy.peaceful": "Nothing comes. The world is too peaceful",
+    "hint.projectmagus.effigy.already": "It is already here",
+    "hint.projectmagus.effigy.bright": "It is too bright here. Try at night, or underground",
+    "hint.projectmagus.effigy.room": "It needs 14 blocks of open air above",
+    "message.projectmagus.god.arrives": "Noctharoth: I was here before there was light to see me by.",
+    "message.projectmagus.god.eclipse2": "Noctharoth: Enough. Stand in the last of the light, if you can find it.",
+    "message.projectmagus.god.eclipse3": "Noctharoth: Then have all of it. Every spell your kind ever stole from me.",
+    "message.projectmagus.god.leaves": "Noctharoth loses interest. The dark goes with it.",
+    "message.projectmagus.god.dies": "Noctharoth: ...oh. So that is what they look like.",
+    "commands.projectmagus.god": "Something is coming up (%s). /magus god banish sends it away.",
+    "commands.projectmagus.god.watch": "%s, %s and %s stand against Noctharoth. /magus stop ends it early.",
+    "commands.projectmagus.god.won": "The mages win. The stars come back.",
+    "commands.projectmagus.god.lost": "The mages fall. Noctharoth had %s%% left.",
+    "commands.projectmagus.god.none": "There is no god here",
+    "commands.projectmagus.god.banished": "Noctharoth is sent back, and the ground heals behind it",
     "tier.projectmagus.mythic": "Mythic",
     "block.projectmagus.imbuing_altar": "Imbuing Altar",
     "block.projectmagus.offering_pedestal": "Offering Pedestal",
@@ -431,7 +450,13 @@ lang["death.attack.projectmagus.backlash"] = lang["death.attack.projectmagus.bac
 save("data/projectmagus/damage_type/strike.json", {"message_id": "projectmagus.strike", "exhaustion": 0.1, "scaling": "when_caused_by_living_non_player"})
 lang["death.attack.projectmagus.strike"] = "%1$s lost a fist fight"
 lang["death.attack.projectmagus.strike.item"] = lang["death.attack.projectmagus.strike.player"] = "%1$s lost a fist fight with %2$s"
-DAMAGING = [s for s, v in SPELLS.items() if v[5]] + list(MYTHICS) + ["slam", "backlash", "strike"]
+DARK = dict(grasp_of_the_deep="was dragged down by something under the floor", gaze_of_the_deep="was seen by Noctharoth", devouring_dark="was in the dark when it closed", swallowed="was swallowed by Noctharoth")
+for name, words in DARK.items():
+    save(f"data/projectmagus/damage_type/{name}.json", {"message_id": f"projectmagus.{name}", "exhaustion": 0.1, "scaling": "never"})
+    for end in ("", ".player", ".item"):
+        lang[f"death.attack.projectmagus.{name}{end}"] = "%1$s " + words
+recipe("black_effigy", ["minecraft:nether_star", "minecraft:wither_skeleton_skull", "minecraft:echo_shard", "minecraft:echo_shard", "minecraft:crying_obsidian", "minecraft:crying_obsidian", "minecraft:ender_eye", "minecraft:ink_sac", "minecraft:nautilus_shell"], "minecraft:nether_star")
+DAMAGING = [s for s, v in SPELLS.items() if v[5]] + list(MYTHICS) + ["slam", "backlash", "strike"] + list(DARK)
 save("assets/projectmagus/lang/en_us.json", lang)
 save("assets/projectmagus/lang/en_gb.json", lang)
 

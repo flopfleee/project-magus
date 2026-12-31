@@ -187,6 +187,12 @@ public class ShowcaseTest implements FabricClientGameTest {
 			if (wanted.contains("dummy")) {
 				dummy(world);
 			}
+			if (wanted.contains("god")) {
+				god(world);
+			}
+			if (wanted.contains("godwatch")) {
+				godWatch(world);
+			}
 			if (wanted.contains("cataclysm")) {
 				cataclysm(world);
 			}
@@ -593,6 +599,127 @@ public class ShowcaseTest implements FabricClientGameTest {
 	}
 
 	/** Heavenfall as a player casts it, on ground deep enough to dig a hole in, with a house to lose. */
+	private void god(TestSingleplayerContext world) {
+		resize();
+		context.runOnClient(minecraft -> minecraft.gui.hud.toggle());
+		var server = world.getServer();
+		server.runCommand("time set " + System.getProperty("magus.time", "15000"));
+		server.runCommand("gamemode creative @a");
+		server.runCommand("tp @a " + System.getProperty("magus.camera", "0.5 -58 -13 0 -14"));
+		context.waitTicks(20);
+		server.runOnServer(running -> {
+			var level = running.overworld();
+			var prey = DuelManager.spawnMage(level, new Vec3(0.5, -60, -3), 0, "ember_adept", Component.literal("Prey"));
+			prey.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
+			prey.setHealth(1000);
+			var god = flopfleee.projectmagus.entity.NoctharothEntity.summon(level, new Vec3(0.5, -60, 9), 180, 500, 0.2F, 1);
+			god.obedient = true;
+			god.setPrey(prey);
+		});
+		String[] acts = System.getProperty("magus.acts", "ARRIVE,NONE,cast:heavenfall,cast:titans_rise,cast:sunspear,cast:mirror_ward,GRASP,GAZE,ECLIPSE,SWALLOW,KNEEL,die").split(",");
+		for (String what : acts) {
+			server.runOnServer(running -> running.overworld().getAllEntities().forEach(e -> {
+				if (e instanceof flopfleee.projectmagus.entity.NoctharothEntity god) {
+					if (what.equals("die")) {
+						god.kill(running.overworld());
+					} else if (what.startsWith("cast:")) {
+						god.begin(flopfleee.projectmagus.entity.NoctharothEntity.Act.NONE);
+						god.tell(Spell.byId(what.substring(5)));
+					} else if (!what.equals("ARRIVE")) {
+						god.begin(flopfleee.projectmagus.entity.NoctharothEntity.Act.valueOf(what));
+					}
+				}
+			}));
+			int frame = 0;
+			int long_ = what.startsWith("cast:") ? 48 : what.equals("NONE") ? 60 : 120;
+			for (int tick = 0; tick < long_; tick++) {
+				if (tick % step == 0) {
+					frame = film("god/" + what.replace(':', '_'), frame, perTick);
+				}
+				context.waitTick();
+			}
+		}
+	}
+
+	/** Three mages against it, on real ground, unscripted. The camera drifts round to keep everyone in shot. */
+	private void godWatch(TestSingleplayerContext world) {
+		resize();
+		var server = world.getServer();
+		server.runCommand("gamerule minecraft:max_block_modifications 2000000");
+		server.runCommand("time set 15000");
+		server.runCommand("gamemode creative @a");
+		server.runCommand("tp @a 0.5 -20 40 0 20");
+		context.waitTicks(40);
+		server.runCommand("fill -60 -60 -20 60 -42 85 stone");
+		server.runCommand("fill -60 -41 -20 60 -39 85 dirt");
+		server.runCommand("fill -60 -38 -20 60 -38 85 grass_block");
+		for (int[] tree : new int[][] {{-24, 40}, {22, 38}, {27, 55}, {-21, 60}, {19, 63}, {-32, 22}, {30, 14}, {-26, 6}}) {
+			server.runCommand("fill " + (tree[0] - 2) + " -33 " + (tree[1] - 2) + " " + (tree[0] + 2) + " -31 " + (tree[1] + 2) + " oak_leaves[persistent=true]");
+			server.runCommand("fill " + tree[0] + " -37 " + tree[1] + " " + tree[0] + " -32 " + tree[1] + " oak_log");
+		}
+		server.runCommand("kill @e[type=!player]");
+		server.runCommand("tp @a 0.5 -36 6 0 0");
+		context.waitTicks(20);
+		var bout = new flopfleee.projectmagus.duel.GodBout[1];
+		server.runOnServer(running -> {
+			bout[0] = flopfleee.projectmagus.duel.GodBout.begin(running.getPlayerList().getPlayers().getFirst());
+			bout[0].god().temper(Float.parseFloat(System.getProperty("magus.health", "1000")), Float.parseFloat(System.getProperty("magus.might", "0.8")), 0.8F);
+		});
+		server.runOnServer(running -> {
+			var player = running.getPlayerList().getPlayers().getFirst();
+			player.getAbilities().flying = true;
+			player.onUpdateAbilities();
+		});
+		if (Boolean.getBoolean("magus.clean")) {
+			context.runOnClient(minecraft -> minecraft.gui.hud.toggle());
+		}
+		int frame = 0;
+		double[] at = {-20, -30, 12, 0, 0};
+		int most = Integer.getInteger("magus.ticks", 2400);
+		int after = 0;
+		for (int tick = 0; tick < most && after < 170; tick++) {
+			if (tick % step == 0 && step < 1000) {
+				if (tick % 100 == 0) {
+					System.out.println("GODFRAME " + tick + " = " + frame);
+				}
+				frame = film("godwatch", frame, perTick);
+			}
+			int now = tick;
+			String told = server.computeOnServer(running -> {
+				var god = bout[0].god();
+				Vec3 look = god.position().add(0, 5.5, 0);
+				Vec3 crowd = Vec3.ZERO;
+				var mages = bout[0].standing();
+				for (var mage : mages) {
+					crowd = crowd.add(mage.position().scale(1.0 / mages.size()));
+				}
+				Vec3 away = (mages.isEmpty() ? new Vec3(0, 0, -1) : crowd.subtract(god.position())).multiply(1, 0, 1);
+				away = away.lengthSqr() < 1 ? new Vec3(0, 0, -1) : away.normalize();
+				Vec3 side = away.cross(new Vec3(0, 1, 0));
+				Vec3 want = god.position().add(away.scale(17)).add(side.scale(11 * Math.sin(now * 0.004) + 7)).add(0, 6.5, 0);
+				at[0] += (want.x - at[0]) * 0.035;
+				at[1] += (want.y - at[1]) * 0.035;
+				at[2] += (want.z - at[2]) * 0.035;
+				Vec3 to = look.subtract(at[0], at[1] + 1.62, at[2]);
+				float yaw = (float) Math.toDegrees(Math.atan2(to.z, to.x)) - 90;
+				float pitch = (float) -Math.toDegrees(Math.atan2(to.y, to.horizontalDistance()));
+				var player = running.getPlayerList().getPlayers().getFirst();
+				player.teleportTo(running.overworld(), at[0], at[1], at[2], java.util.Set.of(), yaw, pitch, false);
+				return now % 100 == 0 ? "GODWATCH " + now + " health " + Math.round(god.getHealth()) + " phase " + god.phase() + " " + god.act() + " mages " + mages.stream().map(m -> "" + Math.round(m.getHealth())).toList() + " told " + god.told().size() + " scars " + god.scars() + " slowest " + java.util.Arrays.stream(running.getTickTimesNanos()).max().orElse(0) / 1000000 + "ms" : god.isAlive() ? "" : "dead";
+			});
+			if (!told.isEmpty() && !told.equals("dead")) {
+				System.out.println(told);
+			}
+			if (told.equals("dead") || server.computeOnServer(running -> bout[0].standing().isEmpty())) {
+				after++;
+			}
+			context.waitTick();
+		}
+		context.waitTicks(60);
+		System.out.println("GODWATCH ended, holes left " + server.computeOnServer(running -> net.minecraft.core.BlockPos.betweenClosedStream(-60, -60, -20, 60, -38, 85).filter(pos -> running.overworld().getBlockState(pos).isAir()).count()));
+		film("godwatch_after", 0, 1);
+	}
+
 	private void cataclysm(TestSingleplayerContext world) {
 		resize();
 		context.runOnClient(minecraft -> minecraft.gui.hud.toggle());

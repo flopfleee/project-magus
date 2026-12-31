@@ -1063,5 +1063,95 @@
 				"attenuation_distance": 40
 			}
 		]
+	},
+	"god_rise": {
+		"subtitle": "subtitles.projectmagus.god_rise",
+		"sounds": [
+			{
+				"name": "projectmagus:god_rise",
+				"attenuation_distance": 96
+			}
+		]
+	},
+	"god_roar": {
+		"subtitle": "subtitles.projectmagus.god_roar",
+		"sounds": [
+			{
+				"name": "projectmagus:god_roar",
+				"attenuation_distance": 128
+			}
+		]
+	},
+	"god_whisper": {
+		"subtitle": "subtitles.projectmagus.god_whisper",
+		"sounds": [
+			{
+				"name": "projectmagus:god_whisper",
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"god_limb": {
+		"subtitle": "subtitles.projectmagus.god_limb",
+		"sounds": [
+			{
+				"name": "projectmagus:god_limb",
+				"attenuation_distance": 40
+			}
+		]
+	},
+	"god_gaze": {
+		"subtitle": "subtitles.projectmagus.god_gaze",
+		"sounds": [
+			{
+				"name": "projectmagus:god_gaze",
+				"attenuation_distance": 80
+			}
+		]
+	},
+	"god_inhale": {
+		"subtitle": "subtitles.projectmagus.god_inhale",
+		"sounds": [
+			{
+				"name": "projectmagus:god_inhale",
+				"attenuation_distance": 80
+			}
+		]
+	},
+	"god_snap": {
+		"subtitle": "subtitles.projectmagus.god_snap",
+		"sounds": [
+			{
+				"name": "projectmagus:god_snap",
+				"attenuation_distance": 80
+			}
+		]
+	},
+	"god_devour": {
+		"subtitle": "subtitles.projectmagus.god_devour",
+		"sounds": [
+			{
+				"name": "projectmagus:god_devour",
+				"attenuation_distance": 128
+			}
+		]
+	},
+	"god_hurt": {
+		"subtitle": "subtitles.projectmagus.god_hurt",
+		"sounds": [
+			{
+				"name": "projectmagus:god_hurt",
+				"attenuation_distance": 96
+			}
+		]
+	},
+	"god_death": {
+		"subtitle": "subtitles.projectmagus.god_death",
+		"sounds": [
+			{
+				"name": "projectmagus:god_death",
+				"attenuation_distance": 160
+			}
+		]
 	}
 }

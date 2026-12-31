@@ -84,6 +84,17 @@ public final class MagusSounds {
 	public static final SoundEvent STRIKE_GUARD = register("strike_guard");
 	public static final SoundEvent BREAKER = register("breaker");
 
+	public static final SoundEvent GOD_RISE = register("god_rise");
+	public static final SoundEvent GOD_ROAR = register("god_roar");
+	public static final SoundEvent GOD_WHISPER = register("god_whisper");
+	public static final SoundEvent GOD_LIMB = register("god_limb");
+	public static final SoundEvent GOD_GAZE = register("god_gaze");
+	public static final SoundEvent GOD_INHALE = register("god_inhale");
+	public static final SoundEvent GOD_SNAP = register("god_snap");
+	public static final SoundEvent GOD_DEVOUR = register("god_devour");
+	public static final SoundEvent GOD_HURT = register("god_hurt");
+	public static final SoundEvent GOD_DEATH = register("god_death");
+
 	private static final Map<String, SoundEvent> BY_SPELL = new HashMap<>();
 
 	static {

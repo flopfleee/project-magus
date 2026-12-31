@@ -52,5 +52,7 @@ public enum FxKind {
 	/** A combo has gone on for as long as it is allowed to. */
 	COMBO_SPENT,
 	/** One hit of a 2D super. The power is which one. */
-	XRAY
+	XRAY,
+	/** Something only Noctharoth does. The power says which: see NoctharothEntity. */
+	GOD
 }

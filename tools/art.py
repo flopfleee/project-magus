@@ -790,6 +790,221 @@ def colossus():
     m.save()
 
 
+def noctharoth():
+    """The Dark Before Stars. A robe of tentacles, a chest that is a mouth, a face that is mostly eyes, and wings that watch you."""
+    m = Model("noctharoth", 256, 256)
+    HIDE_A, HIDE_B = (84, 70, 124), (22, 16, 40)
+    light = {"up": 1.35, "front": 1.05, "left": 0.85, "right": 0.85, "back": 0.75, "down": 0.55}
+
+    def hide(face, x, y, w, h, rng, bright=1.0):
+        fold = 0.5 + 0.5 * math.sin(y * 0.9 + math.sin(x * 0.7 + w) * 1.6)
+        c = shade(lerp(HIDE_A, HIDE_B, min(1, 0.25 + 0.45 * fold + rng.random() * 0.35)), light[face] * bright)
+        if rng.random() < 0.0045:  # there are stars in there, a long way down
+            star = rng.choice([(236, 226, 255), (176, 140, 255), (120, 200, 255)])
+            return {"base": star, "glow": star}
+        if abs(math.sin(x * 0.55 + math.cos(y * 0.5 + h) * 1.7)) < 0.045:
+            return {"base": (92, 54, 160), "glow": (70, 32, 140)}  # veins
+        return {"base": c}
+
+    def eye_at(x, y, eyes):
+        """eyes: (cx, cy, rx, ry). Gold round a black slit, with a bruised lid."""
+        for cx, cy, rx, ry in eyes:
+            dx, dy = (x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry
+            d = dx * dx + dy * dy
+            if d <= 1:
+                if abs(x + 0.5 - cx) < max(0.55, rx * 0.2) and abs(dy) < 0.85:
+                    return {"base": (6, 2, 10)}
+                hot = (255, 248, 214) if d < 0.35 else (255, 196, 74) if d < 0.75 else (214, 74, 60)
+                return {"base": hot, "glow": hot}
+            if d <= 2.1:
+                return {"base": (30, 12, 34)}
+        return None
+
+    def seeing(eyes, faces=("front",), bright=1.0):
+        return lambda face, x, y, w, h, rng: (eye_at(x, y, eyes) if face in faces else None) or hide(face, x, y, w, h, rng, bright)
+
+    def gullet(face, x, y, w, h, rng):
+        """The inside of the mouth, which goes back further than the body does."""
+        if face != "front":
+            return hide(face, x, y, w, h, rng)
+        dx, dy = (x + 0.5 - w / 2) / (w / 2), (y + 0.5 - h / 2) / (h / 2)
+        r = math.hypot(dx, dy)
+        swirl = 0.5 + 0.5 * math.sin(math.atan2(dy, dx) * 3 + r * 9)
+        if r < 0.28:
+            return {"base": (4, 0, 8)}
+        if rng.random() < 0.05:
+            return {"base": (255, 250, 255), "glow": (255, 250, 255)}
+        c = lerp((150, 50, 255), (34, 6, 84), min(1, r * 0.8 + 0.4 * (1 - swirl)))
+        return {"base": c, "glow": c}
+
+    def bone_(face, x, y, w, h, rng):
+        c = lerp((206, 190, 200), (112, 88, 124), 0.55 * y / max(1, h - 1) + 0.35 * rng.random())
+        return {"base": shade(c, light[face])}
+
+    def jaw(inner):
+        def paint(face, x, y, w, h, rng):
+            if face == "front":
+                edge = x if inner == "low" else w - 1 - x
+                if edge == 0:
+                    return {"base": (120, 40, 200), "glow": (120, 40, 200)}
+                if edge < 3 and y % 4 in (0, 1, 2):
+                    return hide(face, x, y, w, h, rng, 1.3)
+            return hide(face, x, y, w, h, rng, 1.15)
+        return paint
+
+    m.bone("body", (0, 16, 0))
+    m.cube("body", (-7, 14, -5), (14, 14, 10), hide)
+    m.bone("chest", (0, 28, 0), "body")
+    m.cube("chest", (-10, 26, -6), (20, 18, 12), gullet)
+    m.cube("chest", (-13, 40, -7), (26, 8, 14), seeing([(4, 4, 1.8, 1.8), (22, 4, 1.8, 1.8), (9, 6, 1.2, 1.2), (17, 5.5, 1.2, 1.2)]))
+    # The chest opens down the middle.
+    teeth = None
+    for name, side in (("left", 1), ("right", -1)):
+        m.bone("jaw_" + name, (side * 10, 34, -5), "chest")
+        m.cube("jaw_" + name, (0 if side > 0 else -10, 19, -10), (10, 22, 5), jaw("low" if side > 0 else "high"))
+        for i in range(6):
+            uv = m.cube("jaw_" + name, (-3 if side > 0 else 0, 20.5 + i * 3.4, -9.4), (3, 1, 2), bone_, same_uv=teeth)
+            teeth = teeth or uv
+    # Neck and skull. The skull goes on for too long.
+    m.bone("neck", (0, 47, -1), "chest")
+    m.cube("neck", (-4, 45, -5), (8, 8, 8), hide)
+    m.bone("head", (0, 52, -3), "neck")
+    m.cube("head", (-7, 50, -11), (14, 13, 13), seeing([(7, 5.5, 2.9, 4.2), (1.6, 3.6, 1.1, 1.5), (12.4, 3.6, 1.1, 1.5), (2.0, 9.4, 1.2, 1.0), (12.0, 9.4, 1.2, 1.0)]))
+    m.bone("skull", (0, 60, -4), "head", (-28, 0, 0))
+    m.cube("skull", (-6, 58, -8), (12, 9, 16), seeing([(4, 5, 1.2, 1.2), (12, 4, 1.4, 1.4), (8.4, 6.4, 0.9, 0.9)], ("left", "right")))
+    m.cube("skull", (-4.5, 60, 7), (9, 7, 10), hide)
+    # Everything where a mouth should be.
+    beard = {}
+    for i, (x, z, long) in enumerate([(-5.5, -9, 4), (-3.2, -10, 5), (-1, -10.5, 6), (1.2, -10.5, 6), (3.4, -10, 5), (5.6, -9, 4), (-2, -7, 5), (2.2, -7, 5)]):
+        parent, y = "head", 51
+        for j in range(long):
+            thick = [3, 3, 2, 2, 2, 1][j + (6 - long if j == long - 1 else 0)]
+            bone = f"beard{i}_{j}"
+            m.bone(bone, (x, y, z), parent)
+            beard[thick] = m.cube(bone, (x - thick / 2, y - 5, z - thick / 2), (thick, 5, thick), hide, same_uv=beard.get(thick))
+            parent, y = bone, y - 5
+    # A crown that used to be a ring.
+    m.bone("crown", (0, 60, 4), "head")
+    spike = {}
+    for i in range(11):
+        if i in (3, 8):
+            continue  # broken off
+        a = math.radians(-125 + i * 25)
+        bone = f"spike{i}"
+        x, y = math.sin(a) * 15, 60 + math.cos(a) * 15
+        m.bone(bone, (x, y, 5), "crown", (0, 0, math.degrees(a)))
+        long = 13 if i % 2 == 1 else 8
+        spike["ring"] = m.cube(bone, (x - 3.5, y - 1.5, 4), (7, 3, 2), bone_, same_uv=spike.get("ring"))
+        spike[long] = m.cube(bone, (x - 1, y + 1, 4), (2, long, 2), bone_, same_uv=spike.get(long))
+    # Two arms that reach, and two that pray.
+    share = {}
+
+    def part(key, bone, origin, size, paint):
+        share[key] = m.cube(bone, origin, size, paint, same_uv=share.get(key))
+
+    for name, side in (("left", 1), ("right", -1)):
+        x = side * 15
+        m.bone("arm_" + name, (side * 13, 44, 0), "chest")
+        part("shoulder", "arm_" + name, (x - 4, 39, -4), (8, 9, 8), seeing([(4, 4.5, 2.2, 2.2)], ("front", "left", "right")))
+        part("upper", "arm_" + name, (x - 2.5, 24, -2.5), (5, 16, 5), hide)
+        m.bone("fore_" + name, (x, 25, 0), "arm_" + name)
+        part("fore", "fore_" + name, (x - 2, 6, -2), (4, 20, 4), hide)
+        part("palm", "fore_" + name, (x - 3.5, 2, -2.5), (7, 5, 5), seeing([(3.5, 2.5, 1.7, 1.7)], ("front", "back")))
+        for f in range(4):
+            fx = x + (f - 1.5) * 2
+            m.bone(f"finger_{name}{f}", (fx, 3, 0), "fore_" + name)
+            part("finger", f"finger_{name}{f}", (fx - 0.5, -5, -0.5), (1, 8, 1), bone_)
+        m.bone("pray_" + name, (side * 9, 33, -4), "chest")
+        px = side * 10
+        part("thin", "pray_" + name, (px - 1.5, 20, -5.5), (3, 14, 3), hide)
+        m.bone("prayer_" + name, (px, 21, -4), "pray_" + name)
+        part("thin_fore", "prayer_" + name, (px - 1, 6, -5), (2, 15, 2), hide)
+        for f in range(3):
+            m.bone(f"claw_{name}{f}", (px + (f - 1) * 1.2, 6, -4), "prayer_" + name)
+            part("claw", f"claw_{name}{f}", (px + (f - 1) * 1.2 - 0.5, 0, -4.5), (1, 6, 1), bone_)
+
+    # Wings: a strut, a second strut, and torn skin with eyes in it.
+    def skin(eyes):
+        def paint(face, x, y, w, h, rng):
+            if face not in ("front", "back"):
+                return {}
+            rag = h * (0.62 + 0.3 * abs(math.sin(x * 0.42 + 0.6)) + 0.08 * math.sin(x * 1.9))
+            if y > rag or (y > 4 and math.sin(x * 0.8) * math.cos(y * 0.6 + x * 0.2) > 0.9):
+                return {}
+            seen = eye_at(x, y, eyes)
+            if seen:
+                return seen
+            rib = abs((x + y * 0.12) % 9 - 1) < 0.8
+            if rib:
+                return {"base": (112, 90, 158)}
+            t = y / h
+            if rng.random() < 0.012:
+                return {"base": (220, 210, 255), "glow": (220, 210, 255)}
+            return {"base": (*shade(lerp((66, 40, 118), (24, 14, 52), t + 0.2 * rng.random()), 1), 236)}
+        return paint
+
+    for name, side in (("left", 1), ("right", -1)):
+        m.bone("wing_" + name, (side * 8, 44, 6), "chest")
+        far = 8 if side > 0 else -38
+        part("strut", "wing_" + name, (far, 43, 5), (30, 3, 3), hide)
+        part("skin", "wing_" + name, (far, 11, 6), (30, 33, 1), skin([(8, 9, 2.4, 3), (19, 14, 3, 3.6), (25, 6, 1.6, 2), (12, 19, 1.5, 2)]))
+        m.bone("tip_" + name, (side * 38, 44, 6), "wing_" + name)
+        far = 38 if side > 0 else -66
+        part("strut2", "tip_" + name, (far, 43.5, 5.5), (28, 2, 2), hide)
+        part("skin2", "tip_" + name, (far, 15, 6), (28, 30, 1), skin([(7, 8, 2, 2.6), (16, 11, 2.6, 3.2), (22, 6, 1.4, 1.8)]))
+
+    # From the waist down it is this, all the way to the floor and along it.
+    limb = {}
+    for i in range(12):
+        a = i * math.tau / 12 + 0.26
+        inner = i % 2
+        r = 4.5 if inner else 6.5
+        x, z = math.sin(a) * r, math.cos(a) * r * 0.8
+        parent, y = "body", 17
+        for j, (thick, long) in enumerate([(6, 7), (5, 7), (4, 7), (3, 7), (2, 7), (1, 6)]):
+            bone = f"limb{i}_{j}"
+            m.bone(bone, (x, y, z), parent, (0, math.degrees(a), 0) if j == 0 else (0, 0, 0))
+
+            def sucker(face, px, py, w, h, rng, thick=thick):
+                if face == "back" and thick > 1 and py % 3 == 1 and abs(px + 0.5 - w / 2) < w / 4:
+                    return {"base": (150, 96, 170), "glow": (46, 20, 70)}
+                return hide(face, px, py, w, h, rng)
+
+            limb[j] = m.cube(bone, (x - thick / 2, y - long, z - thick / 2), (thick, long, thick), sucker, same_uv=limb.get(j))
+            parent, y = bone, y - long
+    m.save()
+
+    # One of them on its own, for when they come up through the floor.
+    m = Model("deep_limb", 128, 64)
+    parent, y = None, 0
+    for j, thick in enumerate([9, 8, 7, 6, 5, 4, 3, 2]):
+        m.bone(f"seg{j}", (0, y, 0), parent)
+
+        def ring(face, px, py, w, h, rng, thick=thick):
+            if face == "front" and thick > 2 and py % 3 == 1 and abs(px + 0.5 - w / 2) < w / 4:
+                return {"base": (176, 112, 200), "glow": (80, 30, 120)}
+            return hide(face, px, py, w, h, rng, 1.15)
+
+        m.cube(f"seg{j}", (-thick / 2, y, -thick / 2), (thick, 8, thick), ring)
+        parent, y = f"seg{j}", y + 8
+    m.save()
+
+
+def black_effigy():
+    """A little idol with too many arms, carved out of something that doesn't reflect."""
+    rows = ["......x..x......", ".....x.xx.x.....", "......xhhx......", ".....xhEEhx.....", "......hhhh......", "......tttt......", ".x...hthhth...x.", ".xh.hhhhhhhh.hx.",
+            "..hhhhvVVvhhhh..", "...hh.vVVv.hh...", "..xh..hvvh..hx..", ".x....hhhh....x.", ".....hhhhhh.....", "....hh.hh.hh....", "...bbbbbbbbbb...", "..bbbbbbbbbbbb.."]
+    ink = dict(x=(168, 150, 180), h=(44, 34, 66), E=(255, 206, 90), t=(78, 60, 112), v=(120, 50, 220), V=(214, 170, 255), b=(58, 46, 40))
+    image = Image.new("RGBA", (16, 16))
+    rng = random.Random("effigy")
+    for y, row in enumerate(rows):
+        for x, c in enumerate(row):
+            if c != ".":
+                image.putpixel((x, y), (*(ink[c] if c in "EV" else shade(ink[c], 0.8 + 0.4 * rng.random())), 255))
+    image.save(out("textures/item", "black_effigy.png"))
+    item_model("black_effigy")
+
+
 def sky_shards():
     """A lump of the sun, and a lump of the moon. The same rock, cracked in two different ways."""
     for name, (light, dark, vein, hot) in dict(sun_shard=((255, 176, 62), (92, 40, 22), (255, 226, 130), (255, 190, 70)),
@@ -1831,6 +2046,6 @@ def straw_dummy():
 
 if __name__ == "__main__":
     os.makedirs(BB, exist_ok=True)
-    for build in (skull, soul, aegis, ice_fang, chain, light_fist, titan_fist, blade, dragon, grave_hand, raven, hound, statue, huntsman, great_bell, hourglass, training_dummy, colossus, sky_shards, relics, stones, effects, particles, icons, skins, straw_dummy):
+    for build in (skull, soul, aegis, ice_fang, chain, light_fist, titan_fist, blade, dragon, grave_hand, raven, hound, statue, huntsman, great_bell, hourglass, training_dummy, colossus, noctharoth, black_effigy, sky_shards, relics, stones, effects, particles, icons, skins, straw_dummy):
         build()
     print("art done")

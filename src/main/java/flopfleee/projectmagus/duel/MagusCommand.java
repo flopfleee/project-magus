@@ -49,6 +49,15 @@ public final class MagusCommand {
 								.then(Commands.literal("easy").executes(c -> spar(c, Difficulty.EASY)))
 								.then(Commands.literal("medium").executes(c -> spar(c, Difficulty.MEDIUM)))
 								.then(Commands.literal("hard").executes(c -> spar(c, Difficulty.HARD))))
+						.then(op("god").executes(c -> god(c, Difficulty.MEDIUM))
+								.then(Commands.literal("easy").executes(c -> god(c, Difficulty.EASY)))
+								.then(Commands.literal("medium").executes(c -> god(c, Difficulty.MEDIUM)))
+								.then(Commands.literal("hard").executes(c -> god(c, Difficulty.HARD)))
+								.then(Commands.literal("watch").executes(c -> {
+									GodBout.begin(c.getSource().getPlayerOrException());
+									return 1;
+								}))
+								.then(Commands.literal("banish").executes(MagusCommand::banish)))
 						.then(op("dummy").executes(MagusCommand::dummy))
 						.then(op("stop").executes(c -> {
 							int stopped = DuelManager.stopAll();
@@ -178,6 +187,28 @@ public final class MagusCommand {
 	private static int showcase(CommandContext<CommandSourceStack> c, boolean cinematic) throws CommandSyntaxException {
 		ScriptedDuel.demo(c.getSource().getPlayerOrException(), cinematic);
 		return 1;
+	}
+
+	private static int god(CommandContext<CommandSourceStack> c, Difficulty difficulty) throws CommandSyntaxException {
+		ServerPlayer player = c.getSource().getPlayerOrException();
+		if (player.level().getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL) {
+			c.getSource().sendFailure(Component.translatable("hint.projectmagus.effigy.peaceful"));
+			return 0;
+		}
+		GodBout.summon(player.level(), player.position().add(Vec3.directionFromRotation(0, player.getYRot()).scale(16)), player.getYRot() + 180, difficulty);
+		c.getSource().sendSuccess(() -> Component.translatable("commands.projectmagus.god", difficulty.title()), false);
+		return 1;
+	}
+
+	private static int banish(CommandContext<CommandSourceStack> c) {
+		int gone = 0;
+		for (var god : c.getSource().getLevel().getEntities(flopfleee.projectmagus.entity.MagusEntities.NOCTHAROTH, e -> true)) {
+			god.banish();
+			gone++;
+		}
+		int count = gone;
+		c.getSource().sendSuccess(() -> Component.translatable(count == 0 ? "commands.projectmagus.god.none" : "commands.projectmagus.god.banished"), false);
+		return gone;
 	}
 
 	private static int dummy(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {

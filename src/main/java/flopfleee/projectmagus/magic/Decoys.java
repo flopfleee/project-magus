@@ -41,6 +41,14 @@ public final class Decoys {
 		Mannequin decoy = DuelManager.spawnMage(level, caster.position(), caster.getYRot(), "storm_caller", caster.getName().copy());
 		if (caster instanceof ServerPlayer player) {
 			decoy.setComponent(DataComponents.PROFILE, ResolvableProfile.createResolved(player.getGameProfile()));
+		} else if (caster instanceof Titan titan && state.forcedTarget != null) {
+			// It has no face of its own to leave behind, so it leaves yours.
+			decoy.setCustomName(state.forcedTarget.getName().copy());
+			if (state.forcedTarget instanceof ServerPlayer player) {
+				decoy.setComponent(DataComponents.PROFILE, ResolvableProfile.createResolved(player.getGameProfile()));
+			} else if (state.forcedTarget instanceof Mannequin mage) {
+				decoy.setComponent(DataComponents.PROFILE, mage.getProfile());
+			}
 		} else if (caster instanceof Mannequin mage) {
 			decoy.setComponent(DataComponents.PROFILE, mage.getProfile());
 		}

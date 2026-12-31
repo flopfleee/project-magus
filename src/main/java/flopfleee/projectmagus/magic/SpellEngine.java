@@ -162,7 +162,7 @@ public final class SpellEngine {
 				}
 			}
 			if (state != null && taken >= INTERRUPT_DAMAGE * (Mastery.has(entity, MagusTree.STONESKIN) ? 2 : 1) && MagusConfig.get().damageInterruptsCasts
-					&& !state.shrugging && state.casting != null && state.casting.kind == SpellKind.ASSAULT
+					&& !(entity instanceof Titan) && !state.shrugging && state.casting != null && state.casting.kind == SpellKind.ASSAULT
 					&& (state.inWindup() || state.casting == Spell.WYRMFIRE && !state.inRecovery() || state.casting == Spell.SKYBREAKER && state.castTick < SpellActions.SKY_STRIKE_TICK)) {
 				interrupt(state, 8);
 			}
@@ -442,6 +442,10 @@ public final class SpellEngine {
 	/** Breaks the current cast. Souls scatter, circles fade, and the caster is briefly open. */
 	public static void interrupt(CasterState state, int stagger) {
 		if (state.casting == null) {
+			if (state.caster instanceof Titan titan) {
+				titan.jolt(stagger);
+				return;
+			}
 			state.stagger = Math.max(state.stagger, stagger);
 			return;
 		}
@@ -456,6 +460,10 @@ public final class SpellEngine {
 	}
 
 	public static void stagger(LivingEntity entity, int ticks) {
+		if (entity instanceof Titan titan) {
+			titan.jolt(ticks);
+			return;
+		}
 		CasterState state = state(entity);
 		Strikes.cancel(state);
 		if (state.casting != null) {
@@ -679,6 +687,12 @@ public final class SpellEngine {
 		if (spell != null) {
 			scale *= spell.tier.power;
 		}
+		if (caster instanceof Titan titan) {
+			scale *= titan.might(spell);
+		}
+		if (victim instanceof Titan titan) {
+			scale *= titan.frailty(spell);
+		}
 		float worth = amount * scale; // levels are earned for the hit itself, not for what was left of it
 		if (spell == null || !spell.needsRelic()) { // Mythics give a second's warning each, and are no smaller for being the third thing to land
 			scale *= comboScale(caster, theirs);
@@ -744,7 +758,7 @@ public final class SpellEngine {
 	 * what it can add up to, but nobody dies to three spells either.
 	 */
 	private static float comboScale(LivingEntity caster, CasterState victim) {
-		if (caster == null || victim.comboHits == 0) {
+		if (caster == null || victim.comboHits == 0 || victim.caster instanceof Titan) {
 			return 1;
 		}
 		float left = Mth.clamp(1 - victim.comboDamage / (vitality(victim.caster) * SCALING_SHARE), 0, 1);
@@ -761,6 +775,12 @@ public final class SpellEngine {
 			return;
 		}
 		LivingEntity victim = state.caster;
+		if (victim instanceof Titan) {
+			if (--state.comboTimer <= 0) {
+				endCombo(state); // there is no holding it, so there is nothing to put a stop to
+			}
+			return;
+		}
 		state.comboTime++;
 		if (!state.comboSpent && state.comboTime > COMBO_LONGEST) {
 			state.comboSpent = true;
@@ -867,6 +887,9 @@ public final class SpellEngine {
 
 	/** Sends someone flying. For a short while afterwards, hitting a wall, ceiling or floor at speed hurts them. */
 	public static void launch(LivingEntity by, LivingEntity victim, Vec3 velocity) {
+		if (victim instanceof Titan) {
+			return;
+		}
 		CasterState falling = peek(victim);
 		if (falling != null && falling.inArena && (velocity.y > 0.2 || !victim.onGround())) {
 			// They come down faster than they do elsewhere, so send them up a little harder to reach the same height.

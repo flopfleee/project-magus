@@ -1,0 +1,17 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:nether_star",
+		"minecraft:wither_skeleton_skull",
+		"minecraft:echo_shard",
+		"minecraft:echo_shard",
+		"minecraft:crying_obsidian",
+		"minecraft:crying_obsidian",
+		"minecraft:ender_eye",
+		"minecraft:ink_sac",
+		"minecraft:nautilus_shell"
+	],
+	"result": {
+		"id": "projectmagus:black_effigy"
+	}
+}

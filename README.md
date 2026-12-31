@@ -24,6 +24,30 @@ Every spell has a rarity. Rarer ones hit harder and do more to the world, and co
 
 Meteor Dive, Rift Strike, Emerald Fist, Titan's Rise, Sunspear, Skybreaker, Void Star, Wyrmfire, Starfall, The Unmaking and every Mythic can break blocks or start fires. Only for players, only where they could break blocks by hand, and never chests or obsidian. Turn it off with `spellsBreakBlocks` in the config.
 
+## Noctharoth, God of Darkness
+A boss fight. It knows every spell in the mod, all 56, and casts them through the same engine as you, with the same tells and the same counters. It goes through everything it is willing to show before repeating itself.
+
+**Calling it:** craft a **Black Effigy** (nether star, wither skeleton skull, 2 echo shards, 2 crying obsidian, eye of ender, ink sac, nautilus shell) and use it on the ground somewhere dark with 14 blocks of open air above. World difficulty sets how hard it is, and every extra player nearby adds 60% to its health. Operators can use `/magus god [easy|medium|hard]`, `/magus god watch` (three computer mages take it on) and `/magus god banish`.
+
+| Health left | What it uses |
+|---|---|
+| Above two thirds | Common and Rare spells |
+| Above one third | Epics and Legendaries as well |
+| The rest | Mythics too, without needing the relics |
+
+| Only it can do | What happens | The answer |
+|---|---|---|
+| Grasp | Black circles open under you and limbs burst out of them | Keep moving, and change direction: half of them aim where you are going |
+| Gaze | Whatever it looks at burns, and its gaze follows you | Run. It is slower than a sprint. Solid blocks and an Ossuary Wall stop it |
+| Swallow | Its chest opens and drags everyone in, then bites | Sprint or Blink away, or hit it hard in the mouth and it chokes |
+| Eclipse | Every light goes out but a few, two or three times over. It can't be hurt meanwhile | Stand in a ring of light before the dark closes |
+
+- It can't be thrown, juggled or held for long. Staggers, parries and Counterspell wear down its balance instead, and when that goes it **kneels** for five seconds and takes 60% more.
+- Dawnflare, Sunspear, Phoenix Rise, Worldsplitter and Heavenfall do half as much again to it.
+- Mythics do about a third of their usual damage when it is the one casting.
+- It wrecks the ground like you would, and all of it is put back when it dies or leaves. It breaks nothing if `spellsBreakBlocks` or the `mob_griefing` game rule is off.
+- It drops a random Mythic relic and two nether stars, and everyone who hit it earns levels.
+
 ## Mythic relics
 Mythic spells are too much for human hands. No scroll teaches them and they don't go in a slot. Each one lives in a relic: hold it and right-click. Cast one bare-handed, or let go halfway through, and it burns you instead.
 
@@ -312,6 +336,7 @@ Wards stop things that aren't spells too, and stop explosions throwing you.
 ## Commands (operators)
 - `/magus duel watch` puts on a live fight: two mages with eight random spells each, health bars and no script. Add `freecam` to walk around it yourself.
 - `/magus spar [easy|medium|hard]` starts a fight against a rival mage, who gets eight random spells too. Medium if you don't say. `/magus stop` ends everything.
+- `/magus god [easy|medium|hard]` calls up Noctharoth. `/magus god watch` has three mages fight it, and `/magus god banish` sends it away and mends the ground.
 - `/magus dummy` puts a training dummy in front of you.
 - `/magus duel showcase` plays the choreographed fight with a film camera, also with `freecam`.
 - `/magus duel play` puts you in as Player 2 against it.

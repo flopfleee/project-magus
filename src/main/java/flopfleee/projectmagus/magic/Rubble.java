@@ -18,7 +18,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * What the heaviest spells do to the scenery. Only players break anything, never the computer's mages, and only where that
- * player could have broken it by hand, so spawn protection and claim mods still apply.
+ * player could have broken it by hand, so spawn protection and claim mods still apply. A {@link Titan} does too, by the
+ * same rule for whoever it is fighting, and everything it breaks is put back afterwards.
  */
 public final class Rubble {
 	/** Deepslate is 3. Obsidian and anything holding items stay put. */
@@ -29,7 +30,21 @@ public final class Rubble {
 	}
 
 	private static boolean allowed(LivingEntity caster) {
-		return caster instanceof ServerPlayer player && MagusConfig.get().spellsBreakBlocks && player.mayBuild();
+		ServerPlayer player = hand(caster);
+		return player != null && MagusConfig.get().spellsBreakBlocks && player.mayBuild()
+				&& (!(caster instanceof Titan) || player.level() == caster.level() && player.level().getGameRules().get(net.minecraft.world.level.gamerules.GameRules.MOB_GRIEFING));
+	}
+
+	/** Whose permission it takes. */
+	private static ServerPlayer hand(LivingEntity caster) {
+		return caster instanceof ServerPlayer player ? player : caster instanceof Titan titan ? titan.witness() : null;
+	}
+
+	/** Call before changing a block. */
+	private static void note(LivingEntity by, ServerLevel level, BlockPos pos, BlockState after) {
+		if (by instanceof Titan titan) {
+			titan.scar(pos, level.getBlockState(pos), after);
+		}
 	}
 
 	private static boolean breakable(ServerLevel level, ServerPlayer player, BlockPos pos, BlockState state, float hardest) {
@@ -43,7 +58,7 @@ public final class Rubble {
 		if (!allowed(caster)) {
 			return 0;
 		}
-		ServerPlayer player = (ServerPlayer) caster;
+		ServerPlayer player = hand(caster);
 		ServerLevel level = player.level();
 		int reach = (int) Math.ceil(radius);
 		List<BlockPos> hit = new ArrayList<>();
@@ -58,12 +73,17 @@ public final class Rubble {
 		for (BlockPos pos : hit) {
 			BlockState state = level.getBlockState(pos);
 			if (lift > 0 && thrown < MOST_THROWN && state.isCollisionShapeFullBlock(level, pos) && level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty()) {
+				note(caster, level, pos, AIR);
 				FallingBlockEntity chunk = FallingBlockEntity.fall(level, pos, state);
 				Vec3 out = Vec3.atCenterOf(pos).subtract(centre).multiply(1, 0, 1).normalize();
+				if (caster instanceof Titan) {
+					chunk.disableDrop();
+				}
 				chunk.setDeltaMovement(out.scale(0.15 + level.getRandom().nextFloat() * 0.2).add(0, lift * (0.6 + level.getRandom().nextFloat() * 0.6), 0));
 				thrown++;
 			} else {
-				level.destroyBlock(pos, level.getRandom().nextInt(3) == 0, caster);
+				note(caster, level, pos, AIR);
+				level.destroyBlock(pos, !(caster instanceof Titan) && level.getRandom().nextInt(3) == 0, caster);
 			}
 		}
 		return hit.size();
@@ -74,7 +94,7 @@ public final class Rubble {
 		if (!allowed(caster)) {
 			return false;
 		}
-		ServerPlayer player = (ServerPlayer) caster;
+		ServerPlayer player = hand(caster);
 		ServerLevel level = player.level();
 		boolean clear = true;
 		int reach = (int) Math.ceil(radius);
@@ -84,7 +104,8 @@ public final class Rubble {
 			}
 			BlockState state = level.getBlockState(pos);
 			if (breakable(level, player, pos, state, hardest)) {
-				level.destroyBlock(pos.immutable(), level.getRandom().nextInt(3) == 0, caster);
+				note(caster, level, pos.immutable(), AIR);
+				level.destroyBlock(pos.immutable(), !(caster instanceof Titan) && level.getRandom().nextInt(3) == 0, caster);
 			} else if (!state.getCollisionShape(level, pos).isEmpty()) {
 				clear = false;
 			}
@@ -94,10 +115,10 @@ public final class Rubble {
 
 	/** Leaves patches of fire on the ground. */
 	public static void scorch(LivingEntity caster, Vec3 centre, double radius, int patches) {
-		if (!allowed(caster)) {
+		if (!allowed(caster) || caster instanceof Titan) { // fire spreads, and that couldn't be put back
 			return;
 		}
-		ServerPlayer player = (ServerPlayer) caster;
+		ServerPlayer player = hand(caster);
 		ServerLevel level = player.level();
 		for (int i = 0; i < patches; i++) {
 			double angle = level.getRandom().nextFloat() * Math.PI * 2;
@@ -114,7 +135,7 @@ public final class Rubble {
 
 	/** Whether this caster could knock this block out of the way with something enormous. */
 	public static boolean yields(LivingEntity caster, BlockPos pos) {
-		return allowed(caster) && breakable((ServerLevel) caster.level(), (ServerPlayer) caster, pos, caster.level().getBlockState(pos), CATACLYSM);
+		return allowed(caster) && breakable((ServerLevel) caster.level(), hand(caster), pos, caster.level().getBlockState(pos), CATACLYSM);
 	}
 
 	/** Ores and iron go too. Obsidian, and anything holding items, still stay put. */
@@ -131,6 +152,7 @@ public final class Rubble {
 
 	/** A crater too big to make all at once. It opens outwards from the middle over a few ticks, and leaves what made it lying at the bottom. */
 	public static final class Impact {
+		private final LivingEntity by;
 		private final ServerPlayer player;
 		private final ServerLevel level;
 		private final Vec3 centre;
@@ -144,7 +166,8 @@ public final class Rubble {
 		private int next;
 		private int thrown;
 
-		private Impact(ServerPlayer player, Vec3 centre, double radius, double depth, Style style, Vec3 along) {
+		private Impact(LivingEntity by, ServerPlayer player, Vec3 centre, double radius, double depth, Style style, Vec3 along) {
+			this.by = by;
 			this.player = player;
 			this.level = player.level();
 			this.centre = centre;
@@ -285,12 +308,15 @@ public final class Rubble {
 						level.levelEvent(net.minecraft.world.level.block.LevelEvent.PARTICLES_DESTROY_BLOCK, pos, Block.getId(state));
 					}
 					if (now != state) {
-						level.setBlock(pos, now.canSurvive(level, pos) ? now : AIR, QUIET);
+						now = now.canSurvive(level, pos) ? now : AIR;
+						note(by, level, pos, now);
+						level.setBlock(pos, now, QUIET);
 					}
 					continue;
 				}
 				boolean open = level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty();
 				if (thrown < most && open && state.isCollisionShapeFullBlock(level, pos) && level.getRandom().nextInt(4) == 0) {
+					note(by, level, pos, AIR);
 					FallingBlockEntity chunk = FallingBlockEntity.fall(level, pos, state);
 					Vec3 way = Vec3.atCenterOf(pos).subtract(centre).multiply(1, 0, 1).normalize();
 					if (along != null) {
@@ -301,9 +327,10 @@ public final class Rubble {
 					chunk.disableDrop();
 					thrown++;
 				} else {
-					if (level.getRandom().nextInt(16) == 0) {
+					if (!(by instanceof Titan) && level.getRandom().nextInt(16) == 0) {
 						Block.dropResources(state, level, pos); // a few, not thousands
 					}
+					note(by, level, pos, AIR);
 					level.setBlock(pos, AIR, QUIET);
 				}
 			}
@@ -329,9 +356,11 @@ public final class Rubble {
 				if (level.getBlockState(pos).isAir()) {
 					continue;
 				}
-				level.setBlock(pos, stuff(), Block.UPDATE_ALL);
+				BlockState left = stuff();
+				note(by, level, pos, left);
+				level.setBlock(pos, left, Block.UPDATE_ALL);
 				BlockPos above = pos.above();
-				if (style != Style.MOON && level.getRandom().nextInt(style == Style.LIGHT ? 3 : 5) == 0 && level.getBlockState(above).isAir()) {
+				if (!(by instanceof Titan) && style != Style.MOON && level.getRandom().nextInt(style == Style.LIGHT ? 3 : 5) == 0 && level.getBlockState(above).isAir()) {
 					level.setBlock(above, BaseFireBlock.getState(level, above), Block.UPDATE_ALL);
 				}
 			}
@@ -344,11 +373,13 @@ public final class Rubble {
 			for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(bottom).offset(-reach, -reach, -reach), BlockPos.containing(bottom).offset(reach, reach, reach))) {
 				if (hole.size() > 30 && Vec3.atCenterOf(pos).distanceTo(bottom) + level.getRandom().nextFloat() * 0.9 <= lump && level.getBlockState(pos).isAir() && level.mayInteract(player, pos)
 						&& level.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(pos)).isEmpty()) {
-					level.setBlock(pos, stuff(), Block.UPDATE_ALL);
+					BlockState left = stuff();
+					note(by, level, pos, left);
+					level.setBlock(pos, left, Block.UPDATE_ALL);
 				}
 			}
 			if (style == Style.SUN) {
-				scorch(player, centre, radius * 1.35, (int) (radius * 3));
+				scorch(by, centre, radius * 1.35, (int) (radius * 3));
 			}
 		}
 	}
@@ -367,7 +398,7 @@ public final class Rubble {
 		if (!allowed(caster)) {
 			return null;
 		}
-		Impact impact = new Impact((ServerPlayer) caster, centre, radius, depth, style, null);
+		Impact impact = new Impact(caster, hand(caster), centre, radius, depth, style, null);
 		impact.bowl();
 		return impact;
 	}
@@ -377,7 +408,7 @@ public final class Rubble {
 		if (!allowed(caster)) {
 			return null;
 		}
-		Impact impact = new Impact((ServerPlayer) caster, start, width, depth, Style.LIGHT, along);
+		Impact impact = new Impact(caster, hand(caster), start, width, depth, Style.LIGHT, along);
 		impact.cut(from, length, tall);
 		return impact;
 	}
@@ -387,7 +418,7 @@ public final class Rubble {
 		if (!allowed(caster)) {
 			return null;
 		}
-		Impact impact = new Impact((ServerPlayer) caster, centre, radius, 1, Style.AGE, null);
+		Impact impact = new Impact(caster, hand(caster), centre, radius, 1, Style.AGE, null);
 		impact.years();
 		return impact;
 	}
@@ -397,7 +428,7 @@ public final class Rubble {
 		if (!allowed(caster)) {
 			return;
 		}
-		ServerPlayer player = (ServerPlayer) caster;
+		ServerPlayer player = hand(caster);
 		ServerLevel level = player.level();
 		for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(feet.add(-wide, ground ? -0.9 : 0.1, -wide)), BlockPos.containing(feet.add(wide, ground ? -0.9 : tall, wide)))) {
 			BlockState state = level.getBlockState(pos);
@@ -409,10 +440,12 @@ public final class Rubble {
 				level.levelEvent(net.minecraft.world.level.block.LevelEvent.PARTICLES_DESTROY_BLOCK, at, Block.getId(state));
 			}
 			if (!ground && state.isCollisionShapeFullBlock(level, at) && level.getRandom().nextInt(6) == 0) {
+				note(caster, level, at, AIR);
 				FallingBlockEntity chunk = FallingBlockEntity.fall(level, at, state);
 				chunk.setDeltaMovement((level.getRandom().nextFloat() - 0.5) * 0.5, 0.35 + level.getRandom().nextFloat() * 0.3, (level.getRandom().nextFloat() - 0.5) * 0.5);
 				chunk.disableDrop();
 			} else {
+				note(caster, level, at, AIR);
 				level.setBlock(at, AIR, QUIET);
 			}
 		}
@@ -423,7 +456,7 @@ public final class Rubble {
 		if (!allowed(caster)) {
 			return;
 		}
-		ServerPlayer player = (ServerPlayer) caster;
+		ServerPlayer player = hand(caster);
 		ServerLevel level = player.level();
 		int reach = (int) Math.ceil(outer);
 		int thrown = 0;
@@ -451,6 +484,7 @@ public final class Rubble {
 						continue;
 					}
 					if (hard && thrown < 6 && state.isCollisionShapeFullBlock(level, pos) && level.getRandom().nextInt(7) == 0) {
+						note(caster, level, pos, AIR);
 						FallingBlockEntity chunk = FallingBlockEntity.fall(level, pos, state);
 						chunk.setDeltaMovement(x / out * 0.25, 0.5 + level.getRandom().nextFloat() * 0.45, z / out * 0.25);
 						chunk.disableDrop();
@@ -459,6 +493,7 @@ public final class Rubble {
 						if (level.getRandom().nextInt(4) == 0) {
 							level.levelEvent(net.minecraft.world.level.block.LevelEvent.PARTICLES_DESTROY_BLOCK, pos, Block.getId(state));
 						}
+						note(caster, level, pos, AIR);
 						level.setBlock(pos, AIR, QUIET);
 					}
 					if (surface && y < 0) {

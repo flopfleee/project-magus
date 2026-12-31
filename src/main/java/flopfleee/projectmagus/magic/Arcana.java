@@ -253,7 +253,7 @@ public final class Arcana {
 		show(level, s.casting, caster, eye, look);
 		MagusSounds.play(level, eye, MagusSounds.of(s.casting, true), 1.6F, 1);
 		for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, caster.getBoundingBox().inflate(Spell.HUSH.range), e -> SpellEngine.canHarm(caster, e))) {
-			Vec3 centre = victim.getBoundingBox().getCenter();
+			Vec3 centre = Titan.middle(victim, caster);
 			if (!SpellActions.inCone(eye, look, centre, Spell.HUSH.range, 0.72) || Wards.wallBetween(level, eye, centre, caster) != null) {
 				continue;
 			}
@@ -282,7 +282,7 @@ public final class Arcana {
 			return;
 		}
 		Vec3 eye = caster.getEyePosition();
-		Vec3 centre = victim.getBoundingBox().getCenter();
+		Vec3 centre = Titan.middle(victim, caster);
 		SkullWallEntity wall = Wards.wallBetween(level, eye, centre, caster);
 		if (wall != null) {
 			wall.absorb(centre, 2);
@@ -343,7 +343,7 @@ public final class Arcana {
 		show(level, s.casting, caster, eye.subtract(0, 0.3, 0), last ? look.scale(2) : look);
 		MagusSounds.play(level, eye, MagusSounds.of(s.casting, true), last ? 1.5F : 0.8F, last ? 0.7F : 0.95F + level.getRandom().nextFloat() * 0.3F);
 		for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, caster.getBoundingBox().inflate(3.4), e -> SpellEngine.canHarm(caster, e))) {
-			Vec3 centre = victim.getBoundingBox().getCenter();
+			Vec3 centre = Titan.middle(victim, caster);
 			if (!SpellActions.inCone(eye, look, centre, 3.7, 0.6) || Wards.wallBetween(level, eye, centre, caster) != null) {
 				continue;
 			}

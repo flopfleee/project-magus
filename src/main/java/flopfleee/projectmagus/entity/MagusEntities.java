@@ -40,6 +40,10 @@ public final class MagusEntities {
 	public static final EntityType<TrainingDummy> TRAINING_DUMMY = Registry.register(BuiltInRegistries.ENTITY_TYPE, key("training_dummy"),
 			EntityType.Builder.of(TrainingDummy::new, MobCategory.MISC).sized(0.6F, 1.95F).eyeHeight(1.62F).noLootTable().clientTrackingRange(10).updateInterval(1).build(key("training_dummy")));
 
+	/** Never saved: if nobody is there to fight it, it isn't there either. */
+	public static final EntityType<NoctharothEntity> NOCTHAROTH = Registry.register(BuiltInRegistries.ENTITY_TYPE, key("noctharoth"),
+			EntityType.Builder.of(NoctharothEntity::new, MobCategory.MONSTER).sized(4.4F, 9.0F).eyeHeight((float) flopfleee.projectmagus.magic.Titan.MOUTH).noSave().noLootTable().clientTrackingRange(12).updateInterval(1).build(key("noctharoth")));
+
 	private MagusEntities() {
 	}
 
@@ -55,6 +59,7 @@ public final class MagusEntities {
 	}
 
 	public static void init() {
+		FabricDefaultAttributeRegistry.register(NOCTHAROTH, NoctharothEntity.attributes());
 		FabricDefaultAttributeRegistry.register(TRAINING_DUMMY, TrainingDummy.attributes());
 	}
 }

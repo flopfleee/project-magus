@@ -18,7 +18,7 @@ public final class Targeting {
 		double bestScore = CONE;
 		for (LivingEntity candidate : caster.level().getEntitiesOfClass(LivingEntity.class, caster.getBoundingBox().inflate(range),
 				e -> SpellEngine.canHarm(caster, e))) {
-			Vec3 to = candidate.getBoundingBox().getCenter().subtract(eye);
+			Vec3 to = Titan.middle(candidate, caster).subtract(eye);
 			double distance = to.length();
 			if (distance > range || distance < 1.0E-3) {
 				continue;
