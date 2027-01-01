@@ -32,6 +32,12 @@ public final class MagusItems {
 	public static final Item DAWN_CHALK = register("dawn_chalk", DawnChalkItem::new, new Item.Properties().durability(24).rarity(Rarity.RARE));
 	public static final Item RITUAL_KNIFE = register("ritual_knife", RitualKnifeItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
 	public static final Item HELL_SHARD = register("hell_shard", Item::new, new Item.Properties().rarity(Rarity.RARE).fireResistant());
+	public static final Item RAW_KILNSTEEL = register("raw_kilnsteel", Item::new, new Item.Properties().fireResistant());
+	public static final Item EVEREMBER = register("everember", EveremberItem::new, new Item.Properties().fireResistant());
+	public static final Item CASTING_SAND = register("casting_sand", Item::new, new Item.Properties());
+	public static final Item TONGS = register("tongs", flopfleee.projectmagus.kiln.TongsItem::new, new Item.Properties().stacksTo(1).fireResistant());
+	public static final Item SMITHS_HAMMER = register("smiths_hammer", Item::new, new Item.Properties().stacksTo(1).fireResistant());
+	public static final Map<flopfleee.projectmagus.gear.Piece, Item> KILNSTEEL = kilnsteel();
 	public static final Map<Spell, Item> SCROLLS = new EnumMap<>(Spell.class);
 
 	/** What holds each Mythic spell, before and after the ritual. */
@@ -64,6 +70,30 @@ public final class MagusItems {
 	private MagusItems() {
 	}
 
+	private static Map<flopfleee.projectmagus.gear.Piece, Item> kilnsteel() {
+		var defence = new EnumMap<net.minecraft.world.item.equipment.ArmorType, Integer>(net.minecraft.world.item.equipment.ArmorType.class);
+		defence.put(net.minecraft.world.item.equipment.ArmorType.HELMET, 3);
+		defence.put(net.minecraft.world.item.equipment.ArmorType.CHESTPLATE, 7);
+		defence.put(net.minecraft.world.item.equipment.ArmorType.LEGGINGS, 6);
+		defence.put(net.minecraft.world.item.equipment.ArmorType.BOOTS, 2);
+		var repair = net.minecraft.tags.TagKey.create(Registries.ITEM, ProjectMagus.id("repairs_kilnsteel"));
+		var asset = ResourceKey.create(net.minecraft.world.item.equipment.EquipmentAssets.ROOT_ID, ProjectMagus.id("kilnsteel"));
+		var material = new net.minecraft.world.item.equipment.ArmorMaterial(30, defence, 12, net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_NETHERITE, 1, 0, repair, asset);
+		Map<flopfleee.projectmagus.gear.Piece, Item> all = new EnumMap<>(flopfleee.projectmagus.gear.Piece.class);
+		for (var piece : flopfleee.projectmagus.gear.Piece.ALL) {
+			Item.Properties properties = new Item.Properties().fireResistant().rarity(Rarity.RARE).component(flopfleee.projectmagus.gear.Made.TYPE, new flopfleee.projectmagus.gear.Made(piece, 0, 60));
+			properties = switch (piece) {
+				case HELMET -> properties.humanoidArmor(material, net.minecraft.world.item.equipment.ArmorType.HELMET);
+				case CHESTPLATE -> properties.humanoidArmor(material, net.minecraft.world.item.equipment.ArmorType.CHESTPLATE);
+				case LEGGINGS -> properties.humanoidArmor(material, net.minecraft.world.item.equipment.ArmorType.LEGGINGS);
+				case BOOTS -> properties.humanoidArmor(material, net.minecraft.world.item.equipment.ArmorType.BOOTS);
+				case GAUNTLET -> properties.stacksTo(1).equippable(net.minecraft.world.entity.EquipmentSlot.OFFHAND);
+			};
+			all.put(piece, register("kilnsteel_" + piece.id(), p -> new flopfleee.projectmagus.gear.GearItem(piece, p), properties));
+		}
+		return all;
+	}
+
 	private static Item register(String name, Function<Item.Properties, Item> factory, Item.Properties properties) {
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, ProjectMagus.id(name));
 		return Registry.register(BuiltInRegistries.ITEM, key, factory.apply(properties.setId(key)));
@@ -80,6 +110,13 @@ public final class MagusItems {
 					output.accept(RITUAL_KNIFE);
 					output.accept(DAWN_CHALK);
 					output.accept(HELL_SHARD);
+					KILNSTEEL.values().forEach(output::accept);
+					output.accept(RAW_KILNSTEEL);
+					output.accept(EVEREMBER);
+					output.accept(CASTING_SAND);
+					output.accept(TONGS);
+					output.accept(SMITHS_HAMMER);
+					output.accept(flopfleee.projectmagus.ritual.MagusBlocks.KILNSTEEL_ORE_ITEM);
 					output.accept(flopfleee.projectmagus.ritual.MagusBlocks.ALTAR_ITEM);
 					output.accept(flopfleee.projectmagus.ritual.MagusBlocks.BOARD_ITEM);
 					output.accept(flopfleee.projectmagus.ritual.MagusBlocks.PEDESTAL_ITEM);

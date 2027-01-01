@@ -176,6 +176,42 @@ He can't be killed. When he has seen enough he kneels and holds out his sword: g
 - **Lose, or leave half way through,** and your Grace drops to fifty. You can't try again until you have a hundred.
 - **Break a vow in front of him** and he heals.
 
+## The Kiln
+The first of the seven realms. It belonged to Solenne, who never let anything in it go cold. Everybody on a server shares it.
+
+**Getting there:** hold your grimoire up to a **burning blast furnace** and stay put for two and a half seconds. The burning door at the south end of the Forge takes you back to where you were.
+
+**Out on the plates** it is cold. A bar at the top shows how warm you are, and standing still in the open empties it in about a minute and a half. Lava, magma, fire and the Forge warm you up. So does casting, and fire spells most of all.
+
+| You need | It comes from |
+| --- | --- |
+| Raw kilnsteel | Kilnsteel ore (iron pickaxe or better), and sometimes the Unfinished |
+| Casting sand | Sand beds on the plates, and the Unfinished |
+| Everember | Slag hounds |
+
+**Slag hounds** are quick and come in pairs. They crouch, then jump. **The Unfinished** are slow, lift one arm, and bring it down like an anvil. You can parry both, or hit them first while they wind up. Fire spells hardly hurt them and make them stronger. Frost Fangs and Tidebreaker crack them, and then everything else does 80% more.
+
+### Solenne's Forge
+Four bays, each with everything in it, and nobody can break any of it. Take the **tongs** and **hammer** from the rack. Every step counts towards how good the piece is, out of 100.
+
+1. **Melt.** Put raw kilnsteel in the crucible and light it with everember. Pump the bellows about once a second. It melts at 1350°, and is best poured between 1500° and 1600°. Past 1680° it burns.
+2. **Mould.** Use the mould with an empty hand to choose a pattern, then pack it with casting sand.
+3. **Pour.** Lift the pot with the tongs and hold use over the mould. The longer you hold it, the faster it comes. Let go at the brim. Too little and you have to start again, too much and it spills.
+4. **Hammer.** When it has set, lift it out and put it on the anvil. Swap to the hammer and hit the bright spot, which moves after each blow. If it gets too dull to work, hold it in the hearth, but not for too long.
+5. **Quench.** When it is the right shape, take it to the trough. Wait for cherry red, between 760° and 860°.
+
+| Piece | Metal | Blows | What it gives at its best |
+| --- | --- | --- | --- |
+| Helm | 5 | 8 | Mana and damage taken off |
+| Cuirass | 8 | 12 | Spell power and damage taken off |
+| Greaves | 7 | 10 | Damage taken off and shorter staggers |
+| Boots | 4 | 7 | Faster cooldowns and shorter staggers |
+| Gauntlet (off hand) | 3 | 7 | Spell power and faster cooldowns |
+
+Pieces come out **Rough**, **Sound** (50), **Fine** (75) or **Masterwork** (92). Use a finished piece on the hearth to work it again: each of its five upgrades costs more kilnsteel and everember, adds 20% to its stats, and can only raise its quality. Wear all five and your movement spells leave burning ground behind you.
+
+**Against other players** these stats count for a quarter, and never more than 15%. In 2D matches they count for nothing. Against monsters they count in full.
+
 ## Object spells
 Eight spells need something to work with, the way a street magician does. Learn them from scrolls like any other. The number on the slot is how many casts you're carrying, and a grey slot means you're out. You use up nothing in creative mode or in 2D matches.
 
@@ -533,6 +569,7 @@ Wards stop things that aren't spells too, and stop explosions throwing you.
 - `/magus duel watch` puts on a live fight: two mages with eight random spells each, health bars and no script. Add `freecam` to walk around it yourself.
 - `/magus spar [easy|medium|hard]` starts a fight against a rival mage, who gets eight random spells too. Medium if you don't say. `/magus stop` ends everything.
 - `/magus god [easy|medium|hard]` calls up Noctharoth. `/magus god watch` has three mages fight it, and `/magus god banish` sends it away and mends the ground.
+- `/magus kiln` takes you to the Kiln without a furnace, and `/magus kiln leave` brings you back
 - `/magus dummy` puts a training dummy in front of you.
 - `/magus duel showcase` plays the choreographed fight with a film camera, also with `freecam`.
 - `/magus duel play` puts you in as Player 2 against it.

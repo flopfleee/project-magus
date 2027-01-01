@@ -1,0 +1,169 @@
+package flopfleee.projectmagus.gear;
+
+import flopfleee.projectmagus.magic.CasterState;
+import flopfleee.projectmagus.magic.Spell;
+import flopfleee.projectmagus.magic.SpellEngine;
+import flopfleee.projectmagus.magic.SpellKind;
+import flopfleee.projectmagus.net.FxKind;
+import flopfleee.projectmagus.net.MagusNetworking;
+import java.util.ArrayList;
+import java.util.List;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.decoration.Mannequin;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * What somebody is wearing, and what it does for them. It all counts against monsters, hardly any of it counts against
+ * other people, and none of it counts in a 2D match: nobody should lose a duel to somebody's armour.
+ */
+public final class Gear {
+	/** How much of it is left when the other side is a person. */
+	public static final float AGAINST_PEOPLE = 0.25F;
+	/** The most anybody can ever have over somebody else, however long this goes on for. */
+	public static final float MOST_OVER_PEOPLE = 0.15F;
+	private static final int FIGHTING = 200;
+
+	/** Power, ward and haste and poise are shares; mana is mana. */
+	public record Stats(float power, float ward, float mana, float haste, float poise, int pieces) {
+		public static final Stats NONE = new Stats(0, 0, 0, 0, 0, 0);
+	}
+
+	/** A patch of floor that somebody in the whole set has been over. */
+	private record Ember(ServerLevel level, LivingEntity by, Vec3 at, int until) {
+	}
+
+	private static final List<Ember> EMBERS = new ArrayList<>();
+
+	private Gear() {
+	}
+
+	public static void init() {
+		Made.init();
+		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			int now = server.getTickCount();
+			EMBERS.removeIf(ember -> ember.until < now || ember.by.isRemoved());
+			if (now % 10 != 0) {
+				return;
+			}
+			for (Ember ember : List.copyOf(EMBERS)) {
+				for (LivingEntity near : ember.level.getEntitiesOfClass(LivingEntity.class, new AABB(ember.at, ember.at).inflate(1.1, 1.2, 1.1))) {
+					if (near != ember.by && SpellEngine.canHarm(ember.by, near)) {
+						near.igniteForSeconds(2);
+						SpellEngine.strike(ember.by, near, ember.by, "still_hot", 2, Vec3.ZERO);
+					}
+				}
+			}
+		});
+		ServerTickEvents.START_SERVER_TICK.register(server -> {
+			if (server.getTickCount() == 1) {
+				EMBERS.clear();
+			}
+		});
+	}
+
+	public static Stats of(LivingEntity entity) {
+		float power = 0, ward = 0, mana = 0, haste = 0, poise = 0;
+		int pieces = 0;
+		for (Piece piece : Piece.ALL) {
+			Made made = Made.of(entity.getItemBySlot(piece.slot));
+			if (made == null || made.piece() != piece) {
+				continue;
+			}
+			float worth = made.worth();
+			pieces++;
+			power += piece.power * worth;
+			ward += piece.ward * worth;
+			mana += piece.mana * worth;
+			haste += piece.haste * worth;
+			poise += piece.poise * worth;
+		}
+		return pieces == 0 ? Stats.NONE : new Stats(power, ward, mana, haste, poise, pieces);
+	}
+
+	/** What a piece gives by itself. */
+	public static Stats of(Made made) {
+		Piece p = made.piece();
+		float w = made.worth();
+		return new Stats(p.power * w, p.ward * w, p.mana * w, p.haste * w, p.poise * w, 1);
+	}
+
+	private static boolean person(LivingEntity entity) {
+		return entity instanceof Player || entity instanceof Mannequin;
+	}
+
+	private static float share(LivingEntity wearer, LivingEntity other, float stat) {
+		CasterState state = SpellEngine.peek(wearer);
+		if (stat == 0 || state != null && state.inArena) {
+			return 0;
+		}
+		return other != null && person(other) ? Math.min(MOST_OVER_PEOPLE, stat * AGAINST_PEOPLE) : stat;
+	}
+
+	/** The same, for things that aren't about anybody in particular: it goes by who they were last fighting. */
+	private static float share(LivingEntity wearer, float stat) {
+		CasterState state = SpellEngine.peek(wearer);
+		if (stat == 0 || state != null && state.inArena) {
+			return 0;
+		}
+		return state != null && state.foughtPerson > wearer.tickCount ? Math.min(MOST_OVER_PEOPLE, stat * AGAINST_PEOPLE) : stat;
+	}
+
+	// ------------------------------------------------------------------ what the engine asks
+
+	public static float might(LivingEntity caster, LivingEntity victim) {
+		if (person(caster) && person(victim)) {
+			fought(caster);
+			fought(victim);
+		}
+		return 1 + share(caster, victim, of(caster).power);
+	}
+
+	private static void fought(LivingEntity entity) {
+		SpellEngine.state(entity).foughtPerson = entity.tickCount + FIGHTING;
+	}
+
+	/** What is left of a blow once it has gone through what they are wearing. */
+	public static float soak(LivingEntity victim, LivingEntity by, float amount) {
+		return amount * (1 - Math.min(0.6F, share(victim, by, of(victim).ward)));
+	}
+
+	public static float mana(LivingEntity caster) {
+		CasterState state = SpellEngine.peek(caster);
+		return state != null && state.inArena ? 0 : Math.round(of(caster).mana);
+	}
+
+	public static float wait(LivingEntity caster) {
+		return 1 - Math.min(0.4F, share(caster, of(caster).haste));
+	}
+
+	public static int steady(LivingEntity entity, int ticks) {
+		return Math.round(ticks * (1 - Math.min(0.5F, share(entity, of(entity).poise))));
+	}
+
+	/** Somebody in all five of them, going somewhere quickly. */
+	public static void moved(CasterState state, Spell spell) {
+		LivingEntity caster = state.caster;
+		if (spell.kind == SpellKind.MOTION && !state.inArena && of(caster).pieces == Piece.ALL.length) {
+			state.embers = 16;
+		}
+	}
+
+	public static void tick(CasterState state) {
+		if (state.embers <= 0) {
+			return;
+		}
+		state.embers--;
+		LivingEntity caster = state.caster;
+		if (state.embers % 2 == 0 && caster.level() instanceof ServerLevel level) {
+			Vec3 at = caster.position();
+			if (EMBERS.stream().noneMatch(ember -> ember.by == caster && ember.at.distanceToSqr(at) < 0.8)) {
+				EMBERS.add(new Ember(level, caster, at, level.getServer().getTickCount() + 50));
+				MagusNetworking.effect(level, FxKind.KILN, caster, at, Vec3.ZERO, 1);
+			}
+		}
+	}
+}

@@ -62,6 +62,8 @@ public enum FxKind {
 	HOLY,
 	/** Whatever Michael is doing. */
 	MICHAEL,
+	/** Sparks, and everything else that goes with a forge. */
+	KILN,
 	/** Something the Arch Duke or one of his totems does. The power says which: see ArchDukeEntity. */
 	DUKE
 }

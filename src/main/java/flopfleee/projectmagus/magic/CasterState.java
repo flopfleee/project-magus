@@ -41,6 +41,10 @@ public class CasterState {
 	public Vec3 bufferedMove = Vec3.ZERO;
 
 	public int stagger;
+	/** When they stop counting as being in a fight with a person, by their own clock. */
+	public int foughtPerson;
+	/** Ticks for which they leave something burning behind them. */
+	public int embers;
 	/** The clash they are in the middle of, and how many times a second they press if it is up to the computer. */
 	public flopfleee.projectmagus.entity.ClashEntity clash;
 	public float mash = 5.5F;

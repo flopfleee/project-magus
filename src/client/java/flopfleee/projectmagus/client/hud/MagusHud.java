@@ -46,6 +46,7 @@ public final class MagusHud {
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, ProjectMagus.id("spells"), MagusHud::spells);
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, ProjectMagus.id("meter"), MagusHud::meter);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, ProjectMagus.id("clash"), ClashHud::draw);
+		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, ProjectMagus.id("forge"), ForgeHud::draw);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, ProjectMagus.id("ultimate"), UltimateHud::announce);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, ProjectMagus.id("gaze"), GazeHud::draw);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, ProjectMagus.id("combo"), MagusHud::combo);

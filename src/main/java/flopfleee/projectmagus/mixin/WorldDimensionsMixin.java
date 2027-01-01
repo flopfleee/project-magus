@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class WorldDimensionsMixin {
 	@Inject(method = "checkStability", at = @At("HEAD"), cancellable = true)
 	private static void projectmagus$stageIsStable(ResourceKey<LevelStem> key, LevelStem dimension, CallbackInfoReturnable<Lifecycle> cir) {
-		if (key.identifier().equals(Stage.ID)) {
+		if (key.identifier().equals(Stage.ID) || key.identifier().equals(flopfleee.projectmagus.kiln.Kiln.LEVEL.identifier())) {
 			cir.setReturnValue(Lifecycle.stable());
 		}
 	}

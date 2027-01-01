@@ -38,6 +38,8 @@ public final class MagusAnimations {
 		if (!(entity instanceof Avatar avatar) || !(PlayerAnimationAccess.getPlayerAnimationLayer(avatar, LAYER) instanceof PlayerAnimationController controller)) {
 			return;
 		}
+		// Through your own eyes a hammer only needs to come down. The whole arm gets in the way of what it is hitting, and the same goes for bellows.
+		controller.setFirstPersonMode(name.equals("hammer_fall") || name.equals("pump") ? FirstPersonMode.NONE : FirstPersonMode.THIRD_PERSON_MODEL);
 		if (name.isEmpty()) {
 			controller.stopTriggeredAnimation();
 			return;

@@ -1,0 +1,7 @@
+{
+  "type": "projectmagus:kiln",
+  "generator": {
+    "type": "projectmagus:kiln",
+    "biome": "projectmagus:kiln"
+  }
+}

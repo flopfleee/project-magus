@@ -142,6 +142,7 @@ for spell, words in MYTHICS.items():
 SUBTITLES.update(god_rise="Something climbs out of the dark", god_roar="A god roars", god_whisper="Something whispers", god_limb="A limb bursts from the ground", god_gaze="A god stares", god_inhale="A god breathes in", god_snap="A god bites", god_devour="The light goes out", god_hurt="A god is hurt", god_death="A god dies")
 SUBTITLES.update(dark_cast="Darkness gathers", dark_rend="The world tears", dark_stitch="A shadow is pinned", dark_shut="The night closes", dark_stars="Dead stars ring", dark_shade="A shadow stands up", dark_bolt="Darkness flies", dark_sink="Something goes under", dark_veil="A veil is drawn", dark_eye="An eye stirs", dark_eye_open="An eye opens", dark_sun="The black sun moves", dark_sun_land="The black sun falls")
 SUBTITLES.update(vow_sworn="A vow is sworn", vow_break="A vow breaks", vow_bell="A small bell rings", dawn_choir="Voices, far off", heaven_call="A horn sounds, very high up", chalk="Chalk on stone")
+SUBTITLES.update(forge_take="Metal is set down", forge_light="Coals catch", forge_bellows="Bellows breathe", forge_sand="Sand is packed", forge_pour="Molten metal pours", forge_break="A mould breaks", forge_hearth="A hearth roars", forge_clang="A hammer falls", forge_quench="Hot metal hisses", kiln_open="A furnace opens", hound_growl="A slag hound growls", metal_groan="Something unfinished groans", metal_hurt="Metal is struck", kiln_air="The Kiln breathes")
 SUBTITLES.update(michael_swing="Michael swings his sword", michael_clang="Steel rings", michael_wings="Great wings beat", michael_speaks="Michael speaks", michael_spear="A spear of light lands", michael_beam="Light roars", michael_land="Michael lands", michael_yield="Michael kneels", city_break="The city breaks")
 SUBTITLES.update(hell_chant="Something answers from below", hell_whisper="Something whispers a price", hell_claim="Something is claimed", blood_draw="Blood hits the floor", hell_drag="Something takes hold", souls_free="Souls are let go", totem_laugh="A totem laughs", totem_break="A totem breaks", duke_roar="Azberith roars",
                  duke_laugh="Azberith laughs", duke_hurt="Azberith falls to one knee", duke_death="Azberith comes apart", duke_heart="A heart beats", duke_step="Heavy footsteps", duke_sword="A greatsword swings", duke_split="Stone splits",
@@ -477,6 +478,124 @@ lang.update({
     "tier.projectmagus.hallowed": "Hallowed",
     "item.projectmagus.dawn_chalk": "Dawn Chalk",
     "item.projectmagus.dawn_chalk.tooltip": "Use it on flat ground, under open sky, by day, to draw a circle. Stand four lit white candles on its points, then use it on the circle again to swear a vow.",
+    "hint.projectmagus.forge.rack": "Tongs and a hammer. Mind them",
+    "hint.projectmagus.forge.rack.have": "You have what you need",
+    "hint.projectmagus.forge.away": "The pot isn't back in the furnace yet",
+    "hint.projectmagus.forge.full": "The pot is full",
+    "hint.projectmagus.forge.metal": "%s of %s lumps in the pot",
+    "hint.projectmagus.forge.lit": "It's still burning well",
+    "hint.projectmagus.forge.pump": "Work the bellows. Slow and steady",
+    "hint.projectmagus.forge.empty": "Put some raw kilnsteel in the pot first",
+    "hint.projectmagus.forge.cold": "Nowhere near hot enough yet. Bellows",
+    "hint.projectmagus.forge.melting": "Nearly. Let it finish melting",
+    "hint.projectmagus.forge.carry": "Quickly! Pour it into a mould before it sets",
+    "hint.projectmagus.forge.unlit": "It needs an everember to burn",
+    "hint.projectmagus.forge.tongs": "It's ready. Use your tongs",
+    "hint.projectmagus.forge.breathe": "Too fast. Let them fill",
+    "hint.projectmagus.forge.sand": "Pack the mould with casting sand first",
+    "hint.projectmagus.forge.setting": "Let it set",
+    "hint.projectmagus.forge.short": "That isn't enough metal. It needs %s lumps",
+    "hint.projectmagus.forge.break": "It has set. Lift it out with empty tongs",
+    "hint.projectmagus.forge.anvil": "Get it on the anvil while it's soft",
+    "hint.projectmagus.forge.pour": "%s. Hold the tongs over it to pour %s lumps",
+    "hint.projectmagus.forge.pattern": "%s: %s lumps of metal. Use casting sand to pack it",
+    "hint.projectmagus.forge.burning": "Too hot! It's burning",
+    "hint.projectmagus.forge.thick": "It's too thick to pour",
+    "hint.projectmagus.forge.miscast": "It didn't fill. Most of the metal can be used again",
+    "hint.projectmagus.forge.poured.well": "Right to the brim. Let it set",
+    "hint.projectmagus.forge.poured.short": "A little short, but it will do. Let it set",
+    "hint.projectmagus.forge.poured.over": "Too much. That will need cleaning up",
+    "hint.projectmagus.forge.set": "It set in the pot. You've got the metal back",
+    "hint.projectmagus.forge.pourfirst": "That's still liquid",
+    "hint.projectmagus.forge.hearth": "Hold a cold piece in the coals to warm it, or bring something finished to improve it",
+    "hint.projectmagus.forge.most": "Nobody could do any more with that",
+    "hint.projectmagus.forge.upgrade": "Improving that takes %s raw kilnsteel and %s everember",
+    "hint.projectmagus.forge.needtongs": "You'll want empty tongs for that",
+    "hint.projectmagus.forge.upgrading": "Heat it up and work it again. This will make it +%s",
+    "hint.projectmagus.forge.hammer": "Hit the bright spot. %s good blows to go",
+    "hint.projectmagus.forge.quench": "That's its shape. Now cool it in the trough, when it's cherry red",
+    "hint.projectmagus.forge.reheat": "Too cold to work. Warm it in the hearth",
+    "hint.projectmagus.forge.anvil.empty": "Put something hot on it first",
+    "hint.projectmagus.forge.anvil.taken": "There's something on it already",
+    "hint.projectmagus.forge.needhammer": "Use the hammer",
+    "hint.projectmagus.forge.missed": "Missed it",
+    "hint.projectmagus.forge.shaped": "That's its shape! Take it to the trough",
+    "hint.projectmagus.forge.blow.perfect": "Perfect. %s to go",
+    "hint.projectmagus.forge.blow.good": "Good. %s to go",
+    "hint.projectmagus.forge.blow.poor": "Off the mark. %s to go",
+    "hint.projectmagus.forge.trough": "For cooling things, once they're the right shape",
+    "hint.projectmagus.forge.unshaped": "It isn't finished. %s more good blows",
+    "block.projectmagus.forge_crucible": "Crucible Furnace",
+    "block.projectmagus.forge_bellows": "Bellows",
+    "block.projectmagus.forge_mould": "Casting Table",
+    "block.projectmagus.forge_hearth": "Hearth",
+    "block.projectmagus.forge_anvil": "Solenne's Anvil",
+    "block.projectmagus.forge_trough": "Quenching Trough",
+    "block.projectmagus.forge_rack": "Tool Rack",
+    "block.projectmagus.forge_door": "Furnace Door",
+    "block.projectmagus.kilnsteel_ore": "Kilnsteel Ore",
+    "block.projectmagus.casting_sand_bed": "Casting Sand",
+    "item.projectmagus.raw_kilnsteel": "Raw Kilnsteel",
+    "item.projectmagus.everember": "Everember",
+    "item.projectmagus.everember.tooltip": "A coal that won't go out. Lights a furnace, or hold it in the Kiln to warm yourself up.",
+    "item.projectmagus.casting_sand": "Casting Sand",
+    "item.projectmagus.tongs": "Solenne's Tongs",
+    "item.projectmagus.tongs.tooltip": "For anything you wouldn't want to touch.",
+    "item.projectmagus.smiths_hammer": "Smith's Hammer",
+    "item.projectmagus.kilnsteel_helmet": "Kilnsteel Helm",
+    "item.projectmagus.kilnsteel_chestplate": "Kilnsteel Cuirass",
+    "item.projectmagus.kilnsteel_leggings": "Kilnsteel Greaves",
+    "item.projectmagus.kilnsteel_boots": "Kilnsteel Boots",
+    "item.projectmagus.kilnsteel_gauntlet": "Kilnsteel Gauntlet",
+    "piece.projectmagus.helmet": "Helm",
+    "piece.projectmagus.chestplate": "Cuirass",
+    "piece.projectmagus.leggings": "Greaves",
+    "piece.projectmagus.boots": "Boots",
+    "piece.projectmagus.gauntlet": "Gauntlet",
+    "grade.projectmagus.rough": "Rough",
+    "grade.projectmagus.sound": "Sound",
+    "grade.projectmagus.fine": "Fine",
+    "grade.projectmagus.masterwork": "Masterwork",
+    "item.projectmagus.made": "%s %s",
+    "item.projectmagus.made.quality": "Made %s out of 100",
+    "item.projectmagus.made.people": "Counts for very little against other players, and nothing in 2D",
+    "stat.projectmagus.power": "+%s spell power",
+    "stat.projectmagus.ward": "+%s damage taken off",
+    "stat.projectmagus.mana": "+%s mana",
+    "stat.projectmagus.haste": "+%s faster cooldowns",
+    "stat.projectmagus.poise": "+%s shorter staggers",
+    "set.projectmagus.kilnsteel": "Still Hot (all five)",
+    "set.projectmagus.kilnsteel.desc": "Movement spells leave burning ground behind you.",
+    "entity.projectmagus.slag_hound": "Slag Hound",
+    "entity.projectmagus.unfinished": "Unfinished",
+    "hint.projectmagus.kiln.unlit": "It has to be burning",
+    "hint.projectmagus.kiln.cold": "You're freezing. Find fire, or cast some",
+    "message.projectmagus.kiln.arrive": "The Kiln. Don't stand still for long.",
+    "message.projectmagus.kiln.how": "Mine kilnsteel and casting sand out on the plates, and take everember from the slag hounds. Bring it back to a bay in the Forge, and take tools from the rack.",
+    "message.projectmagus.kiln.rumour": "One of the old forges is still lit. Hold your grimoire up to a burning blast furnace to find it.",
+    "message.projectmagus.forge.done": "%s, made %s out of 100. Quenched at just the right moment.",
+    "message.projectmagus.forge.done.hot": "%s, made %s out of 100. It went in a little too hot.",
+    "message.projectmagus.forge.done.cold": "%s, made %s out of 100. It had cooled a little too far.",
+    "message.projectmagus.forge.masterwork": "%s has made a %s!",
+    "screen.projectmagus.forge.degrees": "%s°",
+    "biome.projectmagus.kiln": "The Kiln",
+    "advice.projectmagus.add": "Add the metal",
+    "advice.projectmagus.light": "Light it",
+    "advice.projectmagus.lift": "Lift it out with the tongs",
+    "advice.projectmagus.pump": "Pump the bellows, slow and steady",
+    "advice.projectmagus.pack": "Pack it with sand",
+    "advice.projectmagus.pour": "Hold to pour. Stop at the brim",
+    "advice.projectmagus.needs_sand": "Needs sand first",
+    "advice.projectmagus.warm": "Hold it in the coals",
+    "advice.projectmagus.place": "Put it on the anvil",
+    "advice.projectmagus.strike": "Hit the bright spot",
+    "advice.projectmagus.quench": "Quench it when it's cherry red",
+    "advice.projectmagus.take": "Take the tools",
+    "advice.projectmagus.home": "Home",
+    "screen.projectmagus.forge.melted": "Melted %s%%",
+    "screen.projectmagus.forge.full": "Full",
+    "screen.projectmagus.kiln.warmth": "Warmth",
+    "screen.projectmagus.kiln.cold": "Freezing",
     "dawn.projectmagus.ascend": "Ascend",
     "dawn.projectmagus.ascend.desc": "Go up to the Silver City, where the Archangel Michael Demiurgos will test you. Fall short and he sends you home with half your Grace, and you can't go back until you have a hundred again.",
     "screen.projectmagus.dawn.ascend": "I'm ready",
@@ -719,7 +838,12 @@ recipe("duelling_board", ["minecraft:dark_oak_planks", "minecraft:dark_oak_plank
 recipe("offering_pedestal", ["minecraft:polished_deepslate", "minecraft:polished_deepslate", "minecraft:gold_ingot", "minecraft:amethyst_shard"], "projectmagus:grimoire")
 for block in ("imbuing_altar", "offering_pedestal", "duelling_board"):
     save(f"data/projectmagus/loot_table/blocks/{block}.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"projectmagus:{block}"}], "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
-save("data/minecraft/tags/block/mineable/pickaxe.json", {"values": ["projectmagus:imbuing_altar", "projectmagus:offering_pedestal"]})
+save("data/minecraft/tags/block/mineable/pickaxe.json", {"values": ["projectmagus:imbuing_altar", "projectmagus:offering_pedestal", "projectmagus:kilnsteel_ore"]})
+save("data/minecraft/tags/block/needs_iron_tool.json", {"values": ["projectmagus:kilnsteel_ore"]})
+save("data/minecraft/tags/block/mineable/shovel.json", {"values": ["projectmagus:casting_sand_bed"]})
+save("data/projectmagus/tags/item/repairs_kilnsteel.json", {"values": ["projectmagus:raw_kilnsteel"]})
+save("data/projectmagus/loot_table/blocks/kilnsteel_ore.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "projectmagus:raw_kilnsteel", "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 2}}, {"function": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:ore_drops"}]}]}]})
+save("data/projectmagus/loot_table/blocks/casting_sand_bed.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "projectmagus:casting_sand"}]}]})
 save("data/minecraft/tags/block/mineable/axe.json", {"values": ["projectmagus:duelling_board"]})
 SKILLS = {
     "wellspring": ("Wellspring", "Mana comes back 20%% faster."),
@@ -765,13 +889,18 @@ for name, words in DUKE.items():
     save(f"data/projectmagus/damage_type/{name}.json", {"message_id": f"projectmagus.{name}", "exhaustion": 0.1, "scaling": "never"})
     for end in ("", ".player", ".item"):
         lang[f"death.attack.projectmagus.{name}{end}"] = "%1$s " + words
+FORGED = dict(slag_bite="was run down by slag hounds", heavy_hand="was flattened by something Solenne never finished", still_hot="followed somebody in kilnsteel too closely")
+for name, words in FORGED.items():
+    save(f"data/projectmagus/damage_type/{name}.json", {"message_id": f"projectmagus.{name}", "exhaustion": 0.1, "scaling": "never"})
+    for end in ("", ".player", ".item"):
+        lang[f"death.attack.projectmagus.{name}{end}"] = "%1$s " + words
 LIGHT = dict(sword_of_michael="was found wanting by Michael", spear_of_light="was standing where the light came down", six_wings="was in the way of six wings", sword_of_day="didn't jump over the sword", verdict="wasn't standing where they kept their word", fall_from_grace="fell a very long way", aegis_of_dawn="ran into Michael's shield")
 for name, words in LIGHT.items():
     save(f"data/projectmagus/damage_type/{name}.json", {"message_id": f"projectmagus.{name}", "exhaustion": 0.1, "scaling": "never"})
     for end in ("", ".player", ".item"):
         lang[f"death.attack.projectmagus.{name}{end}"] = "%1$s " + words
 recipe("black_effigy", ["minecraft:nether_star", "minecraft:wither_skeleton_skull", "minecraft:echo_shard", "minecraft:echo_shard", "minecraft:crying_obsidian", "minecraft:crying_obsidian", "minecraft:ender_eye", "minecraft:ink_sac", "minecraft:nautilus_shell"], "minecraft:nether_star")
-DAMAGING = [s for s, v in SPELLS.items() if v[5]] + list(MYTHICS) + list(ULTIMATES) + [s for s, v in [*FORBIDDEN.items(), *HALLOWED.items()] if v[4]] + ["salt_burn", "slam", "backlash", "strike"] + list(DARK) + list(DUKE) + list(LIGHT)
+DAMAGING = [s for s, v in SPELLS.items() if v[5]] + list(MYTHICS) + list(ULTIMATES) + [s for s, v in [*FORBIDDEN.items(), *HALLOWED.items()] if v[4]] + ["salt_burn", "slam", "backlash", "strike"] + list(DARK) + list(DUKE) + list(LIGHT) + list(FORGED)
 save("assets/projectmagus/lang/en_us.json", lang)
 save("assets/projectmagus/lang/en_gb.json", lang)
 

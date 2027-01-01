@@ -1832,6 +1832,120 @@
 			}
 		]
 	},
+	"forge_take": {
+		"subtitle": "subtitles.projectmagus.forge_take",
+		"sounds": [
+			{
+				"name": "projectmagus:forge_take"
+			}
+		]
+	},
+	"forge_light": {
+		"subtitle": "subtitles.projectmagus.forge_light",
+		"sounds": [
+			{
+				"name": "projectmagus:forge_light"
+			}
+		]
+	},
+	"forge_bellows": {
+		"subtitle": "subtitles.projectmagus.forge_bellows",
+		"sounds": [
+			{
+				"name": "projectmagus:forge_bellows"
+			}
+		]
+	},
+	"forge_sand": {
+		"subtitle": "subtitles.projectmagus.forge_sand",
+		"sounds": [
+			{
+				"name": "projectmagus:forge_sand"
+			}
+		]
+	},
+	"forge_pour": {
+		"subtitle": "subtitles.projectmagus.forge_pour",
+		"sounds": [
+			{
+				"name": "projectmagus:forge_pour"
+			}
+		]
+	},
+	"forge_break": {
+		"subtitle": "subtitles.projectmagus.forge_break",
+		"sounds": [
+			{
+				"name": "projectmagus:forge_break"
+			}
+		]
+	},
+	"forge_hearth": {
+		"subtitle": "subtitles.projectmagus.forge_hearth",
+		"sounds": [
+			{
+				"name": "projectmagus:forge_hearth"
+			}
+		]
+	},
+	"forge_clang": {
+		"subtitle": "subtitles.projectmagus.forge_clang",
+		"sounds": [
+			{
+				"name": "projectmagus:forge_clang",
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"forge_quench": {
+		"subtitle": "subtitles.projectmagus.forge_quench",
+		"sounds": [
+			{
+				"name": "projectmagus:forge_quench"
+			}
+		]
+	},
+	"kiln_open": {
+		"subtitle": "subtitles.projectmagus.kiln_open",
+		"sounds": [
+			{
+				"name": "projectmagus:kiln_open",
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"hound_growl": {
+		"subtitle": "subtitles.projectmagus.hound_growl",
+		"sounds": [
+			{
+				"name": "projectmagus:hound_growl"
+			}
+		]
+	},
+	"metal_groan": {
+		"subtitle": "subtitles.projectmagus.metal_groan",
+		"sounds": [
+			{
+				"name": "projectmagus:metal_groan"
+			}
+		]
+	},
+	"metal_hurt": {
+		"subtitle": "subtitles.projectmagus.metal_hurt",
+		"sounds": [
+			{
+				"name": "projectmagus:metal_hurt"
+			}
+		]
+	},
+	"kiln_air": {
+		"subtitle": "subtitles.projectmagus.kiln_air",
+		"sounds": [
+			{
+				"name": "projectmagus:kiln_air"
+			}
+		]
+	},
 	"michael_swing": {
 		"subtitle": "subtitles.projectmagus.michael_swing",
 		"sounds": [

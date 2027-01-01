@@ -1,0 +1,127 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.projectmagus.forge_hearth",
+				"texture_width": 128,
+				"texture_height": 128,
+				"visible_bounds_width": 4,
+				"visible_bounds_height": 4,
+				"visible_bounds_offset": [
+					0,
+					1,
+					0
+				]
+			},
+			"bones": [
+				{
+					"name": "base",
+					"pivot": [
+						0,
+						0,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								-12,
+								0,
+								-10
+							],
+							"size": [
+								24,
+								11,
+								20
+							],
+							"uv": [
+								0,
+								0
+							]
+						},
+						{
+							"origin": [
+								-12,
+								11,
+								-10
+							],
+							"size": [
+								24,
+								3,
+								2
+							],
+							"uv": [
+								0,
+								31
+							]
+						},
+						{
+							"origin": [
+								-12,
+								11,
+								8
+							],
+							"size": [
+								24,
+								3,
+								2
+							],
+							"uv": [
+								52,
+								31
+							]
+						},
+						{
+							"origin": [
+								-12,
+								11,
+								-8
+							],
+							"size": [
+								2,
+								3,
+								16
+							],
+							"uv": [
+								0,
+								36
+							]
+						},
+						{
+							"origin": [
+								10,
+								11,
+								-8
+							],
+							"size": [
+								2,
+								3,
+								16
+							],
+							"uv": [
+								36,
+								36
+							]
+						},
+						{
+							"origin": [
+								-10,
+								11,
+								-8
+							],
+							"size": [
+								20,
+								2,
+								16
+							],
+							"uv": [
+								0,
+								55
+							]
+						}
+					]
+				}
+			]
+		}
+	]
+}

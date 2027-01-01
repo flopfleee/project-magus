@@ -252,14 +252,14 @@ public final class SpellEngine {
 	}
 
 	/** An entity's state if it has one already. */
-	static CasterState peek(LivingEntity entity) {
+	public static CasterState peek(LivingEntity entity) {
 		CasterState state = STATES.get(entity.getUUID());
 		return state != null && state.caster == entity ? state : null;
 	}
 
 	private static void refreshMaxMana(CasterState state) {
 		if (state.caster instanceof Player player) {
-			state.maxMana = Spellbook.of(player).maxMana() + 20 * Mastery.count(player, MagusTree.RESERVOIR_1, MagusTree.RESERVOIR_2, MagusTree.RESERVOIR_3) + (Damnation.of(player).master() && !state.inArena ? 20 : 0) + Grace.mana(player);
+			state.maxMana = Spellbook.of(player).maxMana() + 20 * Mastery.count(player, MagusTree.RESERVOIR_1, MagusTree.RESERVOIR_2, MagusTree.RESERVOIR_3) + (Damnation.of(player).master() && !state.inArena ? 20 : 0) + Grace.mana(player) + flopfleee.projectmagus.gear.Gear.mana(player);
 		}
 	}
 
@@ -442,6 +442,8 @@ public final class SpellEngine {
 		}
 		state.casting = spell;
 		state.lastCast = spell;
+		flopfleee.projectmagus.gear.Gear.moved(state, spell);
+		flopfleee.projectmagus.kiln.Kiln.cast(caster, spell);
 		state.longer = Damnation.longer(caster, spell);
 		state.castLevel = spell.tier.level;
 		state.castTick = 0;
@@ -461,7 +463,7 @@ public final class SpellEngine {
 				pay(state, Math.round(spell.mana * price * School.price(caster, spell) * Grace.price(caster, spell)));
 			}
 			float haste = 1 - 0.06F * Mastery.count(caster, MagusTree.QUICKENING_1, MagusTree.QUICKENING_2, MagusTree.QUICKENING_3);
-			state.cooldowns[spell.ordinal()] = Math.max(1, Math.round(spell.cooldown * MagusConfig.get().cooldownMultiplier * haste * price * School.wait(caster) * Grace.wait(caster)));
+			state.cooldowns[spell.ordinal()] = Math.max(1, Math.round(spell.cooldown * MagusConfig.get().cooldownMultiplier * haste * price * School.wait(caster) * Grace.wait(caster) * flopfleee.projectmagus.gear.Gear.wait(caster)));
 			if (spell == Spell.DOORWAYS && !secondDoor) {
 				state.cooldowns[spell.ordinal()] = Arcana.DOOR_PAUSE;
 			}
@@ -529,7 +531,7 @@ public final class SpellEngine {
 			titan.jolt(ticks);
 			return;
 		}
-		ticks = Grace.steady(entity, ticks);
+		ticks = flopfleee.projectmagus.gear.Gear.steady(entity, Grace.steady(entity, ticks));
 		if (ticks <= 0) {
 			return; // they stand fast
 		}
@@ -584,6 +586,7 @@ public final class SpellEngine {
 	}
 
 	private static void tick(CasterState state) {
+		flopfleee.projectmagus.gear.Gear.tick(state);
 		for (int i = 0; i < state.cooldowns.length; i++) {
 			if (state.cooldowns[i] > 0) {
 				state.cooldowns[i]--;
@@ -772,7 +775,7 @@ public final class SpellEngine {
 			scale *= titan.frailty(spell);
 		}
 		if (caster != null) {
-			scale *= School.might(caster, victim, spell) * Damnation.might(caster, victim, spell) * Grace.might(caster, victim, spell);
+			scale *= School.might(caster, victim, spell) * Damnation.might(caster, victim, spell) * Grace.might(caster, victim, spell) * flopfleee.projectmagus.gear.Gear.might(caster, victim);
 		}
 		float worth = amount * scale; // levels are earned for the hit itself, not for what was left of it
 		if (spell == null || !spell.needsRelic()) { // Mythics give a second's warning each, and are no smaller for being the third thing to land

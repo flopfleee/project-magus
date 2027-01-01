@@ -23,6 +23,19 @@ public class GrimoireItem extends Item {
 		super(properties);
 	}
 
+	/** Held up to a furnace that is hot enough, it opens something else. */
+	@Override
+	public InteractionResult useOn(net.minecraft.world.item.context.UseOnContext context) {
+		var state = context.getLevel().getBlockState(context.getClickedPos());
+		if (!state.is(net.minecraft.world.level.block.Blocks.BLAST_FURNACE) || !(context.getPlayer() instanceof Player player) || flopfleee.projectmagus.kiln.Kiln.here(context.getLevel())) {
+			return InteractionResult.PASS;
+		}
+		if (player instanceof ServerPlayer guest) {
+			flopfleee.projectmagus.kiln.Kiln.knock(guest, context.getClickedPos(), state);
+		}
+		return InteractionResult.SUCCESS;
+	}
+
 	@Override
 	public InteractionResult use(Level level, Player player, InteractionHand hand) {
 		if (player instanceof ServerPlayer serverPlayer) {
@@ -30,6 +43,7 @@ public class GrimoireItem extends Item {
 				Spellbook.set(player, Spellbook.of(player).learn(Spell.BLINK).learn(Spell.MIRROR_WARD));
 				MagusSounds.play(serverPlayer.level(), player.position(), MagusSounds.LEARN, 1.0F, 1.0F);
 				serverPlayer.sendSystemMessage(Component.translatable("message.projectmagus.awakened").withStyle(ChatFormatting.LIGHT_PURPLE));
+				serverPlayer.sendSystemMessage(Component.translatable("message.projectmagus.kiln.rumour").withColor(0xFFB060));
 			}
 			MagusNetworking.send(serverPlayer, new MagusNetworking.OpenGrimoire());
 		}

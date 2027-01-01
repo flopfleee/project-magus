@@ -28,6 +28,14 @@ public final class MagusBlocks {
 	public static final BlockEntityType<flopfleee.projectmagus.duel.BoardBlockEntity> BOARD_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ProjectMagus.id("duelling_board"),
 			new BlockEntityType<>(flopfleee.projectmagus.duel.BoardBlockEntity::new, Set.of(BOARD)));
 
+	/** The places to work in Solenne's Forge. Nobody gets to take one home. */
+	public static final java.util.Map<flopfleee.projectmagus.kiln.StationBlock.Kind, flopfleee.projectmagus.kiln.StationBlock> STATIONS = stations();
+	public static final BlockEntityType<flopfleee.projectmagus.kiln.StationBlockEntity> STATION_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ProjectMagus.id("station"),
+			new BlockEntityType<>(flopfleee.projectmagus.kiln.StationBlockEntity::new, Set.copyOf(STATIONS.values())));
+	public static final Block KILNSTEEL_ORE = plain("kilnsteel_ore", BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(3.5F, 8).requiresCorrectToolForDrops().sound(SoundType.BASALT).lightLevel(state -> 6));
+	public static final Block SAND_BED = plain("casting_sand_bed", BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).strength(0.6F).sound(SoundType.SAND));
+	public static final Item KILNSTEEL_ORE_ITEM = item("kilnsteel_ore", KILNSTEEL_ORE, Rarity.COMMON);
+
 	private MagusBlocks() {
 	}
 
@@ -41,6 +49,24 @@ public final class MagusBlocks {
 		ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, ProjectMagus.id("duelling_board"));
 		return Registry.register(BuiltInRegistries.BLOCK, key, new flopfleee.projectmagus.duel.BoardBlock(BlockBehaviour.Properties.of().setId(key)
 				.mapColor(MapColor.COLOR_BROWN).strength(2, 4).sound(SoundType.WOOD).noOcclusion().lightLevel(state -> 5)));
+	}
+
+	private static java.util.Map<flopfleee.projectmagus.kiln.StationBlock.Kind, flopfleee.projectmagus.kiln.StationBlock> stations() {
+		var all = new java.util.EnumMap<flopfleee.projectmagus.kiln.StationBlock.Kind, flopfleee.projectmagus.kiln.StationBlock>(flopfleee.projectmagus.kiln.StationBlock.Kind.class);
+		for (var kind : flopfleee.projectmagus.kiln.StationBlock.Kind.ALL) {
+			ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, ProjectMagus.id("forge_" + kind.id()));
+			all.put(kind, Registry.register(BuiltInRegistries.BLOCK, key, new flopfleee.projectmagus.kiln.StationBlock(kind, BlockBehaviour.Properties.of().setId(key)
+					.mapColor(MapColor.COLOR_BLACK).strength(-1, 3600000).noLootTable().sound(SoundType.METAL).noOcclusion().lightLevel(state -> switch (kind) {
+						case CRUCIBLE, HEARTH, DOOR -> 13;
+						default -> 4;
+					}))));
+		}
+		return all;
+	}
+
+	private static Block plain(String name, BlockBehaviour.Properties properties) {
+		ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, ProjectMagus.id(name));
+		return Registry.register(BuiltInRegistries.BLOCK, key, new Block(properties.setId(key)));
 	}
 
 	private static Item item(String name, Block block, Rarity rarity) {

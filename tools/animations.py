@@ -1248,6 +1248,18 @@ anim("dragged", 40, [
     (34, "outback", _thrash(1, -0.5)),
     (40, "inoutquad", _thrash(1, 1)),
 ], loop=10)
+# At the forge.
+anim("hammer_fall", 11, [
+    (0, "linear", dict(ra=dict(r=[-150, 0, 18], b=-60), b=dict(r=[-8, 14, 0], p=[0, 0, 0]), h=[10, -8, 0])),
+    (2, "inquad", dict(ra=dict(r=[-48, -8, 0], b=-4), b=dict(r=[18, -6, 0], p=[0, -1, 0]), h=[16, 4, 0])),
+    (11, "inoutquad", REST),
+])
+anim("pump", 16, [
+    (0, "linear", REST),
+    (4, "outquad", dict(ra=dict(r=[-104, -12, 0], b=-20), la=dict(r=[-104, 12, 0], b=-20), b=dict(r=[-3, 0, 0], p=[0, 0, 0]))),
+    (10, "inoutsine", dict(ra=dict(r=[-38, -12, 0], b=-34), la=dict(r=[-38, 12, 0], b=-34), b=dict(r=[24, 0, 0], p=[0, -2, 0]), h=[10, 0, 0], rl=dict(r=[-14, 0, 3], b=26), ll=dict(r=[-14, 0, -3], b=26))),
+    (16, "inoutquad", REST),
+])
 # Up, by nothing in particular, with the arms coming away from the sides by themselves.
 anim("ascend", 90, [
     (0, "linear", REST),

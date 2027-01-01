@@ -76,6 +76,8 @@ public final class MagusCommand {
 						.then(school(op("school")))
 						.then(dark(op("dark")))
 						.then(light(op("light")))
+						.then(op("kiln").executes(c -> flopfleee.projectmagus.kiln.Kiln.enter(c.getSource().getPlayerOrException()) ? 1 : 0)
+								.then(Commands.literal("leave").executes(c -> flopfleee.projectmagus.kiln.Kiln.leave(c.getSource().getPlayerOrException()) ? 1 : 0)))
 						.then(op("points")
 								.then(Commands.argument("amount", IntegerArgumentType.integer(-1000, 1000)).executes(c -> points(c, List.of(c.getSource().getPlayerOrException())))
 										.then(Commands.argument("targets", EntityArgument.players()).executes(c -> points(c, EntityArgument.getPlayers(c, "targets"))))))

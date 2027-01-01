@@ -108,6 +108,9 @@ public final class MagusRenderers {
 		EntityRendererRegistry.register(MagusEntities.SOUL_TOTEM, SoulTotemRenderer::new);
 		EntityRendererRegistry.register(MagusEntities.RITUAL, RitualRenderer::new);
 		net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(flopfleee.projectmagus.ritual.MagusBlocks.PLINTH, PlinthRenderer::new);
+		net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(flopfleee.projectmagus.ritual.MagusBlocks.STATION_ENTITY, StationRenderer::new);
+		EntityRendererRegistry.register(MagusEntities.SLAG_HOUND, KilnMobRenderer::new);
+		EntityRendererRegistry.register(MagusEntities.UNFINISHED, KilnMobRenderer::new);
 		net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(flopfleee.projectmagus.ritual.MagusBlocks.BOARD_ENTITY, BoardRenderer::new);
 	}
 

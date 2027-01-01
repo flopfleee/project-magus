@@ -42,6 +42,8 @@ public class ProjectMagus implements ModInitializer {
 		flopfleee.projectmagus.heaven.Heaven.init(); // before hell, which closes up after both
 		flopfleee.projectmagus.hell.Hell.init();
 		flopfleee.projectmagus.entity.Mending.init();
+		flopfleee.projectmagus.gear.Gear.init();
+		flopfleee.projectmagus.kiln.Kiln.init();
 		MagusCommand.init();
 	}
 }
