@@ -23,7 +23,7 @@ SPELLS = {
                    "They go grey and stop moving.",
                    "Astral Palm goes through stone. Or set a trap and wait: they can't move, and it always ends.",
                    ["minecraft:stone", "minecraft:deepslate", "minecraft:armor_stand"], "", "", "Someone turns to stone", "Something hits stone"),
-    "orbit_wards": ("Orbit Wards", "Three small shields circle you for ten seconds. Each one eats a single hit, however big.",
+    "orbit_wards": ("Orbit Wards", "Two small shields circle you for ten seconds. Each one eats a single hit, however big.",
                     "Three amber plates circling them.",
                     "Break them with lots of small hits. Don't waste a big one.",
                     ["minecraft:turtle_scute", "minecraft:copper_ingot", "minecraft:honeycomb"], "", "", "Wards spin up", "Ward shatters"),

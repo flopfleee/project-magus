@@ -169,7 +169,7 @@ public final class Arcana {
 						SpellEngine.stagger(caster, 24);
 						return;
 					}
-					if (SpellEngine.strike(caster, victim, caster, "phoenix_rise", 6, flat.scale(0.22).add(0, 0.95, 0))) {
+					if (SpellEngine.strike(caster, victim, caster, "phoenix_rise", 5, flat.scale(0.22).add(0, 0.95, 0))) {
 						victim.igniteForSeconds(2);
 						SpellEngine.stagger(victim, 16);
 						MagusNetworking.animate(victim, "juggled");

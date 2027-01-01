@@ -112,7 +112,7 @@ public class BladeEntity extends MagicEntity {
 				deflect(victim, owner.getBoundingBox().getCenter().subtract(from));
 				return;
 			}
-			SpellEngine.strike(owner, victim, this, "spectral_blades", this.empowered ? 3.1F : 2.3F, Vec3.ZERO);
+			SpellEngine.strike(owner, victim, this, "spectral_blades", this.empowered ? 2.6F : 1.95F, Vec3.ZERO);
 			if (!victim.onGround()) {
 				// Keeps a juggled target up just long enough for the next one.
 				SpellEngine.impulse(victim, new Vec3(this.direction.x * 0.12, 0.2, this.direction.z * 0.12));

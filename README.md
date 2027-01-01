@@ -34,7 +34,7 @@ Pick a school on the **School** page of the grimoire (**K**). Your first is free
 
 | School | What it gives you | Ultimate |
 |---|---|---|
-| **Cinder** | Your spells set people alight, and hit 12% harder if they already are. Ordinary fire and lava can't hurt you | Living Flame |
+| **Cinder** | Your spells set people alight, and hit 7% harder if they already are. Ordinary fire and lava can't hurt you | Living Flame |
 | **Shadow** | 20% more damage from behind. In the dark, mana comes back 30% faster | Lights Out |
 | **Hours** | Every spell is ready 12% sooner, and movement spells cost 40% less mana | Stolen Hour |
 | **Street** | Two times in five, an object spell uses nothing up. Parrying or bottling a spell gives back 10 mana | Full Deck |
@@ -178,7 +178,7 @@ They ignore combo scaling, and holding up your arms doesn't stop them. Each one 
 | Hilt of the First Dawn | Worldsplitter | A sword of light sixty blocks long comes down in front of you for 70 damage and leaves a burning canyon ten blocks deep | **Empty Hilt:** golden sword, netherite scrap, quartz block, amethyst shard | Glowstone, end crystal, golden apple, dragon's breath |
 | Horn of the Wild Hunt | The Wild Hunt | Fifteen dead riders charge out of the mist behind you, 31 damage each, going through houses and carrying off whoever they hit | **Silent Horn:** goat horn, netherite scrap, bone block, leather | Saddle, soul lantern, echo shard, spectral arrow |
 | The Last Bell | Death Knell | Three tolls that reach forty blocks. The last does up to 70 damage, more for each one that touched you, and tears up the ground | **Mute Bell:** bell, netherite scrap, iron chain, crying obsidian | Wither skeleton skull, soul sand, totem of undying, clock |
-| Mask of the Colossus | Colossus | Wear a giant for fifteen seconds. It soaks up 120 damage, and each time you swing your arm it smashes its fists into the ground up to 18 blocks away, for 38 damage and a crater | **Blank Mask:** carved pumpkin, netherite scrap, gold block, terracotta | Heavy core, iron block, crying obsidian, ghast tear |
+| Mask of the Colossus | Colossus | Wear a giant for fifteen seconds. It soaks up 120 damage, and each time you swing your arm it smashes its fists into the ground up to 18 blocks away, for 21 damage and a crater. The ring on the ground shows where a second before | **Blank Mask:** carved pumpkin, netherite scrap, gold block, terracotta | Heavy core, iron block, crying obsidian, ghast tear |
 | Hourglass of the Still King | Standstill | Stops time for 32 blocks around you for five seconds. When it starts again everything you did lands at once, and everything there ages a thousand years | **Unturned Hourglass:** clock, netherite scrap, glass, gold ingot | Nether star, eye of ender, chorus fruit, block of amethyst |
 | Orrery of the Fallen Sky | Heavenfall | Cracks the sun and drags ten pieces of it down wherever you're looking, then one the size of a house. Ordinary pieces hit for up to 17 and the last for up to 70, before armour. At night it's the moon. The sun burns, the moon throws people high | **Unwound Orrery:** spyglass, netherite scrap, glowstone, block of copper | Daylight detector, lodestone, magma block, end stone |
 
@@ -428,7 +428,7 @@ Wards stop things that aren't spells too, and stop explosions throwing you.
 | Tidebreaker | Jump it, or Ossuary Wall |
 | Will-o'-Wisps | Go round, Blink past, or Dawnflare |
 | Stone Form | Astral Palm goes through it. Or trap them, since they can't move |
-| Orbit Wards | Lots of small hits, one per ward |
+| Orbit Wards | Two small hits, one per ward |
 | Golden Thread | You can see where they'll land. Meet them there |
 | Trading Places | Mirror Ward |
 | Hush | Mirror Ward silences them instead. Or step back |
@@ -450,7 +450,7 @@ Wards stop things that aren't spells too, and stop explosions throwing you.
 | Worldsplitter | Step off the line once it goes white, or Zenith Aegis |
 | The Wild Hunt | Ossuary Wall, parry the rider in front of you, or Blink through |
 | Death Knell | Jump each ring, Mirror Ward one, or Dawnflare |
-| Colossus | Step out of the shadows, wear down its 120 health, or parry a fist to hurt it |
+| Colossus | Step out of the ring (4 blocks, and you get a second), wear down its 120 health, or parry a fist to hurt it |
 | Standstill | Mirror Ward as the hourglass turns, interrupt it, or be 32 blocks away |
 | Heavenfall | Keep moving off the shadows, get under cover (any roof stops a small one, but only obsidian or a lot of rock stops the last), or Mirror Ward the small ones. Zenith Aegis takes one piece, even the last |
 

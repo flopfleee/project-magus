@@ -62,9 +62,9 @@ public class MythicEntity extends MagicEntity {
 
 	public static final float COLOSSUS_HEALTH = 120;
 	public static final double COLOSSUS_REACH = 18;
-	public static final double SLAM_RADIUS = 6;
-	public static final int SLAM_TELL = 12;
-	private static final int SLAM_GAP = 15;
+	public static final double SLAM_RADIUS = 4;
+	public static final int SLAM_TELL = 20;
+	private static final int SLAM_GAP = 16;
 	private static final int COLOSSUS_TICKS = 300;
 
 	public static final double STILL_RADIUS = 32;
@@ -411,6 +411,11 @@ public class MythicEntity extends MagicEntity {
 		}
 	}
 
+	/** Ticks until a fist that is already on its way lands, or -1. */
+	public int slamIn() {
+		return this.slamIn;
+	}
+
 	private void slam(ServerLevel level, Vec3 at) {
 		this.slamAt = SpellActions.ground(level, at.add(0, 0.5, 0), 8);
 		this.slamIn = SLAM_TELL;
@@ -436,7 +441,7 @@ public class MythicEntity extends MagicEntity {
 				absorb(20);
 				continue;
 			}
-			if (SpellEngine.strike(owner, victim, this, "colossus", 22, victim.position().subtract(this.slamAt).multiply(1, 0, 1).normalize().scale(0.6).add(0, 1.0, 0))) {
+			if (SpellEngine.strike(owner, victim, this, "colossus", 12, victim.position().subtract(this.slamAt).multiply(1, 0, 1).normalize().scale(0.6).add(0, 1.0, 0))) {
 				SpellEngine.stagger(victim, 18);
 			}
 		}

@@ -385,13 +385,13 @@ final class MageMind {
 			nextAttack = 14; // arrive swinging
 			return;
 		}
-		if (line && distance > 4.5 && random.nextInt(5) < 3) {
+		if (line && distance > 4.5 && random.nextInt(5) < 2) {
 			// On one line, walking in is usually worth more than another spell from the far end.
 			keepAway = 1.4;
 			nextAttack = 12;
 			return;
 		}
-		List<Spell> pool = new ArrayList<>(distance < 6.5 ? CLOSE : FAR);
+		List<Spell> pool = new ArrayList<>(distance < (line ? 4.2 : 6.5) ? CLOSE : FAR);
 		pool.removeIf(spell -> !can(state, spell) || spell.range > 0 && spell.range + 1 < distance);
 		if (pool.isEmpty()) {
 			nextAttack = 8; // out of mana or out of reach: look again shortly
@@ -550,7 +550,7 @@ final class MageMind {
 			strafe = -strafe;
 		}
 		if (time % 90 == 0) {
-			keepAway = random.nextInt(line ? 6 : 3) > 0 ? 1.4 : 1.8 + random.nextFloat() * (line ? 5 : 8); // mostly in their face, sometimes hanging back
+			keepAway = random.nextInt(3) > 0 ? 1.4 : 1.8 + random.nextFloat() * (line ? 5 : 8); // mostly in their face, sometimes hanging back
 		}
 		Vec3 to = foe.position().subtract(self.position()).multiply(1, 0, 1);
 		if (haven != null) {

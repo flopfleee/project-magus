@@ -94,7 +94,7 @@ public class SpearEntity extends MagicEntity implements flopfleee.projectmagus.m
 				return;
 			}
 			this.struck.add(victim.getId());
-			if (SpellEngine.strike(owner, victim, this, "sunspear", this.empowered ? 10 : 8, this.direction.scale(0.6).add(0, 0.2, 0))) {
+			if (SpellEngine.strike(owner, victim, this, "sunspear", this.empowered ? 8.5F : 7, this.direction.scale(0.6).add(0, 0.2, 0))) {
 				SpellEngine.stagger(victim, 10);
 			}
 			Vec3 at = victim.getBoundingBox().getCenter();

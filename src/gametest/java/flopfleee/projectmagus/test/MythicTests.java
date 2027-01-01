@@ -242,18 +242,18 @@ public class MythicTests {
 		});
 	}
 
-	@GameTest(maxTicks = 200, skyAccess = true, structure = ARENA)
+	@GameTest(maxTicks = 160, skyAccess = true, structure = ARENA)
 	public void aParriedFistHurtsTheGiant(GameTestHelper helper) {
 		Bout t = new Bout(helper, Spell.COLOSSUS, 6);
 		t.cast(t.a, 0, Spell.COLOSSUS);
-		// It swings by itself, so keep a ward up whenever possible.
-		for (int i = 28; i < 90; i++) {
+		for (int i = 28; i < 130; i++) {
 			t.at(i, () -> {
-				t.state(t.b).cooldowns[Spell.MIRROR_WARD.ordinal()] = 0;
-				SpellEngine.tryCast(t.b, Spell.MIRROR_WARD, new Vec3(0, 0, 1));
+				if (helper.getEntities(MagusEntities.MYTHIC).stream().anyMatch(m -> m.slamIn() == 4)) {
+					SpellEngine.tryCast(t.b, Spell.MIRROR_WARD, new Vec3(0, 0, 1));
+				}
 			});
 		}
-		t.end(95, () -> check(helper, helper.getEntities(MagusEntities.MYTHIC).stream().anyMatch(m -> m.spell() == Spell.COLOSSUS && m.power() < MythicEntity.COLOSSUS_HEALTH), "a parried fist should cost it health"));
+		t.end(135, () -> check(helper, helper.getEntities(MagusEntities.MYTHIC).stream().anyMatch(m -> m.spell() == Spell.COLOSSUS && m.power() < MythicEntity.COLOSSUS_HEALTH), "a parried fist should cost it health"));
 	}
 
 	@GameTest(maxTicks = 260, skyAccess = true, structure = ARENA)
@@ -354,14 +354,14 @@ public class MythicTests {
 		t.cast(t.a, 0, Spell.COLOSSUS);
 		t.at(40, () -> SpellEngine.strike(t.b, t.a, t.b, "sunspear", 8, Vec3.ZERO));
 		t.at(42, () -> t.a.hurtServer(helper.getLevel(), helper.getLevel().damageSources().mobAttack(t.b), 8));
-		t.at(44, () -> {
+		t.at(56, () -> {
 			t.safe(t.a);
 			check(helper, !SpellEngine.tryCast(t.a, Spell.EMBER_LASH, Vec3.ZERO), "no other attacks while wearing it");
 			SpellEngine.strike(t.b, t.a, t.b, "sunspear", 130, Vec3.ZERO);
 		});
-		t.at(48, () -> SpellEngine.strike(t.b, t.a, t.b, "sunspear", 4, Vec3.ZERO));
+		t.at(60, () -> SpellEngine.strike(t.b, t.a, t.b, "sunspear", 4, Vec3.ZERO));
 		t.end(80, () -> {
-			check(helper, t.b.getHealth() < 965, "its fists should land");
+			check(helper, t.b.getHealth() < 985, "its fists should land");
 			check(helper, t.a.getHealth() < 20, "once broken it protects nobody");
 		});
 	}
@@ -378,7 +378,7 @@ public class MythicTests {
 			check(helper, foe.getHealth() == 20, "nothing should happen until they swing");
 			player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
 		});
-		helper.runAtTickTime(62, () -> {
+		helper.runAtTickTime(72, () -> {
 			check(helper, foe.getHealth() < 20, "the fist should land");
 			foe.discard();
 			helper.getLevel().getServer().getPlayerList().remove(player);

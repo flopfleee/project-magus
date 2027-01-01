@@ -120,7 +120,7 @@ public enum School {
 		}
 		float scale = school.spells.contains(spell) ? 1.08F : 1;
 		if (school == CINDER && victim.isOnFire()) {
-			scale *= 1.12F;
+			scale *= 1.07F;
 		}
 		if (school == SHADOW && behind(caster, victim)) {
 			scale *= Ultimates.dark(caster) != null ? 1.4F : 1.2F;
@@ -143,7 +143,7 @@ public enum School {
 	/** A spell of theirs has landed. */
 	static void landed(LivingEntity caster, LivingEntity victim, Spell spell, float damage) {
 		if (of(caster) == CINDER && spell != null) {
-			victim.igniteForSeconds(3);
+			victim.igniteForSeconds(2);
 		}
 		charge(caster, damage * 1.6F);
 		charge(victim, damage);

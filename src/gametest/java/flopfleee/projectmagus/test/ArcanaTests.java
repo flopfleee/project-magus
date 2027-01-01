@@ -187,7 +187,7 @@ public class ArcanaTests {
 	public void tideCanBeJumped(GameTestHelper helper) {
 		Bout t = new Bout(helper, 5);
 		t.cast(t.a, 0, Spell.TIDEBREAKER);
-		t.at(12, () -> t.b.setDeltaMovement(0, 0.42, 0)); // an ordinary jump, a little early
+		t.at(10, () -> t.b.setDeltaMovement(0, 0.42, 0)); // an ordinary jump, a little early
 		t.end(50, () -> t.safe(t.b));
 	}
 
@@ -232,13 +232,13 @@ public class ArcanaTests {
 	}
 
 	@GameTest(maxTicks = 120, skyAccess = true, structure = ARENA)
-	public void orbitWardsEatThreeHitsAndNoMore(GameTestHelper helper) {
+	public void orbitWardsEatTwoHitsAndNoMore(GameTestHelper helper) {
 		Bout t = new Bout(helper, 5);
 		t.cast(t.b, 0, Spell.ORBIT_WARDS);
 		for (int i = 0; i < 4; i++) {
 			int hit = i;
 			t.at(20 + i * 12, () -> {
-				if (hit < 3) {
+				if (hit < 2) {
 					t.safe(t.b);
 				}
 				SpellEngine.strike(t.a, t.b, t.a, "ember_lash", 4, Vec3.ZERO);

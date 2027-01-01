@@ -585,7 +585,7 @@ for end in ("", ".player", ".item"):
     lang[f"death.attack.projectmagus.salt_burn{end}"] = "%1$s was too far gone to cross a line of salt"
 recipe("ritual_knife", ["minecraft:iron_sword", "minecraft:obsidian", "minecraft:gold_ingot", "minecraft:nether_wart"], "projectmagus:grimoire")
 SCHOOLS = dict(
-    cinder=("Cinder", "The school of fire", "Your spells set people alight, and hit 12%% harder if they already are. Fire and lava can't hurt you."),
+    cinder=("Cinder", "The school of fire", "Your spells set people alight, and hit 7%% harder if they already are. Fire and lava can't hurt you."),
     shadow=("Shadow", "The school of the dark", "Your spells hit 20%% harder from behind. In the dark, your mana comes back 30%% faster."),
     time=("Hours", "The school of time", "Every spell is ready 12%% sooner, and anything that moves you costs 40%% less mana."),
     street=("Street", "The school of street magic", "You often still have the thing you just used up (two times in five). Parrying or bottling a spell gives you mana back."))

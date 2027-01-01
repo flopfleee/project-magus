@@ -81,7 +81,7 @@ public class ConjuredEntity extends MagicEntity {
 			point();
 		}
 		if (spell == Spell.ORBIT_WARDS) {
-			setPower(3);
+			setPower(2);
 		}
 	}
 
@@ -335,7 +335,7 @@ public class ConjuredEntity extends MagicEntity {
 				flopfleee.projectmagus.magic.Ultimates.of(rider).douse();
 			}
 			boolean first = this.touched.put(rider.getId(), this.tickCount) == null;
-			if (!first || SpellEngine.strike(owner, rider, this, "tidebreaker", 4, Vec3.ZERO)) {
+			if (!first || SpellEngine.strike(owner, rider, this, "tidebreaker", 6, Vec3.ZERO)) {
 				SpellEngine.launch(owner, rider, this.direction.scale(0.8).add(0, 0.1, 0));
 				if (first) {
 					SpellEngine.stagger(rider, 9);
