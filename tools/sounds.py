@@ -122,6 +122,21 @@ def crackle(seconds, density, lo=1500, hi=9000):
     return band(y, lo, hi)
 
 
+def _bed(seconds):
+    """A far-off fire, for hours at a time: no notes, no swells and nothing that comes round again. Made whole in the frequency domain, so the end runs straight into the start."""
+    r = np.random.default_rng(41)
+    n = int(seconds * SR)
+    f = np.fft.rfftfreq(n, 1 / SR) + 1e-6
+    shape = np.exp(-(np.log2(f / 150) / 1.1) ** 2) + 0.16 * np.exp(-(np.log2(f / 700) / 0.9) ** 2)
+    y = np.fft.irfft(shape * np.exp(2j * np.pi * r.random(len(f))), n)
+    y /= np.sqrt(np.mean(y ** 2))
+    for _ in range(int(seconds * 5)):
+        k = int(r.integers(80, 500))
+        at = (int(r.integers(0, n)) + np.arange(k)) % n
+        y[at] += np.convolve(r.standard_normal(k), np.ones(7) / 7, "same") * np.exp(-np.arange(k) / k * 5) * r.uniform(0.3, 1.6)
+    return y
+
+
 def boom(start, end, seconds, decay):
     t = T(seconds)
     f = end + (start - end) * np.exp(-t * 22)
@@ -463,7 +478,7 @@ S["kiln_open"] = reverb(mix((swell(sweep(noise(2.6), 120, 1900, 0.8), 0.75), 0, 
 S["hound_growl"] = mix((env(roar(0.7), 0.03, 0.5), 0, 0.9), (env(tone([92, 120, 84], 0.7, "saw", 0.04, 22), 0.02, 0.5), 0, 0.6), (crackle(0.6, 50, 1000, 5000), 0, 0.4))
 S["metal_groan"] = reverb(mix((env(tone([58, 71, 52], 1.4, "saw", 0.05, 7), 0.06, 1.0), 0, 0.7), (swell(sweep(tone([390, 380, 402], 1.3, "saw", 0.02, 13), 400, 1300, 0.5), 0.5), 0, 0.4), (_ring(240, 1.0), 0, 0.5)), 0.9, 0.35, 4500)
 S["metal_hurt"] = mix((_ring(520, 0.4), 0, 0.9), (env(band(noise(0.15), 700, 6000), 0.0005, 0.07), 0, 1.1), (boom(160, 70, 0.16, 0.08), 0, 1.0))
-S["kiln_air"] = reverb(mix((swell(band(noise(7.5), 60, 420), 0.5), 0, 1.2), (swell(tone([41, 55], 7.5, "saw", 0.008, 2), 0.5), 0, 0.3), (swell(crackle(7.5, 22, 600, 4000), 0.5), 0, 0.4), (_ring(210, 2.4), 2.2, 0.12)), 1.6, 0.4, 3500)
+S["kiln_air"] = _bed(48)
 S["michael_swing"] = reverb(mix((env(sweep(noise(0.5), 600, 5200, 0.5, 0.6), 0.04, 0.26), 0, 1.5), (env(_glass(880, 0.7), 0.01), 0.1, 0.35)), 0.8, 0.3, 9000)
 S["michael_clang"] = reverb(mix((modes([523, 880, 1318, 2093, 3322], 1.4, 0.9, 0.001), 0, 1.3), (env(band(noise(0.2), 1500, 9000), 0.0005, 0.07), 0, 1.4), (boom(170, 60, 0.35, 0.2), 0, 1.6)), 1.2, 0.4, 9500)
 S["michael_wings"] = reverb(mix((env(flaps(3, 0.9), 0.02), 0, 1.5), (env(sweep(noise(1.0), 250, 1700, 0.6), 0.08, 0.6), 0, 1.1), (boom(90, 36, 0.6, 0.35), 0.05, 1.5)), 1.3, 0.35, 6000)
@@ -487,6 +502,8 @@ S["archangels_sword"] = reverb(mix((swell(sweep(noise(0.95), 250, 3800, 0.6), 0.
 S["archangels_sword_hit"] = reverb(mix((env(sweep(noise(0.8), 6500, 300, 0.7), 0.002, 0.5), 0, 1.8), (boom(150, 28, 1.3, 0.8), 0.04, 2.6), (env(_choir([147, 220, 294, 588], 1.8), 0.005, 1.3), 0, 1.2), (env(crackle(1.0, 120, 900, 6000), 0.01, 0.8), 0.05, 0.6)), 1.9, 0.5, 8000)
 
 
+# Sounds that go on all the time, and how loud they are on average.
+BEDS = {"kiln_air": 0.022}
 SUBTITLES = {k: f"subtitles.projectmagus.{k}" for k in S}
 
 
@@ -494,12 +511,15 @@ def main():
     folder = os.path.join(ASSETS, "sounds")
     os.makedirs(folder, exist_ok=True)
     for name, y in S.items():
-        y = band(y, 25, None, 2)
-        fade = int(0.03 * SR)
-        y[-fade:] *= np.linspace(1, 0, fade)
-        peak = np.max(np.abs(y))
-        y = drive(y / peak * 1.25, 1.1)
-        y = y / np.max(np.abs(y)) * 0.92
+        if name in BEDS:
+            y = y * BEDS[name]  # already goes round, and is meant to be quiet
+        else:
+            y = band(y, 25, None, 2)
+            fade = int(0.03 * SR)
+            y[-fade:] *= np.linspace(1, 0, fade)
+            peak = np.max(np.abs(y))
+            y = drive(y / peak * 1.25, 1.1)
+            y = y / np.max(np.abs(y)) * 0.92
         with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as f:
             path = f.name
         with wave.open(path, "wb") as w:

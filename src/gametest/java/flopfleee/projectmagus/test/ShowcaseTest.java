@@ -908,6 +908,7 @@ public class ShowcaseTest implements FabricClientGameTest {
 				long now = level.getGameTime();
 				player.getInventory().clearContent();
 				switch (when.replace("eye", "")) {
+					case "mould" -> player.teleportTo(level, 12.5, 64, -14.5, java.util.Set.of(), -90, 30, true);
 					case "bag" -> {
 						int n = 9;
 						for (var each : flopfleee.projectmagus.gear.Piece.ALL) {
@@ -1018,7 +1019,7 @@ public class ShowcaseTest implements FabricClientGameTest {
 			}
 			int frame = 0;
 			for (int tick = 0; tick < length; tick++) {
-				boolean use = act.equals("pump") && tick % 20 == 4 || act.equals("strike") && tick % 14 == 6 || act.equals("quench") && tick == 4 || act.equals("pour") && tick == 4;
+				boolean use = act.equals("pump") && tick % 20 == 4 || act.equals("strike") && tick % 14 == 6 || (act.equals("quench") || act.equals("mould")) && tick == 4 || act.equals("pour") && tick == 4;
 				var kinds = flopfleee.projectmagus.kiln.StationBlock.Kind.ALL;
 				float[] fill = new float[1];
 				on(world, player -> {

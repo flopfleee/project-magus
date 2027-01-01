@@ -228,10 +228,11 @@ class StationRenderer implements BlockEntityRenderer<StationBlockEntity, Station
 		if (s.advice != null) {
 			Font font = Minecraft.getInstance().font;
 			poses.pushPose();
-			poses.translate(0.5, 1.75 + 0.04 * Mth.sin(s.time * 0.1F) + (at.kind() == StationBlock.Kind.CRUCIBLE ? 0.5 : 0), 0.5);
+			// Lower when you are right up against it and looking down.
+			float far = (float) view.pos.distanceTo(here.add(0, 1.3, 0));
+			poses.translate(0.5, 1.25 + 0.5 * Mth.clamp((far - 2) / 3, 0, 1) + 0.04 * Mth.sin(s.time * 0.1F) + (at.kind() == StationBlock.Kind.CRUCIBLE ? 0.5 : 0), 0.5);
 			poses.rotate(facing);
 			// Big enough to read from across the bay, without filling the sky from up close.
-			float far = (float) view.pos.distanceTo(here.add(0, 1.7, 0));
 			float size = 0.016F * Mth.clamp(far / 5.5F, 0.34F, 1.3F);
 			poses.translate(0, 0, Math.min(0.7F, far * 0.2F));
 			poses.scale(size, -size, size);

@@ -236,6 +236,30 @@ public class KilnTests {
 	}
 
 	@GameTest(structure = ARENA)
+	public void thePatternCanBeChangedUntilItIsPoured(GameTestHelper helper) {
+		Smithy s = new Smithy(helper);
+		StationBlockEntity mould = s.at.get(Kind.MOULD);
+		for (int i = 1; i <= Piece.ALL.length; i++) {
+			s.use(Kind.MOULD);
+			check(helper, mould.piece == Piece.ALL[i % Piece.ALL.length], "each use should move it on by one, got " + mould.piece);
+		}
+		s.smith.setShiftKeyDown(true);
+		s.use(Kind.MOULD);
+		check(helper, mould.piece == Piece.GAUNTLET, "sneaking should go backwards");
+		s.smith.setShiftKeyDown(false);
+		s.hold(MagusItems.CASTING_SAND, 1);
+		s.use(Kind.MOULD);
+		check(helper, mould.packed && mould.piece == Piece.GAUNTLET, "the sand should go in without changing it");
+		s.smith.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+		s.use(Kind.MOULD);
+		check(helper, mould.packed && mould.piece == Piece.HELMET, "it can still be changed once it is packed");
+		mould.fill = 50;
+		s.use(Kind.MOULD);
+		check(helper, mould.piece == Piece.HELMET, "but not once there is metal in it");
+		helper.succeed();
+	}
+
+	@GameTest(structure = ARENA)
 	public void coldMetalCannotBeWorked(GameTestHelper helper) {
 		Smithy s = new Smithy(helper);
 		ServerLevel level = helper.getLevel();

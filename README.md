@@ -195,7 +195,7 @@ The first of the seven realms. It belonged to Solenne, who never let anything in
 Four bays, each with everything in it, and nobody can break any of it. Take the **tongs** and **hammer** from the rack. Every step counts towards how good the piece is, out of 100.
 
 1. **Melt.** Put raw kilnsteel in the crucible and light it with everember. Pump the bellows about once a second. It melts at 1350°, and is best poured between 1500° and 1600°. Past 1680° it burns.
-2. **Mould.** Use the mould with an empty hand to choose a pattern, then pack it with casting sand.
+2. **Mould.** Use the mould with an empty hand to go through the five patterns (sneak to go backwards), then pack it with casting sand. You can still change it until you pour.
 3. **Pour.** Lift the pot with the tongs and hold use over the mould. The longer you hold it, the faster it comes. Let go at the brim. Too little and you have to start again, too much and it spills.
 4. **Hammer.** When it has set, lift it out and put it on the anvil. Swap to the hammer and hit the bright spot, which moves after each blow. If it gets too dull to work, hold it in the hearth, but not for too long.
 5. **Quench.** When it is the right shape, take it to the trough. Wait for cherry red, between 760° and 860°.

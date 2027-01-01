@@ -328,11 +328,12 @@ public class StationBlockEntity extends BlockEntity {
 			changed();
 			return say(player, "pour", piece.title(), piece.metal);
 		}
-		if (!packed) {
+		if (fill == 0) {
+			// Changing your mind costs nothing until there is metal in it.
 			piece = Piece.ALL[(piece.ordinal() + (player.isShiftKeyDown() ? Piece.ALL.length - 1 : 1)) % Piece.ALL.length];
 			sound(MagusSounds.FORGE_TAKE, 0.7F, 1.4F);
 			changed();
-			return say(player, "pattern", piece.title(), piece.metal);
+			return say(player, packed ? "pour" : "pattern", piece.title(), piece.metal);
 		}
 		return say(player, "pour", piece.title(), piece.metal);
 	}

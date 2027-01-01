@@ -38,6 +38,10 @@ public final class ForgeHud {
 		ItemStack held = player.getMainHandItem();
 		Work work = held.is(MagusItems.TONGS) ? Work.of(held) : null;
 		boolean empty = held.is(MagusItems.TONGS) && work == null;
+		if (station.kind() == StationBlock.Kind.MOULD && station.fill == 0 && station.setting == 0 && (work == null || !work.molten()) && !(held.is(MagusItems.CASTING_SAND) && !station.packed)
+				&& player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(station.getBlockPos())) < 20) {
+			return Component.translatable("advice.projectmagus.pattern", station.piece.title(), station.piece.metal, Minecraft.getInstance().options.keyUse.getTranslatedKeyMessage());
+		}
 		String key = switch (station.kind()) {
 			case CRUCIBLE -> held.is(MagusItems.RAW_KILNSTEEL) && station.metal < StationBlockEntity.FULL ? "add" : held.is(MagusItems.EVEREMBER) && station.fuel <= 0 ? "light" : empty && station.melted >= 1 && station.metal > 0 ? "lift" : null;
 			case BELLOWS -> {
