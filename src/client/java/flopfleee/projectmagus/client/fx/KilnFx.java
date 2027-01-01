@@ -192,8 +192,140 @@ public final class KilnFx {
 		Draw.disc(poses, out, MagusRenderTypes.sky("solid", false), FAR * 0.6F, 0, Draw.alpha(0x1A0C0C, 1));
 		poses.popPose();
 		Draw.dome(poses, out, MagusRenderTypes.sky("solid", false), FAR, 0, 1, Draw.alpha(0xB04A1A, 1), Draw.alpha(0x0C080E, 1));
-		Draw.dome(poses, out, MagusRenderTypes.sky("curtain", true), FAR - 2, t * 0.0004F, 6, Draw.alpha(0xFF6A20, 0), Draw.alpha(0xB03A10, 0.35F));
-		Draw.dome(poses, out, MagusRenderTypes.sky("shade", false), FAR - 4, t * 0.0009F, 7, Draw.alpha(0x1A1214, 0), Draw.alpha(0x120E12, 1));
-		Draw.dome(poses, out, MagusRenderTypes.sky("smoke", false), FAR - 6, -t * 0.0006F, 5, Draw.alpha(0x3A2420, 0), Draw.alpha(0x1C1618, 0.9F));
+		sun(poses, out, t);
+		rivers(poses, out, t);
+		// Three layers of smoke, going round at different speeds, each lit from under by whatever it is over.
+		for (int i = 0; i < 3; i++) {
+			float low = 14 + 34 * i;
+			float tall = 62 + 22 * i;
+			float wide = FAR - 10 - 12 * i;
+			poses.pushPose();
+			poses.translate(0, low, 0);
+			float spin = t * (0.00035F + 0.0002F * i) * (i == 1 ? -1 : 1) + i * 2;
+			Draw.tube(poses, out, MagusRenderTypes.sky("kiln_smoke", false), wide, wide * (0.8F - 0.16F * i), tall, spin, 5 - i, Draw.alpha(0x2A1614, 0.9F), Draw.alpha(0x140E12, 0.95F));
+			Draw.tube(poses, out, MagusRenderTypes.sky("kiln_underlight", true), wide - 0.5F, wide * (0.8F - 0.16F * i) - 0.5F, tall, spin, 5 - i, Draw.alpha(0xFF7A28, 0.85F - 0.2F * i), Draw.alpha(0xB83A10, 0.7F - 0.2F * i));
+			poses.popPose();
+		}
+		ladles(poses, out, t);
+		slag(poses, out, t);
+	}
+
+	/** Somewhere in the sky: which way round, and how far up, both in degrees. */
+	private static void aim(PoseStack poses, float round, float up, float far) {
+		poses.rotate(new Quaternionf().rotationY(-round * Mth.DEG_TO_RAD).rotateX(-up * Mth.DEG_TO_RAD));
+		poses.translate(0, 0, far);
+	}
+
+	/** The one that she was making. She never got as far as lighting it properly. */
+	private static void sun(PoseStack poses, SubmitNodeCollector out, float t) {
+		poses.pushPose();
+		aim(poses, 205, 38, FAR - 6);
+		float beat = 0.5F + 0.5F * Mth.sin(t * 0.03F);
+		Draw.panel(poses, out, MagusRenderTypes.sky("glow", true), 112, 112, 0, Draw.alpha(0xFF6A20, 0.5F + 0.15F * beat));
+		Draw.panel(poses, out, MagusRenderTypes.sky("corona", true), 74, 74, t * 0.02F, Draw.alpha(0xFF9A40, 0.45F));
+		poses.translate(0, 0, -0.6F);
+		Draw.panel(poses, out, MagusRenderTypes.sky("cold_sun", false), 46, 46, 0, 0xFFFFFFFF);
+		poses.translate(0, 0, -0.6F);
+		Draw.panel(poses, out, MagusRenderTypes.sky("cold_sun_fire", true), 46, 46, 0, Draw.alpha(0xFFFFFF, 0.65F + 0.35F * beat));
+		// What she was still holding it in.
+		poses.translate(0, 0, -0.6F);
+		poses.rotate(new Quaternionf().rotationX(1.25F).rotateY(0.25F));
+		Draw.panel(poses, out, MagusRenderTypes.sky("ring", true), 70, 70, -t * 0.02F, Draw.alpha(0xFF8A30, 0.8F));
+		poses.popPose();
+	}
+
+	/** Metal that got spilt a very long time ago, and hasn't come down. */
+	private static void rivers(PoseStack poses, SubmitNodeCollector out, float t) {
+		for (int i = 0; i < 4; i++) {
+			int which = i;
+			for (int layer = 0; layer < 2; layer++) {
+				float wide = layer == 0 ? 20 : 7;
+				int colour = layer == 0 ? 0xE0481A : 0xFFD070;
+				Draw.geometry(poses, out, MagusRenderTypes.sky("glow", true), (pose, vc) -> {
+					int n = 56;
+					for (int j = 0; j < n; j++) {
+						for (int end = 0; end < 2; end++) {
+							for (int edge = 0; edge < 2; edge++) {
+								float k = (float) (j + end) / n;
+								Vec3 at = river(which, k, t);
+								Vec3 way = river(which, k + 0.004F, t).subtract(river(which, k - 0.004F, t));
+								Vec3 to = at.add(way.cross(at).normalize().scale((edge == end ? -1 : 1) * wide * (0.6 + 0.4 * Math.sin(k * 28 + t * 0.02 + which))));
+								Draw.vertex(pose, vc, (float) to.x, (float) to.y, (float) to.z, 0.5F, edge == end ? 0 : 1, Draw.alpha(colour, flow(which, k, t)));
+							}
+						}
+					}
+				});
+			}
+		}
+	}
+
+	private static Vec3 river(int which, float k, float t) {
+		double round = which * 1.7 + k * 2.6 + 0.08 * Math.sin(t * 0.004 + which);
+		double up = 0.5 + 0.17 * which + 0.16 * Math.sin(k * 9 + which * 2 + t * 0.006) + 0.07 * Math.sin(k * 23 - t * 0.011);
+		return new Vec3(Math.cos(round) * Math.cos(up), Math.sin(up), Math.sin(round) * Math.cos(up)).scale(FAR - 9);
+	}
+
+	private static float flow(int which, float k, float t) {
+		float ends = Mth.clamp(Math.min(k, 1 - k) * 6, 0, 1);
+		return ends * (0.42F + 0.3F * Mth.sin(k * 14 - t * 0.05F + which));
+	}
+
+	/** They hang down out of the smoke, and every so often one of them pours. */
+	private static void ladles(PoseStack poses, SubmitNodeCollector out, float t) {
+		for (int i = 0; i < 7; i++) {
+			float near = FAR - 46 - 9 * (i % 3);
+			float size = 26 + 9 * (i * 5 % 4);
+			float turn = (t + i * 977) % 1400;
+			float tip = turn > 900 && turn < 1300 ? Mth.clamp(Math.min(turn - 900, 1300 - turn) / 60, 0, 1) : 0;
+			poses.pushPose();
+			aim(poses, i * 51.4F + 20, 0, near);
+			poses.translate(0, 92, 0);
+			poses.rotate(new Quaternionf().rotationZ(0.035F * Mth.sin(t * 0.008F + i * 2)));
+			poses.translate(0, -size * 2, 0);
+			// It is the pot that the chain is painted on, so the whole thing leans.
+			poses.rotate(new Quaternionf().rotationZ(0.13F * tip));
+			Draw.panel(poses, out, MagusRenderTypes.sky("sky_ladle", false), size * 0.5F, size * 2, 0, 0xFFFFFFFF);
+			poses.translate(0, 0, -0.5F);
+			Draw.panel(poses, out, MagusRenderTypes.sky("sky_ladle_fire", true), size * 0.5F, size * 2, 0, Draw.alpha(0xFFFFFF, 0.8F + 0.2F * tip));
+			poses.translate(0, -size * 1.02F, 0);
+			Draw.panel(poses, out, MagusRenderTypes.sky("glow", true), size * 0.7F, size * 0.4F, 0, Draw.alpha(0xFF8A30, 0.4F + 0.5F * tip));
+			if (tip > 0.3F) {
+				float k = (tip - 0.3F) / 0.7F;
+				poses.translate(-size * 0.4F, -60, -0.5F);
+				Draw.panel(poses, out, MagusRenderTypes.sky("solid", true), 0.9F * k, 60, 0, Draw.alpha(0xFFD880, 0.95F * k));
+				Draw.panel(poses, out, MagusRenderTypes.sky("glow", true), 7 * k, 74, 0, Draw.alpha(0xFF6A20, 0.9F * k));
+			}
+			poses.popPose();
+		}
+	}
+
+	/** Bits of the sky, coming off. */
+	private static void slag(PoseStack poses, SubmitNodeCollector out, float t) {
+		for (int i = 0; i < 5; i++) {
+			float span = 130 + 37 * i;
+			int turn = (int) ((t + i * 61) / span);
+			float k = ((t + i * 61) % span) / 34;
+			if (k > 1) {
+				continue;
+			}
+			java.util.Random random = new java.util.Random(turn * 7919L + i * 104729L);
+			double round = random.nextDouble() * Math.PI * 2;
+			double up = 0.5 + random.nextDouble() * 0.6;
+			double across = (random.nextDouble() - 0.5) * 0.9;
+			Vec3 head = place(round + across * k, up - 0.55 * k);
+			Vec3 tail = place(round + across * Math.max(0, k - 0.22), up - 0.55 * Math.max(0, k - 0.22));
+			Vec3 side = head.subtract(tail).cross(head).normalize().scale(1.1);
+			float fade = Mth.sin(k * Mth.PI);
+			Draw.geometry(poses, out, MagusRenderTypes.sky("solid", true), (pose, vc) -> {
+				Draw.vertex(pose, vc, (float) tail.x, (float) tail.y, (float) tail.z, 0.5F, 0, Draw.alpha(FIRE, 0));
+				Draw.vertex(pose, vc, (float) tail.x, (float) tail.y, (float) tail.z, 0.5F, 0, Draw.alpha(FIRE, 0));
+				Draw.vertex(pose, vc, (float) (head.x + side.x), (float) (head.y + side.y), (float) (head.z + side.z), 0.5F, 1, Draw.alpha(HOT, fade));
+				Draw.vertex(pose, vc, (float) (head.x - side.x), (float) (head.y - side.y), (float) (head.z - side.z), 0.5F, 1, Draw.alpha(HOT, fade));
+			});
+		}
+	}
+
+	private static Vec3 place(double round, double up) {
+		return new Vec3(Math.cos(round) * Math.cos(up), Math.sin(up), Math.sin(round) * Math.cos(up)).scale(FAR - 40);
 	}
 }

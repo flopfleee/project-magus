@@ -82,6 +82,25 @@ class StationRenderer implements BlockEntityRenderer<StationBlockEntity, Station
 		});
 	}
 
+	/** Metal that is running: a skin that never stops breaking up, with the hot stuff coming through it. */
+	private static void molten(PoseStack poses, SubmitNodeCollector out, float half, float time, float heat, float alpha) {
+		float bright = Mth.clamp((heat - 900) / 650, 0, 1);
+		int tint = Draw.mix(0x9A4A34, 0xFFFFFF, bright);
+		for (int i = 0; i < 2; i++) {
+			float u = (i == 0 ? 0.0016F : -0.0031F) * time;
+			float v = (i == 0 ? 0.0011F : 0.0023F) * time + 0.03F * Mth.sin(time * 0.02F + i);
+			float span = i == 0 ? half * 0.9F : half * 1.3F;
+			int argb = Draw.alpha(tint, i == 0 ? alpha : alpha * (0.35F + 0.5F * bright));
+			Draw.geometry(poses, out, i == 0 ? MagusRenderTypes.haze("molten") : MagusRenderTypes.glow("molten_veins"), (pose, vc) -> {
+				Draw.vertex(pose, vc, -half, 0, -half, u, v, argb);
+				Draw.vertex(pose, vc, half, 0, -half, u + span, v, argb);
+				Draw.vertex(pose, vc, half, 0, half, u + span, v + span, argb);
+				Draw.vertex(pose, vc, -half, 0, half, u, v + span, argb);
+			});
+			poses.translate(0, 0.004, 0);
+		}
+	}
+
 	@Override
 	public void submit(State s, PoseStack poses, SubmitNodeCollector out, CameraRenderState view) {
 		StationBlockEntity at = s.station;
@@ -102,6 +121,19 @@ class StationRenderer implements BlockEntityRenderer<StationBlockEntity, Station
 				if (!at.away()) {
 					poses.translate(0, -14 / 16F, 0.5F / 16);
 					solid(poses, out, "forge_pot", light, false, STILL);
+					if (at.metal > 0 && at.melted < 1) {
+						// Lumps of it, going down into what has already melted.
+						float hot = Mth.clamp((at.heat - 300) / 1000, 0, 1);
+						int many = Math.min(8, Mth.ceil(at.metal));
+						Draw.model(poses, out, "forge_lumps", RenderTypes.entityCutout(ProjectMagus.id("textures/entity/forge_lumps.png")), light, 0xFF000000 | Draw.mix(0xFFFFFF, 0xFF9A50, hot), m -> {
+							for (int i = 0; i < 8; i++) {
+								var lump = m.bone("lump_" + i);
+								lump.visible = i < many;
+								lump.y += 5 * at.melted;
+								lump.yRot = 0.4F * i + at.melted * (i % 2 == 0 ? 0.6F : -0.6F);
+							}
+						});
+					}
 				}
 			}
 			case BELLOWS -> {
@@ -153,18 +185,12 @@ class StationRenderer implements BlockEntityRenderer<StationBlockEntity, Station
 					Draw.tube(poses, out, MagusRenderTypes.glow("curtain"), 0.62F, 0.5F, 0.55F + 0.3F * Mth.clamp((at.heat - 1000) / 700, 0, 1), s.time * 0.03F, 4, Draw.alpha(0xFF7A24, 0.85F * breath), Draw.alpha(0xFFD080, 0));
 					poses.popPose();
 				}
-				if (!at.away() && at.metal > 0) {
+				if (!at.away() && at.metal > 0 && at.melted > 0.02F) {
 					poses.pushPose();
-					poses.translate(0, 14 / 16F + 2.2F / 16 + 9.5F / 16 * at.metal / StationBlockEntity.FULL, 0);
-					int hot = KilnFx.glow(at.heat);
-					lay(poses, out, MagusRenderTypes.haze("solid"), 0.315F, 0, 1, Draw.alpha(hot, 1));
-					poses.translate(0, 0.004, 0);
-					if (at.melted < 1) {
-						lay(poses, out, MagusRenderTypes.haze("cracks"), 0.315F, 0, 1, Draw.alpha(0x2A1A18, 1 - at.melted));
-					}
-					if (at.heat > 900) {
-						lay(poses, out, MagusRenderTypes.glow("glow"), 0.6F, 0, 1, Draw.alpha(hot, 0.5F * Mth.clamp((at.heat - 900) / 500, 0, 1)));
-					}
+					float full = 9.5F / 16 * at.metal / StationBlockEntity.FULL;
+					poses.translate(0, 14 / 16F + 2.2F / 16 + full * Math.min(1, 0.25F + 0.75F * at.melted) + 0.006F * Mth.sin(s.time * 0.17F), 0);
+					molten(poses, out, 0.315F, s.time, at.heat, Math.min(1, at.melted * 6));
+					lay(poses, out, MagusRenderTypes.glow("glow"), 0.62F, 0, 1, Draw.alpha(KilnFx.glow(at.heat), 0.4F * Mth.clamp((at.heat - 900) / 500, 0, 1)));
 					poses.popPose();
 				}
 			}
@@ -179,6 +205,8 @@ class StationRenderer implements BlockEntityRenderer<StationBlockEntity, Station
 						float heat = at.setting > 0 ? Mth.lerp(at.set(), 1400, 820) : at.poured;
 						poses.translate(0, 0.006, 0);
 						lay(poses, out, MagusRenderTypes.haze(shape), 0.46F, 0, filled, Draw.alpha(KilnFx.glow(heat), 1));
+						poses.translate(0, 0.003, 0);
+						lay(poses, out, MagusRenderTypes.haze(shape + "_hot"), 0.46F, 0, filled, Draw.alpha(0xFFFFFF, 1 - at.set()));
 						poses.translate(0, 0.006, 0);
 						lay(poses, out, MagusRenderTypes.glow(shape), 0.47F, 0, filled, Draw.alpha(0xFF8A30, 0.5F * (1 - at.set())));
 					}

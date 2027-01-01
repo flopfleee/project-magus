@@ -1,0 +1,6 @@
+{
+	"parent": "minecraft:item/generated",
+	"textures": {
+		"layer0": "projectmagus:item/arch_duke_spawn_egg"
+	}
+}

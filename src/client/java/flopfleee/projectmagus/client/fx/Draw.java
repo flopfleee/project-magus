@@ -32,10 +32,13 @@ public final class Draw {
 	private static boolean cameraUnderwater;
 	/** Drawing something wholly on the far side of the surface, which should simply be tinted by the water. */
 	private static boolean beyond;
+	/** Scenery is drawn strictly in the order that it is asked for. Left to itself the game goes by texture, in no order at all. */
+	private static int behind;
 
 	/** For scenery: behind everything else that is see-through, whatever order it was drawn in. Until the next {@link #begin}. */
 	static void backdrop() {
 		beyond = true;
+		behind = -400;
 	}
 
 	/** Call before drawing anything at a world position. */
@@ -76,7 +79,7 @@ public final class Draw {
 	 */
 	public static void geometry(PoseStack poses, SubmitNodeCollector out, RenderType type, SubmitNodeCollector.CustomGeometryRenderer painter) {
 		if (beyond) {
-			out.submitCustomGeometry(poses, type, painter);
+			out.order(behind++).submitCustomGeometry(poses, type, painter);
 			return;
 		}
 		out.submitCustom(SubmitRenderPhases.AFTER_TERRAIN, new CustomFeatureRenderer.Submit(poses.last().copy(), type, painter));

@@ -4,8 +4,8 @@ Run by tools/art.py, or by itself: cd tools && python3 kiln_art.py
 """
 import json, math, os, random
 import numpy as np
-from PIL import Image
-from art import ASSETS, Model, lerp, out, shade
+from PIL import Image, ImageDraw
+from art import ASSETS, Model, fbm, lerp, out, shade
 
 LIGHT = {"up": 1.18, "front": 1.0, "left": 0.84, "right": 0.84, "back": 0.78, "down": 0.55}
 EMBER, HOT = (255, 104, 30), (255, 204, 110)
@@ -95,6 +95,19 @@ def stations():
     for o, s in (((-7, 1, -7), (14, 12, 2)), ((-7, 1, 5), (14, 12, 2)), ((-7, 1, -5), (2, 12, 10)), ((5, 1, -5), (2, 12, 10))):
         m.cube("pot", o, s, band(clay, (2, 3, -3)))
     m.cube("pot", (-2, 11, -9), (4, 2, 2), clay)
+    m.save()
+
+    # What goes in it, before it has melted.
+    m = Model("forge_lumps", 64, 64)
+    r = random.Random(12)
+
+    def ore(face, x, y, w, h, rng):
+        if rng.random() < 0.16:
+            return {"base": lerp(EMBER, HOT, rng.random())}
+        return {"base": shade(lerp((150, 150, 164), (82, 80, 94), rng.random()), LIGHT[face])}
+    for i, (x, y, z) in enumerate(((-2.4, 2, -2.2), (2.4, 2, 1.9), (2.2, 2.2, -2.5), (-2.3, 2.2, 2.4), (0, 4.6, 0), (-2.2, 6.4, -1.4), (2.3, 6.6, 1.6), (0.4, 8.6, -0.4))):
+        m.bone(f"lump_{i}", (x, y, z))
+        m.cube(f"lump_{i}", (x - 2.4, y, z - 2.2), (4 + r.randrange(2), 4, 4 + r.randrange(2)), ore)
     m.save()
 
     m = Model("forge_bellows", 128, 128)
@@ -404,11 +417,12 @@ def held(shapes):
             e["light_emission"] = glow
             e["shade"] = False
         return e
+    # Upright in the fist, the way that any other tool is held.
     display = {
-        "thirdperson_righthand": {"rotation": [-78, 0, 0], "translation": [0, 2, -3.5], "scale": [0.85, 0.85, 0.85]},
-        "thirdperson_lefthand": {"rotation": [-78, 0, 0], "translation": [0, 2, -3.5], "scale": [0.85, 0.85, 0.85]},
-        "firstperson_righthand": {"rotation": [-58, 8, 4], "translation": [0.5, 3.4, -2.5], "scale": [0.72, 0.72, 0.72]},
-        "firstperson_lefthand": {"rotation": [-58, -8, -4], "translation": [0.5, 3.4, -2.5], "scale": [0.72, 0.72, 0.72]},
+        "thirdperson_righthand": {"rotation": [28, 90, 0], "translation": [0, 5.5, 1.5], "scale": [0.9, 0.9, 0.9]},
+        "thirdperson_lefthand": {"rotation": [28, 90, 0], "translation": [0, 5.5, 1.5], "scale": [0.9, 0.9, 0.9]},
+        "firstperson_righthand": {"rotation": [-10, 80, 12], "translation": [1.6, 1.6, -1.4], "scale": [0.55, 0.55, 0.55]},
+        "firstperson_lefthand": {"rotation": [-10, 80, 12], "translation": [1.6, 1.6, -1.4], "scale": [0.55, 0.55, 0.55]},
         "gui": {"rotation": [20, 0, -45], "translation": [-1, -1.5, 0], "scale": [0.62, 0.62, 0.62]},
         "ground": {"translation": [0, 3, 0], "scale": [0.5, 0.5, 0.5]}, "fixed": {"rotation": [0, 0, -45], "scale": [0.7, 0.7, 0.7]}}
     textures = {"iron": "projectmagus:item/tool_iron", "wood": "projectmagus:item/tool_wood", "clay": "projectmagus:item/tool_clay", "particle": "projectmagus:item/tool_iron"}
@@ -461,9 +475,123 @@ def marks(shapes):
         rgba = Image.new("RGBA", (64, 64), (255, 255, 255, 0))
         rgba.putalpha(im)
         rgba.save(out("textures/fx", "cast_" + name + ".png"))
+        hot = Image.open(out("textures/fx", "molten.png")).convert("RGBA")
+        hot.putalpha(im)
+        hot.save(out("textures/fx", "cast_" + name + "_hot.png"))
+
+
+def tile(size, cells, seed):
+    """Noise that carries on over its own edges."""
+    return fbm(size, cells, seed)
+
+
+def heavens():
+    """Molten metal, and the sky, which has a good deal of it in."""
+    # A skin that keeps breaking up, with the hot metal showing between the pieces. Kept to big pixels, like everything else.
+    n = 64
+    warp = tile(n, 4, 31), tile(n, 4, 37)
+    ix, iy = np.meshgrid(np.arange(n), np.arange(n))
+    a = tile(n, 4, 41)[(iy + (warp[0] * 26).astype(int)) % n, (ix + (warp[1] * 26).astype(int)) % n]
+    b = tile(n, 8, 47)[(iy + (warp[1] * 18).astype(int)) % n, (ix + (warp[0] * 18).astype(int)) % n]
+    ridge = 1 - np.clip(np.abs(a - 0.47) * 9, 0, 1)
+    ridge = np.clip(ridge + 0.55 * (1 - np.clip(np.abs(b - 0.5) * 10, 0, 1)), 0, 1)
+    ramp = [(150, 34, 8), (214, 66, 12), (250, 122, 22), (255, 178, 52), (255, 226, 120), (255, 250, 214)]
+    steps = np.clip((0.12 + 0.3 * b + 0.72 * ridge ** 1.4) * 5.99, 0, 5).astype(int)
+    im = np.zeros((n, n, 4), np.uint8)
+    im[..., :3] = np.array(ramp, np.uint8)[steps]
+    im[..., 3] = 255
+    Image.fromarray(im).save(out("textures/fx", "molten.png"))
+    im[..., 3] = (255 * np.clip(ridge * 1.5 - 0.5, 0, 1)).astype(np.uint8)
+    Image.fromarray(im).save(out("textures/fx", "molten_veins.png"))
+
+    # Smoke that is lit from underneath.
+    n = 256
+    c = tile(n, 5, 61) * 0.65 + tile(n, 11, 67) * 0.35
+    c = np.clip((c - 0.42) * 4.2, 0, 1)
+    under = np.clip(c - np.roll(c, -7, 0), 0, 1)
+    im = np.zeros((n, n, 4), np.uint8)
+    im[..., :3] = 255
+    fade = np.clip(np.arange(n) / n * 3, 0, 1) * np.clip((n - np.arange(n)) / n * 3, 0, 1)
+    im[..., 3] = (255 * c * fade[:, None]).astype(np.uint8)
+    Image.fromarray(im).save(out("textures/fx", "kiln_smoke.png"))
+    im[..., 3] = (255 * np.clip(under * 2.6, 0, 1) * fade[:, None]).astype(np.uint8)
+    Image.fromarray(im).save(out("textures/fx", "kiln_underlight.png"))
+
+    # The sun that she was making. It never got as far as being lit properly.
+    n = 256
+    y, x = np.mgrid[0:n, 0:n]
+    u, v = (x + 0.5) / n * 2 - 1, (y + 0.5) / n * 2 - 1
+    r = np.hypot(u, v) / 0.94
+    z = np.sqrt(np.clip(1 - r * r, 0, 1))
+    k = 0.5 / (0.55 + z)
+    sx, sy = ((u * k * 1.3 + 0.5) * n).astype(int) % n, ((v * k * 1.3 + 0.5) * n).astype(int) % n
+    f = (tile(n, 6, 71) * 0.7 + tile(n, 13, 73) * 0.3)[sy, sx]
+    g = tile(n, 9, 79)[sy, sx]
+    crack = np.clip(1 - np.abs(f - 0.5) * 20, 0, 1) + 0.7 * np.clip(1 - np.abs(g - 0.47) * 26, 0, 1)
+    hole = np.clip((f - 0.6) * 9, 0, 1)  # where the plates were never put on
+    mask = np.clip((1 - r) * 40, 0, 1)
+    im = np.zeros((n, n, 4), np.uint8)
+    body = (0.35 + 0.65 * z)[..., None] * (np.array([92, 58, 50]) * (0.7 + 0.6 * g)[..., None])
+    im[..., :3] = np.clip(body, 0, 255)
+    im[..., 3] = 255 * mask
+    Image.fromarray(im).save(out("textures/fx", "cold_sun.png"))
+    heat = np.clip(crack + hole * 1.2, 0, 1) * mask * (0.45 + 0.55 * z)
+    im[..., :3] = np.clip(np.array([255, 120, 36])[None, None] + np.array([0, 110, 150])[None, None] * (hole * 0.9 + crack * 0.25)[..., None], 0, 255)
+    im[..., 3] = 255 * heat
+    Image.fromarray(im).save(out("textures/fx", "cold_sun_fire.png"))
+
+    # Ladles, each about the size of a village, on chains that go up further than anybody has looked.
+    w, h = 64, 256
+    dark = Image.new("RGBA", (w, h))
+    lit = Image.new("RGBA", (w, h))
+    d, e = ImageDraw.Draw(dark), ImageDraw.Draw(lit)
+    iron_, edge = (34, 24, 28, 255), (150, 66, 30, 255)
+    for j in range(0, 176, 11):
+        if j // 11 % 2:
+            d.ellipse((27, j, 37, j + 13), outline=iron_, width=3)
+        else:
+            d.rectangle((30, j, 33, j + 13), fill=iron_)
+    d.line((32, 172, 12, 196), fill=iron_, width=3)
+    d.line((32, 172, 52, 196), fill=iron_, width=3)
+    d.polygon([(8, 196), (56, 196), (50, 244), (14, 244)], fill=iron_)
+    d.rectangle((5, 194, 58, 201), fill=(48, 34, 36, 255))
+    for j in (212, 228):
+        d.rectangle((9 + (j - 196) // 9, j, 54 - (j - 196) // 9, j + 2), fill=(56, 40, 40, 255))
+    e.rectangle((8, 192, 55, 195), fill=(255, 190, 90, 255))
+    e.line((6, 201, 13, 244), fill=edge, width=1)
+    e.line((14, 244, 50, 244), fill=edge, width=2)
+    px = dark.load()
+    for j in range(70):  # the chain goes up into the smoke
+        for i in range(w):
+            px[i, j] = (*px[i, j][:3], int(px[i, j][3] * max(0, j - 8) / 62))
+    dark.save(out("textures/fx", "sky_ladle.png"))
+    lit.save(out("textures/fx", "sky_ladle_fire.png"))
+
+
+EGGS = {"slag_hound": ((58, 46, 50), (255, 138, 44)), "unfinished": ((134, 132, 146), (214, 96, 40)), "noctharoth": ((22, 16, 34), (126, 70, 190)), "arch_duke": ((92, 18, 22), (255, 170, 60)), "michael": ((236, 232, 220), (244, 196, 88))}
+
+
+def eggs():
+    shape = ["......####......", ".....######.....", "....########....", "...##########...", "...##########...", "..############..", "..############..", "..############..", "..############..", "..############..", "..############..", "...##########...", "...##########...", "....########....", "......####......"]
+    for i, (name, (a, b)) in enumerate(EGGS.items()):
+        rng = random.Random(90 + i)
+        im = Image.new("RGBA", (16, 16))
+        for y, row in enumerate(shape):
+            for x, c in enumerate(row):
+                if c == "#":
+                    edge = row[x - 1] == "." or (x + 1 < 16 and row[x + 1] == ".") or y in (0, 14)
+                    im.putpixel((x, y), (*[int(v) for v in shade(a, 0.62 if edge else 1.16 - 0.03 * (x + y) + 0.1 * rng.random())], 255))
+        for _ in range(7):
+            x, y = rng.randrange(4, 11), rng.randrange(2, 12)
+            for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1))[:rng.randrange(2, 5)]:
+                im.putpixel((x + dx, y + dy), (*[int(v) for v in shade(b, 0.85 + 0.3 * rng.random())], 255))
+        im.save(out("textures/item", name + "_spawn_egg.png"))
+        flat(name + "_spawn_egg")
 
 
 def build():
+    heavens()
+    eggs()
     shapes = stations()
     monsters()
     icons()

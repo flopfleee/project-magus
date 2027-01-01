@@ -38,6 +38,15 @@ public final class MagusItems {
 	public static final Item TONGS = register("tongs", flopfleee.projectmagus.kiln.TongsItem::new, new Item.Properties().stacksTo(1).fireResistant());
 	public static final Item SMITHS_HAMMER = register("smiths_hammer", Item::new, new Item.Properties().stacksTo(1).fireResistant());
 	public static final Map<flopfleee.projectmagus.gear.Piece, Item> KILNSTEEL = kilnsteel();
+	/** One for everything that is alive in here, and a couple of things that arguably aren't. */
+	public static final java.util.List<Item> EGGS = java.util.List.of(
+			egg("slag_hound", flopfleee.projectmagus.entity.MagusEntities.SLAG_HOUND), egg("unfinished", flopfleee.projectmagus.entity.MagusEntities.UNFINISHED),
+			register("noctharoth_spawn_egg", p -> new BossEggItem((player, on) -> {
+				flopfleee.projectmagus.duel.GodBout.summon(player.level(), net.minecraft.world.phys.Vec3.atBottomCenterOf(on.getClickedPos().above()), player.getYRot() + 180, flopfleee.projectmagus.duel.Difficulty.MEDIUM);
+				return true;
+			}, p), new Item.Properties().rarity(Rarity.EPIC)),
+			register("arch_duke_spawn_egg", p -> new BossEggItem((player, on) -> flopfleee.projectmagus.hell.Hell.claim(player), p), new Item.Properties().rarity(Rarity.EPIC)),
+			register("michael_spawn_egg", p -> new BossEggItem((player, on) -> flopfleee.projectmagus.heaven.Heaven.ascend(player), p), new Item.Properties().rarity(Rarity.EPIC)));
 	public static final Map<Spell, Item> SCROLLS = new EnumMap<>(Spell.class);
 
 	/** What holds each Mythic spell, before and after the ritual. */
@@ -94,6 +103,10 @@ public final class MagusItems {
 		return all;
 	}
 
+	private static Item egg(String name, net.minecraft.world.entity.EntityType<?> type) {
+		return register(name + "_spawn_egg", net.minecraft.world.item.SpawnEggItem::new, new Item.Properties().spawnEgg(type));
+	}
+
 	private static Item register(String name, Function<Item.Properties, Item> factory, Item.Properties properties) {
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, ProjectMagus.id(name));
 		return Registry.register(BuiltInRegistries.ITEM, key, factory.apply(properties.setId(key)));
@@ -110,6 +123,7 @@ public final class MagusItems {
 					output.accept(RITUAL_KNIFE);
 					output.accept(DAWN_CHALK);
 					output.accept(HELL_SHARD);
+					EGGS.forEach(output::accept);
 					KILNSTEEL.values().forEach(output::accept);
 					output.accept(RAW_KILNSTEEL);
 					output.accept(EVEREMBER);

@@ -193,12 +193,16 @@ public final class Kiln {
 			return;
 		}
 		for (ServerPlayer player : List.copyOf(kiln.players())) {
-			if (player.isSpectator() || player.isCreative() || !player.isAlive()) {
+			if (player.isSpectator() || !player.isAlive()) {
 				continue;
 			}
-			cool(kiln, player);
-			if (player.tickCount % 50 == 0) {
-				populate(kiln, player);
+			if (!player.isCreative()) {
+				cool(kiln, player);
+			}
+			if (kiln.getGameTime() % 50 == 0) {
+				for (int i = 0; i < 6 && !populate(kiln, player); i++) {
+					// Most places are lava, or the side of something.
+				}
 			}
 		}
 	}
@@ -249,33 +253,36 @@ public final class Kiln {
 	}
 
 	/** Keeps a few things about, near whoever is out there, and never near the Forge. */
-	private static void populate(ServerLevel level, ServerPlayer player) {
-		if (player.position().horizontalDistance() < KilnForge.PROTECTED + 4) {
-			return;
+	private static boolean populate(ServerLevel level, ServerPlayer player) {
+		if (level.getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL || player.position().horizontalDistance() < KilnForge.PROTECTED + 4) {
+			return false;
 		}
 		var random = level.getRandom();
 		if (level.getEntitiesOfClass(KilnMob.class, new AABB(player.position(), player.position()).inflate(56)).size() >= CROWD) {
-			return;
+			return true;
 		}
 		float a = random.nextFloat() * Mth.TWO_PI;
 		float far = 24 + random.nextFloat() * 18;
 		int x = Mth.floor(player.getX() + Mth.cos(a) * far);
 		int z = Mth.floor(player.getZ() + Mth.sin(a) * far);
 		if (Math.sqrt(x * (double) x + z * (double) z) < KilnForge.PROTECTED + 6 || !level.isLoaded(new BlockPos(x, 64, z))) {
-			return;
+			return false;
 		}
 		int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
 		BlockPos at = new BlockPos(x, y, z);
-		if (Math.abs(y - player.getY()) > 16 || !level.getFluidState(at.below()).isEmpty() || level.getBlockState(at.below()).is(Blocks.MAGMA_BLOCK) || !level.getBlockState(at.below()).isSolid()) {
-			return;
+		if (player.getY() - y > 60 || y - player.getY() > 24 || !level.getFluidState(at.below()).isEmpty() || level.getBlockState(at.below()).is(Blocks.MAGMA_BLOCK) || !level.getBlockState(at.below()).isSolid()) {
+			return false;
 		}
+		boolean any = false;
 		boolean hounds = random.nextFloat() < 0.6F;
 		for (int i = 0; i < (hounds ? 2 : 1); i++) {
 			KilnMob mob = (hounds ? MagusEntities.SLAG_HOUND : MagusEntities.UNFINISHED).create(level, EntitySpawnReason.NATURAL);
 			mob.snapTo(x + 0.5 + i, y, z + 0.5, random.nextFloat() * 360, 0);
 			if (level.noCollision(mob)) {
 				level.addFreshEntity(mob);
+				any = true;
 			}
 		}
+		return any;
 	}
 }

@@ -908,6 +908,14 @@ public class ShowcaseTest implements FabricClientGameTest {
 				long now = level.getGameTime();
 				player.getInventory().clearContent();
 				switch (when.replace("eye", "")) {
+					case "melt0", "melt1", "melt2" -> {
+						var pot = at.apply(flopfleee.projectmagus.kiln.StationBlock.Kind.CRUCIBLE);
+						pot.metal = 8;
+						pot.fuel = 1500;
+						pot.heat = when.endsWith("0") ? 400 : when.endsWith("1") ? 1380 : 1560;
+						pot.melted = when.endsWith("0") ? 0 : when.endsWith("1") ? 0.5F : 1;
+						player.teleportTo(level, 18, 64, -14.5, java.util.Set.of(), -90, 32, true);
+					}
 					case "mould" -> player.teleportTo(level, 12.5, 64, -14.5, java.util.Set.of(), -90, 30, true);
 					case "bag" -> {
 						int n = 9;
@@ -1004,7 +1012,7 @@ public class ShowcaseTest implements FabricClientGameTest {
 			});
 			context.waitTicks(when.equals("far") || when.equals("sky") || when.equals("outside") || when.equals("hall") ? 60 : when.equals("hounds") || when.equals("unfinished") || when.equals("knock") ? 6 : 40);
 			context.runOnClient(minecraft -> {
-				flopfleee.projectmagus.client.fx.DuelCamera.devView = eyes ? null : view(when.equals("far") || when.equals("sky") ? (wild[0] - 9) + " " + (wild[1] + 14) + " " + (wild[2] - 9) + (when.equals("far") ? "|130 10" : "|-60 -4") : view.equals("WILD") ? (wild[0] - 7) + " " + (wild[1] + 2.4) + " " + (wild[2] + 4.3) + "|-100 12" : view);
+				flopfleee.projectmagus.client.fx.DuelCamera.devView = eyes ? null : view(!around.isEmpty() ? around : when.equals("far") || when.equals("sky") ? (wild[0] - 9) + " " + (wild[1] + 14) + " " + (wild[2] - 9) + (when.equals("far") ? "|130 10" : "|-60 -4") : view.equals("WILD") ? (wild[0] - 7) + " " + (wild[1] + 2.4) + " " + (wild[2] + 4.3) + "|-100 12" : view);
 				minecraft.options.setCameraType(eyes ? net.minecraft.client.CameraType.FIRST_PERSON : net.minecraft.client.CameraType.THIRD_PERSON_BACK);
 			});
 			if (act.equals("bag")) {

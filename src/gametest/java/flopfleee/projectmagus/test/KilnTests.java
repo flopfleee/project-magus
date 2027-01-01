@@ -493,6 +493,46 @@ public class KilnTests {
 		});
 	}
 
+	@GameTest(structure = ARENA)
+	public void everyMobHasAnEgg(GameTestHelper helper) {
+		ServerPlayer player = MockPlayers.survival(helper, new Vec3(3.5, 1, 3.5));
+		int i = 0;
+		for (Item egg : MagusItems.EGGS) {
+			if (egg instanceof net.minecraft.world.item.SpawnEggItem) {
+				BlockPos pos = helper.absolutePos(new BlockPos(6 + 4 * i++, 0, 10));
+				player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(egg));
+				player.getMainHandItem().useOn(new net.minecraft.world.item.context.UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false)));
+			}
+		}
+		var mobs = helper.getEntities(MagusEntities.SLAG_HOUND).size() + helper.getEntities(MagusEntities.UNFINISHED).size();
+		check(helper, i >= 2 && mobs == i, "each egg should leave one behind: " + mobs + " of " + i);
+		helper.succeed();
+	}
+
+	@GameTest(structure = ARENA, maxTicks = 1200)
+	public void thingsLiveOutThere(GameTestHelper helper) {
+		ServerPlayer player = MockPlayers.survival(helper, new Vec3(10.5, 1, 10.5));
+		player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+		Kiln.enter(player);
+		int[] since = {0};
+		helper.onEachTick(() -> {
+			settled(player);
+			if (!Kiln.here(player.level())) {
+				return;
+			}
+			since[0]++;
+			player.setPos(260.5, 110, -240.5);
+			player.level().getChunkSource().move(player);
+			int near = player.level().getEntitiesOfClass(KilnMob.class, player.getBoundingBox().inflate(70)).size();
+			if (near >= 4) {
+				System.out.println("[kiln] " + near + " mobs round a creative player after " + since[0] + " ticks");
+				Kiln.leave(player);
+				helper.getLevel().getServer().getPlayerList().remove(player);
+				helper.succeed();
+			}
+		});
+	}
+
 	@GameTest(structure = ARENA, maxTicks = 1200)
 	public void standingAboutOutThereIsCold(GameTestHelper helper) {
 		ServerPlayer player = MockPlayers.survival(helper, new Vec3(10.5, 1, 10.5));

@@ -570,6 +570,7 @@ Wards stop things that aren't spells too, and stop explosions throwing you.
 - `/magus spar [easy|medium|hard]` starts a fight against a rival mage, who gets eight random spells too. Medium if you don't say. `/magus stop` ends everything.
 - `/magus god [easy|medium|hard]` calls up Noctharoth. `/magus god watch` has three mages fight it, and `/magus god banish` sends it away and mends the ground.
 - `/magus kiln` takes you to the Kiln without a furnace, and `/magus kiln leave` brings you back
+- Every mob has a spawn egg in the creative tab. The ones for Azberith and Michael take you to them
 - `/magus dummy` puts a training dummy in front of you.
 - `/magus duel showcase` plays the choreographed fight with a film camera, also with `freecam`.
 - `/magus duel play` puts you in as Player 2 against it.
