@@ -11,6 +11,7 @@ import flopfleee.projectmagus.net.MagusNetworking;
 import flopfleee.projectmagus.ritual.MagusBlocks;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -31,11 +32,11 @@ import net.minecraft.world.phys.Vec3;
 
 /** What is going on at one of the {@link StationBlock stations}, which is kept here so that everybody standing round can see it. */
 public class StationBlockEntity extends BlockEntity {
-	public static final int FULL = 8;
+	public static final int FULL = 16;
 	/** How far apart two pumps of the bellows should be. */
 	public static final int BREATH_LOW = 13, BREATH_HIGH = 27;
 	/** How full a mould should be, out of a hundred. */
-	public static final float BRIM_LOW = 94, BRIM_HIGH = 102, SPILLS = 112, SHORT = 84;
+	public static final float BRIM_LOW = 92, BRIM_HIGH = 102, SPILLS = 112, SHORT = 84;
 	/** How high the top of the anvil is. */
 	public static final float FACE = 12 / 16F;
 	private static final int SETS = 90;
@@ -47,7 +48,11 @@ public class StationBlockEntity extends BlockEntity {
 	public float melted;
 	public int fuel;
 	private float burnt;
-	private int away;
+	/** How far over it is, and when somebody last had hold of the wheel. */
+	public float tilt;
+	public float tiltBefore;
+	public long turned = -100;
+	private java.util.UUID turner;
 	// The bellows.
 	public long pumped = -100;
 	// The mould.
@@ -59,6 +64,7 @@ public class StationBlockEntity extends BlockEntity {
 	private int since;
 	private float score;
 	private java.util.UUID pourer;
+	private long touched = -100;
 	// The anvil.
 	public Work work;
 	public float spotX;
@@ -118,16 +124,18 @@ public class StationBlockEntity extends BlockEntity {
 		if (level.isClientSide()) {
 			if (kind() == Kind.CRUCIBLE) {
 				warm(); // so that it doesn't go up in steps
+				tip();
 			}
 			return;
 		}
 		switch (kind()) {
 			case CRUCIBLE -> {
-				if (away > 0 && --away == 0) {
-					changed();
-				}
 				boolean idle = fuel <= 0 && heat < 25 && metal == 0;
 				warm();
+				tip();
+				if (tilt > LIP) {
+					run();
+				}
 				if (heat > Work.BURNS) {
 					burnt = Math.min(1, burnt + 0.008F);
 					if (age % 8 == 0) {
@@ -157,10 +165,81 @@ public class StationBlockEntity extends BlockEntity {
 		}
 	}
 
+	/** How far over it has to be before anything comes out. */
+	public static final float LIP = 0.35F;
+
+	/** It goes over as long as somebody is turning the wheel, and comes back by itself. */
+	private void tip() {
+		tiltBefore = tilt;
+		tilt = Mth.clamp(tilt + (level.getGameTime() - turned <= 5 ? 0.03F : -0.16F), 0, 1);
+	}
+
+	/** Whether what is in it can go anywhere. */
+	public boolean pouring() {
+		StationBlockEntity mould = near(Kind.MOULD);
+		return tilt > LIP && metal > 0.02F && melted >= 1 && mould != null && mould.packed && mould.setting == 0 && mould.fill < SPILLS;
+	}
+
+	/** Over the lip, and into the mould. */
+	private void run() {
+		StationBlockEntity mould = near(Kind.MOULD);
+		if (!pouring() || heat < Work.RUNS - 60) {
+			return;
+		}
+		float flow = 0.25F + 0.95F * (tilt - LIP) / (1 - LIP);
+		float used = Math.min(metal, flow * mould.piece.metal / 100);
+		flow = used * 100 / mould.piece.metal;
+		if (mould.fill == 0) {
+			float off = heat < Work.POUR_LOW ? Work.POUR_LOW - heat : Math.max(0, heat - Work.POUR_HIGH);
+			mould.score = 20 * Math.max(0, 1 - off / 180) * (1 - burnt);
+		}
+		metal -= used;
+		mould.poured = (mould.poured * mould.fill + heat * flow) / (mould.fill + flow);
+		mould.fill += flow;
+		mould.since = 0;
+		mould.pourer = turner;
+		if (mould.fill >= SPILLS) {
+			turned = -100;
+			mould.show(4, new Vec3(1, 0, 0));
+			mould.sound(MagusSounds.FORGE_QUENCH, 0.8F, 1.6F);
+		}
+		if (age % 8 == 0) {
+			mould.sound(MagusSounds.FORGE_POUR, 1.3F, 0.85F + mould.fill * 0.003F);
+			mould.show(4, Vec3.ZERO);
+		}
+		mould.changed();
+		changed();
+	}
+
+	/** The one of those that goes with this. */
+	public StationBlockEntity near(Kind kind) {
+		Direction way = getBlockState().getValue(StationBlock.FACING);
+		if (mates == null) {
+			mates = new java.util.EnumMap<>(Kind.class);
+		}
+		StationBlockEntity known = mates.get(kind);
+		if (known != null && !known.isRemoved() && level.getBlockEntity(known.getBlockPos()) == known) {
+			return known;
+		}
+		StationBlockEntity best = null;
+		for (BlockPos at : BlockPos.betweenClosed(getBlockPos().offset(-12, -2, -12), getBlockPos().offset(12, 2, 12))) {
+			if (level.getBlockEntity(at) instanceof StationBlockEntity station && station.kind() == kind && station.getBlockState().getValue(StationBlock.FACING) == way
+					&& (best == null || at.distSqr(getBlockPos()) < best.getBlockPos().distSqr(getBlockPos()))) {
+				best = station;
+			}
+		}
+		if (best != null) {
+			mates.put(kind, best);
+		}
+		return best;
+	}
+
+	private java.util.EnumMap<Kind, StationBlockEntity> mates;
+
 	private void warm() {
 		if (fuel > 0) {
 			fuel--;
-			heat += (1180 - heat) * 0.004F;
+			heat += (1180 - heat) * (heat < 1180 ? 0.004F : 0.0015F);
 		} else {
 			heat += (Work.ROOM - heat) * 0.0016F;
 		}
@@ -175,7 +254,7 @@ public class StationBlockEntity extends BlockEntity {
 		Work carried = stack.is(MagusItems.TONGS) ? Work.of(stack) : null;
 		if (level.isClientSide()) {
 			// Only these go on for as long as the button is down.
-			if (carried != null && (kind() == Kind.MOULD && carried.molten() || kind() == Kind.HEARTH && !carried.molten())) {
+			if (carried != null && kind() == Kind.HEARTH) {
 				player.startUsingItem(InteractionHand.MAIN_HAND);
 				return InteractionResult.CONSUME;
 			}
@@ -183,6 +262,7 @@ public class StationBlockEntity extends BlockEntity {
 		}
 		return switch (kind()) {
 			case CRUCIBLE -> crucible(player, stack, carried);
+			case WHEEL -> wheel(player);
 			case BELLOWS -> bellows(player);
 			case MOULD -> mould(player, stack, carried);
 			case HEARTH -> hearth(player, stack, carried);
@@ -209,9 +289,6 @@ public class StationBlockEntity extends BlockEntity {
 	}
 
 	private InteractionResult crucible(Player player, ItemStack stack, Work carried) {
-		if (away > 0) {
-			return say(player, "away");
-		}
 		if (stack.is(MagusItems.RAW_KILNSTEEL)) {
 			if (metal >= FULL) {
 				return say(player, "full");
@@ -220,7 +297,7 @@ public class StationBlockEntity extends BlockEntity {
 			stack.consume(room, player);
 			melted = metal == 0 ? 0 : melted * metal / (metal + room);
 			metal += room;
-			heat = Math.max(Work.ROOM, heat - 14 * room);
+			heat = Math.max(Work.ROOM, heat - 12 * room);
 			sound(MagusSounds.FORGE_TAKE, 1, 0.8F);
 			changed();
 			return say(player, "metal", (int) metal, FULL);
@@ -236,33 +313,44 @@ public class StationBlockEntity extends BlockEntity {
 			changed();
 			return say(player, "pump");
 		}
-		if (stack.is(MagusItems.TONGS) && carried == null) {
-			if (metal <= 0) {
-				return say(player, "empty");
-			}
-			if (melted < 1) {
-				return say(player, heat < Work.MELTS ? "cold" : "melting");
-			}
-			float off = heat < Work.POUR_LOW ? Work.POUR_LOW - heat : Math.max(0, heat - Work.POUR_HIGH);
-			float smelted = 20 * Math.max(0, 1 - off / 180) * (1 - burnt);
-			Work.load(stack, new Work(null, metal, heat, level.getGameTime(), smelted, 0, 0, 0, 0), level);
-			metal = 0;
-			melted = 0;
-			burnt = 0;
-			away = 60;
-			sound(MagusSounds.FORGE_TAKE, 1.4F, 0.7F);
-			changed();
-			return say(player, "carry");
+		return say(player, metal <= 0 ? "empty" : fuel <= 0 ? "unlit" : melted < 1 ? "pump" : "turn");
+	}
+
+	/** Goes on for as long as they keep hold of it. */
+	private InteractionResult wheel(Player player) {
+		StationBlockEntity pot = near(Kind.CRUCIBLE);
+		StationBlockEntity mould = near(Kind.MOULD);
+		if (pot == null || mould == null) {
+			return InteractionResult.PASS;
 		}
-		if (carried != null && carried.molten()) {
-			// Changed their mind.
-			metal = Math.min(FULL, metal + carried.metal());
-			melted = 1;
-			Work.load(stack, null, level);
-			changed();
+		if (pot.metal <= 0) {
+			return say(player, "empty");
+		}
+		if (pot.melted < 1) {
+			return say(player, pot.heat < Work.MELTS ? "cold" : "melting");
+		}
+		if (pot.heat < Work.RUNS - 60) {
+			return say(player, "thick");
+		}
+		if (mould.setting > 0) {
+			return say(player, "setting");
+		}
+		if (!mould.packed) {
+			return say(player, "sand");
+		}
+		if (mould.fill == 0 && pot.metal < mould.piece.metal - 0.01F) {
+			return say(player, "short", mould.piece.metal);
+		}
+		if (mould.fill >= SPILLS) {
 			return InteractionResult.SUCCESS;
 		}
-		return say(player, metal <= 0 ? "empty" : fuel <= 0 ? "unlit" : melted < 1 ? "pump" : "tongs");
+		if (level.getGameTime() - pot.turned > 10) {
+			sound(MagusSounds.FORGE_TAKE, 1.3F, 0.6F);
+		}
+		pot.turned = level.getGameTime();
+		pot.turner = player.getUUID();
+		pot.changed();
+		return InteractionResult.SUCCESS;
 	}
 
 	private InteractionResult bellows(Player player) {
@@ -271,12 +359,7 @@ public class StationBlockEntity extends BlockEntity {
 		if (gap < 5) {
 			return InteractionResult.SUCCESS;
 		}
-		StationBlockEntity crucible = null;
-		for (BlockPos near : BlockPos.betweenClosed(getBlockPos().offset(-3, -1, -3), getBlockPos().offset(3, 1, 3))) {
-			if (level.getBlockEntity(near) instanceof StationBlockEntity station && station.kind() == Kind.CRUCIBLE) {
-				crucible = station;
-			}
-		}
+		StationBlockEntity crucible = near(Kind.CRUCIBLE);
 		pumped = now;
 		boolean steady = gap >= BREATH_LOW && gap <= BREATH_HIGH;
 		sound(MagusSounds.FORGE_BELLOWS, 1.3F, steady ? 1 : 1.25F);
@@ -285,7 +368,7 @@ public class StationBlockEntity extends BlockEntity {
 		if (crucible == null || crucible.fuel <= 0) {
 			return say(player, "unlit");
 		}
-		crucible.heat = Math.min(1900, crucible.heat + (steady ? 74 : gap < BREATH_LOW ? 16 : 52));
+		crucible.heat = Math.min(1900, crucible.heat + (steady ? 56 : gap < BREATH_LOW ? 12 : 38));
 		crucible.changed();
 		crucible.show(2, new Vec3(steady ? 2 : 0, 0, 0));
 		if (gap < BREATH_LOW) {
@@ -295,24 +378,17 @@ public class StationBlockEntity extends BlockEntity {
 	}
 
 	private InteractionResult mould(Player player, ItemStack stack, Work carried) {
-		if (carried != null && carried.molten()) {
-			if (!packed) {
-				return say(player, "sand");
-			}
-			if (setting > 0) {
-				return say(player, "setting");
-			}
-			if (carried.metal() < piece.metal - 0.01F && fill == 0) {
-				return say(player, "short", piece.metal);
-			}
-			player.startUsingItem(InteractionHand.MAIN_HAND);
-			return InteractionResult.CONSUME;
+		// Holding the button down counts as one press, or it would go round and round.
+		boolean holding = level.getGameTime() - touched <= 5;
+		touched = level.getGameTime();
+		if (holding) {
+			return InteractionResult.SUCCESS;
 		}
 		if (ready()) {
 			if (!stack.is(MagusItems.TONGS) || carried != null) {
 				return say(player, "break");
 			}
-			Work.load(stack, new Work(piece, 0, 985, level.getGameTime(), score, 0, 0, 0, 0), level);
+			Work.load(stack, new Work(piece, 985, level.getGameTime(), score, 0, 0, 0, 0), level);
 			clear();
 			sound(MagusSounds.FORGE_BREAK, 1.3F, 1);
 			show(3, Vec3.ZERO);
@@ -349,71 +425,42 @@ public class StationBlockEntity extends BlockEntity {
 		changed();
 	}
 
-	/** While somebody is holding their tongs against it. @return whether that is doing anything */
+	/** While somebody is holding their tongs in it. @return whether that is doing anything */
 	boolean held(ServerPlayer player, ItemStack tongs, Work carried, int ticks) {
-		if (kind() == Kind.HEARTH && !carried.molten()) {
-			float now = carried.heat(level) + (carried.heat(level) < 700 ? 9 : 6);
-			Work next = carried.heated(level, Math.min(1300, now));
-			if (now > Work.TOO_HOT) {
-				next = next.spoilt(0.3F);
-				if (ticks % 6 == 0) {
-					show(2, new Vec3(1, 0, 0));
-					say(player, "burning");
-				}
-			}
-			if (ticks % 2 == 0) {
-				Work.load(tongs, next, level);
-			}
-			if (ticks % 14 == 1) {
-				sound(MagusSounds.FORGE_HEARTH, 0.9F, 1);
-			}
-			return true;
-		}
-		if (kind() != Kind.MOULD || !carried.molten() || !packed || setting > 0) {
+		if (kind() != Kind.HEARTH) {
 			return false;
 		}
-		float now = carried.heat(level);
-		if (now < Work.RUNS - 60) {
-			say(player, "thick");
-			return false;
-		}
-		// The further they tip it, the faster it comes.
-		float flow = Math.min(2.4F, 0.5F + ticks * 0.045F);
-		float used = flow * piece.metal / 100;
-		if (carried.metal() <= used || fill >= SPILLS) {
-			if (fill >= SPILLS) {
-				show(4, new Vec3(1, 0, 0));
-				sound(MagusSounds.FORGE_QUENCH, 0.8F, 1.6F);
+		float now = carried.heat(level) + (carried.heat(level) < 700 ? 9 : 6);
+		Work next = carried.heated(level, Math.min(1300, now));
+		if (now > Work.TOO_HOT) {
+			next = next.spoilt(0.3F);
+			if (ticks % 6 == 0) {
+				show(2, new Vec3(1, 0, 0));
+				say(player, "burning");
 			}
-			return false;
 		}
-		poured = fill + flow == 0 ? now : (poured * fill + now * flow) / (fill + flow);
-		fill += flow;
-		since = 0;
-		pourer = player.getUUID();
-		score = carried.score();
-		tongs.set(Work.TYPE, carried.poured(level, used));
-		if (ticks % 8 == 0) {
-			sound(MagusSounds.FORGE_POUR, 1, 0.9F + fill * 0.003F);
+		if (ticks % 2 == 0) {
+			Work.load(tongs, next, level);
 		}
-		MagusNetworking.effect(player.level(), FxKind.KILN, player, top(), new Vec3(0, flow, 0), 4);
-		changed();
+		if (ticks % 14 == 1) {
+			sound(MagusSounds.FORGE_HEARTH, 0.9F, 1);
+		}
 		return true;
 	}
 
 	/** Nobody has poured anything for a moment, so that is what it is going to be. */
 	private void settle() {
 		Player player = pourer == null ? null : level.getPlayerByUUID(pourer);
-		if (player != null) {
-			// Whatever was left in the crucible is still good.
-			for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-				ItemStack stack = player.getInventory().getItem(i);
-				Work left = stack.is(MagusItems.TONGS) ? Work.of(stack) : null;
-				if (left != null && left.molten()) {
-					Kiln.giveMetal(player, (int) (left.metal() + 0.02F));
-					Work.load(stack, null, level);
-				}
+		StationBlockEntity pot = near(Kind.CRUCIBLE);
+		if (pot != null) {
+			// Whatever stuck to the sides isn't worth having.
+			pot.metal = Math.round(pot.metal);
+			if (pot.metal <= 0) {
+				pot.metal = 0;
+				pot.melted = 0;
+				pot.burnt = 0;
 			}
+			pot.changed();
 		}
 		if (fill < SHORT) {
 			if (player != null) {
@@ -437,9 +484,6 @@ public class StationBlockEntity extends BlockEntity {
 
 	private InteractionResult hearth(Player player, ItemStack stack, Work carried) {
 		if (carried != null) {
-			if (carried.molten()) {
-				return say(player, "pourfirst");
-			}
 			player.startUsingItem(InteractionHand.MAIN_HAND);
 			return InteractionResult.CONSUME;
 		}
@@ -468,7 +512,7 @@ public class StationBlockEntity extends BlockEntity {
 			bag.clearOrCountMatchingItems(s -> s.is(MagusItems.RAW_KILNSTEEL), false, cost * 2, player.inventoryMenu.getCraftSlots());
 			bag.clearOrCountMatchingItems(s -> s.is(MagusItems.EVEREMBER), false, cost, player.inventoryMenu.getCraftSlots());
 		}
-		Work.load(tongs, new Work(made.piece(), 0, 300, level.getGameTime(), 0, 0, 0, made.level() + 1, made.quality()), level);
+		Work.load(tongs, new Work(made.piece(), 300, level.getGameTime(), 0, 0, 0, made.level() + 1, made.quality()), level);
 		stack.shrink(1);
 		sound(MagusSounds.FORGE_LIGHT, 1.2F, 1);
 		show(2, Vec3.ZERO);
@@ -485,9 +529,6 @@ public class StationBlockEntity extends BlockEntity {
 	private InteractionResult anvil(Player player, ItemStack stack, Work carried, Vec3 at) {
 		if (stack.is(MagusItems.TONGS)) {
 			if (carried != null && work == null) {
-				if (carried.molten()) {
-					return say(player, "pourfirst");
-				}
 				work = carried;
 				Work.load(stack, null, level);
 				spot();
@@ -562,9 +603,6 @@ public class StationBlockEntity extends BlockEntity {
 		if (carried == null) {
 			return say(player, "trough");
 		}
-		if (carried.molten()) {
-			return say(player, "pourfirst");
-		}
 		if (!carried.shaped()) {
 			return say(player, "unshaped", carried.blows() - carried.struck());
 		}
@@ -604,7 +642,8 @@ public class StationBlockEntity extends BlockEntity {
 		melted = in.getFloatOr("melted", 0);
 		fuel = in.getIntOr("fuel", 0);
 		burnt = in.getFloatOr("burnt", 0);
-		away = in.getIntOr("away", 0);
+		tilt = in.getFloatOr("tilt", 0);
+		turned = in.getLongOr("turned", -100);
 		pumped = in.getLongOr("pumped", -100);
 		piece = Piece.ALL[Mth.clamp(in.getIntOr("piece", 0), 0, Piece.ALL.length - 1)];
 		packed = in.getBooleanOr("packed", false);
@@ -629,7 +668,8 @@ public class StationBlockEntity extends BlockEntity {
 				out.putFloat("melted", melted);
 				out.putInt("fuel", fuel);
 				out.putFloat("burnt", burnt);
-				out.putInt("away", away);
+				out.putFloat("tilt", tilt);
+				out.putLong("turned", turned);
 			}
 			case BELLOWS -> out.putLong("pumped", pumped);
 			case MOULD -> {
@@ -650,10 +690,6 @@ public class StationBlockEntity extends BlockEntity {
 			default -> {
 			}
 		}
-	}
-
-	public boolean away() {
-		return away > 0;
 	}
 
 	@Override

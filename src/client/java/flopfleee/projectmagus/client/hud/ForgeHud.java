@@ -26,7 +26,7 @@ public final class ForgeHud {
 	}
 
 	private static StationBlockEntity looking(Minecraft minecraft) {
-		return minecraft.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK && minecraft.level.getBlockEntity(hit.getBlockPos()) instanceof StationBlockEntity station ? station : null;
+		return minecraft.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK && minecraft.level != null ? StationBlock.at(minecraft.level, hit.getBlockPos()) : null;
 	}
 
 	/** What a station would say if it could, to somebody holding what you are holding. */
@@ -38,33 +38,29 @@ public final class ForgeHud {
 		ItemStack held = player.getMainHandItem();
 		Work work = held.is(MagusItems.TONGS) ? Work.of(held) : null;
 		boolean empty = held.is(MagusItems.TONGS) && work == null;
-		if (station.kind() == StationBlock.Kind.MOULD && station.fill == 0 && station.setting == 0 && (work == null || !work.molten()) && !(held.is(MagusItems.CASTING_SAND) && !station.packed)
-				&& player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(station.getBlockPos())) < 20) {
+		if (station.kind() == StationBlock.Kind.MOULD && station.fill == 0 && station.setting == 0 && !(held.is(MagusItems.CASTING_SAND) && !station.packed)
+				&& player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(station.getBlockPos())) < 30) {
 			return Component.translatable("advice.projectmagus.pattern", station.piece.title(), station.piece.metal, Minecraft.getInstance().options.keyUse.getTranslatedKeyMessage());
 		}
 		String key = switch (station.kind()) {
-			case CRUCIBLE -> held.is(MagusItems.RAW_KILNSTEEL) && station.metal < StationBlockEntity.FULL ? "add" : held.is(MagusItems.EVEREMBER) && station.fuel <= 0 ? "light" : empty && station.melted >= 1 && station.metal > 0 ? "lift" : null;
+			case CRUCIBLE -> held.is(MagusItems.RAW_KILNSTEEL) && station.metal < StationBlockEntity.FULL ? "add" : held.is(MagusItems.EVEREMBER) && station.fuel <= 0 ? "light" : null;
 			case BELLOWS -> {
-				StationBlockEntity fire = crucible(station);
+				StationBlockEntity fire = station.near(StationBlock.Kind.CRUCIBLE);
 				yield fire != null && fire.fuel > 0 && fire.metal > 0 && fire.heat < Work.POUR_LOW ? "pump" : null;
 			}
-			case MOULD -> held.is(MagusItems.CASTING_SAND) && !station.packed ? "pack" : work != null && work.molten() && station.setting == 0 ? station.packed ? "pour" : "needs_sand" : empty && station.ready() ? "lift" : null;
-			case HEARTH -> work != null && !work.molten() && work.heat(player.level()) < Work.SOFT ? "warm" : null;
-			case ANVIL -> work != null && !work.molten() && !work.shaped() && station.work == null && work.heat(player.level()) >= Work.SOFT ? "place" : held.is(MagusItems.SMITHS_HAMMER) && station.work != null && !station.work.shaped() ? "strike" : empty && station.work != null && (station.work.shaped() || station.work.heat(player.level()) < Work.SOFT) ? "lift" : null;
+			case WHEEL -> {
+				StationBlockEntity pot = station.near(StationBlock.Kind.CRUCIBLE);
+				StationBlockEntity mould = station.near(StationBlock.Kind.MOULD);
+				yield pot == null || mould == null || pot.metal <= 0 || pot.melted < 1 || mould.setting > 0 ? null : mould.packed ? "pour" : "needs_sand";
+			}
+			case MOULD -> held.is(MagusItems.CASTING_SAND) && !station.packed ? "pack" : empty && station.ready() ? "lift" : null;
+			case HEARTH -> work != null && work.heat(player.level()) < Work.SOFT ? "warm" : null;
+			case ANVIL -> work != null && !work.shaped() && station.work == null && work.heat(player.level()) >= Work.SOFT ? "place" : held.is(MagusItems.SMITHS_HAMMER) && station.work != null && !station.work.shaped() ? "strike" : empty && station.work != null && (station.work.shaped() || station.work.heat(player.level()) < Work.SOFT) ? "lift" : null;
 			case TROUGH -> work != null && work.shaped() ? "quench" : null;
 			case RACK -> player.getInventory().countItem(MagusItems.TONGS) == 0 || player.getInventory().countItem(MagusItems.SMITHS_HAMMER) == 0 ? "take" : null;
 			case DOOR -> player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(station.getBlockPos())) < 36 ? "home" : null;
 		};
 		return key == null ? null : Component.translatable("advice.projectmagus." + key);
-	}
-
-	private static StationBlockEntity crucible(StationBlockEntity bellows) {
-		for (BlockPos near : BlockPos.betweenClosed(bellows.getBlockPos().offset(-3, 0, -3), bellows.getBlockPos().offset(3, 0, 3))) {
-			if (bellows.getLevel().getBlockEntity(near) instanceof StationBlockEntity station && station.kind() == StationBlock.Kind.CRUCIBLE) {
-				return station;
-			}
-		}
-		return null;
 	}
 
 	static void draw(GuiGraphicsExtractor graphics, DeltaTracker delta) {
@@ -79,19 +75,17 @@ public final class ForgeHud {
 		StationBlockEntity at = looking(minecraft);
 		int x = graphics.guiWidth() / 2 + 54;
 		int y = (graphics.guiHeight() - TALL) / 2 - 8;
-		if (at != null && at.kind() == StationBlock.Kind.BELLOWS) {
-			at = crucible(at);
-		}
-		if (at != null && at.kind() == StationBlock.Kind.MOULD && at.packed && at.setting == 0 && (at.fill > 0 || work != null && work.molten())) {
-			fill(graphics, minecraft, at.fill, x + 34, y);
+		if (at != null && (at.kind() == StationBlock.Kind.BELLOWS || at.kind() == StationBlock.Kind.WHEEL || at.kind() == StationBlock.Kind.MOULD)) {
+			StationBlockEntity mould = at.near(StationBlock.Kind.MOULD);
+			StationBlockEntity pot = at.near(StationBlock.Kind.CRUCIBLE);
+			if (at.kind() != StationBlock.Kind.BELLOWS && mould != null && mould.packed && mould.setting == 0 && (mould.fill > 0 || at.kind() == StationBlock.Kind.WHEEL)) {
+				fill(graphics, minecraft, mould.fill, x + 34, y);
+			}
+			at = at.kind() == StationBlock.Kind.MOULD && (mould == null || mould.fill <= 0 || mould.setting > 0) ? null : pot;
 		}
 		if (work != null) {
-			if (work.molten()) {
-				gauge(graphics, minecraft, work.heat(minecraft.level), 1000, 1900, Work.RUNS, Work.POUR_HIGH + 60, x, y);
-			} else {
-				boolean done = work.shaped();
-				gauge(graphics, minecraft, work.heat(minecraft.level), 300, 1300, done ? Work.QUENCH_LOW : Work.SOFT, done ? Work.QUENCH_HIGH : Work.TOO_HOT, x, y);
-			}
+			boolean done = work.shaped();
+			gauge(graphics, minecraft, work.heat(minecraft.level), 300, 1300, done ? Work.QUENCH_LOW : Work.SOFT, done ? Work.QUENCH_HIGH : Work.TOO_HOT, x, y);
 		} else if (at != null && at.kind() == StationBlock.Kind.CRUCIBLE && (at.fuel > 0 || at.heat > 200)) {
 			gauge(graphics, minecraft, at.heat, 700, 1900, Work.POUR_LOW, Work.POUR_HIGH, x, y);
 			if (at.metal > 0 && at.melted < 1) {

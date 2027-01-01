@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import flopfleee.projectmagus.MagusSounds;
 import flopfleee.projectmagus.ProjectMagus;
+import flopfleee.projectmagus.entity.KilnBeast;
 import flopfleee.projectmagus.entity.KilnMob;
 import flopfleee.projectmagus.entity.MagusEntities;
 import flopfleee.projectmagus.hell.Hell;
@@ -56,7 +57,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** Solenne's realm, which everybody shares. Nothing in it has ever been allowed to go cold, and that includes whoever is visiting. */
 public final class Kiln {
-	public static final ResourceKey<Level> LEVEL = ResourceKey.create(Registries.DIMENSION, ProjectMagus.id("kiln"));
+	public static final ResourceKey<Level> LEVEL = ResourceKey.create(Registries.DIMENSION, ProjectMagus.id("the_kiln"));
 	/** How long a furnace takes to open. */
 	public static final int OPENING = 50;
 	public static final float WARM = 100;
@@ -77,6 +78,10 @@ public final class Kiln {
 	private static final AttachmentType<Way> BACK = AttachmentRegistry.<Way>builder().persistent(Way.CODEC).copyOnDeath().buildAndRegister(ProjectMagus.id("kiln_way_back"));
 	private static final AttachmentType<Float> HEAT = AttachmentRegistry.<Float>builder().persistent(Codec.FLOAT)
 			.syncWith(ByteBufCodecs.FLOAT, AttachmentSyncPredicate.targetOnly()).buildAndRegister(ProjectMagus.id("kiln_heat"));
+	/** Where the Forge is in this world, for whoever is drawing the sky. */
+	private static final AttachmentType<BlockPos> SITE = AttachmentRegistry.<BlockPos>builder().syncWith(BlockPos.STREAM_CODEC.cast(), AttachmentSyncPredicate.targetOnly()).buildAndRegister(ProjectMagus.id("kiln_site"));
+	/** Whether they have found it. After that, furnaces open on its doorstep. */
+	private static final AttachmentType<Boolean> FOUND = AttachmentRegistry.<Boolean>builder().persistent(Codec.BOOL).copyOnDeath().buildAndRegister(ProjectMagus.id("kiln_found"));
 	private static final Map<UUID, Opening> OPENINGS = new HashMap<>();
 
 	private Kiln() {
@@ -86,7 +91,10 @@ public final class Kiln {
 		Work.init();
 		KilnGenerator.init();
 		ServerTickEvents.END_SERVER_TICK.register(Kiln::tick);
-		ServerLifecycleEvents.SERVER_STOPPED.register(server -> OPENINGS.clear());
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			OPENINGS.clear();
+			RESTED.clear();
+		});
 		// Her floors are warm, but they were made to be stood on.
 		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !source.is(net.minecraft.world.damagesource.DamageTypes.HOT_FLOOR) || !hers(entity.level(), entity.blockPosition()));
 		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, block) -> player.isCreative() || !hers(level, pos));
@@ -97,9 +105,23 @@ public final class Kiln {
 		return level.dimension() == LEVEL;
 	}
 
-	/** Whether it is part of the Forge, which has lasted this long because nobody is allowed to touch it. */
+	/** Whether it is part of the Forge, or the old door, which have lasted this long because nobody is allowed to touch them. */
 	public static boolean hers(Level level, BlockPos pos) {
-		return here(level) && pos.getX() * (long) pos.getX() + pos.getZ() * (long) pos.getZ() < (long) KilnForge.PROTECTED * KilnForge.PROTECTED;
+		if (!here(level)) {
+			return false;
+		}
+		BlockPos site = KilnForge.site();
+		long x = pos.getX() - site.getX(), z = pos.getZ() - site.getZ();
+		return x * x + z * z < (long) KilnForge.PROTECTED * KilnForge.PROTECTED || Math.hypot(pos.getX(), pos.getZ()) < KilnForge.GATE_PLATE + 1;
+	}
+
+	public static boolean found(Player player) {
+		return player.getAttachedOrElse(FOUND, false);
+	}
+
+	/** Where the Forge is, as far as somebody's own game has been told. Null until it has. */
+	public static BlockPos site(Player player) {
+		return player.getAttached(SITE);
 	}
 
 	public static float heat(Player player) {
@@ -144,13 +166,19 @@ public final class Kiln {
 		}
 		player.setAttached(BACK, new Way(player.level().dimension().identifier().toString(), player.position(), player.getYRot()));
 		player.stopRiding();
-		player.teleportTo(kiln, KilnForge.ARRIVAL.x, KilnForge.ARRIVAL.y, KilnForge.ARRIVAL.z, Set.of(), 180, -4, true);
+		boolean known = found(player);
+		Vec3 to = known ? KilnForge.doorstep() : KilnForge.ARRIVAL;
+		// Facing the Forge, or the way that the first waystation is.
+		BlockPos way = known ? KilnForge.site() : KilnGenerator.first();
+		float yaw = (float) (Mth.atan2(way.getZ() - to.z, way.getX() - to.x) * Mth.RAD_TO_DEG) - 90;
+		player.setAttached(SITE, KilnForge.site());
+		player.teleportTo(kiln, to.x, to.y, to.z, Set.of(), yaw, -4, true);
 		player.resetFallDistance();
 		player.setAttached(HEAT, WARM);
 		MagusSounds.play(kiln, player.position(), MagusSounds.KILN_OPEN, 1.5F, 1.2F);
 		player.sendSystemMessage(Component.translatable("message.projectmagus.kiln.arrive").withColor(0xFFB060));
-		if (player.getInventory().countItem(MagusItems.TONGS) == 0) {
-			player.sendSystemMessage(Component.translatable("message.projectmagus.kiln.how").withStyle(ChatFormatting.GRAY));
+		if (!known) {
+			player.sendSystemMessage(Component.translatable("message.projectmagus.kiln.look").withStyle(ChatFormatting.GRAY));
 		}
 		return true;
 	}
@@ -199,6 +227,19 @@ public final class Kiln {
 			if (!player.isCreative()) {
 				cool(kiln, player);
 			}
+			if (player.tickCount % 10 == 0) {
+				if (!KilnForge.site().equals(player.getAttached(SITE))) {
+					player.setAttached(SITE, KilnForge.site());
+				}
+				if (!found(player) && KilnForge.inside(player.position())) {
+					player.setAttached(FOUND, true);
+					MagusSounds.play(kiln, player.position(), MagusSounds.VOW_SWORN, 2, 0.7F);
+					player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket(12, 60, 24));
+					player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket(Component.translatable("message.projectmagus.kiln.found.sub").withColor(0xFFD8A0)));
+					player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(Component.translatable("message.projectmagus.kiln.found").withColor(0xFF9A40)));
+					player.sendSystemMessage(Component.translatable("message.projectmagus.kiln.how").withStyle(ChatFormatting.GRAY));
+				}
+			}
 			if (kiln.getGameTime() % 50 == 0) {
 				for (int i = 0; i < 6 && !populate(kiln, player); i++) {
 					// Most places are lava, or the side of something.
@@ -212,7 +253,7 @@ public final class Kiln {
 		if (KilnForge.inside(at)) {
 			return 2;
 		}
-		float most = 0;
+		float most = level.getEntitiesOfClass(flopfleee.projectmagus.entity.KilnBeast.class, new AABB(at, at).inflate(5), beast -> beast.big).isEmpty() ? 0 : 1.2F;
 		BlockPos feet = BlockPos.containing(at);
 		for (BlockPos near : BlockPos.betweenClosed(feet.offset(-4, -3, -4), feet.offset(4, 2, 4))) {
 			BlockState state = level.getBlockState(near);
@@ -252,20 +293,46 @@ public final class Kiln {
 		}
 	}
 
-	/** Keeps a few things about, near whoever is out there, and never near the Forge. */
+	/** Nothing wanders in on the Forge, or on whoever has only just come through the door. */
+	private static boolean quiet(double x, double z) {
+		BlockPos site = KilnForge.site();
+		return Math.hypot(x - site.getX(), z - site.getZ()) < KilnForge.PROTECTED + 6 || Math.hypot(x, z) < 26;
+	}
+
+	/** Keeps it lived in, near whoever is out there. @return whether there is no need to try again just now */
 	private static boolean populate(ServerLevel level, ServerPlayer player) {
-		if (level.getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL || player.position().horizontalDistance() < KilnForge.PROTECTED + 4) {
-			return false;
-		}
 		var random = level.getRandom();
-		if (level.getEntitiesOfClass(KilnMob.class, new AABB(player.position(), player.position()).inflate(56)).size() >= CROWD) {
+		AABB all = new AABB(player.position(), player.position()).inflate(64);
+		int hostile = level.getEntitiesOfClass(KilnMob.class, all).size();
+		int tame = level.getEntitiesOfClass(KilnBeast.class, all).size();
+		boolean peaceful = level.getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL;
+		// Whatever belongs somewhere turns up there.
+		if (!peaceful && hostile < CROWD + 5 && level.getChunkSource().getGenerator() instanceof KilnGenerator ground) {
+			for (KilnPlace place : ground.around(player.getBlockX(), player.getBlockZ(), 52)) {
+				Vec3 at = new Vec3(place.x() + 0.5, place.floor(), place.z() + 0.5);
+				boolean hounds = place.kind() == KilnPlace.Kind.KENNEL;
+				int there = level.getEntitiesOfClass(KilnMob.class, new AABB(at, at).inflate(18, 10, 18), mob -> mob.hound == hounds).size();
+				int want = hounds ? 4 : 2;
+				if (there < want && player.position().distanceTo(at) > 14 && level.getGameTime() - RESTED.getOrDefault(place, -100000L) > 20 * 60 * 4) {
+					double a = random.nextDouble() * Math.PI * 2;
+					double far = hounds ? random.nextDouble() * 4 : 9 + random.nextDouble() * 3;
+					spawn(level, hounds ? MagusEntities.SLAG_HOUND : MagusEntities.UNFINISHED, BlockPos.containing(at.add(Math.cos(a) * far, 0, Math.sin(a) * far)));
+					if (there == want - 1) {
+						RESTED.put(place, level.getGameTime());
+					}
+					return true;
+				}
+			}
+		}
+		boolean kind = random.nextFloat() < 0.45F;
+		if (kind || peaceful ? tame >= CROWD : hostile >= CROWD) {
 			return true;
 		}
 		float a = random.nextFloat() * Mth.TWO_PI;
-		float far = 24 + random.nextFloat() * 18;
+		float far = 22 + random.nextFloat() * 26;
 		int x = Mth.floor(player.getX() + Mth.cos(a) * far);
 		int z = Mth.floor(player.getZ() + Mth.sin(a) * far);
-		if (Math.sqrt(x * (double) x + z * (double) z) < KilnForge.PROTECTED + 6 || !level.isLoaded(new BlockPos(x, 64, z))) {
+		if (quiet(x, z) || !level.isLoaded(new BlockPos(x, 64, z))) {
 			return false;
 		}
 		int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
@@ -273,16 +340,28 @@ public final class Kiln {
 		if (player.getY() - y > 60 || y - player.getY() > 24 || !level.getFluidState(at.below()).isEmpty() || level.getBlockState(at.below()).is(Blocks.MAGMA_BLOCK) || !level.getBlockState(at.below()).isSolid()) {
 			return false;
 		}
-		boolean any = false;
-		boolean hounds = random.nextFloat() < 0.6F;
-		for (int i = 0; i < (hounds ? 2 : 1); i++) {
-			KilnMob mob = (hounds ? MagusEntities.SLAG_HOUND : MagusEntities.UNFINISHED).create(level, EntitySpawnReason.NATURAL);
-			mob.snapTo(x + 0.5 + i, y, z + 0.5, random.nextFloat() * 360, 0);
-			if (level.noCollision(mob)) {
-				level.addFreshEntity(mob);
-				any = true;
+		if (kind || peaceful) {
+			boolean big = random.nextFloat() < 0.4F;
+			boolean any = false;
+			for (int i = 0; i < (big ? 1 + random.nextInt(2) : 2 + random.nextInt(3)); i++) {
+				any |= spawn(level, big ? MagusEntities.KILNBACK : MagusEntities.ASHLING, at.offset(i * (big ? 3 : 1), 0, i % 2));
 			}
+			return any;
+		}
+		boolean hounds = random.nextFloat() < 0.6F;
+		boolean any = false;
+		for (int i = 0; i < (hounds ? 2 : 1); i++) {
+			any |= spawn(level, hounds ? MagusEntities.SLAG_HOUND : MagusEntities.UNFINISHED, at.offset(i, 0, 0));
 		}
 		return any;
+	}
+
+	/** When each place was last full. It stays empty for a while once it has been cleared out. */
+	private static final Map<KilnPlace, Long> RESTED = new HashMap<>();
+
+	private static boolean spawn(ServerLevel level, net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob> type, BlockPos at) {
+		var mob = type.create(level, EntitySpawnReason.NATURAL);
+		mob.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, level.getRandom().nextFloat() * 360, 0);
+		return level.noCollision(mob) && level.addFreshEntity(mob);
 	}
 }

@@ -7,6 +7,7 @@ import flopfleee.projectmagus.MagusParticles;
 import flopfleee.projectmagus.kiln.Kiln;
 import flopfleee.projectmagus.kiln.KilnForge;
 import java.util.List;
+import net.minecraft.core.BlockPos;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -115,16 +116,8 @@ public final class KilnFx {
 			sparks(pos, 30, new Vec3(0, 0.1, 0), 0.14);
 			return;
 		}
-		Vec3 from = by == null ? pos.add(0, 0.9, 0) : by.getEyePosition().add(0, -0.25, 0).lerp(pos.add(0, 0.7, 0), 0.72);
-		float wide = 0.05F + 0.035F * (float) more.y;
-		add(from, 3, (poses, out, t, age, camera, facing) -> {
-			Vec3 to = pos.subtract(from);
-			List<Vec3> line = List.of(Vec3.ZERO, to.multiply(0.55, 0.16, 0.55), to.multiply(0.9, 0.55, 0.9), to);
-			Draw.ribbon(poses, out, MagusRenderTypes.haze("solid"), line, camera, wide, wide * 0.7F, Draw.alpha(0xFFD060, 1), Draw.alpha(0xFFB040, 1));
-			Draw.ribbon(poses, out, MagusRenderTypes.glow("streak"), line, camera, wide * 3, wide * 2.4F, Draw.alpha(FIRE, 0.9F), Draw.alpha(FIRE, 0.9F));
-			Draw.sprite(poses, out, MagusRenderTypes.glow("glow"), facing, to, 0.55F, 0, Draw.alpha(HOT, 0.8F));
-		});
-		sparks(pos, 2, new Vec3(0, 0.08, 0), 0.05);
+		sparks(pos.add(0, 0.1, 0), 10, new Vec3(0, 0.12, 0), 0.09);
+		steam(pos.add(0, 0.1, 0), 1, 0.5, 0.06);
 	}
 
 	/** A furnace, opening a good deal further than it should. */
@@ -158,7 +151,7 @@ public final class KilnFx {
 
 	static boolean here() {
 		ClientLevel level = Minecraft.getInstance().level;
-		return level != null && Kiln.here(level);
+		return level != null && Minecraft.getInstance().player != null && Kiln.here(level);
 	}
 
 	static void tick() {
@@ -166,16 +159,24 @@ public final class KilnFx {
 			return;
 		}
 		Vec3 eye = Minecraft.getInstance().gameRenderer.mainCamera().position();
-		boolean in = KilnForge.inside(eye);
+		BlockPos site = Kiln.site(Minecraft.getInstance().player);
+		if (site == null) {
+			return;
+		}
+		boolean in = KilnForge.inside(eye, site);
 		for (int i = 0; i < (in ? 2 : 5); i++) {
 			Vec3 at = eye.add((RANDOM.nextFloat() - 0.5) * 40, (RANDOM.nextFloat() - 0.5) * 20, (RANDOM.nextFloat() - 0.5) * 40);
 			boolean ash = !in && i % 2 == 0;
 			MagusParticle particle = MagusParticle.of(ash ? MagusParticles.SMOKE : MagusParticles.SPARK, at);
 			(ash ? particle.solid().tint(0x6A625E, 0x3A3434).size(0.07F, 0.05F).alpha(0.9F) : particle.tint(HOT, DEEP).size(0.08F + RANDOM.nextFloat() * 0.06F, 0)).speed(new Vec3(0.03 + RANDOM.triangle(0, 0.03), ash ? -0.03 : 0.04 + RANDOM.nextFloat() * 0.05, RANDOM.triangle(0, 0.03))).life(50 + RANDOM.nextInt(50)).spawn();
 		}
-		if (in && RANDOM.nextInt(3) == 0) {
-			// The great hearth, breathing out.
-			MagusParticle.of(MagusParticles.WISP, new Vec3(0.5 + RANDOM.triangle(0, 7), KilnForge.FLOOR + 1 + RANDOM.nextFloat() * 3, -32.5)).speed(new Vec3(0, 0.1 + RANDOM.nextFloat() * 0.1, 0.04)).tint(HOT, DEEP).size(1.5F, 0.2F).life(30).spawn();
+		Vec3 chimney = new Vec3(site.getX() + 0.5, KilnForge.FLOOR + 92, site.getZ() + 0.5);
+		if (eye.distanceTo(chimney) < 260) {
+			// What comes out of the top of it can be seen from a long way off.
+			for (int i = 0; i < 2; i++) {
+				MagusParticle.of(MagusParticles.SMOKE, chimney.add(RANDOM.triangle(0, 3), 0, RANDOM.triangle(0, 2))).solid().speed(new Vec3(0.12 + RANDOM.nextFloat() * 0.08, 0.35 + RANDOM.nextFloat() * 0.15, 0.03)).tint(0x6A3A26, 0x241A1C).size(3, 11).alpha(0.7F).life(90 + RANDOM.nextInt(50)).drag(0.99F).spin(0.01F).spawn();
+			}
+			MagusParticle.of(MagusParticles.SPARK, chimney.add(RANDOM.triangle(0, 3), 0, RANDOM.triangle(0, 2))).speed(new Vec3(RANDOM.triangle(0.05, 0.1), 0.5 + RANDOM.nextFloat() * 0.3, RANDOM.triangle(0, 0.1))).tint(HOT, DEEP).size(0.7F, 0.1F).life(50).gravity(0.15F).spawn();
 		}
 	}
 
@@ -192,6 +193,7 @@ public final class KilnFx {
 		Draw.disc(poses, out, MagusRenderTypes.sky("solid", false), FAR * 0.6F, 0, Draw.alpha(0x1A0C0C, 1));
 		poses.popPose();
 		Draw.dome(poses, out, MagusRenderTypes.sky("solid", false), FAR, 0, 1, Draw.alpha(0xB04A1A, 1), Draw.alpha(0x0C080E, 1));
+		beacon(poses, out, t);
 		sun(poses, out, t);
 		rivers(poses, out, t);
 		// Three layers of smoke, going round at different speeds, each lit from under by whatever it is over.
@@ -208,6 +210,26 @@ public final class KilnFx {
 		}
 		ladles(poses, out, t);
 		slag(poses, out, t);
+	}
+
+	/** The smoke over the Forge is lit from underneath, which is as good as a signpost. */
+	private static void beacon(PoseStack poses, SubmitNodeCollector out, float t) {
+		BlockPos site = Kiln.site(Minecraft.getInstance().player);
+		Vec3 eye = Minecraft.getInstance().gameRenderer.mainCamera().position();
+		if (site == null) {
+			return;
+		}
+		double x = site.getX() - eye.x, z = site.getZ() - eye.z;
+		double far = Math.hypot(x, z);
+		float fade = (float) Mth.clamp((far - 60) / 80, 0, 1);
+		poses.pushPose();
+		poses.rotate(new Quaternionf().rotationY((float) Math.atan2(x, z)));
+		poses.translate(0, 0, FAR - 3);
+		float beat = 0.85F + 0.15F * Mth.sin(t * 0.05F);
+		Draw.panel(poses, out, MagusRenderTypes.sky("glow", true), 60, 42, 0, Draw.alpha(0xFF9A3A, 0.75F * fade * beat));
+		poses.translate(0, 34, -0.3F);
+		Draw.panel(poses, out, MagusRenderTypes.sky("glow", true), 9, 74, 0, Draw.alpha(0xFFD080, 0.6F * fade * beat));
+		poses.popPose();
 	}
 
 	/** Somewhere in the sky: which way round, and how far up, both in degrees. */

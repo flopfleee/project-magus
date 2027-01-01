@@ -290,8 +290,8 @@ public class ArenaTests {
 			LivingEntity b = m.right();
 			Vec3 centre = m.stage().centre();
 			for (LivingEntity mage : new LivingEntity[] {a, b}) {
-				// Tests run part-way through a tick, before anyone who was shoved sideways is put back.
-				check(helper, Math.abs(mage.getZ() - centre.z) < 0.8 && Math.abs(mage.getX() - centre.x) < Stage.HALF_WIDTH + 1.5, "out of bounds at " + mage.position().subtract(centre));
+				// Tests run part-way through a tick, before anyone who was shoved sideways, or dashed at the wall, is put back.
+				check(helper, Math.abs(mage.getZ() - centre.z) < 0.8 && Math.abs(mage.getX() - centre.x) < Stage.HALF_WIDTH + 2.5, "out of bounds at " + mage.position().subtract(centre));
 			}
 			if (m.phase() == Match2D.Phase.FIGHT) {
 				busy[0]++;

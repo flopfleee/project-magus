@@ -1,0 +1,137 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.projectmagus.forge_bed",
+				"texture_width": 128,
+				"texture_height": 128,
+				"visible_bounds_width": 4,
+				"visible_bounds_height": 4,
+				"visible_bounds_offset": [
+					0,
+					1,
+					0
+				]
+			},
+			"bones": [
+				{
+					"name": "flask",
+					"pivot": [
+						0,
+						0,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								-12,
+								0,
+								-12
+							],
+							"size": [
+								24,
+								3,
+								24
+							],
+							"uv": [
+								0,
+								0
+							]
+						},
+						{
+							"origin": [
+								-12,
+								3,
+								-12
+							],
+							"size": [
+								24,
+								5,
+								3
+							],
+							"uv": [
+								0,
+								27
+							]
+						},
+						{
+							"origin": [
+								-12,
+								3,
+								9
+							],
+							"size": [
+								24,
+								5,
+								3
+							],
+							"uv": [
+								54,
+								27
+							]
+						},
+						{
+							"origin": [
+								-12,
+								3,
+								-9
+							],
+							"size": [
+								3,
+								5,
+								18
+							],
+							"uv": [
+								0,
+								35
+							]
+						},
+						{
+							"origin": [
+								9,
+								3,
+								-9
+							],
+							"size": [
+								3,
+								5,
+								18
+							],
+							"uv": [
+								42,
+								35
+							]
+						}
+					]
+				},
+				{
+					"name": "sand",
+					"pivot": [
+						0,
+						0,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								-9,
+								3,
+								-9
+							],
+							"size": [
+								18,
+								4,
+								18
+							],
+							"uv": [
+								0,
+								58
+							]
+						}
+					]
+				}
+			]
+		}
+	]
+}

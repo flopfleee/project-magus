@@ -835,13 +835,20 @@ public class ShowcaseTest implements FabricClientGameTest {
 
 	/** Dev feature: what corruption does to a body, the ritual, and each dark spell. */
 	/** The whole way down and back, with a real player in it. Each part carries on from the one before. */
-	/** The Kiln, its Forge, and somebody making something in it. */
+	private static String look(Vec3 from, Vec3 to) {
+		Vec3 way = to.subtract(from);
+		return String.format(java.util.Locale.ROOT, "%.2f %.2f %.2f|%.1f %.1f", from.x, from.y, from.z, Math.toDegrees(Math.atan2(-way.x, way.z)), -Math.toDegrees(Math.atan2(way.y, way.horizontalDistance())));
+	}
+
+	/** The Kiln: getting there, what is out on it, the Forge, and somebody making something in it. */
 	private void kiln(TestSingleplayerContext world) {
+		var KF = flopfleee.projectmagus.kiln.StationBlock.Kind.ALL;
 		resize();
 		boolean hud = Boolean.getBoolean("magus.hud");
 		if (!hud) {
 			context.runOnClient(minecraft -> minecraft.gui.hud.toggle());
 		}
+		context.runOnClient(minecraft -> minecraft.options.renderDistance().set(Integer.getInteger("magus.distance", 8)));
 		var server = world.getServer();
 		server.runCommand("time set 13600");
 		meadow(world);
@@ -849,201 +856,210 @@ public class ShowcaseTest implements FabricClientGameTest {
 		server.runCommand("tp @a 0.5 -60 7.5 0 0");
 		server.runCommand("setblock 0 -60 10 minecraft:blast_furnace[facing=north,lit=true]");
 		context.waitTicks(20);
-		String around = System.getProperty("magus.camera", "");
-		for (String when : System.getProperty("magus.when", "knock,hall,hearth,bay,outside,far,sky,pump,pour,break,strike,quench,hold,hounds,unfinished,worn").split(",")) {
-			boolean eyes = Boolean.getBoolean("magus.eyes") || when.startsWith("eye");
-			String view = !around.isEmpty() ? around : switch (when) {
-				case "knock" -> "-3.4 -57.8 5|-38 12";
-				case "hall" -> "0.5 69 27|180 6";
-				case "hearth" -> "-7 68 -14|-155 2";
-				case "bay" -> "8 67.2 6|-142 18";
-				case "outside" -> "16 74 56|152 4";
-				case "far" -> "96 92 96|120 14";
-				case "sky" -> "120 86 30|-60 -6";
-				case "pump" -> "14 66.6 -9.5|-122 20";
-				case "pour", "break" -> "16.9 66.1 -11.9|126 20";
-				case "strike" -> "16.9 66.1 -5.6|126 22";
-				case "quench" -> "16.9 66.1 -0.6|126 22";
-				case "worn", "hold" -> "2.3 65.4 15.8|135 6";
-				case "hounds", "unfinished" -> "WILD";
-				default -> "0.5 69 27|180 6";
-			};
+		for (String when : System.getProperty("magus.when", "knock,gate,waystation,kennel,yard,DUNES,SPIRES,SCRAP,PLATES,viaduct,keep,front,hall").split(",")) {
+			boolean eyes = when.startsWith("eye");
 			String act = when.replace("eye", "");
-			int length = switch (act) {
-				case "knock" -> 46;
-				case "pour", "strike" -> 110;
-				case "hounds", "unfinished" -> 110;
-				case "pump" -> 70;
-				default -> 20;
-			};
-			if (!when.equals("knock")) {
+			if (!act.equals("knock")) {
 				on(world, player -> flopfleee.projectmagus.kiln.Kiln.enter(player));
 				for (int i = 0; i < 300 && context.computeOnClient(m -> m.player == null || !flopfleee.projectmagus.kiln.Kiln.here(m.level)); i++) {
 					context.waitTick();
 				}
-				context.waitTicks(20);
 			}
-			double[] wild = new double[3];
+			String[] camera = {"-3.4 -57.8 5|-38 12"};
 			on(world, player -> {
 				var level = player.level();
 				player.setHealth(player.getMaxHealth());
-				if (when.equals("knock")) {
+				player.getInventory().clearContent();
+				player.getAbilities().flying = false;
+				if (act.equals("knock")) {
 					player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(flopfleee.projectmagus.item.MagusItems.GRIMOIRE));
 					BlockPos at = new BlockPos(0, -60, 10);
 					flopfleee.projectmagus.kiln.Kiln.knock(player, at, level.getBlockState(at));
 					return;
 				}
+				var ground = (flopfleee.projectmagus.kiln.KilnGenerator) level.getChunkSource().getGenerator();
+				BlockPos site = flopfleee.projectmagus.kiln.KilnForge.site();
+				Vec3 f = Vec3.atBottomCenterOf(site);
 				java.util.function.Function<flopfleee.projectmagus.kiln.StationBlock.Kind, flopfleee.projectmagus.kiln.StationBlockEntity> at = kind -> (flopfleee.projectmagus.kiln.StationBlockEntity) level.getBlockEntity(flopfleee.projectmagus.kiln.KilnForge.station(0, kind));
-				var tongs = new net.minecraft.world.item.ItemStack(flopfleee.projectmagus.item.MagusItems.TONGS);
-				var hammer = new net.minecraft.world.item.ItemStack(flopfleee.projectmagus.item.MagusItems.SMITHS_HAMMER);
-				var piece = flopfleee.projectmagus.gear.Piece.HELMET;
-				for (var each : flopfleee.projectmagus.kiln.StationBlock.Kind.ALL) {
-					var station = at.apply(each);
-					if (station != null) {
-						station.work = null;
-						station.packed = false;
-						station.setChanged();
+				double[] stand = {f.x, 64, f.z + 13.2, 180, 30};
+				Vec3 from = null, to = null;
+				switch (act) {
+					case "gate" -> {
+						stand = new double[]{0.5, 64, -2, 0, 0};
+						from = new Vec3(-9, 69, -12);
+						to = new Vec3(0.5, 66, 3);
 					}
-				}
-				long now = level.getGameTime();
-				player.getInventory().clearContent();
-				switch (when.replace("eye", "")) {
-					case "melt0", "melt1", "melt2" -> {
-						var pot = at.apply(flopfleee.projectmagus.kiln.StationBlock.Kind.CRUCIBLE);
-						pot.metal = 8;
-						pot.fuel = 1500;
-						pot.heat = when.endsWith("0") ? 400 : when.endsWith("1") ? 1380 : 1560;
-						pot.melted = when.endsWith("0") ? 0 : when.endsWith("1") ? 0.5F : 1;
-						player.teleportTo(level, 18, 64, -14.5, java.util.Set.of(), -90, 32, true);
+					case "waystation", "kennel", "yard" -> {
+						var kind = act.equals("waystation") ? flopfleee.projectmagus.kiln.KilnPlace.Kind.WAYSTATION : act.equals("kennel") ? flopfleee.projectmagus.kiln.KilnPlace.Kind.KENNEL : flopfleee.projectmagus.kiln.KilnPlace.Kind.YARD;
+						var place = ground.around(0, 0, 900).stream().filter(p -> p.kind() == kind).min(java.util.Comparator.comparingDouble(p -> Math.hypot(p.x(), p.z()))).orElseThrow();
+						Vec3 mid = new Vec3(place.x() + 0.5, place.floor(), place.z() + 0.5);
+						Vec3 out = switch (place.turn()) {
+							case 0 -> new Vec3(0, 0, 1);
+							case 1 -> new Vec3(-1, 0, 0);
+							case 2 -> new Vec3(0, 0, -1);
+							default -> new Vec3(1, 0, 0);
+						};
+						Vec3 side = new Vec3(out.z, 0, -out.x);
+						from = mid.add(out.scale(19)).add(side.scale(11)).add(0, 10, 0);
+						to = mid.add(0, 2, 0);
+						stand = new double[]{mid.x + out.x * 11, place.floor(), mid.z + out.z * 11, 0, 0};
 					}
-					case "mould" -> player.teleportTo(level, 12.5, 64, -14.5, java.util.Set.of(), -90, 30, true);
-					case "bag" -> {
-						int n = 9;
-						for (var each : flopfleee.projectmagus.gear.Piece.ALL) {
-							var made = new net.minecraft.world.item.ItemStack(flopfleee.projectmagus.item.MagusItems.KILNSTEEL.get(each));
-							made.set(flopfleee.projectmagus.gear.Made.TYPE, new flopfleee.projectmagus.gear.Made(each, n % 3, 40 + (n - 9) * 15));
-							player.getInventory().setItem(n++, made);
-						}
-						for (var item : new net.minecraft.world.item.Item[]{flopfleee.projectmagus.item.MagusItems.RAW_KILNSTEEL, flopfleee.projectmagus.item.MagusItems.EVEREMBER, flopfleee.projectmagus.item.MagusItems.CASTING_SAND, flopfleee.projectmagus.item.MagusItems.TONGS, flopfleee.projectmagus.item.MagusItems.SMITHS_HAMMER}) {
-							player.getInventory().setItem(n++, new net.minecraft.world.item.ItemStack(item));
-						}
-						flopfleee.projectmagus.kiln.Work.load(tongs, new flopfleee.projectmagus.kiln.Work(null, 8, 1570, now, 20, 0, 0, 0, 0), level);
-						player.getInventory().setItem(n++, tongs.copy());
-						flopfleee.projectmagus.kiln.Work.load(tongs, new flopfleee.projectmagus.kiln.Work(flopfleee.projectmagus.gear.Piece.CHESTPLATE, 0, 1000, now, 40, 0, 0, 0, 0), level);
-						player.getInventory().setItem(n++, tongs.copy());
-					}
-					case "pump", "bay" -> {
-						var pot = at.apply(flopfleee.projectmagus.kiln.StationBlock.Kind.CRUCIBLE);
-						pot.metal = 8;
-						pot.fuel = 1500;
-						pot.heat = 1250;
-						player.teleportTo(level, 17.4, 64, -11.5, java.util.Set.of(), -90, 26, true);
-					}
-					case "pour" -> {
-						var mould = at.apply(flopfleee.projectmagus.kiln.StationBlock.Kind.MOULD);
-						mould.packed = true;
-						flopfleee.projectmagus.kiln.Work.load(tongs, new flopfleee.projectmagus.kiln.Work(null, 8, 1570, now, 20, 0, 0, 0, 0), level);
-						player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, tongs);
-						player.teleportTo(level, 12.5, 64, -14.5, java.util.Set.of(), -90, 30, true);
-					}
-					case "break", "hold" -> {
-						flopfleee.projectmagus.kiln.Work.load(tongs, new flopfleee.projectmagus.kiln.Work(flopfleee.projectmagus.gear.Piece.CHESTPLATE, 0, 1000, now, 40, 0, 0, 0, 0), level);
-						player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, tongs);
-						player.teleportTo(level, when.equals("hold") ? 0.5 : 12.6, 64, when.equals("hold") ? 14 : -14.5, java.util.Set.of(), -50, 20, true);
-					}
-					case "strike" -> {
-						var anvil = at.apply(flopfleee.projectmagus.kiln.StationBlock.Kind.ANVIL);
-						anvil.work = new flopfleee.projectmagus.kiln.Work(piece, 0, 1040, now, 40, 1, 1, 0, 0);
-						player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, hammer);
-						player.teleportTo(level, 12.6, 64, -8.5, java.util.Set.of(), -90, 27, true);
-					}
-					case "quench" -> {
-						flopfleee.projectmagus.kiln.Work.load(tongs, new flopfleee.projectmagus.kiln.Work(piece, 0, 810, now, 44, 8, 8, 0, 0), level);
-						player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, tongs);
-						player.teleportTo(level, 12.6, 64, -3.5, java.util.Set.of(), -90, 30, true);
-					}
-					case "worn" -> {
-						for (var each : flopfleee.projectmagus.gear.Piece.ALL) {
-							player.setItemSlot(each.slot, new net.minecraft.world.item.ItemStack(flopfleee.projectmagus.item.MagusItems.KILNSTEEL.get(each)));
-						}
-						player.teleportTo(level, 0.5, 64, 14, java.util.Set.of(), -45, 0, true);
-					}
-					case "far", "sky", "hounds", "unfinished" -> {
-						int x = when.equals("far") ? 90 : when.equals("sky") ? 116 : 100;
-						int z = when.equals("far") ? 90 : when.equals("sky") ? 30 : 20;
-						int y = 0;
-						for (int i = 0; i < 400 && y == 0; i++) {
-							level.getChunk(x >> 4, z >> 4);
-							int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z);
-							boolean flat = top > 46;
-							for (int dx = -5; dx <= 5 && flat; dx += 5) {
-								for (int dz = -5; dz <= 5 && flat; dz += 5) {
-									flat = Math.abs(level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x + dx, z + dz) - top) < 2;
+					case "DUNES", "SPIRES", "SCRAP", "PLATES" -> {
+						var land = flopfleee.projectmagus.kiln.KilnGenerator.Land.valueOf(act);
+						search:
+						for (int r = 70; r < 1500; r += 20) {
+							for (int k = 0; k < 24; k++) {
+								int x = (int) (Math.cos(k * 0.2618) * r), z = (int) (Math.sin(k * 0.2618) * r);
+								if (ground.land(x, z) == land && ground.land(x + 45, z) == land && ground.land(x, z + 45) == land && ground.land(x - 45, z - 30) == land && Math.hypot(x - site.getX(), z - site.getZ()) > 200) {
+									stand = new double[]{x + 0.5, 100, z + 0.5, 0, 0};
+									break search;
 								}
 							}
-							if (flat) {
-								y = top;
-							} else {
-								x += 2;
+						}
+						from = new Vec3(stand[0] - 40, 104, stand[2] - 34);
+						to = new Vec3(stand[0] + 10, 66, stand[2] + 10);
+					}
+					case "viaduct" -> {
+						Vec3 back = new Vec3(-site.getX(), 0, -site.getZ()).normalize().yRot(-0.12F);
+						Vec3 mid = f.add(back.scale(150));
+						stand = new double[]{mid.x, 96, mid.z, 0, 0};
+						from = mid.add(back.scale(30)).add(back.z * 44, 44, -back.x * 44);
+						to = f.add(back.scale(80)).add(0, 24, 0);
+					}
+					case "keep" -> {
+						stand = new double[]{f.x, 64, f.z + 50, 180, 0};
+						from = f.add(60, 46, 76);
+						to = f.add(0, 34, 0);
+					}
+					case "hall" -> {
+						stand = new double[]{f.x, 64, f.z + 24, 180, 0};
+						from = f.add(-15, 10, 28);
+						to = f.add(1, 8, 0);
+					}
+					case "front", "fire", "melt", "pour", "quench", "strike" -> {
+						from = f.add(7.5, 4.4, 17);
+						to = f.add(0, 1, 8.5);
+					}
+					case "mobs" -> {
+						var place = ground.around(0, 0, 900).stream().filter(p -> p.kind() == flopfleee.projectmagus.kiln.KilnPlace.Kind.YARD).findFirst().orElseThrow();
+						Vec3 mid = new Vec3(place.x() + 0.5, place.floor(), place.z() + 0.5);
+						stand = new double[]{mid.x + 40, 110, mid.z, 0, 0};
+						var types = java.util.List.of(flopfleee.projectmagus.entity.MagusEntities.KILNBACK, flopfleee.projectmagus.entity.MagusEntities.ASHLING, flopfleee.projectmagus.entity.MagusEntities.ASHLING, flopfleee.projectmagus.entity.MagusEntities.SLAG_HOUND, flopfleee.projectmagus.entity.MagusEntities.UNFINISHED);
+						for (int i = 0; i < types.size(); i++) {
+							var mob = types.get(i).create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+							mob.snapTo(mid.x + new double[]{-3, -0.5, 0.6, 2.4, 4.6}[i], mid.y, mid.z + 11.4, 20, 0);
+							level.getChunk(mob.blockPosition());
+							level.addFreshEntity(mob);
+						}
+						from = mid.add(0.7, 3.4, 15.6);
+						to = mid.add(0.7, 0.8, 10);
+					}
+					default -> {
+					}
+				}
+				var tongs = new net.minecraft.world.item.ItemStack(flopfleee.projectmagus.item.MagusItems.TONGS);
+				long now = level.getGameTime();
+				var piece = flopfleee.projectmagus.gear.Piece.HELMET;
+				if (stand[1] == 64 && at.apply(KF[0]) != null) {
+					for (var each : KF) {
+						var station = at.apply(each);
+						station.work = null;
+						station.packed = false;
+						station.fill = 0;
+						station.setting = 0;
+						station.metal = 0;
+						station.melted = 0;
+						station.fuel = 0;
+					}
+					var pot = at.apply(flopfleee.projectmagus.kiln.StationBlock.Kind.CRUCIBLE);
+					var mould = at.apply(flopfleee.projectmagus.kiln.StationBlock.Kind.MOULD);
+					switch (act) {
+						case "front", "fire", "pump", "melt", "pour", "hall" -> {
+							pot.metal = 12;
+							pot.fuel = 1500;
+							pot.heat = act.equals("melt") || act.equals("front") ? 700 : act.equals("pump") ? 1250 : 1590;
+							pot.melted = act.equals("melt") || act.equals("front") ? 0 : act.equals("pump") ? 0.3F : 1;
+							mould.packed = act.equals("pour") || act.equals("fire");
+							if (act.equals("pour")) {
+								stand = new double[]{f.x - 3.2, 64, f.z + 13.8, 172, 24};
+							} else if (act.equals("pump")) {
+								stand = new double[]{f.x - 5.6, 64, f.z + 13, 176, 24};
 							}
 						}
-						wild[0] = x + 0.5;
-						wild[1] = y;
-						wild[2] = z + 0.5;
-						player.teleportTo(level, x + 0.5, y, z + 0.5, java.util.Set.of(), 0, 0, true);
-						if (when.equals("hounds") || when.equals("unfinished")) {
-							for (int i = 0; i < (when.equals("hounds") ? 2 : 1); i++) {
-								var mob = (when.equals("hounds") ? flopfleee.projectmagus.entity.MagusEntities.SLAG_HOUND : flopfleee.projectmagus.entity.MagusEntities.UNFINISHED).create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
-								mob.snapTo(x + 0.5 + i * 2, y, z + 5.5, 180, 0);
-								level.addFreshEntity(mob);
+						case "strike" -> {
+							at.apply(flopfleee.projectmagus.kiln.StationBlock.Kind.ANVIL).work = new flopfleee.projectmagus.kiln.Work(piece, 1040, now, 40, 0, 0, 0, 0);
+							player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(flopfleee.projectmagus.item.MagusItems.SMITHS_HAMMER));
+							stand = new double[]{f.x + 4, 64, f.z + 15.5, 180, 30};
+						}
+						case "quench" -> {
+							flopfleee.projectmagus.kiln.Work.load(tongs, new flopfleee.projectmagus.kiln.Work(piece, 810, now, 44, 8, 8, 0, 0), level);
+							player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, tongs);
+							stand = new double[]{f.x + 8, 64, f.z + 15.6, 180, 32};
+						}
+						case "worn" -> {
+							for (var each : flopfleee.projectmagus.gear.Piece.ALL) {
+								player.setItemSlot(each.slot, new net.minecraft.world.item.ItemStack(flopfleee.projectmagus.item.MagusItems.KILNSTEEL.get(each)));
 							}
+							stand = new double[]{f.x, 64, f.z + 15, 20, 0};
+							from = f.add(1.6, 1.7, 18.6);
+							to = f.add(0, 1.3, 15);
+						}
+						default -> {
 						}
 					}
-					default -> player.teleportTo(level, 0.5, 64, 20, java.util.Set.of(), 180, 0, true);
+				}
+				player.teleportTo(level, stand[0], stand[1], stand[2], java.util.Set.of(), (float) stand[3], (float) stand[4], true);
+				if (stand[1] >= 80) {
+					player.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+				} else {
+					player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+				}
+				if (from != null) {
+					camera[0] = look(from, to);
 				}
 			});
+			context.waitTicks(act.equals("knock") ? 6 : Integer.getInteger("magus.settle", 90));
 			on(world, player -> {
 				if (flopfleee.projectmagus.kiln.Kiln.here(player.level())) {
-					for (var each : flopfleee.projectmagus.kiln.StationBlock.Kind.ALL) {
+					for (var each : KF) {
 						BlockPos pos = flopfleee.projectmagus.kiln.KilnForge.station(0, each);
-						player.level().sendBlockUpdated(pos, player.level().getBlockState(pos), player.level().getBlockState(pos), 3);
+						if (player.level().isLoaded(pos)) {
+							player.level().sendBlockUpdated(pos, player.level().getBlockState(pos), player.level().getBlockState(pos), 3);
+						}
 					}
 				}
 			});
-			context.waitTicks(when.equals("far") || when.equals("sky") || when.equals("outside") || when.equals("hall") ? 60 : when.equals("hounds") || when.equals("unfinished") || when.equals("knock") ? 6 : 40);
+			context.waitTicks(4);
+			String around = System.getProperty("magus.camera", "");
 			context.runOnClient(minecraft -> {
-				flopfleee.projectmagus.client.fx.DuelCamera.devView = eyes ? null : view(!around.isEmpty() ? around : when.equals("far") || when.equals("sky") ? (wild[0] - 9) + " " + (wild[1] + 14) + " " + (wild[2] - 9) + (when.equals("far") ? "|130 10" : "|-60 -4") : view.equals("WILD") ? (wild[0] - 7) + " " + (wild[1] + 2.4) + " " + (wild[2] + 4.3) + "|-100 12" : view);
+				minecraft.gui.setScreen(null);
+				flopfleee.projectmagus.client.fx.DuelCamera.devView = eyes ? null : view(around.isEmpty() ? camera[0] : around);
 				minecraft.options.setCameraType(eyes ? net.minecraft.client.CameraType.FIRST_PERSON : net.minecraft.client.CameraType.THIRD_PERSON_BACK);
 			});
-			if (act.equals("bag")) {
-				context.waitTicks(5);
-				context.runOnClient(minecraft -> minecraft.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(minecraft.player)));
-				context.waitTicks(3);
-				context.runOnClient(minecraft -> flopfleee.projectmagus.client.fx.DuelCamera.devView = null);
-				context.getInput().setCursorPos(300 + 36 * Integer.getInteger("magus.slot", 1), 252);
-			}
-			if (!act.equals("bag")) {
-				context.runOnClient(minecraft -> minecraft.gui.setScreen(null));
-			}
+			int length = switch (act) {
+				case "knock" -> 46;
+				case "pour" -> 190;
+				case "strike" -> 130;
+				case "pump" -> 90;
+				case "fire", "melt", "mobs" -> 40;
+				default -> 20;
+			};
 			int frame = 0;
 			for (int tick = 0; tick < length; tick++) {
-				boolean use = act.equals("pump") && tick % 20 == 4 || act.equals("strike") && tick % 14 == 6 || (act.equals("quench") || act.equals("mould")) && tick == 4 || act.equals("pour") && tick == 4;
-				var kinds = flopfleee.projectmagus.kiln.StationBlock.Kind.ALL;
+				boolean use = act.equals("pump") && tick % 20 == 4 || act.equals("strike") && tick % 14 == 6 || act.equals("quench") && tick == 4 || act.equals("pour") && tick == 10;
 				float[] fill = new float[1];
 				on(world, player -> {
 					player.setHealth(player.getMaxHealth());
 					if (act.equals("pour")) {
-						fill[0] = ((flopfleee.projectmagus.kiln.StationBlockEntity) player.level().getBlockEntity(flopfleee.projectmagus.kiln.KilnForge.station(0, kinds[2]))).fill;
+						fill[0] = ((flopfleee.projectmagus.kiln.StationBlockEntity) player.level().getBlockEntity(flopfleee.projectmagus.kiln.KilnForge.station(0, flopfleee.projectmagus.kiln.StationBlock.Kind.MOULD))).fill;
 					}
 				});
 				if (act.equals("strike") && tick % 14 < 6) {
 					context.runOnClient(minecraft -> {
-						var station = (flopfleee.projectmagus.kiln.StationBlockEntity) minecraft.level.getBlockEntity(flopfleee.projectmagus.kiln.KilnForge.station(0, kinds[4]));
-						Vec3 to = Vec3.atBottomCenterOf(station.getBlockPos()).add(station.spotX, flopfleee.projectmagus.kiln.StationBlockEntity.FACE + (station.work == null ? 0 : station.work.tall()), station.spotZ).subtract(minecraft.player.getEyePosition());
-						float yaw = (float) Math.toDegrees(Math.atan2(-to.x, to.z));
-						float pitch = (float) -Math.toDegrees(Math.atan2(to.y, to.horizontalDistance()));
-						minecraft.player.setYRot(net.minecraft.util.Mth.rotLerp(0.5F, minecraft.player.getYRot(), yaw));
-						minecraft.player.setXRot(net.minecraft.util.Mth.lerp(0.5F, minecraft.player.getXRot(), pitch));
+						var station = (flopfleee.projectmagus.kiln.StationBlockEntity) minecraft.level.getBlockEntity(flopfleee.projectmagus.kiln.KilnForge.station(0, flopfleee.projectmagus.kiln.StationBlock.Kind.ANVIL));
+						Vec3 aim = Vec3.atBottomCenterOf(station.getBlockPos()).add(station.spotX, flopfleee.projectmagus.kiln.StationBlockEntity.FACE + (station.work == null ? 0 : station.work.tall()), station.spotZ).subtract(minecraft.player.getEyePosition());
+						minecraft.player.setYRot(net.minecraft.util.Mth.rotLerp(0.5F, minecraft.player.getYRot(), (float) Math.toDegrees(Math.atan2(-aim.x, aim.z))));
+						minecraft.player.setXRot(net.minecraft.util.Mth.lerp(0.5F, minecraft.player.getXRot(), (float) -Math.toDegrees(Math.atan2(aim.y, aim.horizontalDistance()))));
 					});
 				}
 				if (use) {
@@ -1053,7 +1069,7 @@ public class ShowcaseTest implements FabricClientGameTest {
 						context.getInput().pressKey(options -> options.keyUse);
 					}
 				}
-				if (act.equals("pour") && fill[0] >= 94) {
+				if (act.equals("pour") && fill[0] >= 90) {
 					context.getInput().releaseKey(options -> options.keyUse);
 				}
 				if (tick % step == 0) {
@@ -1061,6 +1077,7 @@ public class ShowcaseTest implements FabricClientGameTest {
 				}
 				context.waitTick();
 			}
+			context.getInput().releaseKey(options -> options.keyUse);
 		}
 	}
 

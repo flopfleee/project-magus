@@ -4,10 +4,14 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import flopfleee.projectmagus.ritual.MagusBlocks;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.WorldGenRegion;
@@ -20,9 +24,13 @@ import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.FixedBiomeSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
+import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.RandomState;
@@ -36,7 +44,7 @@ public class KilnGenerator extends ChunkGenerator {
 	/** Where the fire comes up to. */
 	public static final int FIRE = 40;
 	private static final int CELL = 30;
-	private static final int TOP = 150;
+	private static final int TOP = 172;
 	private final Holder<Biome> biome;
 	private final SimplexNoise noise = new SimplexNoise(new LegacyRandomSource(7741));
 	private final SimplexNoise veins = new SimplexNoise(new LegacyRandomSource(991));
@@ -65,11 +73,53 @@ public class KilnGenerator extends ChunkGenerator {
 		return hash(x, z, salt) % 10000 / 10000F;
 	}
 
-	/** One column: how high the ground is, how near the edge of its plate, and whether there is any. */
-	private record Ground(int height, double edge) {
+	/** Different parts of it went cold in different ways. */
+	public enum Land {
+		/** Slabs of crust, with the fire in between. */
+		PLATES,
+		/** Casting sand, as far as anybody can see. */
+		DUNES,
+		/** Basalt that cooled slowly, and split into columns. */
+		SPIRES,
+		/** Where she threw things. */
+		SCRAP
 	}
 
-	private Ground ground(int x, int z) {
+	/** One column: how high the ground is, how near the edge of its plate, what sort of place it is, and anything that is standing there. */
+	private record Ground(int height, double edge, Land land, KilnPlace place, Feature feature) {
+	}
+
+	/** Something big standing by itself. */
+	private record Feature(float kind, int x, int z, int base, float more) {
+	}
+
+	private static final int PLACES = 112, FEATURES = 76, SCRAPS = 26;
+	private final Map<Long, Optional<KilnPlace>> places = new ConcurrentHashMap<>();
+	private final Map<Long, Optional<Feature>> features = new ConcurrentHashMap<>();
+
+	private static long cell(int a, int b) {
+		return (long) a << 32 | b & 0xFFFFFFFFL;
+	}
+
+	@Override
+	public ChunkGeneratorStructureState createState(HolderLookup<StructureSet> sets, RandomState state, long seed) {
+		KilnForge.settle(seed);
+		places.clear();
+		features.clear();
+		return super.createState(sets, state, seed);
+	}
+
+	private double wide(int x, int z, int salt) {
+		return noise.get(x * 0.0042 + salt, z * 0.0042 - salt) * 0.8 + 0.2 * noise.get(x * 0.017 - salt, z * 0.017);
+	}
+
+	public Land land(int x, int z) {
+		double a = wide(x, z, 50), b = wide(x, z, 900);
+		return a > 0.3 ? Land.DUNES : a < -0.34 ? Land.SPIRES : b > 0.3 ? Land.SCRAP : Land.PLATES;
+	}
+
+	/** The lie of the land, before anybody built anything on it. First how high it is, then how near it is to an edge. */
+	private double[] raw(int x, int z) {
 		int cx = Math.floorDiv(x, CELL);
 		int cz = Math.floorDiv(z, CELL);
 		double near = 1e9, next = 1e9;
@@ -106,14 +156,25 @@ public class KilnGenerator extends ChunkGenerator {
 			height -= Math.max(0, 4 - edge) * 0.8;
 		}
 		height += 2.2 * noise.get(x * 0.035, z * 0.035) + 1.1 * noise.get(x * 0.11, z * 0.11);
-		// It settles down round the Forge.
-		double far = Math.sqrt(x * (double) x + z * (double) z);
-		double calm = Mth.clamp((far - 56) / 26, 0, 1);
-		if (calm < 1) {
-			height = Mth.lerp(calm, KilnForge.FLOOR - 1, height);
-			edge = calm < 0.45 ? 20 : edge;
+
+		double a = wide(x, z, 50);
+		double dunes = Mth.clamp((a - 0.22) / 0.16, 0, 1);
+		if (dunes > 0) {
+			double ridge = 1 - Math.abs(noise.get(x * 0.016 + z * 0.006, z * 0.021));
+			double sea = FIRE + 9 + 15 * ridge * ridge + 1.4 * noise.get(x * 0.07, z * 0.07);
+			height = Mth.lerp(dunes, height, sea);
+			edge = Math.max(edge, dunes * 22);
 		}
-		return new Ground((int) Math.round(height), edge);
+		double spires = Mth.clamp((-0.26 - a) / 0.16, 0, 1);
+		if (spires > 0) {
+			// Each column is one height all the way across.
+			int px = Math.floorDiv(x, 4), pz = Math.floorDiv(z + (px & 1) * 2, 4);
+			double swell = 0.5 + 0.5 * noise.get(px * 0.12, pz * 0.12);
+			double column = FIRE + 7 + 40 * swell * swell * swell + 9 * chance(px, pz, 21) * swell;
+			height = Mth.lerp(spires, height, column);
+			edge = swell < 0.3 && spires > 0.9 ? Math.min(edge, (swell - 0.1) * 20) : Math.max(edge, spires * 12);
+		}
+		return new double[]{height, edge};
 	}
 
 	private static double high(int a, int b) {
@@ -121,10 +182,120 @@ public class KilnGenerator extends ChunkGenerator {
 		return FIRE + 10 + 34 * h * h + (chance(a, b, 4) > 0.9 ? 22 : 0);
 	}
 
+	private static double fromForge(double x, double z) {
+		BlockPos site = KilnForge.site();
+		return Math.hypot(x - site.getX(), z - site.getZ());
+	}
+
+	/** Where the nearest waystation to the door is. There is always one, a little to one side of the way to the Forge. */
+	public static BlockPos first() {
+		BlockPos site = KilnForge.site();
+		double a = Math.atan2(site.getZ(), site.getX()) + 0.45;
+		int x = (int) Math.round(Math.cos(a) * 105), z = (int) Math.round(Math.sin(a) * 105);
+		int ca = Math.floorDiv(x, PLACES), cb = Math.floorDiv(z, PLACES);
+		return new BlockPos(ca * PLACES + Mth.clamp(x - ca * PLACES, 16, PLACES - 16), 0, cb * PLACES + Mth.clamp(z - cb * PLACES, 16, PLACES - 16));
+	}
+
+	private KilnPlace place(int a, int b) {
+		return places.computeIfAbsent(cell(a, b), key -> {
+			BlockPos first = first();
+			boolean sure = Math.floorDiv(first.getX(), PLACES) == a && Math.floorDiv(first.getZ(), PLACES) == b;
+			float kind = chance(a, b, 31);
+			int x = sure ? first.getX() : a * PLACES + 16 + hash(a, b, 32) % (PLACES - 32);
+			int z = sure ? first.getZ() : b * PLACES + 16 + hash(a, b, 33) % (PLACES - 32);
+			if (!sure && (kind > 0.86 || Math.hypot(x, z) < 40) || fromForge(x, z) < KilnForge.PLATE + 40) {
+				return Optional.empty();
+			}
+			int floor = (int) Mth.clamp(raw(x, z)[0], FIRE + 7, 96) + 1;
+			return Optional.of(new KilnPlace(sure || kind < 0.36 ? KilnPlace.Kind.WAYSTATION : kind < 0.62 ? KilnPlace.Kind.KENNEL : KilnPlace.Kind.YARD, x, z, floor, hash(a, b, 34) % 4));
+		}).orElse(null);
+	}
+
+	/** Whatever there is in the same part of the map as somewhere, or null. */
+	public KilnPlace near(int x, int z) {
+		return place(Math.floorDiv(x, PLACES), Math.floorDiv(z, PLACES));
+	}
+
+	/** Every one of them within so many blocks. */
+	public List<KilnPlace> around(int x, int z, int far) {
+		List<KilnPlace> all = new java.util.ArrayList<>();
+		for (int a = Math.floorDiv(x - far, PLACES); a <= Math.floorDiv(x + far, PLACES); a++) {
+			for (int b = Math.floorDiv(z - far, PLACES); b <= Math.floorDiv(z + far, PLACES); b++) {
+				KilnPlace place = place(a, b);
+				if (place != null && Math.hypot(place.x() - x, place.z() - z) <= far) {
+					all.add(place);
+				}
+			}
+		}
+		return all;
+	}
+
+	private boolean clear(int x, int z, int room) {
+		KilnPlace place = near(x, z);
+		return Math.hypot(x, z) > 34 && fromForge(x, z) > KilnForge.PLATE + room && (place == null || Math.hypot(x - place.x(), z - place.z()) > room + KilnPlace.WIDE);
+	}
+
+	private Feature feature(int x, int z) {
+		boolean scrap = land(x, z) == Land.SCRAP;
+		int size = scrap ? SCRAPS : FEATURES;
+		int a = Math.floorDiv(x, size);
+		int b = Math.floorDiv(z, size);
+		return features.computeIfAbsent(cell(a, b) * 2 + (scrap ? 1 : 0), key -> {
+			int margin = scrap ? 9 : 18;
+			int px = a * size + margin + hash(a, b, 12) % (size - 2 * margin);
+			int pz = b * size + margin + hash(a, b, 13) % (size - 2 * margin);
+			if (!clear(px, pz, 15)) {
+				return Optional.empty();
+			}
+			float kind = chance(a, b, 11);
+			return Optional.of(new Feature(scrap ? 1 + kind : kind, px, pz, (int) Math.round(raw(px, pz)[0]), chance(a, b, 14)));
+		}).orElse(null);
+	}
+
+	private Ground ground(int x, int z) {
+		double[] raw = raw(x, z);
+		double height = raw[0], edge = raw[1];
+		// It settles down round the Forge, and round the door, and wherever anybody built anything.
+		double far = fromForge(x, z);
+		double calm = Mth.clamp((far - KilnForge.PLATE + 2) / 34, 0, 1);
+		calm = calm * calm * (3 - 2 * calm);
+		if (calm < 1) {
+			height = Mth.lerp(calm, KilnForge.FLOOR - 1, height);
+			edge = calm < 0.5 ? 20 : edge;
+		}
+		double door = Mth.clamp((Math.hypot(x, z) - KilnForge.GATE_PLATE) / 16, 0, 1);
+		if (door < 1) {
+			height = Mth.lerp(door, KilnForge.FLOOR - 1, height);
+			edge = 20;
+		}
+		KilnPlace place = near(x, z);
+		if (place != null) {
+			double off = Math.max(Math.abs(x - place.x()), Math.abs(z - place.z()));
+			double flat = Mth.clamp((off - KilnPlace.WIDE) / 9, 0, 1);
+			if (flat < 1) {
+				height = Mth.lerp(flat, place.floor() - 1, height);
+				edge = 20;
+			}
+			if (off > KilnPlace.WIDE) {
+				place = null;
+			}
+		}
+		return new Ground((int) Math.round(height), edge, land(x, z), place, feature(x, z));
+	}
+
 	private BlockState at(int x, int y, int z, Ground ground) {
-		BlockState forge = Math.abs(x) < 62 && Math.abs(z) < 62 ? KilnForge.at(x, y, z) : null;
-		if (forge != null) {
-			return forge;
+		BlockState built = KilnForge.at(x, y, z);
+		if (built == null && Math.abs(x) < 12 && Math.abs(z) < 12) {
+			built = KilnForge.gate(x, y, z);
+		}
+		if (built == null) {
+			built = viaduct(x, y, z, ground);
+		}
+		if (built == null && ground.place != null) {
+			built = ground.place.at(x, y, z);
+		}
+		if (built != null) {
+			return built;
 		}
 		boolean open = ground.edge < 3.1;
 		if (open) {
@@ -132,22 +303,33 @@ public class KilnGenerator extends ChunkGenerator {
 		}
 		int deep = ground.height - y;
 		if (deep < 0) {
-			return feature(x, y, z, -deep);
+			return ground.feature == null ? Blocks.AIR.defaultBlockState() : feature(x, y, z, ground.feature);
 		}
 		if (y <= 4) {
 			return Blocks.BEDROCK.defaultBlockState();
 		}
 		if (deep < 16 && y > FIRE - 4) {
 			double vein = veins.get(x * 0.11, y * 0.16, z * 0.11);
-			if (vein > 0.83) {
+			if (vein > (ground.land == Land.SPIRES ? 0.78 : 0.83)) {
 				return MagusBlocks.KILNSTEEL_ORE.defaultBlockState();
 			}
+		}
+		if (ground.land == Land.DUNES && deep < 5) {
+			double drift = noise.get(x * 0.03 + 7, z * 0.05);
+			return deep > 2 || drift < -0.1 ? Blocks.DRIPSTONE_BLOCK.defaultBlockState() : drift < 0.25 ? Blocks.PACKED_MUD.defaultBlockState() : MagusBlocks.SAND_BED.defaultBlockState();
+		}
+		if (ground.land == Land.SPIRES) {
+			return (deep == 0 ? (hash(x / 2, z / 2, 8) & 7) == 0 ? Blocks.MAGMA_BLOCK : Blocks.SMOOTH_BASALT : deep < 30 ? Blocks.BASALT : Blocks.BLACKSTONE).defaultBlockState();
 		}
 		if (deep == 0 && noise.get(x * 0.045 + 90, z * 0.045) > 0.62) {
 			return MagusBlocks.SAND_BED.defaultBlockState();
 		}
 		if (ground.edge < 4.6 && deep < 9 && (hash(x, z, y) & 3) == 0) {
 			return Blocks.MAGMA_BLOCK.defaultBlockState();
+		}
+		if (ground.land == Land.SCRAP && deep < 2) {
+			int g = hash(x / 2, z / 2, 9) % 9;
+			return (g == 0 ? Blocks.CHISELED_DEEPSLATE : g < 3 ? Blocks.COBBLED_DEEPSLATE : g < 5 ? Blocks.TUFF : Blocks.BLACKSTONE).defaultBlockState();
 		}
 		if (deep > 3) {
 			return (y < FIRE - 8 ? Blocks.BASALT : (y + (int) (3 * noise.get(x * 0.05, z * 0.05))) % 9 < 2 ? Blocks.SMOOTH_BASALT : Blocks.BLACKSTONE).defaultBlockState();
@@ -156,23 +338,81 @@ public class KilnGenerator extends ChunkGenerator {
 		return (skin > 0.35 ? Blocks.SMOOTH_BASALT : skin < -0.45 ? Blocks.BASALT : Blocks.BLACKSTONE).defaultBlockState();
 	}
 
+	/** How high the metal used to run, and how far. */
+	private static final int DECK = KilnForge.FLOOR + 28, REACH = 340;
+
+	/** Great stone gutters that took the metal away from the Forge to wherever it was wanted. Any of them leads back to it. */
+	private BlockState viaduct(int x, int y, int z, Ground ground) {
+		if (y > DECK + 2 || y < FIRE - 8) {
+			return null;
+		}
+		BlockPos site = KilnForge.site();
+		double dx = x - site.getX(), dz = z - site.getZ();
+		double far = Math.sqrt(dx * dx + dz * dz);
+		if (far < KilnForge.PLATE || far > REACH) {
+			return null;
+		}
+		double a = Math.atan2(dz, dx);
+		// One of the five goes back towards the door, near enough.
+		double first = Math.atan2(-site.getZ(), -site.getX()) + 0.12;
+		double turn = (a - first) / (Math.PI * 2) * 5;
+		double off = Math.abs(Mth.wrapDegrees((float) ((turn - Math.round(turn)) * 72))) * Mth.DEG_TO_RAD;
+		if (off * far > 5) {
+			return null;
+		}
+		double across = Math.sin(off) * far;
+		double along = Math.cos(off) * far;
+		if (across > 2.6) {
+			return null;
+		}
+		int which = Math.floorMod((int) Math.round(turn), 5);
+		int span = (int) Math.floor(along / 16);
+		double in = along - span * 16;
+		// The further off, the less of it is still up.
+		boolean fallen = along > 150 && chance(which, span, 41) < (along - 110) / 330;
+		boolean pier = in < 3.2;
+		boolean stump = fallen && y > KilnForge.FLOOR + 2 + 9 * chance(which, span, 42);
+		if (stump) {
+			return null;
+		}
+		if (y >= DECK - 1) {
+			if (fallen) {
+				return null;
+			}
+			boolean side = across > 1.5;
+			if (y == DECK - 1) {
+				return brick(x, y, z);
+			}
+			boolean end = in < 1 || in > 15;
+			return y == DECK ? side || end ? brick(x, y, z) : Blocks.LAVA.defaultBlockState() : y == DECK + 1 && side && pier ? Blocks.CHISELED_POLISHED_BLACKSTONE.defaultBlockState() : null;
+		}
+		if (pier && y >= Math.min(ground.height, FIRE - 6)) {
+			return y % 9 == 0 ? Blocks.CHISELED_POLISHED_BLACKSTONE.defaultBlockState() : brick(x, y, z);
+		}
+		// An arch between every two of them.
+		double bend = (in - 9.6) / 6.4;
+		return !fallen && y > DECK - 2 - 9 * bend * bend && y > ground.height && across < 2.2 ? brick(x, y, z) : null;
+	}
+
+	private static BlockState brick(int x, int y, int z) {
+		return KilnForge.brick(x, y, z);
+	}
+
 	/** Whatever is standing on top: chimneys, and castings that she gave up on. */
-	private BlockState feature(int x, int y, int z, int up) {
-		int a = Math.floorDiv(x, 76);
-		int b = Math.floorDiv(z, 76);
-		float kind = chance(a, b, 11);
-		int px = a * 76 + 18 + hash(a, b, 12) % 40;
-		int pz = b * 76 + 18 + hash(a, b, 13) % 40;
-		int dx = x - px;
-		int dz = z - pz;
-		if (Math.abs(dx) > 14 || Math.abs(dz) > 14 || Math.sqrt(px * (double) px + pz * (double) pz) < 92) {
+	private BlockState feature(int x, int y, int z, Feature f) {
+		int dx = x - f.x;
+		int dz = z - f.z;
+		if (Math.abs(dx) > 14 || Math.abs(dz) > 14) {
 			return Blocks.AIR.defaultBlockState();
 		}
-		int base = ground(px, pz).height;
-		int h = y - base;
+		int h = y - f.base;
+		float kind = f.kind;
+		if (kind >= 1) {
+			return scrap(x, y, z, dx, h, dz, f);
+		}
 		if (kind < 0.55) {
 			// A chimney, which somebody must be at the bottom of.
-			double tall = 26 + 20 * chance(a, b, 14);
+			double tall = 26 + 20 * f.more;
 			double r = Math.sqrt(dx * dx + dz * dz);
 			double wall = 5.4 - 2.6 * h / tall;
 			if (h <= tall && r <= wall) {
@@ -187,7 +427,7 @@ public class KilnGenerator extends ChunkGenerator {
 			boolean finger = false;
 			for (int i = 0; i < 4; i++) {
 				int fx = -4 + i * 3 - (i > 2 ? 1 : 0);
-				int long_ = new int[]{15, 18, 17, 13}[i] - (chance(a + i, b, 15) < 0.3 ? 5 : 0);
+				int long_ = new int[]{15, 18, 17, 13}[i] - (chance(f.x + i, f.z, 15) < 0.3 ? 5 : 0);
 				finger |= h > 9 && h <= long_ && dx >= fx && dx <= fx + 1 && dz >= -1 - (h - 9) / 4 && dz <= 1 - (h - 9) / 4;
 			}
 			boolean thumb = h > 2 && h < 12 && dx >= 4 + (h - 2) / 3 && dx <= 6 + (h - 2) / 3 && Math.abs(dz) <= 1;
@@ -195,12 +435,50 @@ public class KilnGenerator extends ChunkGenerator {
 				return (h % 6 == 5 ? Blocks.CHISELED_DEEPSLATE : (hash(x, z, y) & 15) == 0 ? Blocks.MAGMA_BLOCK : Blocks.POLISHED_DEEPSLATE).defaultBlockState();
 			}
 		} else {
-			// An ingot the size of a house, dropped on its corner.
-			double u = dx * 0.8 + h * 0.6;
-			double v = -dx * 0.6 + h * 0.8;
-			if (Math.abs(u - 2) < 9 && Math.abs(v - 3) < 4 && Math.abs(dz) < 5 - Math.max(0, v - 3) * 0.3) {
-				return (Math.abs(Math.abs(u - 2) - 4) < 0.6 ? Blocks.CHISELED_DEEPSLATE : Blocks.POLISHED_DEEPSLATE).defaultBlockState();
+			return ingot(dx, h, dz, 1);
+		}
+		return Blocks.AIR.defaultBlockState();
+	}
+
+	/** An ingot the size of a house, or of a cart, dropped on its corner. */
+	private static BlockState ingot(int dx, int h, int dz, double size) {
+		double u = (dx * 0.8 + h * 0.6) / size;
+		double v = (-dx * 0.6 + h * 0.8) / size;
+		if (Math.abs(u - 2) < 9 && Math.abs(v - 3) < 4 && Math.abs(dz) / size < 5 - Math.max(0, v - 3) * 0.3) {
+			return (Math.abs(Math.abs(u - 2) - 4) < 0.6 ? Blocks.CHISELED_DEEPSLATE : Blocks.POLISHED_DEEPSLATE).defaultBlockState();
+		}
+		return Blocks.AIR.defaultBlockState();
+	}
+
+	/** Cogs, bits of chain, and small ingots, which are only small next to the big ones. */
+	private BlockState scrap(int x, int y, int z, int dx, int h, int dz, Feature f) {
+		float kind = f.kind - 1;
+		boolean turned = (hash(f.x, f.z, 16) & 1) == 0;
+		int a = turned ? dx : dz, b = turned ? dz : dx;
+		if (kind < 0.45) {
+			// A cog, sunk in up to somewhere near its middle, and leaning.
+			double lean = b - (h - 2) * 0.28;
+			double size = 5 + 3 * f.more;
+			double r = Math.hypot(a, h - 2);
+			double tooth = Math.cos(Math.atan2(h - 2, a) * 10) > 0.25 ? 1.3 : 0;
+			boolean spoke = Math.abs(Math.sin(Math.atan2(h - 2, a) * 2)) * r < 1;
+			if (Math.abs(lean) < 1.1 && r < size + tooth && (r > size - 2.2 || r < 2 || spoke)) {
+				return (r < 2 ? Blocks.GILDED_BLACKSTONE : (hash(x, z, y) & 7) == 0 ? Blocks.COBBLED_DEEPSLATE : Blocks.POLISHED_DEEPSLATE).defaultBlockState();
 			}
+		} else if (kind < 0.7) {
+			// Links, each as big as a door.
+			int link = Math.floorDiv(a + 8, 5);
+			int in = Math.floorMod(a + 8, 5);
+			int lift = (int) (3 + 2 * Math.sin(link * 1.7 + f.more * 6));
+			if (link >= 0 && link < 4) {
+				boolean flat = link % 2 == 0;
+				int p = flat ? b : h - lift, q = flat ? h - lift : b;
+				if (q == 0 && Math.abs(p) <= 1 && (Math.abs(p) == 1 || in == 0 || in == 4)) {
+					return Blocks.CHISELED_DEEPSLATE.defaultBlockState();
+				}
+			}
+		} else {
+			return ingot(a, h, b, 0.5 + 0.2 * f.more);
 		}
 		return Blocks.AIR.defaultBlockState();
 	}
@@ -224,7 +502,14 @@ public class KilnGenerator extends ChunkGenerator {
 					floor.update(i, y, k, block);
 					surface.update(i, y, k, block);
 					if (block.getBlock() instanceof EntityBlock entity) {
-						chunk.setBlockEntity(entity.newBlockEntity(pos.immutable(), block));
+						BlockEntity thing = entity.newBlockEntity(pos.immutable(), block);
+						if (thing == null) {
+							continue;
+						}
+						if (thing instanceof RandomizableContainerBlockEntity chest && ground.place != null) {
+							chest.setLootTable(ground.place.kind().loot, hash(x, z, y) * 31L + region.getSeed());
+						}
+						chunk.setBlockEntity(thing);
 					}
 				}
 			}

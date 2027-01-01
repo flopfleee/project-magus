@@ -177,27 +177,48 @@ He can't be killed. When he has seen enough he kneels and holds out his sword: g
 - **Break a vow in front of him** and he heals.
 
 ## The Kiln
-The first of the seven realms. It belonged to Solenne, who never let anything in it go cold. Everybody on a server shares it.
+The first of the seven realms. It belonged to Solenne, who never let anything in it go cold. Everybody on a server shares it, and it is laid out differently in every world.
 
-**Getting there:** hold your grimoire up to a **burning blast furnace** and stay put for two and a half seconds. The burning door at the south end of the Forge takes you back to where you were.
+**Getting there:** hold your grimoire up to a **burning blast furnace** and stay put for two and a half seconds. You come in by an old door, standing by itself. The same door takes you home.
 
-**Out on the plates** it is cold. A bar at the top shows how warm you are, and standing still in the open empties it in about a minute and a half. Lava, magma, fire and the Forge warm you up. So does casting, and fire spells most of all.
+**Finding the Forge:** it is somewhere between 440 and 580 blocks away. Any of these will get you there:
+- **Waystations** are ruined smithies with a lit tower. Each has a chest with a **Scorched Map** in it. Use the map in the Kiln to unfold it, and the Forge is marked with a red cross. There is always one waystation near the door.
+- **Viaducts** are great stone gutters full of molten metal. Five of them run out from the Forge, and all of them lead back to it.
+- **The sky** glows over the Forge, and its chimney can be seen smoking from a long way off.
 
-| You need | It comes from |
+Once you have been inside, furnaces open on its doorstep instead.
+
+**Out on the plates** it is cold. A bar at the top shows how warm you are, and standing still in the open empties it in about a minute and a half. Lava, magma, fire and the Forge warm you up, and so does walking next to a kilnback. So does casting, and fire spells most of all.
+
+| Land | What it is like |
 | --- | --- |
-| Raw kilnsteel | Kilnsteel ore (iron pickaxe or better), and sometimes the Unfinished |
-| Casting sand | Sand beds on the plates, and the Unfinished |
-| Everember | Slag hounds |
+| Plates | Slabs of crust with the fire showing between them, chimneys, and giant hands |
+| Dunes | Casting sand as far as you can see |
+| Spires | Basalt columns, with the most kilnsteel ore in them |
+| Scrap | Cogs, chain and ingots the size of carts |
 
-**Slag hounds** are quick and come in pairs. They crouch, then jump. **The Unfinished** are slow, lift one arm, and bring it down like an anvil. You can parry both, or hit them first while they wind up. Fire spells hardly hurt them and make them stronger. Frost Fangs and Tidebreaker crack them, and then everything else does 80% more.
+| Place | What is there |
+| --- | --- |
+| Waystation | A map, supplies, a hearth, and a couple of the Unfinished |
+| Kennel | Four slag hounds, and a chest of everember |
+| Casting yard | Two giants still in their moulds, plenty of sand and kilnsteel, and the Unfinished |
+
+| Creature | What it does |
+| --- | --- |
+| **Slag hound** | Quick, and comes in pairs. Crouches, then jumps. Drops everember |
+| **The Unfinished** | Slow. Lifts one arm and brings it down like an anvil. Drops casting sand and raw kilnsteel |
+| **Kilnback** | Peaceful, and the size of a cart. Keeps you warm. Drops kilnsteel and everember |
+| **Ashling** | Runs away from you. Sometimes drops an everember |
+
+You can parry hounds and the Unfinished, or hit them first while they wind up. Fire spells hardly hurt them and make them stronger. Frost Fangs and Tidebreaker crack them, and then everything else does 80% more.
 
 ### Solenne's Forge
-Four bays, each with everything in it, and nobody can break any of it. Take the **tongs** and **hammer** from the rack. Every step counts towards how good the piece is, out of 100.
+One forge, the size of a castle keep, with a hall built round it. Nobody can break any of it. The pot hangs over a pit of fire in its mouth and pours forward into the mould. It has a back as well as a front, so two people can work at once. Take the **tongs** and **hammer** from the rack. Every step counts towards how good the piece is, out of 100.
 
-1. **Melt.** Put raw kilnsteel in the crucible and light it with everember. Pump the bellows about once a second. It melts at 1350°, and is best poured between 1500° and 1600°. Past 1680° it burns.
+1. **Melt.** Put raw kilnsteel in the pot (it holds 16) and light the fire with everember. Pump the bellows about once a second. It melts at 1350°, and is best poured between 1500° and 1600°. Past 1680° it burns.
 2. **Mould.** Use the mould with an empty hand to go through the five patterns (sneak to go backwards), then pack it with casting sand. You can still change it until you pour.
-3. **Pour.** Lift the pot with the tongs and hold use over the mould. The longer you hold it, the faster it comes. Let go at the brim. Too little and you have to start again, too much and it spills.
-4. **Hammer.** When it has set, lift it out and put it on the anvil. Swap to the hammer and hit the bright spot, which moves after each blow. If it gets too dull to work, hold it in the hearth, but not for too long.
+3. **Pour.** Hold the **wheel**. The pot tips, and the further over it is the faster it runs. Let go a little before the brim, because it takes a moment to come back up. Too little and you have to start again, too much and it spills.
+4. **Hammer.** When it has set, lift it out with the tongs and put it on the anvil. Swap to the hammer and hit the bright spot, which moves after each blow. If it gets too dull to work, hold it in the hearth, but not for too long.
 5. **Quench.** When it is the right shape, take it to the trough. Wait for cherry red, between 760° and 860°.
 
 | Piece | Metal | Blows | What it gives at its best |

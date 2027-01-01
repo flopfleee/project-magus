@@ -1,5 +1,6 @@
 package flopfleee.projectmagus.test;
 
+import flopfleee.projectmagus.entity.KilnBeast;
 import flopfleee.projectmagus.entity.KilnMob;
 import flopfleee.projectmagus.entity.MagusEntities;
 import flopfleee.projectmagus.gear.Gear;
@@ -8,6 +9,8 @@ import flopfleee.projectmagus.gear.Piece;
 import flopfleee.projectmagus.item.MagusItems;
 import flopfleee.projectmagus.kiln.Kiln;
 import flopfleee.projectmagus.kiln.KilnForge;
+import flopfleee.projectmagus.kiln.KilnGenerator;
+import flopfleee.projectmagus.kiln.KilnPlace;
 import flopfleee.projectmagus.kiln.StationBlock;
 import flopfleee.projectmagus.kiln.StationBlock.Kind;
 import flopfleee.projectmagus.kiln.StationBlockEntity;
@@ -57,7 +60,7 @@ public class KilnTests {
 				if (kind == Kind.DOOR) {
 					continue;
 				}
-				BlockPos pos = new BlockPos(3 + 2 * i++, 1, kind == Kind.BELLOWS ? 6 : 5);
+				BlockPos pos = new BlockPos(3 + 2 * i++, 1, 5);
 				helper.setBlock(pos, MagusBlocks.STATIONS.get(kind));
 				at.put(kind, (StationBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(pos)));
 			}
@@ -135,19 +138,21 @@ public class KilnTests {
 						s.hold(MagusItems.CASTING_SAND, 1);
 						s.use(Kind.MOULD);
 						check(helper, mould.packed && mould.piece == Piece.HELMET, "there should be sand in the mould");
-						s.hold(MagusItems.TONGS, 1);
-						s.use(Kind.CRUCIBLE);
-						check(helper, s.work() != null && s.work().molten() && crucible.metal == 0, "the pot should be in the tongs");
-						s.use(Kind.MOULD);
+						s.smith.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
 						stage[0] = 1;
 						since[0] = 0;
 					}
 				}
 				case 1 -> {
-					if (mould.fill < StationBlockEntity.BRIM_LOW) {
-						s.keep(since[0]);
+					// The button repeats every four ticks for as long as it is down.
+					if (mould.fill < 90 && mould.setting == 0) {
+						if (since[0] % 4 == 0) {
+							s.use(Kind.WHEEL);
+						}
 					} else if (mould.ready()) {
-						check(helper, s.work() == null, "what was left of the metal should have been handed back");
+						check(helper, mould.fill >= StationBlockEntity.BRIM_LOW && mould.fill <= StationBlockEntity.BRIM_HIGH, "letting go at ninety should fill it nicely, got " + mould.fill);
+						check(helper, crucible.metal == 0 && crucible.tilt == 0, "the pot should be empty, and back up");
+						s.hold(MagusItems.TONGS, 1);
 						s.use(Kind.MOULD);
 						check(helper, s.work() != null && s.work().piece() == Piece.HELMET, "a rough helmet should come out of the sand");
 						s.use(Kind.ANVIL);
@@ -192,71 +197,96 @@ public class KilnTests {
 		StationBlockEntity mould = s.at.get(Kind.MOULD);
 		ServerLevel level = helper.getLevel();
 		mould.packed = true;
-		s.hold(MagusItems.TONGS, 1);
-		Work.load(s.held(), new Work(null, 5, 1560, level.getGameTime(), 20, 0, 0, 0, 0), level);
-		s.use(Kind.MOULD);
-		for (int i = 1; mould.fill < 50; i++) {
-			s.keep(i);
-		}
-		helper.runAfterDelay(30, () -> {
+		StationBlockEntity crucible = s.at.get(Kind.CRUCIBLE);
+		crucible.metal = 5;
+		crucible.melted = 1;
+		crucible.heat = 1580;
+		helper.onEachTick(() -> {
+			if (mould.fill < 45 && mould.packed && helper.getTick() % 4 == 0 && helper.getTick() < 100) {
+				s.use(Kind.WHEEL);
+			}
+		});
+		helper.runAfterDelay(160, () -> {
 			check(helper, mould.fill == 0 && !mould.packed && mould.setting == 0, "half a helmet is nothing, and the sand is spoilt");
 			check(helper, s.find(MagusItems.RAW_KILNSTEEL).getCount() >= 4, "most of the metal should come back, got " + s.smith.getInventory().countItem(MagusItems.RAW_KILNSTEEL));
 			helper.succeed();
 		});
 	}
 
-	@GameTest(structure = ARENA, maxTicks = 400)
+	@GameTest(structure = ARENA, maxTicks = 700)
 	public void tooMuchIsWorseThanEnough(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		float[] score = new float[2];
 		Smithy s = new Smithy(helper);
 		StationBlockEntity mould = s.at.get(Kind.MOULD);
+		StationBlockEntity crucible = s.at.get(Kind.CRUCIBLE);
+		helper.onEachTick(() -> {
+			boolean second = helper.getTick() > 250;
+			if (mould.packed && mould.setting == 0 && mould.fill < (second ? 105 : 90) && helper.getTick() % 4 == 0) {
+				s.use(Kind.WHEEL);
+			}
+		});
 		for (int k = 0; k < 2; k++) {
 			int which = k;
-			helper.runAfterDelay(1 + 130 * k, () -> {
+			helper.runAfterDelay(1 + 250 * k, () -> {
 				mould.packed = true;
-				s.hold(MagusItems.TONGS, 1);
-				Work.load(s.held(), new Work(null, 8, 1560, level.getGameTime(), 20, 0, 0, 0, 0), level);
-				s.use(Kind.MOULD);
-				for (int i = 1; mould.fill < (which == 0 ? 95 : 109); i++) {
-					s.keep(i);
-				}
+				crucible.metal = 8;
+				crucible.melted = 1;
+				crucible.heat = 1590;
+				crucible.fuel = 1000;
 			});
-			helper.runAfterDelay(120 + 130 * k, () -> {
+			helper.runAfterDelay(240 + 250 * k, () -> {
 				check(helper, mould.ready(), "it should have set by now");
 				s.hold(MagusItems.TONGS, 1);
 				s.use(Kind.MOULD);
 				score[which] = s.work().score();
 			});
 		}
-		helper.runAfterDelay(255, () -> {
+		helper.runAfterDelay(500, () -> {
 			check(helper, score[0] > 44 && score[1] < score[0] - 5, "overfilling it should cost something: " + score[0] + " and " + score[1]);
 			helper.succeed();
 		});
 	}
 
-	@GameTest(structure = ARENA)
+	@GameTest(structure = ARENA, maxTicks = 200)
 	public void thePatternCanBeChangedUntilItIsPoured(GameTestHelper helper) {
 		Smithy s = new Smithy(helper);
 		StationBlockEntity mould = s.at.get(Kind.MOULD);
+		java.util.List<Runnable> steps = new java.util.ArrayList<>();
 		for (int i = 1; i <= Piece.ALL.length; i++) {
-			s.use(Kind.MOULD);
-			check(helper, mould.piece == Piece.ALL[i % Piece.ALL.length], "each use should move it on by one, got " + mould.piece);
+			int which = i;
+			steps.add(() -> {
+				s.use(Kind.MOULD);
+				check(helper, mould.piece == Piece.ALL[which % Piece.ALL.length], "each use should move it on by one, got " + mould.piece);
+				s.use(Kind.MOULD);
+				check(helper, mould.piece == Piece.ALL[which % Piece.ALL.length], "but holding the button down shouldn't send it round and round");
+			});
 		}
-		s.smith.setShiftKeyDown(true);
-		s.use(Kind.MOULD);
-		check(helper, mould.piece == Piece.GAUNTLET, "sneaking should go backwards");
-		s.smith.setShiftKeyDown(false);
-		s.hold(MagusItems.CASTING_SAND, 1);
-		s.use(Kind.MOULD);
-		check(helper, mould.packed && mould.piece == Piece.GAUNTLET, "the sand should go in without changing it");
-		s.smith.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-		s.use(Kind.MOULD);
-		check(helper, mould.packed && mould.piece == Piece.HELMET, "it can still be changed once it is packed");
-		mould.fill = 50;
-		s.use(Kind.MOULD);
-		check(helper, mould.piece == Piece.HELMET, "but not once there is metal in it");
-		helper.succeed();
+		steps.add(() -> {
+			s.smith.setShiftKeyDown(true);
+			s.use(Kind.MOULD);
+			check(helper, mould.piece == Piece.GAUNTLET, "sneaking should go backwards");
+			s.smith.setShiftKeyDown(false);
+		});
+		steps.add(() -> {
+			s.hold(MagusItems.CASTING_SAND, 1);
+			s.use(Kind.MOULD);
+			check(helper, mould.packed && mould.piece == Piece.GAUNTLET, "the sand should go in without changing it");
+			s.smith.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+		});
+		steps.add(() -> {
+			s.use(Kind.MOULD);
+			check(helper, mould.packed && mould.piece == Piece.HELMET, "it can still be changed once it is packed");
+			mould.fill = 50;
+		});
+		steps.add(() -> {
+			s.use(Kind.MOULD);
+			check(helper, mould.piece == Piece.HELMET, "but not once there is metal in it");
+			helper.succeed();
+		});
+		for (int i = 0; i < steps.size(); i++) {
+			helper.runAfterDelay(1 + 7 * i, steps.get(i));
+		}
 	}
 
 	@GameTest(structure = ARENA)
@@ -264,7 +294,7 @@ public class KilnTests {
 		Smithy s = new Smithy(helper);
 		ServerLevel level = helper.getLevel();
 		StationBlockEntity anvil = s.at.get(Kind.ANVIL);
-		anvil.work = new Work(Piece.BOOTS, 0, 500, level.getGameTime(), 40, 0, 0, 0, 0);
+		anvil.work = new Work(Piece.BOOTS, 500, level.getGameTime(), 40, 0, 0, 0, 0);
 		s.hold(MagusItems.SMITHS_HAMMER, 1);
 		s.strike();
 		check(helper, anvil.work.struck() == 0 && anvil.work.score() < 40, "hitting it cold should only do it harm");
@@ -286,7 +316,7 @@ public class KilnTests {
 	public void missingTheSpotIsNotABlow(GameTestHelper helper) {
 		Smithy s = new Smithy(helper);
 		StationBlockEntity anvil = s.at.get(Kind.ANVIL);
-		anvil.work = new Work(Piece.HELMET, 0, 1000, helper.getLevel().getGameTime(), 40, 0, 0, 0, 0);
+		anvil.work = new Work(Piece.HELMET, 1000, helper.getLevel().getGameTime(), 40, 0, 0, 0, 0);
 		anvil.spotX = 0.2F;
 		s.hold(MagusItems.SMITHS_HAMMER, 1);
 		s.use(Kind.ANVIL, -0.3, StationBlockEntity.FACE + anvil.work.tall(), 0);
@@ -305,7 +335,7 @@ public class KilnTests {
 		for (int i = 0; i < 3; i++) {
 			s.smith.getInventory().clearContent();
 			s.hold(MagusItems.TONGS, 1);
-			Work.load(s.held(), new Work(Piece.BOOTS, 0, heats[i], level.getGameTime(), 45, 7, 7, 0, 0), level);
+			Work.load(s.held(), new Work(Piece.BOOTS, heats[i], level.getGameTime(), 45, 7, 7, 0, 0), level);
 			s.use(Kind.TROUGH);
 			quality[i] = Made.of(s.find(MagusItems.KILNSTEEL.get(Piece.BOOTS))).quality();
 		}
@@ -329,7 +359,7 @@ public class KilnTests {
 		Work work = Work.of(s.smith.getInventory().getItem(10));
 		check(helper, s.held().isEmpty() && work != null && work.level() == 1 && work.piece() == Piece.BOOTS, "it should be in the tongs");
 		check(helper, s.smith.getInventory().countItem(MagusItems.RAW_KILNSTEEL) == 3 && s.smith.getInventory().countItem(MagusItems.EVEREMBER) == 2, "and paid for");
-		Work ready = new Work(work.piece(), 0, 810, level.getGameTime(), 0, work.blows(), 0.2F * work.blows(), work.level(), work.was());
+		Work ready = new Work(work.piece(), 810, level.getGameTime(), 0, work.blows(), 0.2F * work.blows(), work.level(), work.was());
 		s.hold(MagusItems.TONGS, 1);
 		Work.load(s.held(), ready, level);
 		s.use(Kind.TROUGH);
@@ -455,10 +485,24 @@ public class KilnTests {
 			} else if (stage[0] == 1 && Kiln.here(player.level())) {
 				check(helper, since[0] >= Kiln.OPENING - 1, "it should take a moment to open");
 				ServerLevel kiln = player.level();
-				for (int bay = 0; bay < KilnForge.BAYS.length; bay++) {
+				check(helper, KilnForge.ARRIVAL.distanceTo(Vec3.atBottomCenterOf(KilnForge.site())) > 400, "the Forge should be a good way off");
+				check(helper, player.position().distanceTo(KilnForge.ARRIVAL) < 3 && !Kiln.found(player), "they should come in by the old door");
+				KilnGenerator ground = (KilnGenerator) kiln.getChunkSource().getGenerator();
+				BlockPos first = KilnGenerator.first();
+				KilnPlace station_ = ground.near(first.getX(), first.getZ());
+				check(helper, station_ != null && station_.kind() == KilnPlace.Kind.WAYSTATION && Math.hypot(first.getX(), first.getZ()) < 170, "there should always be a waystation near the door");
+				boolean map = false;
+				for (BlockPos each : BlockPos.betweenClosed(station_.x() - 7, station_.floor(), station_.z() - 7, station_.x() + 7, station_.floor(), station_.z() + 7)) {
+					if (kiln.getBlockEntity(each) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity chest) {
+						chest.unpackLootTable(player);
+						map |= chest.countItem(MagusItems.SCORCHED_MAP) == 1;
+					}
+				}
+				check(helper, map, "with a map in it");
+				for (int bay = 0; bay < KilnForge.SIDES; bay++) {
 					for (Kind kind : Kind.ALL) {
 						BlockPos at = KilnForge.station(bay, kind);
-						check(helper, kiln.getBlockState(at).getBlock() instanceof StationBlock station && station.kind == kind && kiln.getBlockEntity(at) instanceof StationBlockEntity, kind + " should be in bay " + bay);
+						check(helper, kiln.getBlockState(at).getBlock() instanceof StationBlock station && station.kind == kind && StationBlock.at(kiln, at) instanceof StationBlockEntity, kind + " should be in bay " + bay);
 					}
 				}
 				BlockPos wall = BlockPos.containing(KilnForge.ARRIVAL).below();
@@ -467,8 +511,8 @@ public class KilnTests {
 				check(helper, !kiln.getBlockState(wall).isAir(), "and nobody should be able to dig it up");
 				int ore = 0;
 				int sand = 0;
-				for (int cx = 6; cx < 12; cx++) {
-					for (int cz = -2; cz < 4; cz++) {
+				for (int cx = -3; cx < 3; cx++) {
+					for (int cz = -3; cz < 3; cz++) {
 						var chunk = kiln.getChunk(cx, cz);
 						for (BlockPos each : BlockPos.betweenClosed(chunk.getPos().getMinBlockX(), 36, chunk.getPos().getMinBlockZ(), chunk.getPos().getMaxBlockX(), 110, chunk.getPos().getMaxBlockZ())) {
 							BlockState state = chunk.getBlockState(each);
@@ -479,14 +523,21 @@ public class KilnTests {
 				}
 				System.out.println("[kiln] in 36 chunks: " + ore + " ore, " + sand + " sand");
 				check(helper, ore > 200 && ore < 4000 && sand > 20, "there should be enough to make things out of: " + ore + " ore and " + sand + " sand");
+				player.setPos(KilnForge.doorstep());
 				stage[0] = 2;
 				since[0] = 0;
-			} else if (stage[0] == 2 && since[0] > 10) {
+			} else if (stage[0] == 2 && since[0] > 30) {
+				check(helper, Kiln.found(player), "walking in should count as finding it");
 				Kiln.leave(player);
 				stage[0] = 3;
 			} else if (stage[0] == 3 && player.level() == helper.getLevel()) {
 				check(helper, player.position().distanceTo(from) < 1, "they should be back where they were");
+				Kiln.enter(player);
 				stage[0] = 4;
+			} else if (stage[0] == 4 && Kiln.here(player.level())) {
+				check(helper, player.position().distanceTo(KilnForge.doorstep()) < 3, "and next time it should open at the Forge");
+				Kiln.leave(player);
+				stage[0] = 5;
 				helper.getLevel().getServer().getPlayerList().remove(player);
 				helper.succeed();
 			}
@@ -499,13 +550,13 @@ public class KilnTests {
 		int i = 0;
 		for (Item egg : MagusItems.EGGS) {
 			if (egg instanceof net.minecraft.world.item.SpawnEggItem) {
-				BlockPos pos = helper.absolutePos(new BlockPos(6 + 4 * i++, 0, 10));
+				BlockPos pos = helper.absolutePos(new BlockPos(5 + 3 * i++, 0, 10));
 				player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(egg));
 				player.getMainHandItem().useOn(new net.minecraft.world.item.context.UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false)));
 			}
 		}
-		var mobs = helper.getEntities(MagusEntities.SLAG_HOUND).size() + helper.getEntities(MagusEntities.UNFINISHED).size();
-		check(helper, i >= 2 && mobs == i, "each egg should leave one behind: " + mobs + " of " + i);
+		var mobs = helper.getEntities(MagusEntities.SLAG_HOUND).size() + helper.getEntities(MagusEntities.UNFINISHED).size() + helper.getEntities(MagusEntities.KILNBACK).size() + helper.getEntities(MagusEntities.ASHLING).size();
+		check(helper, i >= 4 && mobs == i, "each egg should leave one behind: " + mobs + " of " + i);
 		helper.succeed();
 	}
 
@@ -521,9 +572,9 @@ public class KilnTests {
 				return;
 			}
 			since[0]++;
-			player.setPos(260.5, 110, -240.5);
+			player.setPos(150.5, 110, 150.5);
 			player.level().getChunkSource().move(player);
-			int near = player.level().getEntitiesOfClass(KilnMob.class, player.getBoundingBox().inflate(70)).size();
+			int near = player.level().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, player.getBoundingBox().inflate(70), m -> m instanceof KilnMob || m instanceof KilnBeast).size();
 			if (near >= 4) {
 				System.out.println("[kiln] " + near + " mobs round a creative player after " + since[0] + " ticks");
 				Kiln.leave(player);
@@ -552,7 +603,7 @@ public class KilnTests {
 			}
 			if (stage[0] == 0) {
 				ServerLevel kiln = player.level();
-				ledge[0] = new BlockPos(-3, 200, 140);
+				ledge[0] = new BlockPos(-3, 200, 340);
 				kiln.setBlock(ledge[0].below(), Blocks.BLACKSTONE.defaultBlockState(), 3);
 				player.setPos(Vec3.atBottomCenterOf(ledge[0]));
 				was[0] = Kiln.heat(player);
@@ -566,7 +617,7 @@ public class KilnTests {
 				since[0] = 0;
 			} else if (stage[0] == 2 && player.getHealth() < 20) {
 				check(helper, player.getTicksFrozen() > 0, "and it should look like it");
-				player.setPos(KilnForge.ARRIVAL.x, KilnForge.FLOOR, 10);
+				player.setPos(KilnForge.doorstep());
 				stage[0] = 3;
 				since[0] = 0;
 			} else if (stage[0] == 3) {

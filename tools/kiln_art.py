@@ -110,6 +110,55 @@ def stations():
         m.cube(f"lump_{i}", (x - 2.4, y, z - 2.2), (4 + r.randrange(2), 4, 4 + r.randrange(2)), ore)
     m.save()
 
+    # The pot, at the size that it actually is.
+    m = Model("forge_kettle", 256, 256)
+    m.bone("pot", (0, 29, 0))
+    black = iron((96, 88, 92), (46, 40, 46), (132, 124, 130))
+
+    def riveted(face, x, y, w, h, rng):
+        c = black(face, x, y, w, h, rng)["base"]
+        if side(face) and y in (1, h - 4) and x % 6 == 3:
+            return {"base": shade((170, 160, 166), LIGHT[face])}
+        if side(face) and (y < 5 or y > h - 7):
+            return {"base": lerp(c, (30, 26, 30), 0.35)}
+        if side(face) and rng.random() < 0.05:
+            return {"base": lerp(c, (150, 70, 40), 0.5)}  # scale, coming off
+        return {"base": c}
+    m.cube("pot", (-15, 0, -15), (30, 5, 30), black)
+    for o, t in (((-17, 4, -17), (34, 13, 4)), ((-17, 4, 13), (34, 13, 4)), ((-17, 4, -13), (4, 13, 26)), ((13, 4, -13), (4, 13, 26))):
+        m.cube("pot", o, t, riveted)
+    for o, t in (((-20, 15, -20), (40, 23, 5)), ((-20, 15, 15), (40, 23, 5)), ((-20, 15, -15), (5, 23, 30)), ((15, 15, -15), (5, 23, 30))):
+        m.cube("pot", o, t, riveted)
+    for x in (-32, 20):
+        m.cube("pot", (x, 25, -4), (12, 8, 8), iron())
+    m.cube("pot", (-7, 31, -26), (14, 5, 7), black)
+    for x in (-9, 7):
+        m.cube("pot", (x, 33, -26), (2, 6, 7), black)
+    m.save()
+
+    m = Model("forge_wheel", 128, 64)
+    m.bone("post", (0, 0, 0))
+    m.cube("post", (-6, 0, -4), (12, 3, 10), brick)
+    m.cube("post", (-3, 3, -1), (6, 22, 5), iron())
+    m.cube("post", (-2, 19, -4), (4, 4, 4), iron())
+    for i in range(8):
+        m.bone(f"spoke_{i}", (0, 21, -4))
+        m.cube(f"spoke_{i}", (-1, 22, -5), (2, 9, 2), wood)
+        m.cube(f"spoke_{i}", (-4.6, 31, -5.5), (9.2, 3, 3), band(wood, (0,)))
+        if i % 2 == 0:
+            m.cube(f"spoke_{i}", (-1, 34, -5), (2, 4, 2), wood)
+    m.save()
+
+    # What it pours into. This one is drawn at twice the size.
+    m = Model("forge_bed", 128, 128)
+    m.bone("flask", (0, 0, 0))
+    m.cube("flask", (-12, 0, -12), (24, 3, 24), brick)
+    for o, t in (((-12, 3, -12), (24, 5, 3)), ((-12, 3, 9), (24, 5, 3)), ((-12, 3, -9), (3, 5, 18)), ((9, 3, -9), (3, 5, 18))):
+        m.cube("flask", o, t, iron())
+    m.bone("sand", (0, 0, 0))
+    m.cube("sand", (-9, 3, -9), (18, 4, 18), sand)
+    m.save()
+
     m = Model("forge_bellows", 128, 128)
     m.bone("stand", (0, 0, 0))
     for x in (-9, 7):
@@ -233,6 +282,65 @@ def monsters():
         uv["paw"] = m.cube("paw_" + name, (x - 1, 0, z - 2), (2, 5, 3), crust, same_uv=uv.get("paw"))
     m.save()
 
+    def shell(face, x, y, w, h, rng):
+        """Plates of it, with the fire between them."""
+        px, py = x % 7, (y + (x // 7 % 2) * 3) % 6
+        if (px == 0 or py == 0) and rng.random() < 0.8:
+            c = lerp(EMBER, (160, 44, 16), rng.random())
+            return {"base": c, "glow": c}
+        return {"base": shade(lerp((112, 104, 108), (62, 56, 64), 0.5 * rng.random() + 0.08 * py), LIGHT[face])}
+
+    def hide(face, x, y, w, h, rng):
+        return {"base": shade(lerp((128, 92, 72), (78, 54, 46), rng.random()), LIGHT[face])}
+
+    def muzzle(face, x, y, w, h, rng):
+        if face in ("left", "right") and y == 2 and x in ((2, 3) if face == "left" else (w - 4, w - 3)):
+            return {"base": HOT, "glow": HOT}
+        if face == "front" and y == h - 2 and x in (1, w - 2):
+            return {"base": (30, 20, 20)}
+        return hide(face, x, y, w, h, rng)
+    m = Model("kilnback", 256, 128)
+    m.bone("body", (0, 12, 0))
+    m.cube("body", (-13, 8, -15), (26, 6, 31), hide)
+    m.cube("body", (-16, 13, -18), (32, 8, 36), shell)
+    m.cube("body", (-12, 21, -13), (24, 6, 26), shell)
+    for o, t in (((-8, 27, -9), (16, 3, 3)), ((-8, 27, 6), (16, 3, 3)), ((-8, 27, -6), (3, 3, 12)), ((5, 27, -6), (3, 3, 12))):
+        m.cube("body", o, t, shell)
+    m.cube("body", (-5, 27, -6), (10, 1.5, 12), belly)
+    m.bone("head", (0, 12, -16), "body")
+    m.cube("head", (-4, 9, -22), (8, 7, 8), hide)
+    m.cube("head", (-5, 9, -30), (10, 8, 9), muzzle)
+    m.bone("tail", (0, 11, 16), "body")
+    m.cube("tail", (-2, 9, 15), (4, 4, 9), hide)
+    uv = {}
+    for name, x, z in (("fl", 10, -11), ("fr", -10, -11), ("bl", 10, 11), ("br", -10, 11)):
+        m.bone("leg_" + name, (x, 11, z), "body")
+        uv["leg"] = m.cube("leg_" + name, (x - 3.5, 0, z - 3.5), (7, 12, 7), hide, same_uv=uv.get("leg"))
+    m.save()
+
+    def ash(face, x, y, w, h, rng):
+        return {"base": shade(lerp((92, 84, 86), (52, 46, 50), rng.random()), LIGHT[face])}
+
+    def face_(face, x, y, w, h, rng):
+        if face == "front" and y in (2, 3) and x in (1, 2, w - 3, w - 2):
+            return {"base": HOT, "glow": HOT}
+        if face == "up":
+            c = lerp(HOT, EMBER, rng.random())
+            return {"base": c, "glow": c}
+        return ash(face, x, y, w, h, rng)
+    m = Model("ashling", 64, 32)
+    m.bone("body", (0, 3, 0))
+    m.cube("body", (-3.5, 2.5, -3), (7, 6, 6), face_)
+    m.bone("flame", (0, 8, 0), "body")
+    m.cube("flame", (-1.5, 8, -1.5), (3, 3, 3), belly)
+    m.cube("flame", (-0.5, 11, -0.5), (1, 2, 1), belly)
+    for name, x in (("right", -3.5), ("left", 3.5)):
+        m.bone("arm_" + name, (x, 6.5, 0), "body")
+        m.cube("arm_" + name, (x - (1 if x < 0 else 0), 3, -0.5), (1, 4, 1), ash)
+        m.bone("leg_" + name, (x * 0.5, 3, 0))
+        m.cube("leg_" + name, (x * 0.5 - 1, 0, -1), (2, 3, 2), ash)
+    m.save()
+
     steel = iron((150, 148, 156), (78, 74, 84), (186, 182, 188))
 
     def rough(face, x, y, w, h, rng):
@@ -317,7 +425,9 @@ def icons():
     pixel("kilnsteel_leggings", ["................", "...bbbbbbbbbb...", "...baaooooaac...", "...baabbbbabc...", "...babbccbbac...", "...bab.dd.bac...", "...bab....bac...", "...bbo....obc...", "...bab....bac...", "...bab....bac...", "...bbo....obc...", "...bbc....bcc...", "...ccd....ccd...", "................"], STEEL)
     pixel("kilnsteel_boots", ["................", "................", "................", "...bab....bac...", "...bab....bac...", "...bbo....obc...", "...bab....bac...", "...bab....bac...", "..bbabb..bbabc..", ".baaabb..bbaabc.", ".babbbo..obbbbc.", ".ccccdd..ddcccd.", "................"], STEEL)
     pixel("kilnsteel_gauntlet", ["................", "...ba.ba........", "...bb.bb.ba.....", "...bb.bb.bb.....", "...babbabbb.....", "..bbaaaaabb.....", "bbcbabboabb.....", "babbabooybc.....", ".bbcbaboobc.....", "..ccbbbbbcc.....", "....bbabcc......", "...baaaaabc.....", "...boooooyc.....", "...bbbbbbcc.....", "....cccddd......"], STEEL)
-    for n in ("raw_kilnsteel", "everember", "casting_sand", *("kilnsteel_" + p for p in ("helmet", "chestplate", "leggings", "boots", "gauntlet"))):
+    p = {"a": (206, 176, 128), "b": (178, 146, 100), "c": (132, 100, 66), "d": (66, 44, 34), "r": (196, 54, 30), "o": (255, 140, 50), "k": (34, 24, 22)}
+    pixel("scorched_map", ["................", "..kd.ddd........", ".kbaabbadddk....", ".dabbaaaabbad...", "..abdbabaabbad..", ".dbaadbbaabaad..", ".dabbadabrbrbd..", ".dbaabbdaarabd..", "..aabaabdrbrad..", ".dbbaabaaabbad..", ".daabbaabbaabk..", ".kbbaaabbaabo...", "..dbabbaabkok...", "...ddddbako.....", ".......dk.......", "................"], p)
+    for n in ("scorched_map", "raw_kilnsteel", "everember", "casting_sand", *("kilnsteel_" + p for p in ("helmet", "chestplate", "leggings", "boots", "gauntlet"))):
         flat(n)
 
 
@@ -344,7 +454,7 @@ def blocks():
         json.dump({"variants": {"": {"model": "projectmagus:block/" + n}}}, open(out("blockstates", n + ".json"), "w"), indent="\t")
     item("kilnsteel_ore", {"type": "minecraft:model", "model": "projectmagus:block/kilnsteel_ore"})
     json.dump({"textures": {"particle": "projectmagus:block/forge_station"}, "elements": []}, open(out("models/block", "forge_station.json"), "w"), indent="\t")
-    for n in ("crucible", "bellows", "mould", "hearth", "anvil", "trough", "rack", "door"):
+    for n in ("crucible", "wheel", "bellows", "mould", "hearth", "anvil", "trough", "rack", "door"):
         json.dump({"variants": {"": {"model": "projectmagus:block/forge_station"}}}, open(out("blockstates", "forge_" + n + ".json"), "w"), indent="\t")
 
 
@@ -439,16 +549,12 @@ def held(shapes):
         json.dump({"textures": t, "elements": elements, "display": display}, open(out("models/item", name + ".json"), "w"), indent="\t")
     model("tongs", tongs(0.2))
     entries = []
-    for h, (_, _, glow) in enumerate(HEATS):
-        pot = tongs(3.2) + [box((4.6, 14, 4.6), (6.8, 1, 6.8), "#clay"), box((4, 15, 4), (8, 6, 1), "#clay"), box((4, 15, 11), (8, 6, 1), "#clay"), box((4, 15, 5), (1, 6, 6), "#clay"), box((11, 15, 5), (1, 6, 6), "#clay"), box((5, 15, 5), (6, 4.8, 6), "#hot", glow)]
-        model(f"tongs_pot_{h}", pot, h)
-        entries.append({"threshold": 1 + h, "model": {"type": "minecraft:model", "model": f"projectmagus:item/tongs_pot_{h}"}})
     for p, (name, cubes) in enumerate(shapes.items()):
         for h, (_, _, glow) in enumerate(HEATS):
             # Gripped by the near edge, and seen from above.
             lump = [box((8 + o[0] * 0.6, 20 + o[2] * 0.6, 8 - 0.5 + o[1] * 0.6 - 1), (s[0] * 0.6, s[2] * 0.6, s[1] * 0.6), "#hot", glow) for o, s in cubes]
             model(f"tongs_{name}_{h}", tongs(0.6) + lump, h)
-            entries.append({"threshold": 6 + p * 5 + h, "model": {"type": "minecraft:model", "model": f"projectmagus:item/tongs_{name}_{h}"}})
+            entries.append({"threshold": 1 + p * 5 + h, "model": {"type": "minecraft:model", "model": f"projectmagus:item/tongs_{name}_{h}"}})
     item("tongs", {"type": "minecraft:range_dispatch", "property": "minecraft:custom_model_data", "index": 0, "entries": entries, "fallback": {"type": "minecraft:model", "model": "projectmagus:item/tongs"}})
     model("smiths_hammer", [box((7.2, -3, 7.2), (1.6, 17, 1.6), "#wood"), box((4, 13, 6), (8, 4.5, 4), "#iron"), box((3, 13.5, 6.5), (1, 3.5, 3), "#iron"), box((12, 14, 6.5), (1.5, 2.5, 3), "#iron")])
     # Round the forearm. The hand ends at z = 8, and the arm goes back from there.
@@ -568,7 +674,7 @@ def heavens():
     lit.save(out("textures/fx", "sky_ladle_fire.png"))
 
 
-EGGS = {"slag_hound": ((58, 46, 50), (255, 138, 44)), "unfinished": ((134, 132, 146), (214, 96, 40)), "noctharoth": ((22, 16, 34), (126, 70, 190)), "arch_duke": ((92, 18, 22), (255, 170, 60)), "michael": ((236, 232, 220), (244, 196, 88))}
+EGGS = {"slag_hound": ((58, 46, 50), (255, 138, 44)), "unfinished": ((134, 132, 146), (214, 96, 40)), "kilnback": ((108, 78, 64), (255, 130, 44)), "ashling": ((84, 76, 80), (255, 216, 120)), "noctharoth": ((22, 16, 34), (126, 70, 190)), "arch_duke": ((92, 18, 22), (255, 170, 60)), "michael": ((236, 232, 220), (244, 196, 88))}
 
 
 def eggs():

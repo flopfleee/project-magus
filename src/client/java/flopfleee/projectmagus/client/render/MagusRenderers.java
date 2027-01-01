@@ -108,8 +108,15 @@ public final class MagusRenderers {
 		EntityRendererRegistry.register(MagusEntities.SOUL_TOTEM, SoulTotemRenderer::new);
 		EntityRendererRegistry.register(MagusEntities.RITUAL, RitualRenderer::new);
 		net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(flopfleee.projectmagus.ritual.MagusBlocks.PLINTH, PlinthRenderer::new);
+		// The machinery of the Forge is all in one piece, and a box round one block of it gives the game away.
+		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.BEFORE_BLOCK_OUTLINE.register((context, outline) -> {
+			var level = net.minecraft.client.Minecraft.getInstance().level;
+			return level == null || !(level.getBlockState(outline.pos()).getBlock() instanceof flopfleee.projectmagus.kiln.StationBlock);
+		});
 		net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(flopfleee.projectmagus.ritual.MagusBlocks.STATION_ENTITY, StationRenderer::new);
 		EntityRendererRegistry.register(MagusEntities.SLAG_HOUND, KilnMobRenderer::new);
+		EntityRendererRegistry.register(MagusEntities.KILNBACK, KilnBeastRenderer::new);
+		EntityRendererRegistry.register(MagusEntities.ASHLING, KilnBeastRenderer::new);
 		EntityRendererRegistry.register(MagusEntities.UNFINISHED, KilnMobRenderer::new);
 		net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(flopfleee.projectmagus.ritual.MagusBlocks.BOARD_ENTITY, BoardRenderer::new);
 	}

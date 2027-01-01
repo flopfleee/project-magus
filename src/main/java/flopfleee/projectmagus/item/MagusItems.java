@@ -36,11 +36,13 @@ public final class MagusItems {
 	public static final Item EVEREMBER = register("everember", EveremberItem::new, new Item.Properties().fireResistant());
 	public static final Item CASTING_SAND = register("casting_sand", Item::new, new Item.Properties());
 	public static final Item TONGS = register("tongs", flopfleee.projectmagus.kiln.TongsItem::new, new Item.Properties().stacksTo(1).fireResistant());
+	public static final Item SCORCHED_MAP = register("scorched_map", flopfleee.projectmagus.kiln.ScorchedMapItem::new, new Item.Properties().rarity(Rarity.UNCOMMON));
 	public static final Item SMITHS_HAMMER = register("smiths_hammer", Item::new, new Item.Properties().stacksTo(1).fireResistant());
 	public static final Map<flopfleee.projectmagus.gear.Piece, Item> KILNSTEEL = kilnsteel();
 	/** One for everything that is alive in here, and a couple of things that arguably aren't. */
 	public static final java.util.List<Item> EGGS = java.util.List.of(
 			egg("slag_hound", flopfleee.projectmagus.entity.MagusEntities.SLAG_HOUND), egg("unfinished", flopfleee.projectmagus.entity.MagusEntities.UNFINISHED),
+			egg("kilnback", flopfleee.projectmagus.entity.MagusEntities.KILNBACK), egg("ashling", flopfleee.projectmagus.entity.MagusEntities.ASHLING),
 			register("noctharoth_spawn_egg", p -> new BossEggItem((player, on) -> {
 				flopfleee.projectmagus.duel.GodBout.summon(player.level(), net.minecraft.world.phys.Vec3.atBottomCenterOf(on.getClickedPos().above()), player.getYRot() + 180, flopfleee.projectmagus.duel.Difficulty.MEDIUM);
 				return true;
@@ -130,6 +132,7 @@ public final class MagusItems {
 					output.accept(CASTING_SAND);
 					output.accept(TONGS);
 					output.accept(SMITHS_HAMMER);
+					output.accept(SCORCHED_MAP);
 					output.accept(flopfleee.projectmagus.ritual.MagusBlocks.KILNSTEEL_ORE_ITEM);
 					output.accept(flopfleee.projectmagus.ritual.MagusBlocks.ALTAR_ITEM);
 					output.accept(flopfleee.projectmagus.ritual.MagusBlocks.BOARD_ITEM);

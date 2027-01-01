@@ -35,7 +35,7 @@ public class TongsItem extends Item {
 		return 72000;
 	}
 
-	/** Held against something: pouring, or warming. */
+	/** Held in the hearth. */
 	@Override
 	public void onUseTick(Level level, LivingEntity user, ItemStack stack, int left) {
 		if (!(user instanceof ServerPlayer player)) {
@@ -44,7 +44,7 @@ public class TongsItem extends Item {
 		HitResult hit = player.pick(player.blockInteractionRange(), 1, false);
 		BlockPos pos = hit instanceof BlockHitResult block && hit.getType() == HitResult.Type.BLOCK ? block.getBlockPos() : null;
 		Work work = Work.of(stack);
-		if (pos == null || work == null || !(level.getBlockEntity(pos) instanceof StationBlockEntity station) || !station.held(player, stack, work, getUseDuration(stack, user) - left)) {
+		if (pos == null || work == null || !(StationBlock.at(level, pos) instanceof StationBlockEntity station) || !station.held(player, stack, work, getUseDuration(stack, user) - left)) {
 			player.stopUsingItem();
 		}
 	}
@@ -57,12 +57,6 @@ public class TongsItem extends Item {
 		}
 		if (owner.tickCount % 5 == 0) {
 			Work.look(stack, work, level);
-		}
-		if (work.molten() && work.heat(level) < Work.MELTS - 120 && owner instanceof Player player) {
-			// It has gone solid in the pot.
-			Work.load(stack, null, level);
-			Kiln.giveMetal(player, (int) work.metal());
-			player.sendOverlayMessage(Component.translatable("hint.projectmagus.forge.set").withStyle(ChatFormatting.GRAY));
 		}
 	}
 

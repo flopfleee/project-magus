@@ -69,6 +69,11 @@ public final class MagusEntities {
 	public static final EntityType<KilnMob> UNFINISHED = Registry.register(BuiltInRegistries.ENTITY_TYPE, key("unfinished"),
 			EntityType.Builder.<KilnMob>of((type, level) -> new KilnMob(type, level, false), MobCategory.MONSTER).sized(1.1F, 2.6F).eyeHeight(2.2F).noLootTable().fireImmune().clientTrackingRange(8).build(key("unfinished")));
 
+	public static final EntityType<KilnBeast> KILNBACK = Registry.register(BuiltInRegistries.ENTITY_TYPE, key("kilnback"),
+			EntityType.Builder.<KilnBeast>of((type, level) -> new KilnBeast(type, level, true), MobCategory.CREATURE).sized(2.2F, 1.9F).eyeHeight(0.9F).noLootTable().fireImmune().clientTrackingRange(8).build(key("kilnback")));
+	public static final EntityType<KilnBeast> ASHLING = Registry.register(BuiltInRegistries.ENTITY_TYPE, key("ashling"),
+			EntityType.Builder.<KilnBeast>of((type, level) -> new KilnBeast(type, level, false), MobCategory.CREATURE).sized(0.45F, 0.55F).eyeHeight(0.35F).noLootTable().fireImmune().clientTrackingRange(6).build(key("ashling")));
+
 	private MagusEntities() {
 	}
 
@@ -88,6 +93,8 @@ public final class MagusEntities {
 		FabricDefaultAttributeRegistry.register(ARCH_DUKE, ArchDukeEntity.attributes());
 		FabricDefaultAttributeRegistry.register(SLAG_HOUND, KilnMob.hound());
 		FabricDefaultAttributeRegistry.register(UNFINISHED, KilnMob.unfinished());
+		FabricDefaultAttributeRegistry.register(KILNBACK, KilnBeast.kilnback());
+		FabricDefaultAttributeRegistry.register(ASHLING, KilnBeast.ashling());
 		FabricDefaultAttributeRegistry.register(MICHAEL, MichaelEntity.attributes());
 		FabricDefaultAttributeRegistry.register(SOUL_TOTEM, SoulTotemEntity.attributes());
 		FabricDefaultAttributeRegistry.register(TRAINING_DUMMY, TrainingDummy.attributes());

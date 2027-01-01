@@ -480,7 +480,6 @@ lang.update({
     "item.projectmagus.dawn_chalk.tooltip": "Use it on flat ground, under open sky, by day, to draw a circle. Stand four lit white candles on its points, then use it on the circle again to swear a vow.",
     "hint.projectmagus.forge.rack": "Tongs and a hammer. Mind them",
     "hint.projectmagus.forge.rack.have": "You have what you need",
-    "hint.projectmagus.forge.away": "The pot isn't back in the furnace yet",
     "hint.projectmagus.forge.full": "The pot is full",
     "hint.projectmagus.forge.metal": "%s of %s lumps in the pot",
     "hint.projectmagus.forge.lit": "It's still burning well",
@@ -488,16 +487,15 @@ lang.update({
     "hint.projectmagus.forge.empty": "Put some raw kilnsteel in the pot first",
     "hint.projectmagus.forge.cold": "Nowhere near hot enough yet. Bellows",
     "hint.projectmagus.forge.melting": "Nearly. Let it finish melting",
-    "hint.projectmagus.forge.carry": "Quickly! Pour it into a mould before it sets",
     "hint.projectmagus.forge.unlit": "It needs an everember to burn",
-    "hint.projectmagus.forge.tongs": "It's ready. Use your tongs",
+    "hint.projectmagus.forge.turn": "It's ready. Hold the wheel to tip it",
     "hint.projectmagus.forge.breathe": "Too fast. Let them fill",
     "hint.projectmagus.forge.sand": "Pack the mould with casting sand first",
     "hint.projectmagus.forge.setting": "Let it set",
     "hint.projectmagus.forge.short": "That isn't enough metal. It needs %s lumps",
     "hint.projectmagus.forge.break": "It has set. Lift it out with empty tongs",
     "hint.projectmagus.forge.anvil": "Get it on the anvil while it's soft",
-    "hint.projectmagus.forge.pour": "%s. Hold the tongs over it to pour %s lumps",
+    "hint.projectmagus.forge.pour": "%s, %s lumps of metal. Hold the wheel to pour",
     "hint.projectmagus.forge.pattern": "%s: %s lumps of metal. Sneak to go back. Use casting sand to pack it",
     "hint.projectmagus.forge.burning": "Too hot! It's burning",
     "hint.projectmagus.forge.thick": "It's too thick to pour",
@@ -505,8 +503,6 @@ lang.update({
     "hint.projectmagus.forge.poured.well": "Right to the brim. Let it set",
     "hint.projectmagus.forge.poured.short": "A little short, but it will do. Let it set",
     "hint.projectmagus.forge.poured.over": "Too much. That will need cleaning up",
-    "hint.projectmagus.forge.set": "It set in the pot. You've got the metal back",
-    "hint.projectmagus.forge.pourfirst": "That's still liquid",
     "hint.projectmagus.forge.hearth": "Hold a cold piece in the coals to warm it, or bring something finished to improve it",
     "hint.projectmagus.forge.most": "Nobody could do any more with that",
     "hint.projectmagus.forge.upgrade": "Improving that takes %s raw kilnsteel and %s everember",
@@ -579,8 +575,22 @@ lang.update({
     "hint.projectmagus.kiln.unlit": "It has to be burning",
     "hint.projectmagus.kiln.cold": "You're freezing. Find fire, or cast some",
     "message.projectmagus.kiln.arrive": "The Kiln. Don't stand still for long.",
-    "message.projectmagus.kiln.how": "Mine kilnsteel and casting sand out on the plates, and take everember from the slag hounds. Bring it back to a bay in the Forge, and take tools from the rack.",
-    "message.projectmagus.kiln.rumour": "One of the old forges is still lit. Hold your grimoire up to a burning blast furnace to find it.",
+    "message.projectmagus.kiln.look": "Somewhere out here is the Forge. Whoever used to work on the plates left waystations, and every one of them had a map. Look for their beacons.",
+    "message.projectmagus.kiln.found": "Solenne's Forge",
+    "message.projectmagus.kiln.found.sub": "It never went out",
+    "message.projectmagus.kiln.where": "The Forge is about %s blocks to the %s",
+    "hint.projectmagus.scorched_map": "This isn't a map of anywhere round here",
+    "item.projectmagus.scorched_map": "Scorched Map",
+    "item.projectmagus.scorched_map.open": "Map to the Forge",
+    "item.projectmagus.scorched_map.tooltip": "Use it in the Kiln to unfold it.",
+    **{f"way.projectmagus.{w}": w for w in ("north", "south", "east", "west")},
+    **{f"way.projectmagus.{a}{b}": f"{a}-{b}" for a in ("north", "south") for b in ("east", "west")},
+    "item.projectmagus.kilnback_spawn_egg": "Kilnback Spawn Egg",
+    "item.projectmagus.ashling_spawn_egg": "Ashling Spawn Egg",
+    "entity.projectmagus.kilnback": "Kilnback",
+    "entity.projectmagus.ashling": "Ashling",
+    "message.projectmagus.kiln.how": "Bring raw kilnsteel, casting sand and everember to the forge, and take tools from the rack. Furnaces will open here from now on.",
+    "message.projectmagus.kiln.rumour": "One of the old forges is still lit. Hold your grimoire up to a burning blast furnace to go looking for it.",
     "message.projectmagus.forge.done": "%s, made %s out of 100. Quenched at just the right moment.",
     "message.projectmagus.forge.done.hot": "%s, made %s out of 100. It went in a little too hot.",
     "message.projectmagus.forge.done.cold": "%s, made %s out of 100. It had cooled a little too far.",
@@ -852,6 +862,15 @@ save("data/minecraft/tags/block/needs_iron_tool.json", {"values": ["projectmagus
 save("data/minecraft/tags/block/mineable/shovel.json", {"values": ["projectmagus:casting_sand_bed"]})
 save("data/projectmagus/tags/item/repairs_kilnsteel.json", {"values": ["projectmagus:raw_kilnsteel"]})
 save("data/projectmagus/loot_table/blocks/kilnsteel_ore.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "projectmagus:raw_kilnsteel", "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 2}}, {"function": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:ore_drops"}]}]}]})
+def chest(name, *pools):
+    def entry(item, weight, low, high):
+        return {"type": "minecraft:item", "name": item if ":" in item else "projectmagus:" + item, "weight": weight, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": low, "max": high}}]}
+    save(f"data/projectmagus/loot_table/chests/{name}.json", {"type": "minecraft:chest", "pools": [{"rolls": rolls if isinstance(rolls, int) else {"type": "minecraft:uniform", "min": rolls[0], "max": rolls[1]}, "entries": [entry(*e) for e in entries]} for rolls, entries in pools]})
+
+
+chest("waystation", (1, [("scorched_map", 1, 1, 1)]), ((3, 5), [("raw_kilnsteel", 6, 2, 5), ("everember", 4, 1, 2), ("casting_sand", 4, 1, 3), ("minecraft:bread", 4, 2, 4), ("minecraft:iron_ingot", 3, 2, 5), ("minecraft:golden_carrot", 2, 2, 4), ("minecraft:iron_pickaxe", 1, 1, 1)]))
+chest("kennel", ((3, 5), [("everember", 6, 1, 3), ("raw_kilnsteel", 3, 1, 3), ("minecraft:bone", 5, 2, 6), ("minecraft:gold_ingot", 2, 1, 4), ("minecraft:diamond", 1, 1, 2)]))
+chest("casting_yard", ((3, 6), [("raw_kilnsteel", 6, 3, 7), ("casting_sand", 6, 2, 5), ("minecraft:iron_ingot", 3, 3, 7), ("everember", 2, 1, 2), ("minecraft:diamond", 1, 1, 3), ("hell_shard", 1, 1, 1)]))
 save("data/projectmagus/loot_table/blocks/casting_sand_bed.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "projectmagus:casting_sand"}]}]})
 save("data/minecraft/tags/block/mineable/axe.json", {"values": ["projectmagus:duelling_board"]})
 SKILLS = {

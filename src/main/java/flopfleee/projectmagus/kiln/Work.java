@@ -18,15 +18,14 @@ import net.minecraft.world.level.Level;
 /**
  * Something hot, in somebody's tongs or on an anvil. It cools down by itself, so what is kept is how hot it was and when.
  *
- * @param piece what it is going to be, or null for a crucible of metal that could still be anything
- * @param metal lumps of it, when it is a crucible
+ * @param piece what it is going to be
  * @param score what the smelting and the pouring were worth, out of 45
  * @param struck how many blows it has had that counted
  * @param good how good they were, added up
  * @param level how many times it has been finished before
  * @param was how good it was the last time
  */
-public record Work(Piece piece, float metal, float heat, long at, float score, int struck, float good, int level, float was) {
+public record Work(Piece piece, float heat, long at, float score, int struck, float good, int level, float was) {
 	public static final float ROOM = 20;
 	/** Hot enough to run, and where it is at its best. */
 	public static final float MELTS = 1350, RUNS = 1420, POUR_LOW = 1500, POUR_HIGH = 1600, BURNS = 1680;
@@ -37,7 +36,6 @@ public record Work(Piece piece, float metal, float heat, long at, float score, i
 
 	public static final Codec<Work> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Piece.CODEC.optionalFieldOf("piece").forGetter(w -> java.util.Optional.ofNullable(w.piece)),
-			Codec.FLOAT.optionalFieldOf("metal", 0F).forGetter(Work::metal),
 			Codec.FLOAT.fieldOf("heat").forGetter(Work::heat),
 			Codec.LONG.fieldOf("at").forGetter(Work::at),
 			Codec.FLOAT.optionalFieldOf("score", 0F).forGetter(Work::score),
@@ -45,7 +43,7 @@ public record Work(Piece piece, float metal, float heat, long at, float score, i
 			Codec.FLOAT.optionalFieldOf("good", 0F).forGetter(Work::good),
 			Codec.INT.optionalFieldOf("level", 0).forGetter(Work::level),
 			Codec.FLOAT.optionalFieldOf("was", 0F).forGetter(Work::was)
-	).apply(i, (piece, metal, heat, at, score, struck, good, level, was) -> new Work(piece.orElse(null), metal, heat, at, score, struck, good, level, was)));
+	).apply(i, (piece, heat, at, score, struck, good, level, was) -> new Work(piece.orElse(null), heat, at, score, struck, good, level, was)));
 	public static final DataComponentType<Work> TYPE = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, ProjectMagus.id("work"),
 			DataComponentType.<Work>builder().persistent(CODEC).networkSynchronized(ByteBufCodecs.fromCodec(CODEC)).build());
 
@@ -53,17 +51,14 @@ public record Work(Piece piece, float metal, float heat, long at, float score, i
 	}
 
 	public static Work of(ItemStack stack) {
-		return stack.get(TYPE);
-	}
-
-	public boolean molten() {
-		return piece == null;
+		Work work = stack.get(TYPE);
+		return work == null || work.piece == null ? null : work;
 	}
 
 	/** How hot it is by now. */
 	public float heat(Level level) {
 		float time = Math.max(0, level.getGameTime() - at);
-		return ROOM + (heat - ROOM) * (float) Math.exp(-time * (molten() ? 0.0005F : 0.0011F));
+		return ROOM + (heat - ROOM) * (float) Math.exp(-time * 0.0011F);
 	}
 
 	public int blows() {
@@ -71,7 +66,7 @@ public record Work(Piece piece, float metal, float heat, long at, float score, i
 	}
 
 	public boolean shaped() {
-		return piece != null && struck >= blows();
+		return struck >= blows();
 	}
 
 	private static final float[] TALL = {8, 3, 2, 6, 3};
@@ -92,19 +87,15 @@ public record Work(Piece piece, float metal, float heat, long at, float score, i
 	}
 
 	public Work heated(Level level, float to) {
-		return new Work(piece, metal, to, level.getGameTime(), score, struck, good, this.level, was);
-	}
-
-	public Work poured(Level level, float less) {
-		return new Work(piece, metal - less, heat, at, score, struck, good, this.level, was);
+		return new Work(piece, to, level.getGameTime(), score, struck, good, this.level, was);
 	}
 
 	public Work hit(float how) {
-		return new Work(piece, metal, heat, at, score, struck + 1, good + how, level, was);
+		return new Work(piece, heat, at, score, struck + 1, good + how, level, was);
 	}
 
 	public Work spoilt(float by) {
-		return new Work(piece, metal, heat, at, Math.max(0, score - by), struck, good, level, was);
+		return new Work(piece, heat, at, Math.max(0, score - by), struck, good, level, was);
 	}
 
 	/** What it is worth once it has gone in the water. @param quench from 0 to 1 */
@@ -132,7 +123,7 @@ public record Work(Piece piece, float metal, float heat, long at, float score, i
 	}
 
 	static void look(ItemStack tongs, Work work, Level level) {
-		float model = 1 + (work.piece == null ? 0 : 1 + work.piece.ordinal()) * 5 + glow(work.heat(level));
+		float model = 1 + work.piece.ordinal() * 5 + glow(work.heat(level));
 		CustomModelData now = tongs.get(DataComponents.CUSTOM_MODEL_DATA);
 		if (now == null || now.floats().isEmpty() || now.floats().getFirst() != model) {
 			tongs.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(model), List.of(), List.of(), List.of()));

@@ -1,8 +1,11 @@
 package flopfleee.projectmagus.kiln;
 
+import static flopfleee.projectmagus.kiln.StationBlock.Kind;
+
 import flopfleee.projectmagus.ritual.MagusBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
@@ -10,50 +13,81 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Solenne's Forge: one great hall with no roof over the middle of it, a hearth at the far end that has never gone out, and
- * four places to work. Written as a question, what is at this block, so that each chunk can answer it for itself.
+ * Where Solenne worked. One forge, the size of a castle keep, with a round hall built about it afterwards. The pot hangs
+ * over the fire in the mouth of it and pours forward into the mould, and everything else is within a few steps. It has a
+ * back as well as a front, so that two people can work without getting in each other's way.
+ *
+ * <p>Every world has it somewhere else, {@link #near some way off} from where anybody first comes in.
  */
 public final class KilnForge {
 	public static final int FLOOR = 64;
-	/** How far out nothing can be dug up or built on. */
-	public static final int PROTECTED = 62;
-	public static final Vec3 ARRIVAL = new Vec3(0.5, FLOOR, 46.5);
-	public static final BlockPos DOOR = new BlockPos(0, FLOOR, 51);
-	private static final int WIDE = 22, NORTH = -36, SOUTH = 30, TALL = 24;
-	/** The middle of each place to work: x is which wall it is against. */
-	public static final int[][] BAYS = {{1, -10}, {-1, -10}, {1, 12}, {-1, 12}};
+	/** How far the hall goes, how far the plate goes that it stands on, and how far off it nobody may dig. */
+	public static final int HALL = 34, PLATE = 62, PROTECTED = 66;
+	public static final int SIDES = 2;
+	/** The first thing anybody sees: an old door, standing by itself. */
+	public static final BlockPos GATE = new BlockPos(0, FLOOR, 4);
+	public static final Vec3 ARRIVAL = new Vec3(0.5, FLOOR, 0.5);
+	static final int GATE_PLATE = 11;
+	private static final int TOWER = 92;
+
+	private static volatile int siteX = 420;
+	private static volatile int siteZ = -260;
 
 	private KilnForge() {
 	}
 
-	/** Where something is in a place to work. */
-	public static BlockPos station(int bay, StationBlock.Kind kind) {
-		int s = BAYS[bay][0];
-		int z = BAYS[bay][1];
-		return switch (kind) {
-			case CRUCIBLE -> new BlockPos(s * 19, FLOOR, z - 5);
-			case BELLOWS -> new BlockPos(s * 19, FLOOR, z - 2);
-			case HEARTH -> new BlockPos(s * 19, FLOOR, z + 3);
-			case RACK -> new BlockPos(s * 20, FLOOR, z + 7);
-			case MOULD -> new BlockPos(s * 14, FLOOR, z - 5);
-			case ANVIL -> new BlockPos(s * 14, FLOOR, z + 1);
-			case TROUGH -> new BlockPos(s * 14, FLOOR, z + 6);
-			case DOOR -> DOOR;
-		};
+	// ------------------------------------------------------------------ where it is
+
+	/** Puts it where this world has it. */
+	static void settle(long seed) {
+		java.util.Random random = new java.util.Random(seed * 0x5DEECE66DL + 4711);
+		double a = random.nextDouble() * Math.PI * 2;
+		double far = 440 + random.nextInt(140);
+		siteX = (int) Math.round(Math.cos(a) * far);
+		siteZ = (int) Math.round(Math.sin(a) * far);
 	}
 
-	static BlockState stationAt(int x, int y, int z) {
-		if (y != FLOOR) {
-			return null;
-		}
-		if (x == DOOR.getX() && z == DOOR.getZ()) {
-			return MagusBlocks.STATIONS.get(StationBlock.Kind.DOOR).defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH);
-		}
-		for (int bay = 0; bay < BAYS.length; bay++) {
-			for (StationBlock.Kind kind : StationBlock.Kind.ALL) {
-				BlockPos at = station(bay, kind);
-				if (kind != StationBlock.Kind.DOOR && at.getX() == x && at.getZ() == z) {
-					return MagusBlocks.STATIONS.get(kind).defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, BAYS[bay][0] > 0 ? Direction.WEST : Direction.EAST);
+	public static BlockPos site() {
+		return new BlockPos(siteX, FLOOR, siteZ);
+	}
+
+	/** Just inside the south gate, for anybody who has been before. */
+	public static Vec3 doorstep() {
+		return new Vec3(siteX + 0.5, FLOOR, siteZ + 24.5);
+	}
+
+	/** Where something is, on the front of it (0) or the back (1). */
+	public static BlockPos station(int side, Kind kind) {
+		int s = side == 0 ? 1 : -1;
+		int[] at = switch (kind) {
+			case CRUCIBLE -> new int[]{0, 0, 7};
+			case MOULD -> new int[]{0, -2, 10};
+			case WHEEL -> new int[]{-4, 0, 12};
+			case BELLOWS -> new int[]{-6, 0, 9};
+			case HEARTH -> new int[]{6, 0, 9};
+			case ANVIL -> new int[]{4, 0, 14};
+			case TROUGH -> new int[]{8, 0, 13};
+			case RACK -> new int[]{10, 0, 9};
+			case DOOR -> new int[]{19, 0, 20};
+		};
+		return new BlockPos(siteX + s * at[0], FLOOR + at[1], siteZ + s * at[2]);
+	}
+
+	static BlockState block(Kind kind, Direction facing, boolean part) {
+		return MagusBlocks.STATIONS.get(kind).defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, facing).setValue(StationBlock.PART, part);
+	}
+
+	private static BlockState stationAt(int x, int y, int z) {
+		for (int side = 0; side < SIDES; side++) {
+			Direction facing = side == 0 ? Direction.SOUTH : Direction.NORTH;
+			for (Kind kind : Kind.ALL) {
+				BlockPos at = station(side, kind);
+				int dx = x - at.getX(), dy = y - at.getY(), dz = z - at.getZ();
+				if (dx == 0 && dy == 0 && dz == 0) {
+					return block(kind, kind == Kind.DOOR ? facing.getOpposite() : facing, false);
+				}
+				if (Math.abs(dx) <= 2 && Math.abs(dz) <= 2 && Math.abs(dy) <= 2 && kind.covers(dx, dy, dz)) {
+					return block(kind, facing, true);
 				}
 			}
 		}
@@ -62,191 +96,268 @@ public final class KilnForge {
 
 	/** Whether it is indoors, where it is never cold. */
 	public static boolean inside(Vec3 at) {
-		return Math.abs(at.x) < WIDE + 2 && at.z > NORTH - 2 && at.z < SOUTH + 2 && at.y > FLOOR - 6;
+		return inside(at, site());
 	}
 
-	private static BlockState of(Block block) {
+	public static boolean inside(Vec3 at, BlockPos site) {
+		double dx = at.x - site.getX() - 0.5, dz = at.z - site.getZ() - 0.5;
+		return dx * dx + dz * dz < (HALL + 1) * (HALL + 1) && at.y > FLOOR - 7 && at.y < FLOOR + 44;
+	}
+
+	// ------------------------------------------------------------------ what it is made of
+
+	static BlockState of(Block block) {
 		return block.defaultBlockState();
 	}
 
-	private static boolean box(int v, int a, int b) {
-		return v >= Math.min(a, b) && v <= Math.max(a, b);
+	static int grain(int x, int y, int z) {
+		int h = x * 374761393 + y * 1103515245 + z * 668265263;
+		h = (h ^ h >>> 13) * 1274126177;
+		return (h ^ h >>> 16) & 0x7FFFFFFF;
+	}
+
+	static BlockState brick(int x, int y, int z) {
+		int g = grain(x, y, z) % 13;
+		return of(g == 0 ? Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS : g == 1 ? Blocks.BLACKSTONE : Blocks.POLISHED_BLACKSTONE_BRICKS);
 	}
 
 	/** What is there, or null if it is up to the ground. */
-	static BlockState at(int x, int y, int z) {
-		int ax = Math.abs(x);
-		double far = Math.sqrt(x * (double) x + z * (double) z);
-		BlockState station = stationAt(x, y, z);
+	static BlockState at(int wx, int y, int wz) {
+		int x = wx - siteX, z = wz - siteZ;
+		if (Math.abs(x) > PLATE || Math.abs(z) > PLATE) {
+			return null;
+		}
+		double r = Math.sqrt(x * (double) x + z * (double) z);
+		int up = y - FLOOR;
+		if (r > PLATE || r > PLATE - 4 && up < -12 || up < -34) {
+			return null;
+		}
+		BlockState station = stationAt(wx, y, wz);
 		if (station != null) {
 			return station;
 		}
-		int up = y - FLOOR;
-		// The plate that it all stands on.
-		if (up < 0) {
-			if (far > 58 || up < -30 || far > 58 + up * 0.7) {
-				return null;
+		int ax = Math.abs(x), az = Math.abs(z);
+		// The pit, which goes right in under the mouth.
+		if (ax <= 4 && az >= 2 && az <= 11 && up < 0 && up >= -6) {
+			boolean pier = ax <= 1 && az >= 9;
+			if (pier && up < -2) {
+				return of(up == -3 ? Blocks.CHISELED_POLISHED_BLACKSTONE : Blocks.POLISHED_BASALT);
 			}
-			if (up < -1) {
-				return of(up < -3 && (x * 7 + z * 13 + y * 5) % 17 == 0 ? Blocks.MAGMA_BLOCK : Blocks.BLACKSTONE);
-			}
-			return floor(x, z, ax, far);
-		}
-		if (far > 56) {
-			return null;
-		}
-		BlockState hall = hall(x, up, z, ax);
-		if (hall != null) {
-			return hall;
-		}
-		// The way in, with something burning every few steps.
-		if (z > SOUTH + 2 && z < 50 && ax == 6 && z % 5 == 0) {
-			return up < 3 ? of(Blocks.POLISHED_BLACKSTONE_WALL) : up == 3 ? of(Blocks.MAGMA_BLOCK) : up == 4 ? of(Blocks.FIRE) : of(Blocks.AIR);
-		}
-		// The arch round the door.
-		if (box(z, 51, 53) && ax <= 4 && up <= 7) {
-			boolean frame = ax >= 3 || up >= 6;
-			if (z == 53 || frame) {
-				return of(frame ? up == 7 || up == 0 ? Blocks.CHISELED_POLISHED_BLACKSTONE : Blocks.POLISHED_BLACKSTONE_BRICKS : Blocks.MAGMA_BLOCK);
-			}
-		}
-		return of(Blocks.AIR);
-	}
-
-	private static BlockState floor(int x, int z, int ax, double far) {
-		boolean in = ax < WIDE && z > NORTH && z < SOUTH;
-		if (in) {
-			// Two channels of it, running down from the hearth, under gratings.
-			if (ax == 8 && z < 24) {
+			if (up == -6) {
 				return of(Blocks.MAGMA_BLOCK);
 			}
-			if (ax == 7 || ax == 9) {
-				return of(Blocks.CHISELED_POLISHED_BLACKSTONE);
+			return of(up == -5 ? Blocks.LAVA : Blocks.AIR);
+		}
+		if (up < 0) {
+			if (ax <= 5 && az >= 1 && az <= 12 && up >= -7) {
+				return of(up == -1 ? az == 12 || ax == 5 ? Blocks.CHISELED_POLISHED_BLACKSTONE : Blocks.POLISHED_BLACKSTONE : grain(x, up, z) % 4 == 0 ? Blocks.MAGMA_BLOCK : Blocks.DEEPSLATE_BRICKS);
 			}
-			double r = Math.sqrt(x * (double) x + (z - 1) * (double) (z - 1));
-			if (r < 6.2 && r > 5) {
+			return up == -1 ? floor(x, z, ax, az, r) : of(grain(x, y, z) % 19 == 0 && up > -6 ? Blocks.MAGMA_BLOCK : up == -2 ? Blocks.POLISHED_BLACKSTONE : Blocks.BLACKSTONE);
+		}
+		BlockState keep = keep(x, up, z, ax, az);
+		if (keep != null) {
+			return keep;
+		}
+		return hall(x, up, z, ax, az, r);
+	}
+
+	private static BlockState floor(int x, int z, int ax, int az, double r) {
+		if (r < HALL) {
+			// Two channels of it, out to the side gates and away down the viaducts.
+			if (az <= 1 && ax > 8) {
+				return of(az == 0 ? Blocks.MAGMA_BLOCK : Blocks.CHISELED_POLISHED_BLACKSTONE);
+			}
+			if (Math.abs(r - 23) < 0.6 || Math.abs(r - 31) < 0.6) {
 				return of(Blocks.POLISHED_BASALT);
 			}
-			return of((x + z) % 2 == 0 ? Blocks.POLISHED_BLACKSTONE_BRICKS : (x * 31 + z * 17) % 9 == 0 ? Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS : Blocks.DEEPSLATE_TILES);
+			if (r < 23 && Math.abs(r - 18) < 0.5) {
+				return of(Blocks.GILDED_BLACKSTONE);
+			}
+			return of((x + z) % 2 == 0 ? Blocks.POLISHED_BLACKSTONE_BRICKS : grain(x, 0, z) % 7 == 0 ? Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS : Blocks.DEEPSLATE_TILES);
 		}
-		if (ax <= 4 && z > 0) {
-			return of(ax == 4 ? Blocks.CHISELED_POLISHED_BLACKSTONE : Blocks.POLISHED_BLACKSTONE);
+		if (ax <= 4 || az <= 4) {
+			return of(ax == 4 || az == 4 ? Blocks.CHISELED_POLISHED_BLACKSTONE : Blocks.POLISHED_BLACKSTONE);
 		}
-		return of((x * 13 + z * 7) % 5 == 0 ? Blocks.SMOOTH_BASALT : Blocks.BLACKSTONE);
+		return of(grain(x, 1, z) % 5 == 0 ? Blocks.SMOOTH_BASALT : Blocks.BLACKSTONE);
 	}
 
-	private static BlockState hall(int x, int up, int z, int ax) {
-		if (ax > WIDE + 1 || z < NORTH - 3 || z > SOUTH + 1) {
+	/** The forge itself: a keep with a mouth in the front of it and another in the back, and a chimney that can be seen for miles. */
+	private static BlockState keep(int x, int up, int z, int ax, int az) {
+		// How far out it comes, which is less the further up it goes.
+		int wide = up < 16 ? 9 : up < 19 ? 10 : up < 40 ? 7 : up < 66 ? 6 : 5;
+		int deep = up < 16 ? 5 : up < 19 ? 6 : up < 40 ? 5 : up < 66 ? 5 : 4;
+		if (up < 3) {
+			wide = 10;
+		}
+		if (up > TOWER) {
 			return null;
 		}
-		int roof = TALL + Math.max(0, (WIDE - ax) / 2);
-		// The walls, and a buttress every eight.
-		boolean rib = Math.floorMod(z - NORTH, 11) < 2;
-		if (ax >= WIDE) {
-			if (up > TALL) {
-				return of(Blocks.AIR);
-			}
-			if (ax == WIDE + 1 && !rib) {
-				return of(Blocks.AIR);
-			}
-			boolean window = !rib && up >= 9 && up <= 18 && Math.floorMod(z - NORTH, 11) >= 5 && Math.floorMod(z - NORTH, 11) <= 7;
-			return of(window ? Blocks.IRON_BARS : up % 8 == 0 ? Blocks.CHISELED_POLISHED_BLACKSTONE : rib ? Blocks.POLISHED_BASALT : (z * 7 + up * 3) % 11 == 0 ? Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS : Blocks.POLISHED_BLACKSTONE_BRICKS);
+		// The arms that the pot hangs from.
+		if (ax == 2 && az > 5 && az <= 8 && (up == 12 || up == 11 && az <= 7)) {
+			return of(up == 12 ? Blocks.POLISHED_BASALT : Blocks.CHISELED_DEEPSLATE);
 		}
-		if (z == SOUTH || z == SOUTH + 1) {
-			boolean gap = ax <= 6 && up <= 13 - ax * ax / 9;
-			if (gap || up > roof) {
-				return of(Blocks.AIR);
-			}
-			return of(up % 8 == 0 ? Blocks.CHISELED_POLISHED_BLACKSTONE : ax == 7 ? Blocks.POLISHED_BASALT : Blocks.POLISHED_BLACKSTONE_BRICKS);
-		}
-		if (z <= NORTH + 5) {
-			return hearth(x, up, z, ax, roof);
-		}
-		if (up >= roof - 1) {
-			// Open to the sky over the middle, or nobody would be able to breathe.
-			boolean open = ax <= 9;
-			return of(up <= roof && (rib || !open) ? rib ? Blocks.POLISHED_BASALT : Blocks.DEEPSLATE_TILES : Blocks.AIR);
-		}
-		// Pillars.
-		if (rib && (ax == 11 || ax == 12)) {
-			return of(up == 0 || up == 10 ? Blocks.CHISELED_POLISHED_BLACKSTONE : up >= roof - 3 ? Blocks.DEEPSLATE_TILES : Blocks.POLISHED_BASALT);
-		}
-		if (ax == 11 && up == 8 && Math.floorMod(z - NORTH, 11) == 6) {
-			return of(Blocks.SHROOMLIGHT);
-		}
-		if (ax == 11 && up > 8 && up < roof - 1 && Math.floorMod(z - NORTH, 11) == 6) {
+		if (ax == 2 && az == 7 && up >= 1 && up < 12) {
 			return of(Blocks.IRON_CHAIN);
 		}
-		BlockState great = anvil(x, up, z - 1, ax, roof);
-		if (great != null) {
-			return great;
-		}
-		// Something for each furnace to stand in.
-		for (int[] bay : BAYS) {
-			int cz = bay[1] - 5;
-			if (x * bay[0] >= 20 && Math.abs(z - cz) <= 2 && up < 9) {
-				return of(up < 4 && Math.abs(z - cz) < 2 && x * bay[0] == 20 ? Blocks.MAGMA_BLOCK : Blocks.DEEPSLATE_BRICKS);
+		// Its mouth, with teeth.
+		if (ax <= 4 && az <= 5 && az >= 1) {
+			int arch = 10 - (ax * ax + 2) / 4;
+			if (up < arch) {
+				if (az == 1) {
+					return of(up < 2 || grain(x, up, z) % 3 == 0 ? Blocks.MAGMA_BLOCK : Blocks.SHROOMLIGHT);
+				}
+				if (az == 5 && up >= arch - 2 && ax % 2 == 0) {
+					return of(Blocks.POLISHED_BLACKSTONE_WALL);
+				}
+				return of(Blocks.AIR);
 			}
-			if (x * bay[0] >= 21 && Math.abs(z - cz) <= 1) {
-				return of(Blocks.DEEPSLATE_BRICKS);
-			}
-			if (x * bay[0] >= 20 && Math.abs(z - bay[1] - 3) <= 1 && up < 5) {
-				return of(up == 1 && z == bay[1] + 3 ? Blocks.MAGMA_BLOCK : Blocks.DEEPSLATE_BRICKS);
+			if (az >= 4 && up < arch + 2) {
+				return of(Blocks.GILDED_BLACKSTONE);
 			}
 		}
-		return of(Blocks.AIR);
-	}
-
-	/** Hers. Nobody else has ever been able to lift the hammer. */
-	private static BlockState anvil(int x, int up, int z, int ax, int roof) {
-		int az = Math.abs(z);
-		if (up < 2 && ax <= 3 && az <= 4) {
-			return of(Blocks.DEEPSLATE_TILES);
-		}
-		if (up >= 2 && up < 4 && ax <= 1 && az <= 2) {
-			return of(Blocks.POLISHED_DEEPSLATE);
-		}
-		if (up >= 4 && up < 7 && ax <= 2 && (az <= 4 || z < 0 && az <= 4 + (7 - up) && ax <= 6 - up)) {
-			return of(up == 6 ? Blocks.POLISHED_DEEPSLATE : Blocks.DEEPSLATE_TILES);
-		}
-		// The hammer, hung up over it.
-		if (box(up, 13, 16) && ax <= 2 && az <= 4) {
-			return of(az == 4 || az == 0 ? Blocks.CHISELED_DEEPSLATE : Blocks.POLISHED_DEEPSLATE);
-		}
-		if (x == 0 && az == 3 && up > 16 && up < roof + 8) {
-			return of(Blocks.IRON_CHAIN);
-		}
-		if (up > 16 && up <= 22 && ax <= 0 && z == 0) {
-			return of(Blocks.DARK_OAK_LOG);
-		}
-		return null;
-	}
-
-	/** The far end, all of which is on fire. */
-	private static BlockState hearth(int x, int up, int z, int ax, int roof) {
-		if (up > roof + 12) {
+		if (ax > wide || az > deep) {
+			// Buttresses on the corners, going down in steps.
+			if (ax > wide && ax <= 11 && az <= 3 && az >= 2 && up < 30 - (ax - 7) * 6) {
+				return brick(x, up, z);
+			}
 			return null;
 		}
-		boolean mouth = ax <= 8 && up >= 1 && up <= 12 - ax * ax / 10;
-		if (mouth) {
-			if (z >= NORTH + 4) {
+		boolean skin = ax == wide || az == deep;
+		if (!skin) {
+			return of(up > 2 && up < TOWER - 6 && ax <= 1 && az <= 1 ? Blocks.SHROOMLIGHT : Blocks.BLACKSTONE);
+		}
+		if (up >= TOWER - 3) {
+			// The crown of it, which has never gone out.
+			boolean tooth = (ax + az) % 2 == 0;
+			return up == TOWER - 3 || tooth && up < TOWER ? of(Blocks.POLISHED_BLACKSTONE_BRICKS) : of(up == TOWER - 2 ? Blocks.MAGMA_BLOCK : Blocks.AIR);
+		}
+		boolean corner = ax == wide && az == deep;
+		if (corner) {
+			return of(Blocks.POLISHED_BASALT);
+		}
+		if (up == 16 || up == 18 || up % 13 == 0 && up > 18) {
+			return of(Blocks.CHISELED_POLISHED_BLACKSTONE);
+		}
+		// Cracks all the way up, with the fire showing through them.
+		boolean slit = up > 20 && up < TOWER - 7 && up % 13 > 3 && up % 13 < 11 && (az == deep && (ax == 0 || ax == 3) || ax == wide && az == 0);
+		if (slit) {
+			return of(up % 13 == 4 || up % 13 == 10 ? Blocks.SHROOMLIGHT : Blocks.MAGMA_BLOCK);
+		}
+		if (up > 2 && up < 15 && az == deep && ax == 7) {
+			return of(up % 4 == 1 ? Blocks.SHROOMLIGHT : Blocks.POLISHED_BASALT);
+		}
+		return brick(x, up, z);
+	}
+
+	private static BlockState hall(int x, int up, int z, int ax, int az, double r) {
+		double turn = Math.atan2(z, x) / (Math.PI * 2) * 24;
+		double off = Math.abs(turn - Math.round(turn)) * r * Math.PI * 2 / 24;
+		boolean rib = off < 1.1;
+		int gate = Math.min(ax, az);
+		boolean way = gate <= 5 && up <= 14 - gate * gate / 5;
+		if (r >= HALL - 1.5 && r < HALL + 1) {
+			if (way) {
 				return of(Blocks.AIR);
 			}
-			if (z == NORTH + 3) {
-				return of(up <= 2 ? Blocks.MAGMA_BLOCK : ax % 2 == 0 ? Blocks.IRON_BARS : Blocks.AIR);
+			if (gate <= 7 && up <= 17) {
+				return of(up == 17 || gate == 7 ? Blocks.POLISHED_BASALT : Blocks.GILDED_BLACKSTONE);
 			}
-			return of(z >= NORTH + 1 && up > 5 + Math.floorMod(x * 5 + z * 3, 4) ? Blocks.AIR : z == NORTH + 2 ? up <= 4 ? Blocks.MAGMA_BLOCK : Blocks.AIR : Blocks.SHROOMLIGHT);
+			if (up > 30) {
+				return of(up == 31 && Math.round(r + up) % 2 == 0 ? Blocks.POLISHED_BLACKSTONE_BRICKS : Blocks.AIR);
+			}
+			boolean window = !rib && up >= 7 && up <= 23 && off > r * Math.PI / 24 - 2.2;
+			if (window) {
+				return of(up == 7 || up == 23 ? Blocks.CHISELED_POLISHED_BLACKSTONE : Blocks.IRON_BARS);
+			}
+			return rib ? of(Blocks.POLISHED_BASALT) : up % 10 == 5 ? of(Blocks.CHISELED_POLISHED_BLACKSTONE) : brick(x, up, z);
 		}
-		if (z > NORTH + 3) {
-			return of(up == 0 && ax <= 10 ? Blocks.POLISHED_BLACKSTONE : Blocks.AIR);
+		if (r >= HALL + 1) {
+			if (rib && !way && r < HALL + 5 - up / 7.0) {
+				return brick(x, up, z);
+			}
+			// Fires, on the way up to each of the gates.
+			if (up < 5 && gate == 6 && Math.max(ax, az) % 7 == 3 && r < PLATE - 5) {
+				return of(up < 3 ? Blocks.POLISHED_BLACKSTONE_WALL : up == 3 ? Blocks.MAGMA_BLOCK : Blocks.FIRE);
+			}
+			return of(Blocks.AIR);
 		}
-		if (ax <= 5 && up > 12) {
-			// The flue.
-			return of(z <= NORTH + 2 || ax == 5 ? up % 6 == 0 ? Blocks.CHISELED_POLISHED_BLACKSTONE : Blocks.POLISHED_BLACKSTONE_BRICKS : Blocks.AIR);
+		// The roof, which is a ring: the middle has to be open, or nobody would be able to breathe.
+		int roof = 30 + (int) ((HALL - r) * 0.5);
+		if (r > 13.5 && (up == roof || up == roof - 1)) {
+			return of(rib || r < 15 ? Blocks.POLISHED_BASALT : Blocks.DEEPSLATE_TILES);
 		}
 		if (up > roof) {
 			return of(Blocks.AIR);
 		}
-		return of(ax == 9 || ax == 10 ? Blocks.POLISHED_BASALT : up % 8 == 0 ? Blocks.CHISELED_POLISHED_BLACKSTONE : Blocks.POLISHED_BLACKSTONE_BRICKS);
+		// Sixteen pillars, and a lamp between every two of them.
+		double post = Math.atan2(z, x) / (Math.PI * 2) * 16 - 0.5;
+		double gap = Math.abs(post - Math.round(post)) * r * Math.PI * 2 / 16;
+		if (r > 25 && r < 28.2 && gap < 1.5) {
+			return of(up == 0 || up == 12 ? Blocks.CHISELED_POLISHED_BLACKSTONE : up > roof - 4 ? Blocks.GILDED_BLACKSTONE : Blocks.POLISHED_BASALT);
+		}
+		double between = Math.abs(post + 0.5 - Math.round(post + 0.5)) * r * Math.PI * 2 / 16;
+		if (Math.round(r) == 21 && between < 0.5 && gate > 6 && up >= 10) {
+			return of(up == 10 ? Blocks.SHROOMLIGHT : Blocks.IRON_CHAIN);
+		}
+		BlockState left = stores(x, up, z, ax, az, r, between);
+		return left == null ? of(Blocks.AIR) : left;
+	}
+
+	/** What she left lying about: stacks of ingots, ordinary anvils, and the door home. */
+	private static BlockState stores(int x, int up, int z, int ax, int az, double r, double between) {
+		// Round each of the doors.
+		int s = z > 0 ? 1 : -1;
+		int dx = Math.abs(x * s - 19), dz = z * s - 21;
+		if (dx <= 3 && dz >= 0 && dz <= 1 && up <= 7) {
+			boolean frame = dx == 3 || up >= 6;
+			return of(frame ? up == 7 || up == 0 ? Blocks.CHISELED_POLISHED_BLACKSTONE : Blocks.POLISHED_BLACKSTONE_BRICKS : dz == 1 ? Blocks.MAGMA_BLOCK : Blocks.AIR);
+		}
+		if (x * s < 0 && r > 29 && r < 32 && ax > 9 && az > 9) {
+			int pile = grain(x / 3, 3, z / 3) % 5;
+			if (up < pile) {
+				return of((up + x) % 3 == 0 ? Blocks.CHISELED_DEEPSLATE : grain(x / 2, up, z / 2) % 9 == 0 ? Blocks.RAW_IRON_BLOCK : Blocks.POLISHED_DEEPSLATE);
+			}
+		}
+		if (up == 0 && Math.round(r) == 24 && between < 0.5 && ax > 7 && az > 7) {
+			return of(grain(x, 0, z) % 2 == 0 ? Blocks.ANVIL : Blocks.SMITHING_TABLE);
+		}
+		return null;
+	}
+
+	// ------------------------------------------------------------------ the old door
+
+	/** What is there round the place where everybody comes in, or null. */
+	static BlockState gate(int x, int y, int z) {
+		double r = Math.sqrt(x * (double) x + z * (double) z);
+		if (r > GATE_PLATE) {
+			return null;
+		}
+		int up = y - FLOOR;
+		if (up < 0) {
+			if (up < -5) {
+				return null;
+			}
+			return up == -1 ? of(r > 9.4 ? Blocks.CHISELED_POLISHED_BLACKSTONE : Math.abs(r - 5) < 0.5 ? Blocks.POLISHED_BASALT : grain(x, 0, z) % 6 == 0 ? Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS : Blocks.POLISHED_BLACKSTONE_BRICKS) : of(Blocks.BLACKSTONE);
+		}
+		int dx = x - GATE.getX(), dz = z - GATE.getZ();
+		if (dx == 0 && dz == 0 && up == 0) {
+			return block(Kind.DOOR, Direction.NORTH, false);
+		}
+		int ax = Math.abs(dx);
+		if (ax <= 3 && dz >= 1 && dz <= 2 && up <= 8) {
+			boolean frame = ax == 3 || up >= 6;
+			if (up == 8 && ax > 1 || up > 5 && dx < -1) {
+				return of(Blocks.AIR); // it has lost a corner
+			}
+			return of(frame ? up >= 7 || up == 0 ? Blocks.CHISELED_POLISHED_BLACKSTONE : Blocks.POLISHED_BLACKSTONE_BRICKS : dz == 2 ? Blocks.MAGMA_BLOCK : Blocks.AIR);
+		}
+		// Four fires, and what is left of some pillars.
+		if (Math.abs(x) == 6 && Math.abs(z) == 6) {
+			return of(up < 2 ? Blocks.POLISHED_BLACKSTONE_WALL : up == 2 ? Blocks.MAGMA_BLOCK : up == 3 ? Blocks.FIRE : Blocks.AIR);
+		}
+		if (Math.round(r) == 9 && (x == 0 || z == 0) && z <= 0) {
+			return of(up < 2 + grain(x, 2, z) % 6 ? Blocks.POLISHED_BASALT : Blocks.AIR);
+		}
+		return of(Blocks.AIR);
 	}
 }
