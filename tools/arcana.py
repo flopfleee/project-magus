@@ -183,6 +183,34 @@ FORBIDDEN = {
                    "was read their last rites by %2$s", "was read their last rites", "Candles light themselves", "A bell counts to a half"),
 }
 
+# The same columns as FORBIDDEN. Each comes with a vow, apart from the last.
+HALLOWED = {
+    "lance_of_dawn": ("Lance of Dawn", "A lance of light, and a charge behind it. It knocks whoever it meets a long way back.",
+                      "Shoulder down, and a line of gold in front of them.",
+                      "It only goes straight, so sidestep. Mirror Ward stops it dead, and so does an Ossuary Wall.",
+                      "was run through by %2$s, fairly", "was run through by the dawn", "Light is drawn out long", "A lance lands"),
+    "hand_of_grace": ("Hand of Grace", "A hand of light brings somebody to you and heals them, friend or not. If something is dragging them down to hell, it lets go.",
+                      "One open hand, held out.",
+                      "It heals whoever it takes, so think before you use it on an enemy. Mirror Ward turns it away.",
+                      None, None, "Somebody reaches out", "Somebody is brought back"),
+    "stand_fast": ("Stand Fast", "Plant a banner for seven seconds. While you are within four and a half blocks of it, nothing can stagger you.",
+                   "A standard, lifted in both hands.",
+                   "It doesn't move and they can't leave it. Back off and fight from range.",
+                   None, None, "A standard is raised", "A banner is planted"),
+    "silent_prayer": ("Silent Prayer", "Everything in the air within nine blocks that isn't yours turns to feathers, and each thing heals you a little.",
+                      "Hands together, head down.",
+                      "It does nothing about fists, beams, or anything already touching them.",
+                      None, None, "A breath is held", "Everything goes quiet"),
+    "open_hands": ("Open Hands", "Give away all the mana you have left, as white birds that find their own way. The more you had, the more there are, up to fourteen.",
+                   "Arms wide, and light in both palms.",
+                   "Ossuary Wall stops them and Mirror Ward sends one back. And now they have nothing left.",
+                   "was given everything %2$s had", "was given everything", "Wings open", "A bird lands"),
+    "archangels_sword": ("The Archangel's Sword", "Michael's own sword, for one swing. It goes most of the way round you, seven blocks out, on fire.",
+                         "Both hands behind the shoulder, and something very bright in them.",
+                         "It is low. Jump it, or Mirror Ward it.",
+                         "was judged by %2$s", "was judged", "A great sword catches fire", "The sword falls"),
+}
+
 MYTHICS = {
     "worldsplitter": ("Worldsplitter", "A sword of light sixty blocks long, brought down in front of you. It splits the world open and leaves a burning canyon.",
                       "It is slow to raise. A line on the floor shows where it will fall, and goes white when it is set.",

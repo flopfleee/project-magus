@@ -6,7 +6,7 @@
 	"environment": "*",
 	"entrypoints": {
 		"fabric-gametest": ["flopfleee.projectmagus.test.ArenaTests", "flopfleee.projectmagus.test.CounterTests","flopfleee.projectmagus.test.ArcanaTests","flopfleee.projectmagus.test.ObjectTests","flopfleee.projectmagus.test.ClashTests",
-			"flopfleee.projectmagus.test.SchoolTests","flopfleee.projectmagus.test.DarkTests","flopfleee.projectmagus.test.HellTests","flopfleee.projectmagus.test.LadderTests","flopfleee.projectmagus.duel.BalanceLab","flopfleee.projectmagus.test.MythicTests", "flopfleee.projectmagus.test.GodTests", "flopfleee.projectmagus.test.DummyTests", "flopfleee.projectmagus.test.StrikeTests",
+			"flopfleee.projectmagus.test.SchoolTests","flopfleee.projectmagus.test.DarkTests","flopfleee.projectmagus.test.HellTests","flopfleee.projectmagus.test.LadderTests","flopfleee.projectmagus.test.LightTests","flopfleee.projectmagus.duel.BalanceLab","flopfleee.projectmagus.test.MythicTests", "flopfleee.projectmagus.test.GodTests", "flopfleee.projectmagus.test.DummyTests", "flopfleee.projectmagus.test.StrikeTests",
 			"flopfleee.projectmagus.test.RingTests","flopfleee.projectmagus.test.VanillaDefenceTests","flopfleee.projectmagus.test.DuelTests", "flopfleee.projectmagus.test.MasteryTests"],
 		"fabric-client-gametest": ["flopfleee.projectmagus.test.ShowcaseTest"]
 	},

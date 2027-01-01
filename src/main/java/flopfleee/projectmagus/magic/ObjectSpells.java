@@ -207,7 +207,7 @@ public final class ObjectSpells {
 		CasterState state = SpellEngine.peek(victim);
 		if (state != null && corking(state)) {
 			Spell caught = Spell.byId(type);
-			if (caught != null && !caught.needsRelic() && !caught.isUltimate() && !caught.isDark()) {
+			if (caught != null && !caught.needsRelic() && !caught.isUltimate() && !caught.isGiven()) {
 				cork(state, caught);
 				return true;
 			}

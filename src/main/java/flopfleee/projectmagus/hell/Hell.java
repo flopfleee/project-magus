@@ -417,6 +417,23 @@ public final class Hell {
 		return true;
 	}
 
+	/** Somebody has pulled them out of it. What was coming for them will have to wait. @return whether there was anything to pull them out of */
+	public static boolean rescue(ServerPlayer player) {
+		Hell hell = of(player);
+		if (hell == null || hell.stage != Stage.DRAGGED) {
+			return false;
+		}
+		player.removeAttached(SENTENCE);
+		SpellEngine.setRooted(player, 0);
+		MagusNetworking.animate(player, "");
+		Damnation.sate(player);
+		MagusNetworking.effect(player.level(), FxKind.HELL, player, player.position(), Vec3.ZERO, 15);
+		MagusSounds.play(player.level(), player.position(), MagusSounds.DEMON_SHRIEK, 2, 0.8F);
+		say(player, "rescued");
+		hell.end();
+		return true;
+	}
+
 	private void end() {
 		ALL.remove(whose);
 		// Anybody still watching has to go somewhere.

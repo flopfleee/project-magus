@@ -470,6 +470,7 @@ public record Damnation(float stain, int heat, List<String> pacts, List<String> 
 		if (after == before) {
 			return false;
 		}
+		Grace.forsake(player); // nobody serves two masters
 		set(player, after);
 		if (before.pacts.isEmpty()) {
 			Spellbook.set(player, Spellbook.of(player).corrupt(Spell.BLOOD_PUPPET)); // the first one comes with a gift

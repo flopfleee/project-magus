@@ -143,6 +143,8 @@ public final class Arcana {
 					Mythics.release(s);
 				} else if (s.casting.isDark()) {
 					Forbidden.release(s);
+				} else if (s.casting.isHoly()) {
+					Hallowed.release(s);
 				} else if (s.casting.isUltimate()) {
 					Ultimates.release(s);
 				} else {

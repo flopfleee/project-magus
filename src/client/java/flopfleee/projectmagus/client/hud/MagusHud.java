@@ -61,6 +61,22 @@ public final class MagusHud {
 		return tick < spell.windup ? STARTUP : tick < spell.windup + Math.max(1, spell.active) ? ACTIVE : RECOVERY;
 	}
 
+	/** Small, above the spells: what they have sworn to, and whether it still holds. */
+	private static void vows(GuiGraphicsExtractor graphics, Minecraft minecraft, int left, int top) {
+		var grace = flopfleee.projectmagus.magic.Grace.of(minecraft.player);
+		int x = left + SLOT * 4 - 2;
+		for (flopfleee.projectmagus.magic.Vow vow : flopfleee.projectmagus.magic.Vow.ALL) {
+			if (grace.swore(vow)) {
+				x -= 14;
+				graphics.blit(RenderPipelines.GUI_TEXTURED, vow.emblem(), x, top - 16, 0, 0, 13, 13, 64, 64, 64, 64, grace.keeps(vow) ? 0xFFFFFFFF : 0xFF5A4440);
+			}
+		}
+		if (!grace.vows().isEmpty()) {
+			String points = String.valueOf(grace.points());
+			graphics.text(minecraft.font, points, x - 4 - minecraft.font.width(points), top - 13, 0xFFFFE9A8);
+		}
+	}
+
 	private static void meter(GuiGraphicsExtractor graphics, DeltaTracker delta) {
 		Minecraft minecraft = Minecraft.getInstance();
 		if (!ClientMagic.showMeter || minecraft.player == null || DuelCamera.active()) {
@@ -117,7 +133,8 @@ public final class MagusHud {
 			graphics.fill(x, y, x + SLOT - 2, y + SLOT - 2, 0x90100C18);
 			if (spell != null) {
 				int cooldown = ClientMagic.cooldowns[spell.ordinal()];
-				boolean banned = Fight2D.active() && (spell.needsRelic() || spell.isDark());
+				boolean banned = Fight2D.active() && (spell.needsRelic() || spell.isGiven())
+						|| spell.isHoly() && flopfleee.projectmagus.magic.Vow.behind(spell) != null && !flopfleee.projectmagus.magic.Grace.of(minecraft.player).keeps(flopfleee.projectmagus.magic.Vow.behind(spell));
 				boolean affordable = ClientMagic.mana >= spell.mana || Mastery.has(minecraft.player, MagusTree.BLOOD_PACT);
 				int supply = ClientMagic.supply(minecraft.player, spell);
 				icon(graphics, spell, x + 2, y + 2, 16, banned || supply == 0 ? 0x50606070 : cooldown > 0 || ClientMagic.hush > 0 && spell.kind == flopfleee.projectmagus.magic.SpellKind.ASSAULT ? 0xFF6A6A78 : affordable ? 0xFFFFFFFF : 0xFF8A5A66);
@@ -165,6 +182,7 @@ public final class MagusHud {
 			graphics.text(font, Pad.current.magic(), left - 17, top + SLOT - 7, 0xFFFFFFFF);
 		}
 		if (!Fight2D.active()) {
+			vows(graphics, minecraft, left, top);
 			UltimateHud.emblem(graphics, left, top + SLOT * rows);
 		}
 		int barY = top + SLOT * rows + 1;

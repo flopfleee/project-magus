@@ -89,11 +89,14 @@ public final class MagusRenderers {
 		EntityRendererRegistry.register(MagusEntities.ULTIMATE, UltimateRenderer::new);
 		EntityRendererRegistry.register(MagusEntities.DARK, DarkRenderer::new);
 		EntityRendererRegistry.register(MagusEntities.BLOOD_CIRCLE, BloodCircleRenderer::new);
+		EntityRendererRegistry.register(MagusEntities.HOLY, HolyRenderer::new);
+		EntityRendererRegistry.register(MagusEntities.DAWN_CIRCLE, DawnCircleRenderer::new);
 		EntityRendererRegistry.register(MagusEntities.PROP, PropRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
 			if (renderer instanceof net.minecraft.client.renderer.entity.player.AvatarRenderer<?> avatar) {
 				helper.register(new RobeLayer(avatar));
 				helper.register(new CorruptionLayer(avatar));
+				helper.register(new GraceLayer(avatar));
 				helper.register(new PropLayer(avatar));
 			}
 		});

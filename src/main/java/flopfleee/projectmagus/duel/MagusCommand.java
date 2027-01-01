@@ -68,13 +68,14 @@ public final class MagusCommand {
 								.then(Commands.argument("spell", StringArgumentType.word())
 										.suggests((c, builder) -> {
 											builder.suggest("all");
-											return SharedSuggestionProvider.suggest(java.util.Arrays.stream(Spell.ALL).filter(s -> !s.isUltimate() && !s.isDark()).map(Spell::id), builder);
+											return SharedSuggestionProvider.suggest(java.util.Arrays.stream(Spell.ALL).filter(s -> !s.isUltimate() && !s.isGiven()).map(Spell::id), builder);
 										})
 										.executes(c -> learn(c, List.of(c.getSource().getPlayerOrException())))
 										.then(Commands.argument("targets", EntityArgument.players()).executes(c -> learn(c, EntityArgument.getPlayers(c, "targets"))))))
 						.then(ladder(op("ladder")))
 						.then(school(op("school")))
 						.then(dark(op("dark")))
+						.then(light(op("light")))
 						.then(op("points")
 								.then(Commands.argument("amount", IntegerArgumentType.integer(-1000, 1000)).executes(c -> points(c, List.of(c.getSource().getPlayerOrException())))
 										.then(Commands.argument("targets", EntityArgument.players()).executes(c -> points(c, EntityArgument.getPlayers(c, "targets"))))))
@@ -324,6 +325,40 @@ public final class MagusCommand {
 				.then(Commands.literal("cleanse").executes(c -> {
 					flopfleee.projectmagus.magic.Damnation.cleanse(c.getSource().getPlayerOrException());
 					c.getSource().sendSuccess(() -> Component.translatable("message.projectmagus.blood.cleansed"), true);
+					return 1;
+				}));
+	}
+
+	/** Dev features, like the ones for the dark. */
+	private static LiteralArgumentBuilder<CommandSourceStack> light(LiteralArgumentBuilder<CommandSourceStack> node) {
+		LiteralArgumentBuilder<CommandSourceStack> vow = Commands.literal("vow");
+		LiteralArgumentBuilder<CommandSourceStack> breaks = Commands.literal("break");
+		for (flopfleee.projectmagus.magic.Vow each : flopfleee.projectmagus.magic.Vow.ALL) {
+			vow.then(Commands.literal(each.id()).executes(c -> {
+				boolean sworn = flopfleee.projectmagus.magic.Grace.swear(c.getSource().getPlayerOrException(), each);
+				c.getSource().sendSuccess(() -> Component.translatable("commands.projectmagus.light." + (sworn ? "sworn" : "full"), each.title()), true);
+				return sworn ? 1 : 0;
+			}));
+			breaks.then(Commands.literal(each.id()).executes(c -> {
+				flopfleee.projectmagus.magic.Grace.breaks(c.getSource().getPlayerOrException(), each);
+				return 1;
+			}));
+		}
+		return node.then(vow).then(breaks)
+				.then(Commands.literal("grace").then(Commands.argument("amount", IntegerArgumentType.integer(0, 100)).executes(c -> {
+					ServerPlayer player = c.getSource().getPlayerOrException();
+					var now = flopfleee.projectmagus.magic.Grace.of(player);
+					float to = IntegerArgumentType.getInteger(c, "amount");
+					flopfleee.projectmagus.magic.Grace.set(player, now.at(Math.min(to, now.grace())));
+					flopfleee.projectmagus.magic.Grace.earn(player, to - Math.min(to, now.grace()));
+					return 1;
+				})))
+				.then(Commands.literal("bless").executes(c -> {
+					flopfleee.projectmagus.magic.Grace.bless(c.getSource().getPlayerOrException());
+					return 1;
+				}))
+				.then(Commands.literal("forsake").executes(c -> {
+					flopfleee.projectmagus.magic.Grace.forsake(c.getSource().getPlayerOrException());
 					return 1;
 				}));
 	}

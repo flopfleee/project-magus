@@ -1457,6 +1457,116 @@ def relics():
             json.dump({"model": {"type": "minecraft:model", "model": path}}, open(out("items", f"{kind}_{name}.json"), "w"), indent="\t")
 
 
+def vows():
+    """An emblem for each vow, the banner, the chalk circle, a bird, a halo, and the chalk."""
+    for name, colour in dict(honour=0xFFD86A, mercy=0xA8F0D8, courage=0xFF9A6A, silence=0xB8C8FF, poverty=0xF4F0E6).items():
+        s = 256
+        shape = Image.new("L", (s, s))
+        d = ImageDraw.Draw(shape)
+        p = lambda *xy: [v * s for v in xy]
+        d.ellipse(p(0.04, 0.04, 0.96, 0.96), outline=255, width=9)
+        d.ellipse(p(0.1, 0.1, 0.9, 0.9), outline=130, width=4)
+        if name == "honour":  # a sword, point up
+            d.polygon(p(0.5, 0.14, 0.56, 0.26, 0.56, 0.62, 0.44, 0.62, 0.44, 0.26), fill=255)
+            d.rectangle(p(0.32, 0.62, 0.68, 0.68), fill=255)
+            d.rectangle(p(0.47, 0.66, 0.53, 0.84), fill=255)
+        elif name == "mercy":  # a hand under something falling
+            d.pieslice(p(0.22, 0.4, 0.78, 0.9), 0, 180, fill=255)
+            d.polygon(p(0.5, 0.18, 0.62, 0.42, 0.5, 0.56, 0.38, 0.42), fill=255)
+        elif name == "courage":  # a lion's worth of mane, near enough
+            for i in range(12):
+                a = i * math.tau / 12
+                d.polygon([(s * (0.5 + math.cos(a - 0.2) * 0.2), s * (0.5 + math.sin(a - 0.2) * 0.2)), (s * (0.5 + math.cos(a) * 0.36), s * (0.5 + math.sin(a) * 0.36)), (s * (0.5 + math.cos(a + 0.2) * 0.2), s * (0.5 + math.sin(a + 0.2) * 0.2))], fill=255)
+            d.ellipse(p(0.34, 0.34, 0.66, 0.66), fill=255)
+            for x in (0.44, 0.56):
+                d.ellipse(p(x - 0.03, 0.44, x + 0.03, 0.5), fill=0)
+            d.polygon(p(0.46, 0.54, 0.54, 0.54, 0.5, 0.6), fill=0)
+        elif name == "silence":  # a mouth, sewn up
+            d.pieslice(p(0.2, 0.3, 0.8, 0.7), 0, 360, fill=255)
+            d.line(p(0.22, 0.5, 0.78, 0.5), fill=0, width=9)
+            for x in (0.32, 0.44, 0.56, 0.68):
+                d.line(p(x, 0.38, x, 0.62), fill=0, width=9)
+        else:  # a bowl with nothing in it
+            d.pieslice(p(0.2, 0.2, 0.8, 0.8), 0, 180, fill=255)
+            d.ellipse(p(0.2, 0.42, 0.8, 0.58), fill=255)
+            d.ellipse(p(0.26, 0.45, 0.74, 0.55), fill=0)
+            d.rectangle(p(0.4, 0.78, 0.6, 0.84), fill=255)
+        mask = np.asarray(shape, float) / 255
+        glow = np.asarray(shape.filter(ImageFilter.GaussianBlur(10)), float) / 255
+        base = np.array(rgb(colour), float)
+        yy = np.linspace(0, 1, s)[:, None, None]
+        fill = (base * 0.55 + 255 * 0.45 - yy * 50) * mask[..., None] + base * 0.3 * (1 - mask[..., None])
+        alpha = np.clip(np.maximum(mask * 255, glow * 120), 0, 255)
+        Image.fromarray(np.dstack([np.clip(fill, 0, 255), alpha]).astype(np.uint8)).resize((64, 64), Image.LANCZOS).save(out("textures/vow", name + ".png"))
+
+    # Chalk: a ring, an eight-pointed star in one line, and the four points the candles go on.
+    n = 512
+    rng = random.Random(3)
+    image = Image.new("L", (n, n))
+    d = ImageDraw.Draw(image)
+    scale = n / 8
+    at = lambda x, y: (n / 2 + x * scale, n / 2 + y * scale)
+    for r, width in ((3.5, 7), (3.3, 3), (1.15, 4)):
+        for k in range(120):  # drawn by hand, so never quite round
+            a, b = k * math.tau / 120, (k + 1) * math.tau / 120
+            wob = lambda q: r + 0.03 * math.sin(q * 5 + r) + 0.02 * math.sin(q * 11)
+            d.line([at(wob(a) * math.cos(a), wob(a) * math.sin(a)), at(wob(b) * math.cos(b), wob(b) * math.sin(b))], fill=255, width=width)
+    tips = [at(3.25 * math.cos(i * math.tau / 8), 3.25 * math.sin(i * math.tau / 8)) for i in range(8)]
+    for i in range(8):
+        d.line([tips[i], tips[(i + 3) % 8]], fill=255, width=5)
+    for i in range(4):
+        x, y = at(3 * math.cos(i * math.tau / 4), 3 * math.sin(i * math.tau / 4))
+        d.ellipse([x - 20, y - 20, x + 20, y + 20], outline=255, width=4)
+    for i in range(16):
+        a = (i + 0.5) * math.tau / 16
+        rune(d, *at(2.45 * math.cos(a), 2.45 * math.sin(a)), a, 12, rng, 4)
+    dust = np.asarray(image.filter(ImageFilter.GaussianBlur(1.1)), float) / 255
+    save_alpha("chalk_circle", np.clip(dust * (0.55 + 0.9 * fbm(n, 60, 7)), 0, 1))
+
+    # The banner: cloth, with a sun on it, cut to two tails.
+    w, h = 96, 192
+    image = Image.new("RGBA", (w, h))
+    d = ImageDraw.Draw(image)
+    d.polygon([(4, 0), (w - 4, 0), (w - 4, h - 2), (w / 2, h - 40), (4, h - 2)], fill=(250, 244, 228, 255))
+    d.line([(8, 0), (8, h - 16), (w / 2, h - 50), (w - 8, h - 16), (w - 8, 0)], fill=(226, 168, 62, 255), width=5)
+    for i in range(16):
+        a = i * math.tau / 16
+        far = 34 if i % 2 == 0 else 26
+        d.polygon([(48 + math.cos(a - 0.12) * 15, 66 + math.sin(a - 0.12) * 15), (48 + math.cos(a) * far, 66 + math.sin(a) * far), (48 + math.cos(a + 0.12) * 15, 66 + math.sin(a + 0.12) * 15)], fill=(226, 150, 50, 255))
+    d.ellipse([34, 52, 62, 80], fill=(226, 150, 50, 255))
+    d.ellipse([39, 57, 57, 75], fill=(255, 226, 140, 255))
+    image.save(out("textures/fx", "banner.png"))
+
+    # A wing, seen from above, for birds. White at the leading edge and going to nothing.
+    s = 64
+    a = np.zeros((s, s))
+    for y in range(s):
+        for x in range(s):
+            u, v = x / s, y / s
+            lead = 0.22 + 0.3 * u * u
+            trail = lead + (1 - u) ** 0.6 * (0.42 + 0.08 * math.sin(u * 26))
+            if lead < v < trail:
+                a[y, x] = 1 - 0.55 * (v - lead) / max(0.01, trail - lead)
+    save_alpha("bird_wing", a)
+
+    # A halo: one thin bright ring with fine rays standing off it.
+    x, y, r, t = grid(256)
+    ring = np.exp(-((r - 0.62) / 0.03) ** 2) + 0.35 * np.exp(-((r - 0.62) / 0.1) ** 2)
+    rays = np.clip(np.cos(t * 24), 0, 1) ** 6 * np.exp(-((r - 0.74) / 0.07) ** 2) * (r > 0.62) * 0.9
+    save_alpha("halo", np.clip(ring + rays, 0, 1))
+
+    ink = dict(w=(255, 252, 240), W=(232, 224, 200), g=(226, 176, 76), y=(255, 222, 120), k=(168, 156, 132))
+    lines = ["................", "............ww..", "...........wWWk.", "..........wWWWk.", ".........wWWWk..", "........wWWWk...", ".......wWWWk....", "......gygWk.....",
+             ".....wygyk......", "....wWWgk.......", "...wWWWk........", "..wWWWk.........", ".wWWWk..........", ".wWWk...........", "..kk............", "................"]
+    item = Image.new("RGBA", (16, 16))
+    for yy, row in enumerate(lines):
+        for xx, ch in enumerate(row):
+            if ch != ".":
+                item.putpixel((xx, yy), (*ink[ch], 255))
+    item.save(out("textures/item", "dawn_chalk.png"))
+    item_model("dawn_chalk")
+
+
 def ranks():
     """A badge and a robe trim for each rank in the 2D mode, and the Duelling Board."""
     colours = dict(novice=((150, 140, 168), (92, 84, 110)), adept=((190, 226, 244), (92, 134, 168)), magus=((255, 214, 110), (186, 118, 34)), archmagus=((214, 168, 255), (112, 60, 190)), demiurge=((255, 250, 226), (236, 188, 92)))
@@ -1980,7 +2090,8 @@ SPELLS = dict(soul_swarm=0x5CF2D6, ossuary_wall=0xD9E8B0, skybreaker=0x7FB4FF, z
               worldsplitter=0xFFE27A, wild_hunt=0x8FE8FF, death_knell=0x9CCB8A, colossus=0xFF7B3A, standstill=0xE6C878, heavenfall=0xFFA23C,
               fire_eater=0xFF5A1E, salt_circle=0xF2F0FF, bottled_spell=0x8FE0C8, true_name=0xE8D8A0, last_candle=0xFFC870, wings_of_wax=0xFFE9B8, bad_penny=0xFFCE4A, spilt_ink=0x7A78D8,
               living_flame=0xFF6A2A, lights_out=0x8A6CFF, stolen_hour=0xE6C060, full_deck=0x4FD08A,
-              flay=0x9ADCE8, blood_puppet=0xE0202C, black_mass=0xC03A50, devour=0xFF7A2A, last_rites=0xF0E0B0)
+              flay=0x9ADCE8, blood_puppet=0xE0202C, black_mass=0xC03A50, devour=0xFF7A2A, last_rites=0xF0E0B0,
+              lance_of_dawn=0xFFD86A, hand_of_grace=0xA8F0D8, stand_fast=0xFF9A6A, silent_prayer=0xB8C8FF, open_hands=0xF4F0E6, archangels_sword=0xFFB84A)
 
 
 def emblem(name, d, s):
@@ -2133,7 +2244,38 @@ def emblem_two(name, d, s, p, w):
     def dot(cx, cy, k, fill=255):
         d.ellipse(p(cx - k, cy - k, cx + k, cy + k), fill=fill)
 
-    if name == "flay":  # one of them coming out of the other
+    if name == "lance_of_dawn":
+        d.polygon(p(0.98, 0.02, 0.66, 0.2, 0.3, 0.6, 0.4, 0.7, 0.8, 0.34), fill=255)
+        d.line(p(0.34, 0.66, 0.06, 0.94), fill=255, width=w)
+        d.line(p(0.2, 0.56, 0.44, 0.8), fill=255, width=int(w * 1.3))
+    elif name == "hand_of_grace":  # an open palm, with light in it
+        d.rounded_rectangle(p(0.28, 0.44, 0.72, 0.84), radius=int(w * 1.6), fill=255)
+        for x, y in ((0.28, 0.2), (0.4, 0.08), (0.52, 0.08), (0.64, 0.2)):
+            d.rounded_rectangle(p(x, y, x + 0.09, 0.6), radius=int(w * 0.6), fill=255)
+        d.line(p(0.3, 0.7, 0.13, 0.46), fill=255, width=int(w * 1.3))
+        d.polygon(p(0.5, 0.46, 0.55, 0.59, 0.68, 0.64, 0.55, 0.69, 0.5, 0.82, 0.45, 0.69, 0.32, 0.64, 0.45, 0.59), fill=0)
+    elif name == "stand_fast":  # a banner
+        d.line(p(0.26, 0.04, 0.26, 0.98), fill=255, width=w)
+        d.polygon(p(0.3, 0.1, 0.88, 0.1, 0.74, 0.34, 0.88, 0.6, 0.3, 0.6), fill=255)
+        d.polygon(p(0.5, 0.18, 0.54, 0.31, 0.67, 0.35, 0.54, 0.39, 0.5, 0.52, 0.46, 0.39, 0.34, 0.35, 0.46, 0.31), fill=0)
+    elif name == "silent_prayer":  # two hands, together
+        d.polygon(p(0.48, 0.1, 0.48, 0.74, 0.3, 0.9, 0.18, 0.76, 0.3, 0.5), fill=255)
+        d.polygon(p(0.52, 0.1, 0.52, 0.74, 0.7, 0.9, 0.82, 0.76, 0.7, 0.5), fill=255)
+        for side in (-1, 1):
+            d.arc(p(0.5 - 0.48, 0.02, 0.5 + 0.48, 0.98), 200 if side < 0 else 300, 240 if side < 0 else 340, fill=255, width=int(w * 0.7))
+    elif name == "open_hands":  # a bird
+        d.polygon(p(0.5, 0.42, 0.04, 0.1, 0.14, 0.46, 0.36, 0.66), fill=255)
+        d.polygon(p(0.5, 0.42, 0.96, 0.1, 0.86, 0.46, 0.64, 0.66), fill=255)
+        d.polygon(p(0.42, 0.4, 0.58, 0.4, 0.6, 0.72, 0.68, 0.94, 0.5, 0.84, 0.32, 0.94, 0.4, 0.72), fill=255)
+        dot(0.5, 0.32, 0.1)
+    elif name == "archangels_sword":  # point down, and burning
+        d.polygon(p(0.42, 0.3, 0.58, 0.3, 0.56, 0.84, 0.5, 0.98, 0.44, 0.84), fill=255)
+        d.rectangle(p(0.24, 0.22, 0.76, 0.31), fill=255)
+        d.rectangle(p(0.46, 0.04, 0.54, 0.24), fill=255)
+        for side in (-1, 1):
+            q = lambda *xy: p(*[0.5 + side * v if i % 2 == 0 else v for i, v in enumerate(xy)])
+            d.polygon(q(0.1, 0.86, 0.2, 0.6, 0.16, 0.48, 0.3, 0.36, 0.28, 0.54, 0.36, 0.5, 0.26, 0.78), fill=255)
+    elif name == "flay":  # one of them coming out of the other
         for cx, k in ((0.32, 255), (0.68, 150)):
             d.ellipse(p(cx - 0.12, 0.1, cx + 0.12, 0.34), fill=k)
             d.polygon(p(cx - 0.17, 0.38, cx + 0.17, 0.38, cx + 0.12, 0.9, cx, 0.78, cx - 0.12, 0.9), fill=k)
@@ -2413,6 +2555,7 @@ def emblem_two(name, d, s, p, w):
 
 
 FORBIDDEN = ("flay", "blood_puppet", "black_mass", "devour", "last_rites")
+HALLOWED = ("lance_of_dawn", "hand_of_grace", "stand_fast", "silent_prayer", "open_hands", "archangels_sword")
 ULTIMATES = ("living_flame", "lights_out", "stolen_hour", "full_deck")
 
 
@@ -2434,7 +2577,7 @@ def icons():
         icon = Image.fromarray(full).resize((32, 32), Image.LANCZOS)
         icon.save(out("textures/spell", name + ".png"))
 
-        if name in RELICS or name in ULTIMATES or name in FORBIDDEN:
+        if name in RELICS or name in ULTIMATES or name in FORBIDDEN or name in HALLOWED:
             continue  # no scroll can hold these
 
         # Scroll: parchment with the spell's symbol pressed into it.
@@ -2997,6 +3140,6 @@ def straw_dummy():
 
 if __name__ == "__main__":
     os.makedirs(BB, exist_ok=True)
-    for build in (skull, soul, aegis, ice_fang, chain, light_fist, titan_fist, blade, dragon, grave_hand, raven, hound, statue, huntsman, great_bell, hourglass, training_dummy, colossus, noctharoth, arch_duke, damned, soul_totems, great_eye, corona, black_effigy, sky_shards, relics, stones, ranks, effects, particles, icons, skins, dark_arts, straw_dummy):
+    for build in (skull, soul, aegis, ice_fang, chain, light_fist, titan_fist, blade, dragon, grave_hand, raven, hound, statue, huntsman, great_bell, hourglass, training_dummy, colossus, noctharoth, arch_duke, damned, soul_totems, great_eye, corona, black_effigy, sky_shards, relics, stones, ranks, vows, effects, particles, icons, skins, dark_arts, straw_dummy):
         build()
     print("art done")

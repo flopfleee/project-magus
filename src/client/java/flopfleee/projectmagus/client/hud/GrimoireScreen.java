@@ -83,10 +83,13 @@ public class GrimoireScreen extends Screen {
 
 	/** The dark arts aren't in the book until something has put them there. */
 	private static List<Spell> shown() {
-		return flopfleee.projectmagus.magic.Damnation.of(net.minecraft.client.Minecraft.getInstance().player).touched() ? Spell.BY_TIER : CLEAN;
+		var player = net.minecraft.client.Minecraft.getInstance().player;
+		boolean dark = flopfleee.projectmagus.magic.Damnation.of(player).touched();
+		boolean light = flopfleee.projectmagus.magic.Grace.of(player).touched();
+		return !dark && !light ? CLEAN : Spell.BY_TIER.stream().filter(spell -> (dark || !spell.isDark()) && (light || !spell.isHoly())).toList();
 	}
 
-	private static final List<Spell> CLEAN = Spell.BY_TIER.stream().filter(spell -> !spell.isDark()).toList();
+	private static final List<Spell> CLEAN = Spell.BY_TIER.stream().filter(spell -> !spell.isGiven()).toList();
 
 	/** Every spell, or the ones that match the search: names first, then rarities, then descriptions. */
 	private static List<Spell> found() {
@@ -202,7 +205,7 @@ public class GrimoireScreen extends Screen {
 			frame(graphics, sx, sy, 28, 28, spell == null ? 0x50FFFFFF : 0xFF000000 | spell.tier.colour);
 			graphics.text(font, MagusKeys.SLOTS[slot].getTranslatedKeyMessage(), sx + 2, sy + 2, 0xFFF0D59A);
 		}
-		Component hint = Component.translatable(book.knows(selected) ? "screen.projectmagus.hint" : selected.isDark() ? "screen.projectmagus.unknown.dark" : "screen.projectmagus.unknown");
+		Component hint = Component.translatable(book.knows(selected) ? "screen.projectmagus.hint" : selected.isHoly() ? "screen.projectmagus.unknown.light" : selected.isDark() ? "screen.projectmagus.unknown.dark" : "screen.projectmagus.unknown");
 		graphics.centeredText(font, hint, left + WIDTH / 2, top + HEIGHT - 11, 0xFF8A7FA6);
 	}
 

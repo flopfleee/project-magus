@@ -160,6 +160,7 @@ public final class SpellEngine {
 			if (source.getEntity() instanceof ServerPlayer killer && source.typeHolder().unwrapKey().filter(key -> key.identifier().getNamespace().equals(ProjectMagus.MOD_ID)).isPresent()) {
 				Mastery.earn(killer, entity instanceof Player || entity instanceof Mannequin ? 25 : 8);
 				Damnation.killed(killer, entity);
+				Grace.killed(killer, entity);
 				if (Mastery.has(killer, MagusTree.SOUL_HARVEST)) {
 					CasterState state = state(killer);
 					state.mana = Math.min(state.maxMana, state.mana + 25);
@@ -258,7 +259,7 @@ public final class SpellEngine {
 
 	private static void refreshMaxMana(CasterState state) {
 		if (state.caster instanceof Player player) {
-			state.maxMana = Spellbook.of(player).maxMana() + 20 * Mastery.count(player, MagusTree.RESERVOIR_1, MagusTree.RESERVOIR_2, MagusTree.RESERVOIR_3) + (Damnation.of(player).master() && !state.inArena ? 20 : 0);
+			state.maxMana = Spellbook.of(player).maxMana() + 20 * Mastery.count(player, MagusTree.RESERVOIR_1, MagusTree.RESERVOIR_2, MagusTree.RESERVOIR_3) + (Damnation.of(player).master() && !state.inArena ? 20 : 0) + Grace.mana(player);
 		}
 	}
 
@@ -279,9 +280,9 @@ public final class SpellEngine {
 				return false;
 			}
 		}
-		if ((spell.needsRelic() || spell.isDark()) && state(caster).inArena) {
+		if ((spell.needsRelic() || spell.isGiven()) && state(caster).inArena) {
 			if (caster instanceof ServerPlayer player) {
-				player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable(spell.isDark() ? "hint.projectmagus.no_dark" : "hint.projectmagus.no_mythics"));
+				player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable(spell.isHoly() ? "hint.projectmagus.no_light" : spell.isDark() ? "hint.projectmagus.no_dark" : "hint.projectmagus.no_mythics"));
 				fizzle(state(caster));
 			}
 			return false;
@@ -301,6 +302,12 @@ public final class SpellEngine {
 				return false;
 			}
 		} else if (caster instanceof Player player && !spell.isUltimate() && !Spellbook.of(player).knows(spell) && !state(caster).freeCasting) {
+			return false;
+		}
+		net.minecraft.network.chat.Component refused = spell.isHoly() && !state(caster).freeCasting ? Hallowed.refuses(caster, spell) : null;
+		if (refused != null) {
+			((ServerPlayer) caster).sendOverlayMessage(refused);
+			fizzle(state(caster));
 			return false;
 		}
 		CasterState state = state(caster);
@@ -331,7 +338,7 @@ public final class SpellEngine {
 			return false;
 		}
 		boolean secondDoor = spell == Spell.DOORWAYS && Arcana.openDoor(caster) != null; // paid for with the first
-		if (!state.freeCasting && !secondDoor && !canPay(state, Math.round(spell.mana * Arcana.price(caster) * School.price(caster, spell)))) {
+		if (!state.freeCasting && !secondDoor && !canPay(state, Math.round(spell.mana * Arcana.price(caster) * School.price(caster, spell) * Grace.price(caster, spell)))) {
 			fizzle(state);
 			return false;
 		}
@@ -451,10 +458,10 @@ public final class SpellEngine {
 			float price = Arcana.price(caster);
 			boolean secondDoor = spell == Spell.DOORWAYS && Arcana.openDoor(caster) != null;
 			if (!secondDoor) {
-				pay(state, Math.round(spell.mana * price * School.price(caster, spell)));
+				pay(state, Math.round(spell.mana * price * School.price(caster, spell) * Grace.price(caster, spell)));
 			}
 			float haste = 1 - 0.06F * Mastery.count(caster, MagusTree.QUICKENING_1, MagusTree.QUICKENING_2, MagusTree.QUICKENING_3);
-			state.cooldowns[spell.ordinal()] = Math.max(1, Math.round(spell.cooldown * MagusConfig.get().cooldownMultiplier * haste * price * School.wait(caster)));
+			state.cooldowns[spell.ordinal()] = Math.max(1, Math.round(spell.cooldown * MagusConfig.get().cooldownMultiplier * haste * price * School.wait(caster) * Grace.wait(caster)));
 			if (spell == Spell.DOORWAYS && !secondDoor) {
 				state.cooldowns[spell.ordinal()] = Arcana.DOOR_PAUSE;
 			}
@@ -474,6 +481,7 @@ public final class SpellEngine {
 		}
 		Ultimates.cast(state);
 		Damnation.cast(state);
+		Grace.cast(state);
 		if (spell == Spell.DAWNFLARE) {
 			state.stagger = 0;
 		}
@@ -520,6 +528,10 @@ public final class SpellEngine {
 		if (entity instanceof Titan titan) {
 			titan.jolt(ticks);
 			return;
+		}
+		ticks = Grace.steady(entity, ticks);
+		if (ticks <= 0) {
+			return; // they stand fast
 		}
 		CasterState state = state(entity);
 		Strikes.cancel(state);
@@ -627,6 +639,7 @@ public final class SpellEngine {
 		Ringcraft.tick(state);
 		Strikes.tick(state);
 		Damnation.tick(state);
+		Grace.tick(state);
 		Decoys.tick(state);
 		tickHurled(state);
 		if (state.caster.tickCount % 20 == 0) {
@@ -636,7 +649,7 @@ public final class SpellEngine {
 		if (state.caster.getHealth() < state.caster.getMaxHealth() * 0.4F && Mastery.has(state.caster, MagusTree.SECOND_WIND)) {
 			regen *= 2;
 		}
-		regen *= School.regen(state.caster) * Damnation.regen(state.caster);
+		regen *= School.regen(state.caster) * Damnation.regen(state.caster) * Grace.regen(state.caster);
 		if (state.smothered) {
 			regen = 0;
 		}
@@ -759,7 +772,7 @@ public final class SpellEngine {
 			scale *= titan.frailty(spell);
 		}
 		if (caster != null) {
-			scale *= School.might(caster, victim, spell) * Damnation.might(caster, victim, spell);
+			scale *= School.might(caster, victim, spell) * Damnation.might(caster, victim, spell) * Grace.might(caster, victim, spell);
 		}
 		float worth = amount * scale; // levels are earned for the hit itself, not for what was left of it
 		if (spell == null || !spell.needsRelic()) { // Mythics give a second's warning each, and are no smaller for being the third thing to land
@@ -811,6 +824,7 @@ public final class SpellEngine {
 				Arcana.dealt(caster, victim, damageType, amount);
 				School.landed(caster, victim, spell, amount);
 				Damnation.landed(caster, victim);
+				Grace.landed(caster, victim);
 			}
 			if (Mastery.has(caster, MagusTree.SIPHON)) {
 				caster.heal(amount * 0.08F);

@@ -1264,6 +1264,65 @@ for _time, _key in ANIMS["dragged_under"]["bones"]["right_arm"]["position"].item
         _key["vector"][1] += 5.5
 
 
+# ---------------------------------------------------------------- the light
+
+# Shoulder behind it, and go.
+anim("lance_of_dawn", 32, [
+    (0, "linear", REST),
+    (6, "outcubic", dict(b=dict(r=[-8, 52, 0], p=[0, -2, 4]), h=[6, -48, 0], ra=dict(r=[30, 20, 26], b=-96), la=dict(r=[-72, -20, 0], b=-16), **legs(30, 9, -14))),
+    (9, "outexpo", dict(b=dict(r=[34, -20, 0], p=[0, -3, -6]), h=[-26, 18, 0], ra=dict(r=[-86, -12, 0], b=-4), la=dict(r=[-58, 26, 0], b=-70), rl=dict(r=[38, 0, 2], b=18), ll=dict(r=[-54, 0, -2], b=62))),
+    (13, "inoutsine", dict(rl=dict(r=[-54, 0, 2], b=62), ll=dict(r=[38, 0, -2], b=18))),
+    (17, "inoutsine", dict(b=dict(r=[30, -22, 0], p=[0, -3, -5]), rl=dict(r=[38, 0, 2], b=18), ll=dict(r=[-54, 0, -2], b=62))),
+    (22, "outback", dict(b=dict(r=[10, -10, 0], p=[0, -2, -1]), h=[-8, 8, 0], ra=dict(r=[-70, -10, 0], b=-20), la=dict(r=[-20, 0, -20], b=-40), **legs(26, 10, 18))),
+    (32, "inoutquad", REST),
+])
+# One open hand, out and then home.
+anim("hand_of_grace", 22, [
+    (0, "linear", REST),
+    (5, "outcubic", dict(b=dict(r=[-4, 24, 0], p=[0, 0, 1]), h=[2, -22, 0], ra=dict(r=[-46, 30, 20], b=-80), la=dict(r=[10, 0, -10], b=-20))),
+    (7, "outexpo", dict(b=dict(r=[10, -22, 0], p=[0, -1, -2]), h=[-4, 20, 0], ra=dict(r=[-92, -18, 0], b=0), la=dict(r=[22, 0, -18], b=-26), **legs(14, 7, 16))),
+    (14, "inoutback", dict(b=dict(r=[-10, 20, 0], p=[0, 0, 2]), h=[6, -18, 0], ra=dict(r=[-58, 34, 8], b=-98))),
+    (22, "inoutquad", REST),
+])
+# Lifted in both hands, and driven into the ground.
+anim("stand_fast", 20, [
+    (0, "linear", REST),
+    (3, "outcubic", dict(b=dict(r=[-14, 0, 0], p=[0, 1.5, 1]), h=[-18, 0, 0], ra=dict(r=[-156, -14, 6], b=-24), la=dict(r=[-156, 14, -6], b=-24), **legs(4, 6))),
+    (5, "outexpo", dict(b=dict(r=[24, 0, 0], p=[0, -4, -2]), h=[-14, 0, 0], ra=dict(r=[-66, -22, 0], b=-34), la=dict(r=[-66, 22, 0], b=-34), **legs(42, 12, 12))),
+    (12, "inoutsine", dict(b=dict(r=[18, 0, 0], p=[0, -3.4, -1.6]), h=[-20, 0, 0])),
+    (20, "inoutquad", REST),
+])
+# Hands together, head down. Everything else stops.
+anim("silent_prayer", 24, [
+    (0, "linear", REST),
+    (4, "outexpo", dict(b=dict(r=[6, 0, 0], p=[0, -1, 0]), h=[26, 0, 0], ra=dict(r=[-62, -38, 0], b=-88), la=dict(r=[-62, 38, 0], b=-88), **legs(8, 2))),
+    (16, "inoutsine", dict(h=[30, 0, 0], b=dict(r=[8, 0, 0], p=[0, -1.4, 0]))),
+    (24, "inoutquad", REST),
+])
+# Arms wide, chest open, nothing held back.
+anim("open_hands", 30, [
+    (0, "linear", REST),
+    (8, "outcubic", dict(b=dict(r=[14, 0, 0], p=[0, -2, 0]), h=[18, 0, 0], ra=dict(r=[-60, -50, 0], b=-100), la=dict(r=[-60, 50, 0], b=-100), **legs(18, 4))),
+    (12, "outexpo", dict(b=dict(r=[-18, 0, 0], p=[0, 1, 2]), h=[-28, 0, 0], ra=dict(r=[-40, 0, 92], b=-8), la=dict(r=[-40, 0, -92], b=-8), **legs(4, 8))),
+    (22, "inoutsine", dict(b=dict(r=[-14, 0, 0], p=[0, 0.6, 1.6]), ra=dict(r=[-36, 0, 86], b=-14), la=dict(r=[-36, 0, -86], b=-14))),
+    (30, "inoutquad", REST),
+])
+# All the way round, from behind the shoulder, low.
+anim("archangels_sword", 44, [
+    (0, "linear", REST),
+    (12, "outcubic", dict(b=dict(r=[-4, 78, 0], p=[0, -2, 2]), h=[6, -70, 0], ra=dict(r=[-66, 58, 30], b=-46), la=dict(r=[-84, 44, 0], b=-50), **legs(30, 12, -16))),
+    (17, "inoutsine", dict(b=dict(r=[-8, 88, 0], p=[0, -3, 3]), h=[6, -74, 0])),
+    (20, "outexpo", dict(b=dict(r=[22, -96, 0], p=[0, -5, -3]), h=[-16, 74, 0], ra=dict(r=[-70, -34, 24], b=-6), la=dict(r=[-74, -20, -10], b=-16), **legs(46, 14, 26))),
+    (27, "outcubic", dict(b=dict(r=[14, -112, 0], p=[0, -4, -1]), ra=dict(r=[-52, -50, 30], b=-16))),
+    (34, "inoutsine", dict(b=dict(r=[8, -60, 0], p=[0, -2, 0]), h=[-6, 44, 0])),
+    (44, "inoutquad", REST),
+])
+# Down on one knee, for as long as it takes.
+_KNEEL = dict(b=dict(r=[10, 0, 0], p=[0, -7.4, 0]), h=[22, 0, 0], ra=dict(r=[-58, -36, 0], b=-92), la=dict(r=[-58, 36, 0], b=-92), rl=dict(r=[6, 0, 4], p=[0, 0, 0], b=96), ll=dict(r=[-88, 0, -4], p=[0, 0, 0], b=92))
+anim("kneel", 130, [
+    (0, "linear", REST), (10, "inoutquad", _KNEEL), (60, "inoutsine", dict(h=[28, 0, 0], b=dict(r=[13, 0, 0], p=[0, -7.6, 0]))), (112, "inoutsine", dict(h=[-24, 0, 0], b=dict(r=[2, 0, 0], p=[0, -7.2, 0]))), (130, "inoutquad", REST)])
+
+
 if __name__ == "__main__":
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     json.dump({"format_version": "1.8.0", "animations": ANIMS}, open(OUT, "w"), indent="\t")

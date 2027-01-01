@@ -1780,5 +1780,154 @@
 				"attenuation_distance": 40
 			}
 		]
+	},
+	"vow_sworn": {
+		"subtitle": "subtitles.projectmagus.vow_sworn",
+		"sounds": [
+			{
+				"name": "projectmagus:vow_sworn"
+			}
+		]
+	},
+	"vow_break": {
+		"subtitle": "subtitles.projectmagus.vow_break",
+		"sounds": [
+			{
+				"name": "projectmagus:vow_break",
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"vow_bell": {
+		"subtitle": "subtitles.projectmagus.vow_bell",
+		"sounds": [
+			{
+				"name": "projectmagus:vow_bell"
+			}
+		]
+	},
+	"dawn_choir": {
+		"subtitle": "subtitles.projectmagus.dawn_choir",
+		"sounds": [
+			{
+				"name": "projectmagus:dawn_choir",
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"heaven_call": {
+		"subtitle": "subtitles.projectmagus.heaven_call",
+		"sounds": [
+			{
+				"name": "projectmagus:heaven_call",
+				"attenuation_distance": 64
+			}
+		]
+	},
+	"chalk": {
+		"subtitle": "subtitles.projectmagus.chalk",
+		"sounds": [
+			{
+				"name": "projectmagus:chalk"
+			}
+		]
+	},
+	"lance_of_dawn": {
+		"subtitle": "subtitles.projectmagus.lance_of_dawn",
+		"sounds": [
+			{
+				"name": "projectmagus:lance_of_dawn"
+			}
+		]
+	},
+	"lance_of_dawn_hit": {
+		"subtitle": "subtitles.projectmagus.lance_of_dawn_hit",
+		"sounds": [
+			{
+				"name": "projectmagus:lance_of_dawn_hit"
+			}
+		]
+	},
+	"hand_of_grace": {
+		"subtitle": "subtitles.projectmagus.hand_of_grace",
+		"sounds": [
+			{
+				"name": "projectmagus:hand_of_grace"
+			}
+		]
+	},
+	"hand_of_grace_hit": {
+		"subtitle": "subtitles.projectmagus.hand_of_grace_hit",
+		"sounds": [
+			{
+				"name": "projectmagus:hand_of_grace_hit"
+			}
+		]
+	},
+	"stand_fast": {
+		"subtitle": "subtitles.projectmagus.stand_fast",
+		"sounds": [
+			{
+				"name": "projectmagus:stand_fast"
+			}
+		]
+	},
+	"stand_fast_hit": {
+		"subtitle": "subtitles.projectmagus.stand_fast_hit",
+		"sounds": [
+			{
+				"name": "projectmagus:stand_fast_hit",
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"silent_prayer": {
+		"subtitle": "subtitles.projectmagus.silent_prayer",
+		"sounds": [
+			{
+				"name": "projectmagus:silent_prayer"
+			}
+		]
+	},
+	"silent_prayer_hit": {
+		"subtitle": "subtitles.projectmagus.silent_prayer_hit",
+		"sounds": [
+			{
+				"name": "projectmagus:silent_prayer_hit"
+			}
+		]
+	},
+	"open_hands": {
+		"subtitle": "subtitles.projectmagus.open_hands",
+		"sounds": [
+			{
+				"name": "projectmagus:open_hands"
+			}
+		]
+	},
+	"open_hands_hit": {
+		"subtitle": "subtitles.projectmagus.open_hands_hit",
+		"sounds": [
+			{
+				"name": "projectmagus:open_hands_hit"
+			}
+		]
+	},
+	"archangels_sword": {
+		"subtitle": "subtitles.projectmagus.archangels_sword",
+		"sounds": [
+			{
+				"name": "projectmagus:archangels_sword"
+			}
+		]
+	},
+	"archangels_sword_hit": {
+		"subtitle": "subtitles.projectmagus.archangels_sword_hit",
+		"sounds": [
+			{
+				"name": "projectmagus:archangels_sword_hit",
+				"attenuation_distance": 40
+			}
+		]
 	}
 }

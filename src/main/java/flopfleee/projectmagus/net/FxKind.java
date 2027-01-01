@@ -58,6 +58,8 @@ public enum FxKind {
 	GOD,
 	/** Anything to do with the dark arts. The power says which: see HellFx. */
 	HELL,
+	/** Everything to do with vows. What it is, is in the power. */
+	HOLY,
 	/** Something the Arch Duke or one of his totems does. The power says which: see ArchDukeEntity. */
 	DUKE
 }

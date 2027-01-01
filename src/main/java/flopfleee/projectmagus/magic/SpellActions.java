@@ -264,6 +264,10 @@ public final class SpellActions {
 	/** Runs every tick after the windup, until the recovery begins. */
 	static void active(CasterState s) {
 		Forbidden.active(s);
+		if (s.casting.isHoly()) {
+			Hallowed.active(s); // which may well end it
+			return;
+		}
 		LivingEntity caster = s.caster;
 		ServerLevel level = level(s);
 		int t = s.castTick;

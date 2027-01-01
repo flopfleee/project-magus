@@ -66,7 +66,7 @@ public record Spellbook(boolean awakened, List<String> learnt, List<String> slot
 
 	/** Learns a spell and drops it into the first free slot. */
 	public Spellbook learn(Spell spell) {
-		if (spell.needsRelic() || spell.isUltimate() || spell.isDark()) {
+		if (spell.needsRelic() || spell.isUltimate() || spell.isGiven()) {
 			return this;
 		}
 		return add(spell);
@@ -75,6 +75,11 @@ public record Spellbook(boolean awakened, List<String> learnt, List<String> slot
 	/** The other way of learning things. */
 	public Spellbook corrupt(Spell spell) {
 		return spell.isDark() ? add(spell) : this;
+	}
+
+	/** And the other other way. */
+	public Spellbook hallow(Spell spell) {
+		return spell.isHoly() ? add(spell) : this;
 	}
 
 	private Spellbook add(Spell spell) {

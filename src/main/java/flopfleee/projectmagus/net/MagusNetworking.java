@@ -118,6 +118,31 @@ public final class MagusNetworking {
 		}
 	}
 
+	/** Client to server: what they mean to do in a circle of chalk. */
+	public record Vowing(int circle, int rite) implements CustomPacketPayload {
+		public static final Type<Vowing> TYPE = new Type<>(ProjectMagus.id("vowing"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Vowing> CODEC = StreamCodec.of((buf, p) -> {
+			buf.writeVarInt(p.circle);
+			buf.writeByte(p.rite);
+		}, buf -> new Vowing(buf.readVarInt(), buf.readByte()));
+
+		@Override
+		public Type<Vowing> type() {
+			return TYPE;
+		}
+	}
+
+	/** Server to client: the chalk circle is ready. */
+	public record OpenDawn(int circle) implements CustomPacketPayload {
+		public static final Type<OpenDawn> TYPE = new Type<>(ProjectMagus.id("open_dawn"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, OpenDawn> CODEC = StreamCodec.of((buf, p) -> buf.writeVarInt(p.circle), buf -> new OpenDawn(buf.readVarInt()));
+
+		@Override
+		public Type<OpenDawn> type() {
+			return TYPE;
+		}
+	}
+
 	/** Server to client: the circle is listening. */
 	public record OpenRites(int circle) implements CustomPacketPayload {
 		public static final Type<OpenRites> TYPE = new Type<>(ProjectMagus.id("open_rites"));
@@ -490,6 +515,16 @@ public final class MagusNetworking {
 		PayloadTypeRegistry.clientboundPlay().register(ArenaBanner.TYPE, ArenaBanner.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(OpenGrimoire.TYPE, OpenGrimoire.CODEC);
 
+		PayloadTypeRegistry.serverboundPlay().register(Vowing.TYPE, Vowing.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(OpenDawn.TYPE, OpenDawn.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(Vowing.TYPE, (payload, context) -> {
+			if (payload.rite() >= 0 && payload.rite() < flopfleee.projectmagus.ritual.DawnRite.ALL.length && context.player().level().getEntity(payload.circle()) instanceof flopfleee.projectmagus.ritual.DawnCircleEntity circle) {
+				String problem = circle.begin(context.player(), flopfleee.projectmagus.ritual.DawnRite.ALL[payload.rite()]);
+				if (problem != null) {
+					context.player().sendOverlayMessage(Component.translatable("message.projectmagus.dawn.no." + problem).withColor(0xFFE9A8));
+				}
+			}
+		});
 		PayloadTypeRegistry.serverboundPlay().register(AskLadder.TYPE, AskLadder.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(LadderPage.TYPE, LadderPage.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(AskLadder.TYPE, (payload, context) -> ladder(context.player(), false));

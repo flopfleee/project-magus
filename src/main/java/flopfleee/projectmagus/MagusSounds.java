@@ -39,6 +39,12 @@ public final class MagusSounds {
 	public static final SoundEvent BLINK = register("blink");
 	public static final SoundEvent FIZZLE = register("fizzle");
 	public static final SoundEvent LEARN = register("learn");
+	public static final SoundEvent VOW_SWORN = register("vow_sworn");
+	public static final SoundEvent VOW_BREAK = register("vow_break");
+	public static final SoundEvent VOW_BELL = register("vow_bell");
+	public static final SoundEvent DAWN_CHOIR = register("dawn_choir");
+	public static final SoundEvent HEAVEN_CALL = register("heaven_call");
+	public static final SoundEvent CHALK = register("chalk");
 
 	public static final SoundEvent WALL_SLAM = register("wall_slam");
 	public static final SoundEvent CHAIN_HURL = register("chain_hurl");

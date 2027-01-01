@@ -34,6 +34,8 @@ final class ArcanaFx {
 			case LIGHTS_OUT -> "mandala_soul";
 			case FLAY, BLOOD_PUPPET, BLACK_MASS, DEVOUR, LAST_RITES -> "mandala_infernal";
 			case STOLEN_HOUR -> "mandala_clock";
+			case LANCE_OF_DAWN, STAND_FAST, OPEN_HANDS, ARCHANGELS_SWORD -> "mandala_dawn";
+			case HAND_OF_GRACE, SILENT_PRAYER -> "mandala_truce";
 			case PHOENIX_RISE, LIVING_FLAME, STARFALL, FIRE_EATER, TRUE_NAME, LAST_CANDLE -> "mandala_dawn";
 			case ORBIT_WARDS -> "mandala_aegis";
 			case WILL_O_WISPS, SHADOW_HOUNDS, SHADOW_SWIM -> "mandala_soul";
@@ -355,6 +357,10 @@ final class ArcanaFx {
 	static void casting(Entity caster, Spell spell, int tick) {
 		if (spell.isDark()) {
 			HellFx.casting(caster, spell, tick);
+			return;
+		}
+		if (spell.isHoly()) {
+			HolyFx.casting(caster, spell, tick);
 			return;
 		}
 		if (spell.needsRelic()) {

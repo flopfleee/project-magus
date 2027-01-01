@@ -210,6 +210,12 @@ public class ShowcaseTest implements FabricClientGameTest {
 			if (wanted.contains("darkui")) {
 				darkUi(world);
 			}
+			if (wanted.contains("light")) {
+				light(world);
+			}
+			if (wanted.contains("lightui")) {
+				lightUi(world);
+			}
 			if (wanted.contains("ranks")) {
 				ranks(world);
 			}
@@ -1322,6 +1328,153 @@ public class ShowcaseTest implements FabricClientGameTest {
 	}
 
 	/** Dev feature: the grimoire's school page, and the emblem and announcement through a player's eyes. */
+	private static void white(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos middle) {
+		for (int[] at : flopfleee.projectmagus.ritual.DawnCircleEntity.POINTS) {
+			level.setBlockAndUpdate(middle.offset(at[0], 0, at[1]), net.minecraft.world.level.block.Blocks.DYED_CANDLE.pick(net.minecraft.world.item.DyeColor.WHITE).defaultBlockState().setValue(net.minecraft.world.level.block.CandleBlock.LIT, true));
+		}
+	}
+
+	/** Dev feature: the spells of light, the circle, a vow breaking, and somebody being pulled back from hell. */
+	private void light(TestSingleplayerContext world) {
+		resize();
+		context.runOnClient(minecraft -> minecraft.gui.hud.toggle());
+		var server = world.getServer();
+		server.runCommand("time set " + System.getProperty("magus.time", "23600"));
+		String around = System.getProperty("magus.camera", "");
+		for (String when : System.getProperty("magus.when", "circle,halos,lance_of_dawn,hand_of_grace,stand_fast,silent_prayer,open_hands,archangels_sword,mercy,break,rescue").split(",")) {
+			meadow(world);
+			Spell cast = Spell.byId(when);
+			java.util.UUID[] ids = new java.util.UUID[2];
+			boolean circle = when.equals("circle");
+			boolean rescue = when.equals("rescue");
+			boolean pair = !circle && !when.equals("halos");
+			on(world, player -> {
+				var level = (net.minecraft.server.level.ServerLevel) player.level();
+				flopfleee.projectmagus.magic.Damnation.set(player, flopfleee.projectmagus.magic.Damnation.NONE);
+				flopfleee.projectmagus.magic.Grace.set(player, flopfleee.projectmagus.magic.Grace.NONE);
+				Spellbook.set(player, Spellbook.of(player).learn(Spell.BLINK));
+				var vows = java.util.List.of("honour", "mercy");
+				if (when.equals("halos")) {
+					for (int i = 0; i < 4; i++) {
+						var mage = DuelManager.spawnMage(level, new Vec3(-2.6 + i * 2, -60, 8.6), i == 3 ? 130 : 180, i % 2 == 0 ? "ember_adept" : "storm_caller", Component.literal(""));
+						flopfleee.projectmagus.magic.Grace.set(mage, new flopfleee.projectmagus.magic.Grace(vows, java.util.List.of(), new float[] {52, 98, 60, 60}[i], i >= 2));
+					}
+				}
+				if (pair) {
+					for (int i = 0; i < (rescue ? 1 : 2); i++) {
+						double apart = cast == Spell.LANCE_OF_DAWN || cast == Spell.ARCHANGELS_SWORD ? 9.5 : when.equals("mercy") || when.equals("break") ? 7 : 13;
+						var mage = DuelManager.spawnMage(level, new Vec3(0.5, -60, i == 0 ? 4 : apart), i == 0 ? 0 : 180, i == 0 ? "storm_caller" : "bone_warden", Component.literal(i == 0 ? "Vesper" : "Morwen"));
+						mage.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(60);
+						mage.setHealth(i == 1 && when.equals("mercy") ? 17 : 60);
+						SpellEngine.state(mage).freeCasting = true;
+						ids[i] = mage.getUUID();
+					}
+					var a = (net.minecraft.world.entity.LivingEntity) level.getEntity(ids[0]);
+					flopfleee.projectmagus.magic.Grace.set(a, new flopfleee.projectmagus.magic.Grace(vows, java.util.List.of(), 80, cast == Spell.ARCHANGELS_SWORD));
+					if (!rescue) {
+						var b = (net.minecraft.world.entity.LivingEntity) level.getEntity(ids[1]);
+						SpellEngine.state(a).forcedTarget = b;
+						SpellEngine.state(b).forcedTarget = a;
+						SpellEngine.state(a).onlyHarms = b;
+						SpellEngine.state(b).onlyHarms = a;
+						if (when.equals("break")) {
+							b.setYRot(0);
+							b.setYHeadRot(0);
+							b.setYBodyRot(0);
+						}
+					}
+				}
+				if (circle) {
+					white(level, new net.minecraft.core.BlockPos(0, -60, 7));
+				}
+			});
+			server.runCommand(circle ? "gamemode creative @a" : rescue ? "gamemode survival @a" : "gamemode spectator @a");
+			server.runCommand(circle ? "tp @a 0.5 -60 7.5 0 0" : rescue ? "tp @a 0.5 -60 12 180 0" : "tp @a -9 -56 7 -90 10");
+			context.waitTicks(25);
+			String far = !around.isEmpty() ? around : switch (when) {
+				case "halos" -> "0.4 -58.3 4.4|0 2";
+				case "circle" -> "-5.8 -57.6 1.5|-45 6";
+				case "stand_fast" -> "-6 -57.4 4|-88 8";
+				case "mercy", "break" -> "-5 -57.8 4|-72 9";
+				case "archangels_sword" -> "-8 -55 1|-58 22";
+				case "rescue" -> "-6.4 -57.4 6|-62 10";
+				default -> "-7.6 -57.2 7|-80 10";
+			};
+			context.runOnClient(minecraft -> {
+				flopfleee.projectmagus.client.fx.DuelCamera.devView = view(far);
+				minecraft.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+			});
+			int length = circle ? 190 : rescue ? 90 : when.equals("halos") ? 20 : when.equals("break") ? 70 : cast == Spell.STAND_FAST ? 60 : 75;
+			int frame = 0;
+			for (int tick = 0; tick < length; tick++) {
+				int now = tick;
+				on(world, player -> {
+					var level = (net.minecraft.server.level.ServerLevel) player.level();
+					if (circle && now == 2) {
+						level.addFreshEntity(new flopfleee.projectmagus.ritual.DawnCircleEntity(level, player, new net.minecraft.core.BlockPos(0, -60, 7)));
+					}
+					if (circle && now == 30) {
+						level.getEntitiesOfClass(flopfleee.projectmagus.ritual.DawnCircleEntity.class, player.getBoundingBox().inflate(5)).forEach(c -> System.out.println("LIGHT circle " + c.begin(player, flopfleee.projectmagus.ritual.DawnRite.HONOUR)));
+					}
+					if (rescue && now == 1) {
+						flopfleee.projectmagus.hell.Hell.claim(player);
+					}
+					if (!pair || !(level.getEntity(ids[0]) instanceof net.minecraft.world.entity.LivingEntity a)) {
+						return;
+					}
+					var b = rescue ? player : (net.minecraft.world.entity.LivingEntity) level.getEntity(ids[1]);
+					SpellEngine.state(a).clearCooldowns();
+					if (cast != null && now == (cast == Spell.SILENT_PRAYER ? 36 : 4)) {
+						System.out.println("LIGHT " + cast + " " + SpellEngine.tryCast(a, cast, Vec3.ZERO));
+					}
+					if (cast == Spell.SILENT_PRAYER && now == 1) {
+						SpellEngine.tryCast(b, Spell.SOUL_SWARM, Vec3.ZERO);
+					}
+					if (rescue && now == 46) {
+						System.out.println("LIGHT rescue " + SpellEngine.tryCast(a, Spell.HAND_OF_GRACE, Vec3.ZERO));
+					}
+					if (when.equals("mercy") && now == 4 || when.equals("break") && (now == 4 || now == 34)) {
+						SpellEngine.tryCast(a, Spell.EMBER_LASH, Vec3.ZERO);
+					}
+				});
+				if (tick % step == 0) {
+					frame = film("light/" + when, frame, perTick);
+				}
+				context.waitTick();
+			}
+			context.runOnClient(minecraft -> flopfleee.projectmagus.client.fx.DuelCamera.devView = null);
+		}
+	}
+
+	private void lightUi(TestSingleplayerContext world) {
+		resize();
+		var server = world.getServer();
+		meadow(world);
+		server.runCommand("time set 1000");
+		server.runCommand("magus learn all @a");
+		server.runCommand("tp @a 0.5 -60 0.5 0 5");
+		context.waitTicks(140);
+		context.runOnClient(minecraft -> minecraft.gui.setScreen(new flopfleee.projectmagus.client.hud.DawnScreen(0)));
+		context.waitTicks(3);
+		shot("lightui", "asks", 0);
+		on(world, player -> {
+			flopfleee.projectmagus.magic.Grace.swear(player, flopfleee.projectmagus.magic.Vow.HONOUR);
+			flopfleee.projectmagus.magic.Grace.swear(player, flopfleee.projectmagus.magic.Vow.SILENCE);
+			flopfleee.projectmagus.magic.Grace.swear(player, flopfleee.projectmagus.magic.Vow.POVERTY);
+			flopfleee.projectmagus.magic.Grace.earn(player, 72);
+			flopfleee.projectmagus.magic.Grace.breaks(player, flopfleee.projectmagus.magic.Vow.SILENCE);
+		});
+		context.runOnClient(minecraft -> minecraft.gui.setScreen(new flopfleee.projectmagus.client.hud.VowScreen()));
+		context.waitTicks(6);
+		shot("lightui", "page", 0);
+		context.runOnClient(minecraft -> GrimoireScreen.show(Spell.LANCE_OF_DAWN, false));
+		context.waitTicks(3);
+		shot("lightui", "book", 0);
+		context.runOnClient(minecraft -> minecraft.gui.setScreen(null));
+		context.waitTicks(3);
+		shot("lightui", "hud", 0);
+	}
+
 	/** Dev feature: the leaderboard page, the board on a wall, and the robe trims. */
 	private void ranks(TestSingleplayerContext world) {
 		resize();

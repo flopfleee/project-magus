@@ -87,12 +87,19 @@ public enum Spell {
 	BLOOD_PUPPET (SpellKind.ASSAULT, SpellTier.FORBIDDEN, 0xE0202C, 28, 400, 16, 0, 10, 16),
 	BLACK_MASS   (SpellKind.ASSAULT, SpellTier.FORBIDDEN, 0x8A2A3C, 32, 620, 20, 0, 8, 14),
 	DEVOUR       (SpellKind.WARD,    SpellTier.FORBIDDEN, 0xFF7A2A, 12, 170, 3, 14, 12, 0),
-	LAST_RITES   (SpellKind.ASSAULT, SpellTier.FORBIDDEN, 0xF0E0B0, 40, 1100, 28, 0, 12, 14);
+	LAST_RITES   (SpellKind.ASSAULT, SpellTier.FORBIDDEN, 0xF0E0B0, 40, 1100, 28, 0, 12, 14),
+	// Given with a vow, and only for as long as it is kept. The last is Michael's to give.
+	LANCE_OF_DAWN(SpellKind.ASSAULT, SpellTier.HALLOWED, 0xFFD86A, 20, 170, 9, 8, 15, 9),
+	HAND_OF_GRACE(SpellKind.MOTION,  SpellTier.HALLOWED, 0xA8F0D8, 20, 300, 6, 0, 8, 24),
+	STAND_FAST   (SpellKind.WARD,    SpellTier.HALLOWED, 0xFF9A6A, 24, 380, 5, 0, 6, 0),
+	SILENT_PRAYER(SpellKind.WARD,    SpellTier.HALLOWED, 0xB8C8FF, 16, 260, 4, 0, 8, 0),
+	OPEN_HANDS   (SpellKind.ASSAULT, SpellTier.HALLOWED, 0xF4F0E6, 24, 340, 12, 0, 9, 24),
+	ARCHANGELS_SWORD(SpellKind.ASSAULT, SpellTier.HALLOWED, 0xFFB84A, 36, 800, 18, 0, 14, 7);
 
 	public static final Spell[] ALL = values();
 	/** Commonest first, for lists. */
 	/** The ones that can be learnt from a scroll: everything but the Mythics. */
-	public static final List<Spell> LEARNABLE = java.util.Arrays.stream(ALL).filter(spell -> !spell.needsRelic() && !spell.isUltimate() && !spell.isDark()).toList();
+	public static final List<Spell> LEARNABLE = java.util.Arrays.stream(ALL).filter(spell -> !spell.needsRelic() && !spell.isUltimate() && !spell.isGiven()).toList();
 	public static final List<Spell> BY_TIER = java.util.Arrays.stream(ALL).filter(spell -> !spell.isUltimate()).sorted(java.util.Comparator.comparing(spell -> spell.tier)).toList();
 
 	public final SpellKind kind;
@@ -130,6 +137,16 @@ public enum Spell {
 	/** Whether it is one of the dark arts, which can't be learnt from any scroll. */
 	public boolean isDark() {
 		return tier == SpellTier.FORBIDDEN;
+	}
+
+	/** Whether it comes with a {@link Vow}. */
+	public boolean isHoly() {
+		return tier == SpellTier.HALLOWED;
+	}
+
+	/** Whether it has to be given to you, by one side or the other. */
+	public boolean isGiven() {
+		return isDark() || isHoly();
 	}
 
 	public int totalTicks() {
@@ -175,6 +192,9 @@ public enum Spell {
 			case HEAVENFALL -> windup + 25;
 			case FIRE_EATER -> windup + 1;
 			case BAD_PENNY -> windup + 4;
+			case LANCE_OF_DAWN -> windup + 2;
+			case OPEN_HANDS -> windup + 10;
+			case ARCHANGELS_SWORD -> windup + 1;
 			default -> windup;
 		};
 	}
@@ -189,6 +209,7 @@ public enum Spell {
 			case FROST_FANGS, REAPERS_CRESCENT, GRAVE_HANDS, TIDEBREAKER, TITANS_RISE, THORN_CIRCLE, SHADOW_HOUNDS, DEATH_KNELL -> Height.LOW;
 			case METEOR_DIVE, SKYBREAKER, DAMOCLES, STARFALL, COLOSSUS, WORLDSPLITTER, UPSIDE_DOWN, HEAVENFALL -> Height.OVERHEAD;
 			case PUPPET_STRINGS, STASIS, SYMPATHY, INNER_SANCTUM, STANDSTILL, FIRE_EATER, TRUE_NAME, LIVING_FLAME, LIGHTS_OUT, STOLEN_HOUR, BLOOD_PUPPET, BLACK_MASS, LAST_RITES -> null;
+			case ARCHANGELS_SWORD -> Height.LOW;
 			default -> Height.MID;
 		};
 	}
@@ -263,6 +284,12 @@ public enum Spell {
 			case STOLEN_HOUR -> List.of(COUNTERSPELL, HUSH, BLINK);
 			case FULL_DECK -> List.of(COUNTERSPELL, OSSUARY_WALL, MIRROR_WARD);
 			case FLAY -> List.of(MIRROR_WARD, OSSUARY_WALL, BLINK);
+			case HAND_OF_GRACE -> List.of(MIRROR_WARD, COUNTERSPELL);
+			case STAND_FAST -> List.of(WILL_O_WISPS, SUNSPEAR, VOID_STAR);
+			case SILENT_PRAYER -> List.of(EMBER_LASH, ASTRAL_PALM, RIFT_STRIKE);
+			case LANCE_OF_DAWN -> List.of(MIRROR_WARD, OSSUARY_WALL, BLINK);
+			case OPEN_HANDS -> List.of(OSSUARY_WALL, MIRROR_WARD, ORBIT_WARDS);
+			case ARCHANGELS_SWORD -> List.of(MIRROR_WARD, TITANS_RISE, BLINK);
 			case BLOOD_PUPPET -> List.of(MIRROR_WARD, OSSUARY_WALL, COUNTERSPELL);
 			case BLACK_MASS -> List.of(DAWNFLARE, COUNTERSPELL, BLINK);
 			case DEVOUR -> List.of(ASTRAL_PALM, FIRE_EATER, UNMAKING);

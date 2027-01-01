@@ -389,6 +389,17 @@ public final class HellFx {
 			}
 			case 11 -> drag(pos, entity);
 			case 14 -> kicked(entity, (float) dir.x);
+			case 15 -> { // somebody else has them
+				if (entity != null) {
+					TAKEN.remove(entity.getId());
+				}
+				ScreenFx.flash(middle, 0xFFF4D8, 0.8F, 24);
+				ScreenFx.shake(pos, 5, 30);
+				splash(pos.add(0, 0.2, 0), 30);
+				embers(pos.add(0, 0.3, 0), 50, 0.2);
+				HolyFx.shaft(pos, 40, 1.8F, 0xA8F0D8);
+				HolyFx.motes(middle, 50, 0.7, 0xA8F0D8, 0.1);
+			}
 			case 12 -> { // home, and not the same
 				ScreenFx.flash(middle, 0xFF7A30, 0.75F, 40);
 				ScreenFx.shake(pos, 7, 50);

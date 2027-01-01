@@ -134,6 +134,12 @@ public record FrameData(float damage, int hits, int stun, int hold, Set<Trait> t
 		row(Spell.BLOOD_PUPPET, 5, 1, 20, 0, Trait.PARRY, Trait.WALL, Trait.LAUNCH);
 		row(Spell.BLACK_MASS, 0.7, 1, 0, 0, Trait.TRAP);
 		row(Spell.DEVOUR, 0, 0, 0, 0);
+		row(Spell.LANCE_OF_DAWN, 6, 1, 18, 0, Trait.PARRY, Trait.WALL);
+		row(Spell.HAND_OF_GRACE, 0, 0, 0, 0);
+		row(Spell.STAND_FAST, 0, 0, 0, 0);
+		row(Spell.SILENT_PRAYER, 0, 0, 0, 0);
+		row(Spell.OPEN_HANDS, 1.4, 8, 6, 0, Trait.PARRY, Trait.WALL);
+		row(Spell.ARCHANGELS_SWORD, 9, 1, 22, 0, Trait.PARRY, Trait.LOW, Trait.LAUNCH);
 		row(Spell.LAST_RITES, 0, 0, 10, 0, Trait.PARRY, Trait.WALL);
 		row(Spell.HEAVENFALL, 10, 11, 12, 0, Trait.PARRY, Trait.SHIELD, Trait.LAUNCH);
 	}

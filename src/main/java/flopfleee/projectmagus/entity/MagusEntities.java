@@ -43,6 +43,9 @@ public final class MagusEntities {
 
 	public static final EntityType<flopfleee.projectmagus.ritual.BloodCircleEntity> BLOOD_CIRCLE = register("blood_circle", flopfleee.projectmagus.ritual.BloodCircleEntity::new, 1.0F, 1.0F);
 
+	public static final EntityType<HolyEntity> HOLY = register("holy", HolyEntity::new, 0.4F, 0.4F);
+	public static final EntityType<flopfleee.projectmagus.ritual.DawnCircleEntity> DAWN_CIRCLE = register("dawn_circle", flopfleee.projectmagus.ritual.DawnCircleEntity::new, 1.0F, 1.0F);
+
 	/** The one thing here that isn't a spell: a real mob, saved with the world. */
 	public static final EntityType<TrainingDummy> TRAINING_DUMMY = Registry.register(BuiltInRegistries.ENTITY_TYPE, key("training_dummy"),
 			EntityType.Builder.of(TrainingDummy::new, MobCategory.MISC).sized(0.6F, 1.95F).eyeHeight(1.62F).noLootTable().clientTrackingRange(10).updateInterval(1).build(key("training_dummy")));

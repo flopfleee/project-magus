@@ -1,7 +1,7 @@
 """Builds language, recipes, damage types and tags. Run from the project root: python tools/data.py"""
 import json, os
 
-from arcana import MYTHICS, ULTIMATES, FORBIDDEN, SPELLS as ARCANA
+from arcana import MYTHICS, ULTIMATES, FORBIDDEN, HALLOWED, SPELLS as ARCANA
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RES = os.path.join(ROOT, "src/main/resources")
@@ -135,12 +135,13 @@ SUBTITLES = dict(soul_summon="Souls wail", soul_release="A soul hunts", soul_hit
 for spell, words in ARCANA.items():
     SUBTITLES[spell], SUBTITLES[spell + "_hit"] = words[7:]
 
-for spell, words in [*ULTIMATES.items(), *FORBIDDEN.items()]:
+for spell, words in [*ULTIMATES.items(), *FORBIDDEN.items(), *HALLOWED.items()]:
     SUBTITLES[spell], SUBTITLES[spell + "_hit"] = words[6:8]
 for spell, words in MYTHICS.items():
     SUBTITLES[spell], SUBTITLES[spell + "_hit"] = words[7:9]
 SUBTITLES.update(god_rise="Something climbs out of the dark", god_roar="A god roars", god_whisper="Something whispers", god_limb="A limb bursts from the ground", god_gaze="A god stares", god_inhale="A god breathes in", god_snap="A god bites", god_devour="The light goes out", god_hurt="A god is hurt", god_death="A god dies")
 SUBTITLES.update(dark_cast="Darkness gathers", dark_rend="The world tears", dark_stitch="A shadow is pinned", dark_shut="The night closes", dark_stars="Dead stars ring", dark_shade="A shadow stands up", dark_bolt="Darkness flies", dark_sink="Something goes under", dark_veil="A veil is drawn", dark_eye="An eye stirs", dark_eye_open="An eye opens", dark_sun="The black sun moves", dark_sun_land="The black sun falls")
+SUBTITLES.update(vow_sworn="A vow is sworn", vow_break="A vow breaks", vow_bell="A small bell rings", dawn_choir="Voices, far off", heaven_call="A horn sounds, very high up", chalk="Chalk on stone")
 SUBTITLES.update(hell_chant="Something answers from below", hell_whisper="Something whispers a price", hell_claim="Something is claimed", blood_draw="Blood hits the floor", hell_drag="Something takes hold", souls_free="Souls are let go", totem_laugh="A totem laughs", totem_break="A totem breaks", duke_roar="Azberith roars",
                  duke_laugh="Azberith laughs", duke_hurt="Azberith falls to one knee", duke_death="Azberith comes apart", duke_heart="A heart beats", duke_step="Heavy footsteps", duke_sword="A greatsword swings", duke_split="Stone splits",
                  duke_chain="Chains rattle", duke_fire="Fire rushes past", duke_rock="Burning rock lands", duke_floor="The floor gives way", soul_tear="A soul is torn loose", demon_shriek="Something starved screams")
@@ -455,7 +456,7 @@ for spell, (name, desc, tell, counter, ingredients, by, alone, _, _, vessel, rel
     save(f"data/projectmagus/damage_type/{spell}.json", {"message_id": f"projectmagus.{spell}", "exhaustion": 0.1, "scaling": "when_caused_by_living_non_player"})
     lang[f"death.attack.projectmagus.{spell}"] = "%1$s " + alone
     lang[f"death.attack.projectmagus.{spell}.player"] = lang[f"death.attack.projectmagus.{spell}.item"] = "%1$s " + by
-for spell, (name, desc, tell, counter, by, alone, _, _) in [*ULTIMATES.items(), *FORBIDDEN.items()]:
+for spell, (name, desc, tell, counter, by, alone, _, _) in [*ULTIMATES.items(), *FORBIDDEN.items(), *HALLOWED.items()]:
     base = f"spell.projectmagus.{spell}"
     lang.update({base: name, base + ".desc": desc, base + ".tell": tell, base + ".counter": counter})
     if not by:
@@ -463,6 +464,68 @@ for spell, (name, desc, tell, counter, by, alone, _, _) in [*ULTIMATES.items(), 
     save(f"data/projectmagus/damage_type/{spell}.json", {"message_id": f"projectmagus.{spell}", "exhaustion": 0.1, "scaling": "when_caused_by_living_non_player"})
     lang[f"death.attack.projectmagus.{spell}"] = "%1$s " + alone
     lang[f"death.attack.projectmagus.{spell}.player"] = lang[f"death.attack.projectmagus.{spell}.item"] = "%1$s " + by
+VOWS = dict(
+    honour=("Honour", "Never strike a person from behind.", "Your hits from the front are 20%% harder."),
+    mercy=("Mercy", "Never strike somebody you have brought to their knees.", "Below a quarter of their health, people drop to their knees. Spare them for 2.5 seconds and you heal three hearts."),
+    courage=("Courage", "Never run from a fight you started. Twenty-four blocks is running.", "You are staggered for a third less time."),
+    silence=("Silence", "Never cast the same spell twice in a row.", "Every spell is ready 20%% sooner."),
+    poverty=("Poverty", "Never carry a relic, or a vessel for one.", "60 more mana, and it comes back 25%% faster."))
+for vow, (name, rule, gift) in VOWS.items():
+    lang.update({f"vow.projectmagus.{vow}": name, f"vow.projectmagus.{vow}.rule": rule, f"vow.projectmagus.{vow}.gift": gift})
+lang.update({
+    "tier.projectmagus.hallowed": "Hallowed",
+    "item.projectmagus.dawn_chalk": "Dawn Chalk",
+    "item.projectmagus.dawn_chalk.tooltip": "Use it on flat ground, under open sky, by day, to draw a circle. Stand four lit white candles on its points, then use it on the circle again to swear a vow.",
+    "dawn.projectmagus.renounce": "Renounce",
+    "dawn.projectmagus.renounce.desc": "Give back everything the dark has ever given you: pacts, shards spent, forbidden spells, and mastery if you have it. You can't swear a vow while any of it is left.",
+    "screen.projectmagus.dawn": "What will you keep to?",
+    "screen.projectmagus.dawn.swear": "Swear it",
+    "screen.projectmagus.dawn.renew": "Swear it again",
+    "screen.projectmagus.dawn.release": "Be released from it",
+    "screen.projectmagus.dawn.renounce": "Give it all back",
+    "screen.projectmagus.dawn.warning": "You can keep three. One slip is a warning. A second within a minute breaks it and costs 15 Grace. Swearing it again takes three gold.",
+    "screen.projectmagus.tab.vows": "Vows",
+    "screen.projectmagus.vows.spell": "Gives you %s.",
+    "screen.projectmagus.vows.kept": "Kept",
+    "screen.projectmagus.vows.broken": "Broken",
+    "screen.projectmagus.vows.unsworn": "Not sworn",
+    "screen.projectmagus.vows.grace": "Grace: %s of 100",
+    "screen.projectmagus.vows.how": "Keep your vows, and use them. Spare people, win fights, and pull them out of worse places than this one. Breaking a vow costs 15.",
+    "screen.projectmagus.vows.full": "You have been noticed.",
+    "screen.projectmagus.vows.blessed": "Michael's sword has been laid across your hands.",
+    "message.projectmagus.vow.strains": "%s strains. Do that again and it will break",
+    "message.projectmagus.vow.broken": "You have broken your vow of %s. It is dark until you swear it again, and it has cost you %s Grace.",
+    "message.projectmagus.vow.kneeling": "They are on their knees. Let them be",
+    "message.projectmagus.vow.relic": "You have sworn to carry nothing like that. Put it down",
+    "message.projectmagus.vow.forsaken": "Every vow you ever made goes out like a candle.",
+    "message.projectmagus.grace.invited": "Somewhere above you, somebody has said your name.",
+    "message.projectmagus.grace.full": "Your Grace is full.",
+    "message.projectmagus.rescued": "%s has pulled %s back from hell.",
+    "message.projectmagus.hell.rescued": "Something has hold of your other arm. Something warm.",
+    "message.projectmagus.dawn.drawn": "Stand four lit white candles on the points, then use the chalk again",
+    "message.projectmagus.dawn.candles": "%s more lit white candles",
+    "message.projectmagus.dawn.stopped": "The circle goes quiet. Nothing has been sworn.",
+    "message.projectmagus.dawn.swear": "You have sworn a vow of %s.",
+    "message.projectmagus.dawn.renew": "Your vow of %s is whole again.",
+    "message.projectmagus.dawn.release": "You are released from your vow of %s.",
+    "message.projectmagus.dawn.renounce": "You have given it all back. You feel lighter, and a good deal weaker.",
+    "message.projectmagus.dawn.no.grimoire": "Open a grimoire first",
+    "message.projectmagus.dawn.no.floor": "It has to be drawn on the ground",
+    "message.projectmagus.dawn.no.room": "It needs flat ground, three blocks each way",
+    "message.projectmagus.dawn.no.sky": "It has to be under the open sky",
+    "message.projectmagus.dawn.no.night": "Wait for the sun",
+    "message.projectmagus.dawn.no.circle": "Stand in the circle",
+    "message.projectmagus.dawn.no.unlit": "The candles aren't all lit",
+    "message.projectmagus.dawn.no.dark": "The dark still has hold of you. Renounce it first",
+    "message.projectmagus.dawn.no.three": "Nobody can keep more than three",
+    "message.projectmagus.dawn.no.gold": "Making it good takes three gold ingots",
+    "message.projectmagus.dawn.no.clean": "There is nothing to give back",
+    "hint.projectmagus.vow_broken": "Your vow of %s is broken",
+    "hint.projectmagus.no_light": "Nothing hallowed in here",
+    "screen.projectmagus.unknown.light": "Comes with a vow. Draw a circle with Dawn Chalk",
+    "commands.projectmagus.light.sworn": "You have sworn %s",
+    "commands.projectmagus.light.full": "You can't swear %s now",
+})
 PACTS = dict(
     blood=("Blood", "Short of mana? Pay in health. And your spells hit harder the less health you have, up to 40%%.", "Three hearts, for good."),
     hollow_heart=("Hollow Heart", "A killing blow leaves you on two and a half hearts instead. Once every 4 minutes.", "Healing works half as well."),
@@ -612,6 +675,7 @@ for sin, (name, text) in dict(
 save("data/projectmagus/damage_type/salt_burn.json", {"message_id": "projectmagus.salt_burn", "exhaustion": 0.1, "scaling": "never"})
 for end in ("", ".player", ".item"):
     lang[f"death.attack.projectmagus.salt_burn{end}"] = "%1$s was too far gone to cross a line of salt"
+recipe("dawn_chalk", ["minecraft:bone_meal", "minecraft:bone_meal", "minecraft:gold_ingot", "minecraft:sunflower"], "projectmagus:grimoire")
 recipe("ritual_knife", ["minecraft:iron_sword", "minecraft:obsidian", "minecraft:gold_ingot", "minecraft:nether_wart"], "projectmagus:grimoire")
 SCHOOLS = dict(
     cinder=("Cinder", "The school of fire", "Your spells set people alight, and hit 7%% harder if they already are. Fire and lava can't hurt you."),
@@ -673,7 +737,7 @@ for name, words in DUKE.items():
     for end in ("", ".player", ".item"):
         lang[f"death.attack.projectmagus.{name}{end}"] = "%1$s " + words
 recipe("black_effigy", ["minecraft:nether_star", "minecraft:wither_skeleton_skull", "minecraft:echo_shard", "minecraft:echo_shard", "minecraft:crying_obsidian", "minecraft:crying_obsidian", "minecraft:ender_eye", "minecraft:ink_sac", "minecraft:nautilus_shell"], "minecraft:nether_star")
-DAMAGING = [s for s, v in SPELLS.items() if v[5]] + list(MYTHICS) + list(ULTIMATES) + [s for s, v in FORBIDDEN.items() if v[4]] + ["salt_burn", "slam", "backlash", "strike"] + list(DARK) + list(DUKE)
+DAMAGING = [s for s, v in SPELLS.items() if v[5]] + list(MYTHICS) + list(ULTIMATES) + [s for s, v in [*FORBIDDEN.items(), *HALLOWED.items()] if v[4]] + ["salt_burn", "slam", "backlash", "strike"] + list(DARK) + list(DUKE)
 save("assets/projectmagus/lang/en_us.json", lang)
 save("assets/projectmagus/lang/en_gb.json", lang)
 

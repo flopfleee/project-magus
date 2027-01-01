@@ -560,7 +560,7 @@ public class ArchDukeEntity extends Monster implements Titan {
 			return;
 		}
 		Spell theirs = SpellEngine.state(prey).lastCast;
-		if (turned.contains(Pact.BORROWED_NAME) && borrowRest <= 0 && theirs != null && theirs.kind == SpellKind.ASSAULT && !theirs.isUltimate() && !theirs.isDark() && !theirs.needsRelic() && theirs.range >= 10) {
+		if (turned.contains(Pact.BORROWED_NAME) && borrowRest <= 0 && theirs != null && theirs.kind == SpellKind.ASSAULT && !theirs.isUltimate() && !theirs.isGiven() && !theirs.needsRelic() && theirs.range >= 10) {
 			borrowRest = 200;
 			face(aimed(), 90);
 			if (SpellEngine.tryCast(this, theirs, Vec3.ZERO)) {

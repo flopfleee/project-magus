@@ -122,6 +122,43 @@ At 100 corruption the ground opens and the damned climb out, leap on you and dra
 
 **Lose** and the souls you freed carry you back up, without your pacts, corruption, dark spells or the hell shards you had on you. You also lose a heart until you swear a new pact. Everything else you were carrying stays with you.
 
+## Light magic
+
+The other way. It asks for nothing but promises, and it holds you to them.
+
+Craft **Dawn Chalk** (two bone meal, a gold ingot and a sunflower) and use it on flat ground, outdoors, by day. Stand four lit white candles on the points, then use the chalk on the circle again. Kneel there for six seconds to swear a vow. You can keep three.
+
+| Vow | You promise | While you keep it | Its spell |
+|---|---|---|---|
+| **Honour** | Never to hit a person from behind | Hits from the front do 20% more | Lance of Dawn |
+| **Mercy** | Never to hit somebody you have brought to their knees | Anyone you take below a quarter of their health drops to their knees. Spare them for 2.5 seconds and you heal three hearts | Hand of Grace |
+| **Courage** | Never to run from a fight you started (24 blocks is running) | You are staggered for a third less time | Stand Fast |
+| **Silence** | Never to cast the same spell twice in a row | Every spell is ready 20% sooner | Silent Prayer |
+| **Poverty** | Never to carry a relic, or a vessel for one | 60 more mana, and it comes back 25% faster | Open Hands |
+
+- **Slipping:** the first slip is a warning. Another within a minute breaks the vow. Hitting somebody on their knees, or running away, breaks it at once.
+- **A broken vow** goes dark, and its spell with it, until you swear it again in a circle for three gold ingots. So if you know what somebody has sworn, turn your back on them.
+- **Players and mages** are who Honour and Mercy are about. Mobs don't count.
+- None of it works in a 2D match.
+
+### Grace
+
+Keeping vows earns Grace, from 0 to 100: slowly all the time, and faster by killing monsters with them, winning fights, sparing people and beating bosses. Breaking one costs 15. From 50 you have a halo.
+
+### Its spells
+
+| Spell | What it does | How to answer it |
+|---|---|---|
+| Lance of Dawn | A charge that knocks them a long way back | Sidestep, Mirror Ward or an Ossuary Wall |
+| Hand of Grace | Pulls somebody to you and heals them, friend or not. **If they are being dragged to hell, it saves them** | Mirror Ward, if you don't want to go |
+| Stand Fast | A banner for seven seconds. Near it, nothing can stagger you | Back off. It can't follow you |
+| Silent Prayer | Everything loose in the air within nine blocks turns to feathers | Fists and beams |
+| Open Hands | All the mana you have left, as white birds | Ossuary Wall. And then they have no mana |
+
+**You can't have both.** Swearing a pact puts out every vow you have. To come back, *Renounce* in a circle of chalk: that gives up every pact, every shard you have spent, every forbidden spell, and mastery if you had it.
+
+For trying it out: `/magus light vow <vow>`, `break <vow>`, `grace <0-100>` and `forsake`.
+
 ## Object spells
 Eight spells need something to work with, the way a street magician does. Learn them from scrolls like any other. The number on the slot is how many casts you're carrying, and a grey slot means you're out. You use up nothing in creative mode or in 2D matches.
 
