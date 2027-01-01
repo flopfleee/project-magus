@@ -277,6 +277,7 @@ public final class Heaven {
 					MagusNetworking.effect(player.level(), FxKind.HOLY, player, player.position(), Vec3.ZERO, 9);
 					MagusSounds.play(player.level(), player.position(), MagusSounds.VOW_SWORN, 3, 0.8F);
 					player.sendSystemMessage(Component.translatable("message.projectmagus.heaven.won").withColor(0xFFF2C0));
+					flopfleee.projectmagus.lore.Pages.award(player, flopfleee.projectmagus.lore.Pages.From.HEAVEN);
 				}
 			}
 		}

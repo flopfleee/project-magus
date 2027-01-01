@@ -271,6 +271,21 @@ public final class KilnFx {
 			return;
 		}
 		boolean in = KilnForge.inside(eye, site);
+		for (int i = 0; i < 24; i++) {
+			BlockPos at = BlockPos.containing(eye.add(RANDOM.triangle(0, 26), RANDOM.triangle(-3, 10), RANDOM.triangle(0, 26)));
+			ClientLevel level = Minecraft.getInstance().level;
+			if (!level.getBlockState(at.above()).isAir()) {
+				continue;
+			}
+			var there = level.getBlockState(at);
+			if (there.is(net.minecraft.world.level.block.Blocks.MAGMA_BLOCK)) {
+				steam(Vec3.atCenterOf(at).add(0, 0.6, 0), 1, 0.3, 0.07);
+			} else if (there.is(net.minecraft.world.level.block.Blocks.LAVA)) {
+				MagusParticle.of(MagusParticles.SPARK, Vec3.atCenterOf(at).add(0, 0.5, 0)).speed(new Vec3(RANDOM.triangle(0, 0.05), 0.12 + RANDOM.nextFloat() * 0.18, RANDOM.triangle(0, 0.05))).tint(HOT, DEEP).size(0.22F, 0.02F).life(26).gravity(0.5F).spawn();
+			} else if (there.getBlock() instanceof flopfleee.projectmagus.kiln.KilnPlant && RANDOM.nextInt(3) == 0) {
+				MagusParticle.of(MagusParticles.WISP, Vec3.atCenterOf(at)).speed(new Vec3(RANDOM.triangle(0, 0.01), 0.015, RANDOM.triangle(0, 0.01))).tint(HOT, FIRE).size(0.1F, 0.02F).life(60).spawn();
+			}
+		}
 		for (int i = 0; i < (in ? 2 : 5); i++) {
 			Vec3 at = eye.add((RANDOM.nextFloat() - 0.5) * 40, (RANDOM.nextFloat() - 0.5) * 20, (RANDOM.nextFloat() - 0.5) * 40);
 			boolean ash = !in && i % 2 == 0;

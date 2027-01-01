@@ -64,6 +64,11 @@ public final class MagusEntities {
 	public static final EntityType<MichaelEntity> MICHAEL = Registry.register(BuiltInRegistries.ENTITY_TYPE, key("michael"),
 			EntityType.Builder.of(MichaelEntity::new, MobCategory.MONSTER).sized(1.3F, 3.5F).eyeHeight(3.0F).noSave().noSummon().noLootTable().fireImmune().clientTrackingRange(12).updateInterval(1).build(key("michael")));
 
+	public static final EntityType<EmberEntity> EMBER = register("ember", EmberEntity::new, 0.45F, 0.45F);
+	public static final EntityType<CinderMage> CINDER_ACOLYTE = cinderkin("cinder_acolyte", CinderMage.Rank.ACOLYTE, 0.55F, 1.35F);
+	public static final EntityType<CinderMage> CINDER_WARDEN = cinderkin("cinder_warden", CinderMage.Rank.WARDEN, 0.9F, 2.3F);
+	public static final EntityType<CinderMage> CINDERWRIGHT = cinderkin("cinderwright", CinderMage.Rank.WRIGHT, 0.7F, 2.2F);
+
 	/** He doesn't get saved. He gets put back. */
 	public static final EntityType<FirstTryEntity> FIRST_TRY = Registry.register(BuiltInRegistries.ENTITY_TYPE, key("first_try"),
 			EntityType.Builder.of(FirstTryEntity::new, MobCategory.MONSTER).sized(3.2F, 7.0F).eyeHeight(6.2F).noSave().noSummon().noLootTable().fireImmune().clientTrackingRange(12).updateInterval(1).build(key("first_try")));
@@ -85,6 +90,11 @@ public final class MagusEntities {
 		return ResourceKey.create(Registries.ENTITY_TYPE, ProjectMagus.id(name));
 	}
 
+	private static EntityType<CinderMage> cinderkin(String name, CinderMage.Rank rank, float width, float height) {
+		return Registry.register(BuiltInRegistries.ENTITY_TYPE, key(name), EntityType.Builder.<CinderMage>of((type, level) -> new CinderMage(type, level, rank), MobCategory.MONSTER)
+				.sized(width, height).eyeHeight(height * 0.84F).noLootTable().fireImmune().clientTrackingRange(8).build(key(name)));
+	}
+
 	private static <T extends MagicEntity> EntityType<T> register(String name, EntityType.EntityFactory<T> factory, float width, float height) {
 		ResourceKey<EntityType<?>> key = key(name);
 		return Registry.register(BuiltInRegistries.ENTITY_TYPE, key, EntityType.Builder.of(factory, MobCategory.MISC)
@@ -95,6 +105,9 @@ public final class MagusEntities {
 	public static void init() {
 		FabricDefaultAttributeRegistry.register(NOCTHAROTH, NoctharothEntity.attributes());
 		FabricDefaultAttributeRegistry.register(ARCH_DUKE, ArchDukeEntity.attributes());
+		FabricDefaultAttributeRegistry.register(CINDER_ACOLYTE, CinderMage.attributes(CinderMage.Rank.ACOLYTE));
+		FabricDefaultAttributeRegistry.register(CINDER_WARDEN, CinderMage.attributes(CinderMage.Rank.WARDEN));
+		FabricDefaultAttributeRegistry.register(CINDERWRIGHT, CinderMage.attributes(CinderMage.Rank.WRIGHT));
 		FabricDefaultAttributeRegistry.register(FIRST_TRY, FirstTryEntity.attributes());
 		FabricDefaultAttributeRegistry.register(SLAG_HOUND, KilnMob.hound());
 		FabricDefaultAttributeRegistry.register(UNFINISHED, KilnMob.unfinished());

@@ -889,6 +889,79 @@ public class ShowcaseTest implements FabricClientGameTest {
 						from = new Vec3(-9, 69, -12);
 						to = new Vec3(0.5, 66, 3);
 					}
+					case "P_CAMP", "P_SHRINE", "P_TOWER", "P_VILLAGE", "P_WYRM", "P_MINE", "I_CAMP", "I_SHRINE", "I_TOWER", "I_VILLAGE", "I_WYRM", "I_MINE" -> {
+						var kind = flopfleee.projectmagus.kiln.KilnPlace.Kind.valueOf(act.substring(2));
+						var place = ground.around(0, 0, 1500).stream().filter(p -> p.kind() == kind).min(java.util.Comparator.comparingDouble(p -> Math.hypot(p.x(), p.z()))).orElseThrow();
+						System.out.println("[kiln] " + place);
+						boolean in = act.startsWith("I");
+						double[] w = switch (act) {
+							case "P_TOWER" -> new double[]{12, 20, 24, 0, 13, 0};
+							case "P_WYRM" -> new double[]{15, 9, 17, 0, 4, 2};
+							case "I_CAMP" -> new double[]{3.5, 2.6, 8.5, -1, 1.2, -2};
+							case "I_SHRINE" -> new double[]{2, 6.5, 6, 0, 6.5, -9};
+							case "I_TOWER" -> new double[]{3, 28, 4, -4, 25.5, -3};
+							case "I_VILLAGE" -> new double[]{1.5, 2.2, 6.5, -5, 1.6, -6};
+							case "I_WYRM" -> new double[]{1, 3, 4.5, -1, 3.5, -8};
+							case "I_MINE" -> new double[]{-5, -15.5, 6, 3, -17.5, -3};
+							default -> new double[]{13, 12, 20, 0, 3, 0};
+						};
+						from = place.spot(0, 0, 0).add(place.spot((int) (w[0]), 0, (int) (w[2])).subtract(place.spot(0, 0, 0))).add(0, w[1], 0);
+						to = place.spot((int) w[3], 0, (int) w[5]).add(0, w[4], 0);
+						Vec3 far = place.spot(0, 0, 16);
+						var who = java.util.List.of(flopfleee.projectmagus.entity.MagusEntities.CINDER_ACOLYTE, flopfleee.projectmagus.entity.MagusEntities.CINDER_WARDEN, flopfleee.projectmagus.entity.MagusEntities.CINDERWRIGHT, flopfleee.projectmagus.entity.MagusEntities.SLAG_HOUND, flopfleee.projectmagus.entity.MagusEntities.UNFINISHED);
+						for (var spot : kind.folk) {
+							Vec3 there = place.spot(spot.u(), spot.up(), spot.v());
+							level.getChunk(BlockPos.containing(there));
+							var mob = who.get(spot.who()).create(level, net.minecraft.world.entity.EntitySpawnReason.STRUCTURE);
+							mob.snapTo(there.x, there.y, there.z, level.getRandom().nextFloat() * 360, 0);
+							System.out.println("[kiln] " + spot + " fits " + level.noCollision(mob));
+							level.addFreshEntity(mob);
+						}
+						stand = new double[]{in ? from.x : far.x, Math.max(81, place.floor() + 14), in ? from.z : far.z, 0, 0};
+					}
+					case "BATTLE" -> {
+						var place = ground.around(0, 0, 1500).stream().filter(p -> p.kind() == flopfleee.projectmagus.kiln.KilnPlace.Kind.YARD).findFirst().orElseThrow();
+						Vec3 mid = place.spot(0, 0, 0);
+						for (int x = -1; x <= 1; x++) {
+							for (int z = -1; z <= 1; z++) {
+								level.getChunk((place.x() >> 4) + x, (place.z() >> 4) + z);
+							}
+						}
+						for (BlockPos each : BlockPos.betweenClosed(BlockPos.containing(mid.add(-13, 0, -12)), BlockPos.containing(mid.add(13, 14, 12)))) {
+							level.setBlock(each, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+						}
+						stand = new double[]{mid.x, mid.y + 0.1, mid.z + 6, 180, 0};
+						from = mid.add(14, 7, 8);
+						to = mid.add(0, 1, 0);
+					}
+					case "LIVE", "LIVEVILLAGE", "LIVETOWER" -> {
+						var kind = act.equals("LIVE") ? flopfleee.projectmagus.kiln.KilnPlace.Kind.CAMP : act.equals("LIVETOWER") ? flopfleee.projectmagus.kiln.KilnPlace.Kind.TOWER : flopfleee.projectmagus.kiln.KilnPlace.Kind.VILLAGE;
+						var place = ground.around(0, 0, 1500).stream().filter(p -> p.kind() == kind).skip(1).findFirst().orElseThrow();
+						Vec3 by = place.spot(0, 0, 21);
+						level.getChunk(BlockPos.containing(by));
+						int h = ground.getBaseHeight((int) by.x, (int) by.z, net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, level, level.getChunkSource().randomState());
+						stand = new double[]{by.x, h + 0.1, by.z, Math.toDegrees(Math.atan2(by.x - place.x(), place.z() - by.z)), 4};
+						from = by.add(0, 9, 0);
+						to = place.spot(0, 1, 0);
+					}
+					case "PAGES" -> stand = new double[]{f.x, 64, f.z + 14, 180, 0};
+					case "CINDERKIN" -> {
+						var place = ground.around(0, 0, 1500).stream().filter(p -> p.kind() == flopfleee.projectmagus.kiln.KilnPlace.Kind.YARD).findFirst().orElseThrow();
+						Vec3 mid = place.spot(0, 0, 0);
+						stand = new double[]{mid.x + 30, 110, mid.z, 0, 0};
+						var ranks = java.util.List.of(flopfleee.projectmagus.entity.MagusEntities.CINDER_ACOLYTE, flopfleee.projectmagus.entity.MagusEntities.CINDER_WARDEN, flopfleee.projectmagus.entity.MagusEntities.CINDERWRIGHT);
+						for (int i = 0; i < 3; i++) {
+							var mob = ranks.get(i).create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+							mob.snapTo(mid.x - 2.2 + i * 2.2, mid.y + 1, mid.z + 11.5, 0, 0);
+							mob.setNoAi(true);
+							mob.setYBodyRot(0);
+							mob.setYHeadRot(0);
+							level.getChunk(mob.blockPosition());
+							level.addFreshEntity(mob);
+						}
+						from = mid.add(0.6, 2.9, 16);
+						to = mid.add(0, 2, 11.5);
+					}
 					case "waystation", "kennel", "yard" -> {
 						var kind = act.equals("waystation") ? flopfleee.projectmagus.kiln.KilnPlace.Kind.WAYSTATION : act.equals("kennel") ? flopfleee.projectmagus.kiln.KilnPlace.Kind.KENNEL : flopfleee.projectmagus.kiln.KilnPlace.Kind.YARD;
 						var place = ground.around(0, 0, 900).stream().filter(p -> p.kind() == kind).min(java.util.Comparator.comparingDouble(p -> Math.hypot(p.x(), p.z()))).orElseThrow();
@@ -904,8 +977,8 @@ public class ShowcaseTest implements FabricClientGameTest {
 						to = mid.add(0, 2, 0);
 						stand = new double[]{mid.x + out.x * 11, place.floor(), mid.z + out.z * 11, 0, 0};
 					}
-					case "DUNES", "SPIRES", "SCRAP", "PLATES" -> {
-						var land = flopfleee.projectmagus.kiln.KilnGenerator.Land.valueOf(act);
+					case "DUNES", "SPIRES", "SCRAP", "PLATES", "GLASS", "GROVE" -> {
+						var land = flopfleee.projectmagus.kiln.KilnGenerator.Land.valueOf(act.equals("GROVE") ? "GLASS" : act);
 						search:
 						for (int r = 70; r < 1500; r += 20) {
 							for (int k = 0; k < 24; k++) {
@@ -918,6 +991,11 @@ public class ShowcaseTest implements FabricClientGameTest {
 						}
 						from = new Vec3(stand[0] - 40, 104, stand[2] - 34);
 						to = new Vec3(stand[0] + 10, 66, stand[2] + 10);
+						if (act.equals("GROVE")) {
+							int h = ground.getBaseHeight((int) stand[0], (int) stand[2], net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, level, level.getChunkSource().randomState());
+							from = new Vec3(stand[0], h + 2.5, stand[2]);
+							to = from.add(12, 1, 9);
+						}
 					}
 					case "viaduct" -> {
 						Vec3 back = new Vec3(-site.getX(), 0, -site.getZ()).normalize().yRot(-0.12F);
@@ -1117,7 +1195,7 @@ public class ShowcaseTest implements FabricClientGameTest {
 						to = vent.add(0, 4, 0);
 					}
 				}
-				if (stand[1] >= 80 && !act.startsWith("F_")) {
+				if (stand[1] >= 80 && !act.startsWith("F_") && !act.equals("BATTLE") && !act.startsWith("LIVE")) {
 					player.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
 				} else {
 					player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
@@ -1151,6 +1229,7 @@ public class ShowcaseTest implements FabricClientGameTest {
 				case "pump" -> 90;
 				case "fire", "melt", "mobs" -> 40;
 				case "erupt" -> 160;
+				case "BATTLE" -> 240;
 				default -> act.startsWith("F_") && !act.equals("F_SLEEP") && !act.equals("F_PORTRAIT") ? switch (act) {
 					case "F_VENT" -> 200;
 					case "F_TANK", "F_QUENCH" -> 70;
@@ -1165,7 +1244,27 @@ public class ShowcaseTest implements FabricClientGameTest {
 				int now = tick;
 				on(world, player -> {
 					player.setHealth(player.getMaxHealth());
-					if (act.startsWith("F_")) {
+					if (act.startsWith("LIVE") && now == 0) {
+						var all = new java.util.TreeMap<String, Integer>();
+						player.level().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, player.getBoundingBox().inflate(50)).forEach(m -> all.merge(m.getType().toShortString(), 1, Integer::sum));
+						System.out.println("[kiln] living there: " + all + ", player " + player.getHealth() + " " + player.position());
+					}
+					if (act.equals("PAGES") && now == 0) {
+						for (int page : new int[]{1, 2, 5, 7, 8, 9, 14, 16, 21, 22, 25}) {
+							flopfleee.projectmagus.lore.Pages.give(player, page, false);
+						}
+						flopfleee.projectmagus.lore.Pages.give(player, 23, true);
+					}
+					if (act.equals("BATTLE") && now == 0) {
+						var ranks = java.util.List.of(flopfleee.projectmagus.entity.MagusEntities.CINDER_ACOLYTE, flopfleee.projectmagus.entity.MagusEntities.CINDER_ACOLYTE, flopfleee.projectmagus.entity.MagusEntities.CINDER_WARDEN, flopfleee.projectmagus.entity.MagusEntities.CINDERWRIGHT);
+						for (int i = 0; i < 4; i++) {
+							var mob = ranks.get(i).create(player.level(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+							mob.snapTo(player.getX() - 6 + i * 4, player.getY(), player.getZ() - 10, 0, 0);
+							mob.setTarget(player);
+							player.level().addFreshEntity(mob);
+						}
+					}
+					if (act.startsWith("F_") || act.equals("BATTLE")) {
 						player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, 40, 3, false, false));
 						player.clearFire();
 					}

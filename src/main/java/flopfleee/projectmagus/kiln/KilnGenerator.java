@@ -82,7 +82,9 @@ public class KilnGenerator extends ChunkGenerator {
 		/** Basalt that cooled slowly, and split into columns. */
 		SPIRES,
 		/** Where she threw things. */
-		SCRAP
+		SCRAP,
+		/** A forest, made by somebody who had been told that she couldn't make one. */
+		GLASS
 	}
 
 	/** One column: how high the ground is, how near the edge of its plate, what sort of place it is, and anything that is standing there. */
@@ -93,7 +95,7 @@ public class KilnGenerator extends ChunkGenerator {
 	private record Feature(float kind, int x, int z, int base, float more) {
 	}
 
-	private static final int PLACES = 112, FEATURES = 76, SCRAPS = 26;
+	private static final int PLACES = 92, FEATURES = 58, SCRAPS = 26, TREES = 19;
 	private final Map<Long, Optional<KilnPlace>> places = new ConcurrentHashMap<>();
 	private final Map<Long, Optional<Feature>> features = new ConcurrentHashMap<>();
 
@@ -117,7 +119,7 @@ public class KilnGenerator extends ChunkGenerator {
 
 	public Land land(int x, int z) {
 		double a = wide(x, z, 50), b = wide(x, z, 900);
-		return a > 0.3 ? Land.DUNES : a < -0.34 ? Land.SPIRES : b > 0.3 ? Land.SCRAP : Land.PLATES;
+		return a > 0.3 ? Land.DUNES : a < -0.34 ? Land.SPIRES : b > 0.3 ? Land.SCRAP : b < -0.24 ? Land.GLASS : Land.PLATES;
 	}
 
 	/** The lie of the land, before anybody built anything on it. First how high it is, then how near it is to an edge. */
@@ -310,12 +312,22 @@ public class KilnGenerator extends ChunkGenerator {
 			float kind = chance(a, b, 31);
 			int x = sure ? first.getX() : a * PLACES + 16 + hash(a, b, 32) % (PLACES - 32);
 			int z = sure ? first.getZ() : b * PLACES + 16 + hash(a, b, 33) % (PLACES - 32);
-			if (!sure && (kind > 0.86 || Math.hypot(x, z) < 40) || fromForge(x, z) < KilnForge.PLATE + 40 || steep(x, z, 22)) {
+			if (!sure && (kind > 0.95 || Math.hypot(x, z) < 40) || fromForge(x, z) < KilnForge.PLATE + 40 || steep(x, z, 22)) {
 				return Optional.empty();
 			}
 			int floor = (int) Mth.clamp(raw(x, z)[0], FIRE + 7, 96) + 1;
-			return Optional.of(new KilnPlace(sure || kind < 0.36 ? KilnPlace.Kind.WAYSTATION : kind < 0.62 ? KilnPlace.Kind.KENNEL : KilnPlace.Kind.YARD, x, z, floor, hash(a, b, 34) % 4));
+			return Optional.of(new KilnPlace(sure ? KilnPlace.Kind.WAYSTATION : sort(a, b, kind), x, z, floor, hash(a, b, 34) % 4));
 		}).orElse(null);
+	}
+
+	/** What is where. There is a camp or a village next to most things, because people have to live somewhere. */
+	private static KilnPlace.Kind sort(int a, int b, float kind) {
+		KilnPlace.Kind[] most = {KilnPlace.Kind.CAMP, KilnPlace.Kind.VILLAGE, KilnPlace.Kind.CAMP, KilnPlace.Kind.WAYSTATION};
+		if ((a + b & 1) == 0) {
+			return most[(int) (kind / 0.951F * most.length)];
+		}
+		KilnPlace.Kind[] rest = {KilnPlace.Kind.SHRINE, KilnPlace.Kind.TOWER, KilnPlace.Kind.WYRM, KilnPlace.Kind.MINE, KilnPlace.Kind.KENNEL, KilnPlace.Kind.YARD, KilnPlace.Kind.TOWER, KilnPlace.Kind.SHRINE};
+		return rest[(int) (kind / 0.951F * rest.length)];
 	}
 
 	/** Whatever there is in the same part of the map as somewhere, or null. */
@@ -356,19 +368,20 @@ public class KilnGenerator extends ChunkGenerator {
 	}
 
 	private Feature feature(int x, int z) {
-		boolean scrap = land(x, z) == Land.SCRAP;
-		int size = scrap ? SCRAPS : FEATURES;
+		Land land = land(x, z);
+		boolean scrap = land == Land.SCRAP, tree = land == Land.GLASS;
+		int size = scrap ? SCRAPS : tree ? TREES : FEATURES;
 		int a = Math.floorDiv(x, size);
 		int b = Math.floorDiv(z, size);
-		return features.computeIfAbsent(cell(a, b) * 2 + (scrap ? 1 : 0), key -> {
-			int margin = scrap ? 9 : 18;
+		return features.computeIfAbsent(cell(a, b) * 4 + (scrap ? 1 : tree ? 2 : 0), key -> {
+			int margin = scrap ? 9 : tree ? 7 : 18;
 			int px = a * size + margin + hash(a, b, 12) % (size - 2 * margin);
 			int pz = b * size + margin + hash(a, b, 13) % (size - 2 * margin);
-			if (!clear(px, pz, 15)) {
+			if (!clear(px, pz, tree ? 7 : 15) || tree && (chance(a, b, 17) > 0.86 || raw(px, pz)[1] < 5)) {
 				return Optional.empty();
 			}
 			float kind = chance(a, b, 11);
-			return Optional.of(new Feature(scrap ? 1 + kind : kind, px, pz, (int) Math.round(raw(px, pz)[0]), chance(a, b, 14)));
+			return Optional.of(new Feature(scrap ? 1 + kind : tree ? 2 + kind : kind, px, pz, (int) Math.round(raw(px, pz)[0]), chance(a, b, 14)));
 		}).orElse(null);
 	}
 
@@ -439,7 +452,8 @@ public class KilnGenerator extends ChunkGenerator {
 		}
 		int deep = ground.height - y;
 		if (deep < 0) {
-			return ground.feature == null ? Blocks.AIR.defaultBlockState() : feature(x, y, z, ground.feature);
+			BlockState standing = ground.feature == null ? Blocks.AIR.defaultBlockState() : feature(x, y, z, ground.feature);
+			return deep == -1 && standing.isAir() ? litter(x, z, ground) : standing;
 		}
 		if (y <= 4) {
 			return Blocks.BEDROCK.defaultBlockState();
@@ -457,6 +471,14 @@ public class KilnGenerator extends ChunkGenerator {
 		if (ground.land == Land.SPIRES) {
 			return (deep == 0 ? (hash(x / 2, z / 2, 8) & 31) == 0 ? Blocks.MAGMA_BLOCK : Blocks.SMOOTH_BASALT : deep < 30 ? Blocks.BASALT : Blocks.BLACKSTONE).defaultBlockState();
 		}
+		if (ground.land == Land.GLASS && deep < 3) {
+			// Some of what ran off the trees has set in the ground, with the light coming up through it.
+			double spill = noise.get(x * 0.07 + 30, z * 0.07);
+			if (spill > 0.55) {
+				return deep == 0 ? Blocks.STAINED_GLASS.pick(spill > 0.72 ? net.minecraft.world.item.DyeColor.YELLOW : net.minecraft.world.item.DyeColor.ORANGE).defaultBlockState() : Blocks.SHROOMLIGHT.defaultBlockState();
+			}
+			return (deep > 0 ? Blocks.BLACKSTONE : spill < -0.35 ? Blocks.BLACKSTONE : (hash(x, z, 71) & 3) == 0 ? Blocks.PACKED_MUD : Blocks.SOUL_SOIL).defaultBlockState();
+		}
 		if (deep == 0 && noise.get(x * 0.045 + 90, z * 0.045) > 0.62) {
 			return MagusBlocks.SAND_BED.defaultBlockState();
 		}
@@ -472,6 +494,23 @@ public class KilnGenerator extends ChunkGenerator {
 		}
 		double skin = noise.get(x * 0.09, z * 0.09);
 		return (skin > 0.35 ? Blocks.SMOOTH_BASALT : skin < -0.45 ? Blocks.BASALT : Blocks.BLACKSTONE).defaultBlockState();
+	}
+
+	/** What is lying about on the ground, or growing out of it. */
+	private BlockState litter(int x, int z, Ground ground) {
+		BlockState none = Blocks.AIR.defaultBlockState();
+		if (ground.volcano != null || ground.edge < 4.8 || ground.place != null || fromForge(x, z) < KilnForge.PLATE || Math.hypot(x, z) < 14) {
+			return none;
+		}
+		int g = hash(x, z, 72) % 1000;
+		double patch = noise.get(x * 0.05 - 60, z * 0.05 + 11);
+		boolean spill = ground.land == Land.GLASS && noise.get(x * 0.07 + 30, z * 0.07) > 0.5;
+		return switch (ground.land) {
+			case GLASS -> spill ? none : g < 260 ? MagusBlocks.CINDER_GRASS.defaultBlockState() : g < (patch > 0.2 ? 350 : 285) ? MagusBlocks.EMBER_BLOOM.defaultBlockState() : g < 300 ? MagusBlocks.GLASS_REED.defaultBlockState() : none;
+			case DUNES -> patch > 0.45 && g < 130 ? MagusBlocks.GLASS_REED.defaultBlockState() : g < 6 ? MagusBlocks.CINDER_GRASS.defaultBlockState() : g < 8 ? Blocks.BONE_BLOCK.defaultBlockState() : none;
+			case SPIRES -> g < 4 ? MagusBlocks.EMBER_BLOOM.defaultBlockState() : none;
+			default -> patch > 0.3 && g < 210 ? MagusBlocks.CINDER_GRASS.defaultBlockState() : patch > 0.3 && g < 232 || g > 996 ? MagusBlocks.EMBER_BLOOM.defaultBlockState() : none;
+		};
 	}
 
 	/** How far down the ore starts. */
@@ -592,10 +631,13 @@ public class KilnGenerator extends ChunkGenerator {
 		}
 		int h = y - f.base;
 		float kind = f.kind;
+		if (kind >= 2) {
+			return tree(dx, h, dz, f);
+		}
 		if (kind >= 1) {
 			return scrap(x, y, z, dx, h, dz, f);
 		}
-		if (kind < 0.55) {
+		if (kind < 0.3) {
 			// A chimney, which somebody must be at the bottom of.
 			double tall = 26 + 20 * f.more;
 			double r = Math.sqrt(dx * dx + dz * dz);
@@ -606,7 +648,28 @@ public class KilnGenerator extends ChunkGenerator {
 				}
 				return (h % 9 == 0 ? Blocks.CHISELED_POLISHED_BLACKSTONE : (hash(x, z, y) & 7) == 0 ? Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS : Blocks.POLISHED_BLACKSTONE_BRICKS).defaultBlockState();
 			}
-		} else if (kind < 0.85) {
+		} else if (kind < 0.55) {
+			// A bridge that nobody built, left over when what was under it ran out.
+			boolean turned = f.more > 0.5;
+			int a = turned ? dx : dz, b = turned ? dz : dx;
+			double over = 11 - 0.085 * a * a + 1.2 * noise.get(x * 0.09, z * 0.09);
+			double thick = 2.2 + 0.03 * a * a;
+			if (Math.abs(a) < 14 && Math.abs(b) < 2.6 + 0.1 * Math.abs(a) * 0.6 + noise.get(x * 0.2, y * 0.2) && h < over && h > over - thick - (Math.abs(a) > 9 ? 8 : 0)) {
+				return ((hash(x, z, y) & 15) == 0 ? Blocks.MAGMA_BLOCK : h > over - 1.2 ? Blocks.SMOOTH_BASALT : Blocks.BASALT).defaultBlockState();
+			}
+		} else if (kind < 0.72) {
+			// Stones, in a ring, with something in the middle that they were put there to look at.
+			double r = Math.sqrt(dx * dx + dz * dz);
+			for (int i = 0; i < 7; i++) {
+				double a = i * Math.PI * 2 / 7 + f.more * 6;
+				double sx = dx - Math.cos(a) * 8.5, sz = dz - Math.sin(a) * 8.5;
+				int tall = chance(f.x + i, f.z, 18) < 0.25 ? 2 : 5 + (int) (4 * chance(f.x + i, f.z, 19));
+				if (Math.max(Math.abs(sx), Math.abs(sz)) < 1.05 && h <= tall) {
+					return (h == tall - 1 && tall > 3 ? Blocks.GILDED_BLACKSTONE : (hash(x, z, y) & 7) == 0 ? Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS : Blocks.POLISHED_BLACKSTONE).defaultBlockState();
+				}
+			}
+			return (r < 2.5 && h == 1 ? r < 0.5 ? Blocks.MAGMA_BLOCK : r > 1.5 ? Blocks.POLISHED_BLACKSTONE_BRICK_SLAB : Blocks.AIR : r < 0.5 && h == 2 ? Blocks.FIRE : Blocks.AIR).defaultBlockState();
+		} else if (kind < 0.9) {
 			// A hand, coming up out of the ground, with most of its fingers.
 			boolean palm = h <= 9 && Math.abs(dx) <= 4 && Math.abs(dz) <= 2;
 			boolean finger = false;
@@ -621,6 +684,33 @@ public class KilnGenerator extends ChunkGenerator {
 			}
 		} else {
 			return ingot(dx, h, dz, 1);
+		}
+		return Blocks.AIR.defaultBlockState();
+	}
+
+	/** Basalt with glass leaves, lit from the inside. Every one of them leans a slightly different way. */
+	private static BlockState tree(int dx, int h, int dz, Feature f) {
+		int tall = 8 + (int) (9 * f.more);
+		double way = f.kind * 40, lean = 1.6 * h / tall;
+		double x = dx - Math.cos(way) * lean, z = dz - Math.sin(way) * lean;
+		if (h <= tall && x * x + z * z < (h < 2 ? 2.3 : 0.75)) {
+			return Blocks.POLISHED_BASALT.defaultBlockState();
+		}
+		float shade = f.kind - 2;
+		var colours = shade < 0.4 ? new net.minecraft.world.item.DyeColor[]{net.minecraft.world.item.DyeColor.ORANGE, net.minecraft.world.item.DyeColor.YELLOW} : shade < 0.75 ? new net.minecraft.world.item.DyeColor[]{net.minecraft.world.item.DyeColor.RED, net.minecraft.world.item.DyeColor.ORANGE} : new net.minecraft.world.item.DyeColor[]{net.minecraft.world.item.DyeColor.MAGENTA, net.minecraft.world.item.DyeColor.RED};
+		for (int i = 0; i < 4; i++) {
+			double a = way + i * 2.1, out = i == 0 ? 0 : 2.4;
+			double cx = Math.cos(way) * 1.6 + Math.cos(a) * out, cz = Math.sin(way) * 1.6 + Math.sin(a) * out, cy = tall + (i == 0 ? 1.5 : -1.6 * (i - 1) * 0.7);
+			double size = i == 0 ? 3 : 2.5;
+			double ux = (dx - cx) / size, uy = (h - cy) / (size * 0.72), uz = (dz - cz) / size;
+			double far = ux * ux + uy * uy + uz * uz;
+			if (far < 0.09) {
+				return Blocks.SHROOMLIGHT.defaultBlockState();
+			}
+			// A shell, so that there is somewhere for the light to get out from.
+			if (far < 1 && far > 0.3) {
+				return Blocks.STAINED_GLASS.pick(colours[far > 0.72 ? 0 : 1]).defaultBlockState();
+			}
 		}
 		return Blocks.AIR.defaultBlockState();
 	}
@@ -685,6 +775,9 @@ public class KilnGenerator extends ChunkGenerator {
 						continue;
 					}
 					chunk.setBlockState(pos.set(x, y, z), block);
+					if (ground.place != null && (block.getBlock() instanceof net.minecraft.world.level.block.CrossCollisionBlock || block.getBlock() instanceof net.minecraft.world.level.block.WallBlock)) {
+						chunk.markPosForPostProcessing(pos); // so that they join up
+					}
 					floor.update(i, y, k, block);
 					surface.update(i, y, k, block);
 					if (block.getBlock() instanceof EntityBlock entity) {

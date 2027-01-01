@@ -538,6 +538,166 @@ def first_try():
     m.save()
 
 
+def cinderkin():
+    """People, more or less. There isn't much to see under the hoods except for what they have been looking at all their lives."""
+    def cloth(a, b, trim=EMBER, hem=0):
+        def paint(face, x, y, w, h, rng):
+            fold = 0.5 + 0.5 * math.sin(x * 1.9 + 0.6 * math.sin(y * 0.4))
+            c = lerp(a, b, min(1, 0.65 * fold + 0.3 * y / max(1, h) + 0.15 * rng.random()))
+            if hem and side(face) and y >= h - hem:
+                # Scorched, where it drags.
+                if rng.random() < 0.3 and y == h - 1:
+                    return {"base": trim, "glow": trim}
+                c = lerp(c, (26, 20, 20), 0.75)
+            return {"base": shade(c, LIGHT[face])}
+        return paint
+
+    def trimmed(inner, trim, rows):
+        def paint(face, x, y, w, h, rng):
+            if side(face) and y in rows:
+                c = shade(trim, 0.8 + 0.3 * rng.random())
+                return {"base": c}
+            return inner(face, x, y, w, h, rng)
+        return paint
+
+    def shadow(eyes):
+        def paint(face, x, y, w, h, rng):
+            if face == "front" and y == eyes and x in (w // 2 - 2, w // 2 + 1):
+                return {"base": HOT, "glow": HOT}
+            return {"base": shade((34, 24, 24), 0.9 + 0.2 * rng.random())}
+        return paint
+
+    def skin(face, x, y, w, h, rng):
+        c = lerp((96, 66, 56), (66, 46, 44), rng.random())
+        if rng.random() < 0.12:
+            return {"base": EMBER, "glow": shade(EMBER, 0.7)}
+        return {"base": shade(c, LIGHT[face])}
+
+    def flame(face, x, y, w, h, rng):
+        c = lerp(HOT, EMBER, min(1, 0.3 + 0.7 * rng.random()))
+        return {"base": c, "glow": c}
+
+    def robe(m, s, a, b, trim, tall, broad, sleeve=None):
+        """@param tall how high the shoulders are"""
+        main = cloth(a, b, hem=3)
+        m.bone("root", (0, 0, 0))
+        m.bone("skirt", (0, tall * 0.55, 0), "root")
+        m.cube("skirt", (-broad - 1, tall * 0.28, -3.5), (2 * broad + 2, tall * 0.3, 7), cloth(a, b))
+        m.cube("skirt", (-broad - 2, 0.2, -4.5), (2 * broad + 4, tall * 0.29, 9), main)
+        m.bone("chest", (0, tall * 0.55, 0), "root")
+        m.cube("chest", (-broad, tall * 0.55, -2.5), (2 * broad, tall * 0.45, 5), cloth(a, b))
+        m.cube("chest", (-broad - 0.4, tall * 0.56, -2.9), (2 * broad + 0.8, 2, 5.8), lambda f, x, y, w, h, r: {"base": shade(lerp(trim, (110, 60, 30), 0.5 * r.random()), LIGHT[f])})
+        m.cube("chest", (-1, tall * 0.3, -3.9), (2, tall * 0.5, 1), trimmed(cloth(trim, shade(trim, 0.6)), (240, 190, 90), (1, 5, 9)))
+        for name, x in (("right", -broad - 1.5), ("left", broad + 1.5)):
+            m.bone("arm_" + name, (x, tall - 1, 0), "chest")
+            m.cube("arm_" + name, (x - 1.5, tall - 6, -1.5), (3, 6, 3), cloth(a, b))
+            m.bone("fore_" + name, (x, tall - 5.5, 0), "arm_" + name)
+            m.cube("fore_" + name, (x - 2, tall - 10.5, -2), (4, 5, 4), trimmed(cloth(a, b), trim, (4,)))
+            m.cube("fore_" + name, (x - 1, tall - 12.5, -1), (2, 3, 2), skin)
+    # Small, and in somebody else's robes.
+    m = Model("cinder_acolyte", 128, 64)
+    robe(m, 0, (150, 52, 34), (88, 30, 26), (222, 130, 50), 13, 3, None)
+    m.bone("head", (0, 13, 0), "chest")
+    m.cube("head", (-3, 13, -2.5), (6, 5, 5), shadow(2))
+    hood = cloth((164, 56, 36), (100, 32, 28))
+    m.cube("head", (-4, 18, -3.5), (8, 2, 7.5), hood)
+    m.cube("head", (-4, 12.5, -3), (1, 6, 7), hood)
+    m.cube("head", (3, 12.5, -3), (1, 6, 7), hood)
+    m.cube("head", (-4, 12.5, 3), (8, 6, 1), hood)
+    m.cube("head", (-2.5, 20, -1.5), (5, 2, 5), hood)
+    m.bone("tip", (0, 21, 2), "head")
+    m.cube("tip", (-1.5, 20, 2), (3, 2, 4), hood)
+    m.cube("tip", (-0.5, 19, 5.5), (1, 2, 2), hood)
+    m.save()
+    # Somebody has to stand at the door.
+    grey = iron((128, 124, 132), (64, 60, 70), (176, 172, 180))
+    m = Model("cinder_warden", 128, 128)
+    robe(m, 0, (74, 56, 58), (40, 32, 38), (206, 84, 34), 25, 5, None)
+    m.cube("chest", (-6, 17, -4), (12, 8, 8), grey)
+    for x in (-10, 5):
+        m.cube("arm_right" if x < 0 else "arm_left", (x, 22, -3), (5, 4, 6), grey)
+    m.bone("head", (0, 25, 0), "chest")
+    m.cube("head", (-3.5, 25, -3.5), (7, 8, 7), shadow(3))
+
+    def mask(face, x, y, w, h, rng):
+        if face == "front" and (y == 3 and x not in (0, 4, w - 1) or y > 5 and x % 2 == 1):
+            return {}
+        return grey(face, x, y, w, h, rng)
+    m.cube("head", (-4.5, 25, -4.5), (9, 9, 9), mask)
+    m.cube("head", (-1, 34, -4), (2, 2, 9), cloth((206, 84, 34), (140, 40, 22)))
+    m.bone("hammer", (-6.5, 13.5, 0), "fore_right")
+    m.cube("hammer", (-7, 13, -14), (1.5, 1.5, 24), wood)
+    m.cube("hammer", (-9.5, 10.5, -19), (6, 7, 6), iron((84, 80, 90), (40, 38, 48), (130, 126, 136)))
+    m.cube("hammer", (-9, 11, -20), (5, 6, 1), flame)
+    m.save()
+    # The one who remembers how it is done.
+    m = Model("cinderwright", 128, 128)
+    robe(m, 0, (196, 170, 138), (128, 98, 78), (226, 92, 30), 23, 4, None)
+    m.cube("chest", (-5.5, 20, -4), (11, 4, 8), cloth((168, 44, 28), (100, 26, 22)))
+    m.bone("head", (0, 23, 0), "chest")
+    m.cube("head", (-3.5, 23, -3.5), (7, 7, 7), shadow(3))
+
+    def beard(face, x, y, w, h, rng):
+        c = lerp((90, 84, 86), (46, 42, 46), rng.random())
+        if y >= h - 2 and rng.random() < 0.6:
+            return {"base": EMBER, "glow": EMBER}
+        return {"base": shade(c, LIGHT[face])}
+    m.cube("head", (-2.5, 16, -4.2), (5, 9, 2), beard)
+    hood = cloth((180, 50, 30), (112, 30, 24))
+    m.cube("head", (-4.5, 29, -4), (9, 2, 9), hood)
+    m.cube("head", (-4.5, 22.5, -3), (1, 7, 8), hood)
+    m.cube("head", (3.5, 22.5, -3), (1, 7, 8), hood)
+    m.cube("head", (-4.5, 22.5, 4), (9, 7, 1), hood)
+    gold = iron((214, 168, 80), (140, 96, 44), (250, 222, 140))
+    m.cube("head", (-5, 30.5, -4.5), (10, 1.5, 10), gold)
+    m.bone("crown", (0, 32, 0), "head")
+    for x, z, t in ((-5, -4.5, 4), (-0.5, -4.5, 6), (4, -4.5, 4), (-5, 4.5, 3), (4, 4.5, 3)):
+        m.cube("crown", (x, 32, z), (1, t, 1), flame)
+    m.bone("staff", (-5.5, 11, 0), "fore_right")
+    m.cube("staff", (-6, 0, -0.5), (1, 30, 1), wood)
+    for x in (-8, -4.5):
+        m.cube("staff", (x, 29, -0.5), (1, 6, 1), gold)
+    m.cube("staff", (-7.5, 28.5, -0.5), (4, 1, 1), gold)
+    m.cube("staff", (-7, 30.5, -1.5), (3, 3, 3), flame)
+    m.save()
+
+
+def plants():
+    """Nobody waters them."""
+    def leaf(im, x, y, c):
+        if 0 <= x < 16 and 0 <= y < 16:
+            im.putpixel((x, y), (*[max(0, min(255, int(v))) for v in c], 255))
+    rng = random.Random(12)
+    grass, bloom, reed = (Image.new("RGBA", (16, 16)) for _ in range(3))
+    for i in range(9):
+        x0, tall, lean = 1 + i * 1.7, rng.randrange(5, 12), rng.uniform(-0.28, 0.28)
+        for h in range(tall):
+            k = h / tall
+            leaf(grass, int(x0 + lean * h * (1 + k)), 15 - h, lerp((58, 44, 46), (232, 110, 44), k ** 2.2))
+    for h in range(9):
+        leaf(bloom, 7 + (h > 5), 15 - h, lerp((58, 40, 40), (120, 66, 44), h / 9))
+    for x, y in ((6, 13), (5, 12), (9, 11), (10, 10), (11, 10)):
+        leaf(bloom, x, y, (110, 60, 46))
+    for x in range(16):
+        for y in range(8):
+            d, a = math.hypot(x - 7.5, y - 4), math.atan2(y - 4, x - 7.5)
+            edge = 3.1 + 1.1 * math.cos(a * 5 + 0.6)
+            if d < edge:
+                leaf(bloom, x, y, lerp((255, 244, 190), (236, 70, 30), min(1, d / 3.6)))
+    for x0, tall in ((4, 13), (8, 15), (11, 10), (6, 8)):
+        for h in range(tall):
+            c = lerp((196, 88, 40), (255, 222, 150), h / tall)
+            leaf(reed, x0 + (h > tall * 0.6), 15 - h, shade(c, 0.85 + 0.2 * (h % 3 == 0)))
+        for d in (-1, 0, 1):
+            leaf(reed, x0 + 1 + d, 15 - tall, (255, 236, 180))
+    for n, im in (("cinder_grass", grass), ("ember_bloom", bloom), ("glass_reed", reed)):
+        im.save(out("textures/block", n + ".png"))
+        json.dump({"parent": "minecraft:block/cross", "render_type": "minecraft:cutout", "textures": {"cross": "projectmagus:block/" + n}}, open(out("models/block", n + ".json"), "w"), indent="\t")
+        json.dump({"variants": {"": {"model": "projectmagus:block/" + n}}}, open(out("blockstates", n + ".json"), "w"), indent="\t")
+        json.dump({"parent": "minecraft:item/generated", "textures": {"layer0": "projectmagus:block/" + n}}, open(out("models/item", n + ".json"), "w"), indent="\t")
+        item(n, {"type": "minecraft:model", "model": "projectmagus:item/" + n})
+
+
 # ---------------------------------------------------------------- flat pictures
 
 def pixel(name, rows, colours, folder="textures/item"):
@@ -576,7 +736,10 @@ def icons():
     pixel("first_heart", ["................", "................", "...bb....bbb....", "..baab..baabc...", ".baoooabaoobbc..", ".baoyyobooyobc..", ".bboyyyoyyyobc..", ".bcooyyyyyoocc..", "..bcooyyyoocc...", "..ccbooyoobcd...", "...ccbooobcd....", "....ccbobcd.....", ".....ccbcd......", "......ccd.......", ".......d........", "................"], STEEL)
     pixel("kiln_seal", ["................", ".....bbbbbb.....", "...bbaaaaaabb...", "..baaccccccabb..", "..bacdoooodcab..", ".baadoyddyodcab.", ".bacoydrrdyocbb.", ".bacoydryrdocbb.", ".bacoddrrddocbb.", ".bacdoyddyodcbb.", "..bacdoooodcbc..", "..bbaccccccbcc..", "...bbbaabbbcc...", ".....bccccc.....", "................"], STEEL)
     pixel("first_hand", ["................", "..ab.ab.ab......", "..ab.ab.ab......", "..ab.ab.ab.ab...", "..oo.oo.oo.ab...", "..ab.ab.ab.ab...", "..aababaab.oo...", "..aaaaaaab.ab...", "..abooooabbab...", "..aboyyobaab....", "..aboyyobab.....", "..abooooab......", "...abbbbb.......", "...oooooo.......", "...abbbbc.......", "...bbbbcc......."], STEEL)
-    for n in ("first_heart", "kiln_seal", "first_hand", "scorched_map", "raw_kilnsteel", "everember", "casting_sand", *("kilnsteel_" + p for p in ("helmet", "chestplate", "leggings", "boots", "gauntlet"))):
+    paper = {"a": (232, 214, 172), "b": (208, 184, 138), "c": (160, 128, 88), "i": (92, 70, 58), "k": (40, 30, 28), "o": (226, 100, 40)}
+    pixel("torn_page", ["................", "...aaaaaaaab....", "...aiiaiiiab....", "...aaaaaaaabb...", "...aiiiiaiibb...", "...aaaaaaaabc...", "...aiiaiiiibc...", "...baaaaaaabc...", "...biiiaiiabc...", "...bbaaaaabcc...", "...biiaiiiab....", "...bbaabaabb....", "...bb.ab.bb.....", "....b..b..b.....", "................"], paper)
+    pixel("sooty_page", ["................", "....kbaaaab.....", "...kaiiaiiab....", "...baaaaaaabk...", "...biiiaiiibk...", "...baaaaaabck...", "...kiiaiiabck...", "...kbaaaabbco...", "...kbiiaiibk....", "..okbbaabbk.....", "...kkbiabko.....", "....okbbk.......", ".....kkko.......", "......o.........", "................"], paper)
+    for n in ("torn_page", "sooty_page", "first_heart", "kiln_seal", "first_hand", "scorched_map", "raw_kilnsteel", "everember", "casting_sand", *("kilnsteel_" + p for p in ("helmet", "chestplate", "leggings", "boots", "gauntlet"))):
         flat(n)
 
 
@@ -811,7 +974,7 @@ def heavens():
     Image.fromarray(im).save(out("textures/fx", "cold_sun_fire.png"))
 
 
-EGGS = {"slag_hound": ((58, 46, 50), (255, 138, 44)), "unfinished": ((134, 132, 146), (214, 96, 40)), "kilnback": ((108, 78, 64), (255, 130, 44)), "ashling": ((84, 76, 80), (255, 216, 120)), "noctharoth": ((22, 16, 34), (126, 70, 190)), "arch_duke": ((92, 18, 22), (255, 170, 60)), "michael": ((236, 232, 220), (244, 196, 88)), "first_try": ((146, 144, 156), (255, 138, 44))}
+EGGS = {"slag_hound": ((58, 46, 50), (255, 138, 44)), "unfinished": ((134, 132, 146), (214, 96, 40)), "kilnback": ((108, 78, 64), (255, 130, 44)), "ashling": ((84, 76, 80), (255, 216, 120)), "noctharoth": ((22, 16, 34), (126, 70, 190)), "arch_duke": ((92, 18, 22), (255, 170, 60)), "michael": ((236, 232, 220), (244, 196, 88)), "first_try": ((146, 144, 156), (255, 138, 44)), "cinder_acolyte": ((150, 52, 34), (255, 204, 110)), "cinder_warden": ((74, 60, 66), (206, 84, 34)), "cinderwright": ((196, 170, 138), (180, 50, 30))}
 
 
 def eggs():
@@ -838,6 +1001,8 @@ def build():
     shapes = stations()
     monsters()
     first_try()
+    cinderkin()
+    plants()
     icons()
     blocks()
     worn()

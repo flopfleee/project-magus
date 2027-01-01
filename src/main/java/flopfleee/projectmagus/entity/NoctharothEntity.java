@@ -1194,6 +1194,7 @@ public class NoctharothEntity extends Monster implements Titan {
 			for (UUID id : fought) {
 				if (level.getPlayerByUUID(id) instanceof ServerPlayer player) {
 					Mastery.earn(player, 200);
+					flopfleee.projectmagus.lore.Pages.award(player, flopfleee.projectmagus.lore.Pages.From.DARK);
 				}
 			}
 		}

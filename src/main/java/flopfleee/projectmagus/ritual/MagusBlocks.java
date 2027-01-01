@@ -36,6 +36,11 @@ public final class MagusBlocks {
 	public static final Block SAND_BED = plain("casting_sand_bed", BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).strength(0.6F).sound(SoundType.SAND));
 	public static final Item KILNSTEEL_ORE_ITEM = item("kilnsteel_ore", KILNSTEEL_ORE, Rarity.COMMON);
 
+	public static final Block CINDER_GRASS = plant("cinder_grass", 2);
+	public static final Block EMBER_BLOOM = plant("ember_bloom", 9);
+	public static final Block GLASS_REED = plant("glass_reed", 5);
+	public static final java.util.List<Item> PLANTS = java.util.List.of(item("cinder_grass", CINDER_GRASS, Rarity.COMMON), item("ember_bloom", EMBER_BLOOM, Rarity.COMMON), item("glass_reed", GLASS_REED, Rarity.COMMON));
+
 	private MagusBlocks() {
 	}
 
@@ -62,6 +67,12 @@ public final class MagusBlocks {
 					}))));
 		}
 		return all;
+	}
+
+	private static Block plant(String name, int light) {
+		ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, ProjectMagus.id(name));
+		return Registry.register(BuiltInRegistries.BLOCK, key, new flopfleee.projectmagus.kiln.KilnPlant(BlockBehaviour.Properties.of().setId(key).mapColor(MapColor.COLOR_ORANGE)
+				.noCollision().instabreak().sound(name.equals("glass_reed") ? SoundType.GLASS : SoundType.ROOTS).lightLevel(state -> light).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(net.minecraft.world.level.material.PushReaction.POPPED)));
 	}
 
 	private static Block plain(String name, BlockBehaviour.Properties properties) {

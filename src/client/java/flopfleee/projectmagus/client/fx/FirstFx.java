@@ -178,8 +178,7 @@ public final class FirstFx {
 					}
 				});
 			}
-			default -> {
-			}
+			default -> CinderFx.play(what, pos, more);
 		}
 	}
 

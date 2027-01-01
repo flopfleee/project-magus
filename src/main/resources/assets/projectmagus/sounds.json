@@ -2010,6 +2010,46 @@
 			}
 		]
 	},
+	"cinder_chant": {
+		"subtitle": "subtitles.projectmagus.cinder_chant",
+		"sounds": [
+			{
+				"name": "projectmagus:cinder_chant"
+			}
+		]
+	},
+	"cinder_bolt": {
+		"subtitle": "subtitles.projectmagus.cinder_bolt",
+		"sounds": [
+			{
+				"name": "projectmagus:cinder_bolt"
+			}
+		]
+	},
+	"cinder_burst": {
+		"subtitle": "subtitles.projectmagus.cinder_burst",
+		"sounds": [
+			{
+				"name": "projectmagus:cinder_burst"
+			}
+		]
+	},
+	"cinder_hurt": {
+		"subtitle": "subtitles.projectmagus.cinder_hurt",
+		"sounds": [
+			{
+				"name": "projectmagus:cinder_hurt"
+			}
+		]
+	},
+	"cinder_death": {
+		"subtitle": "subtitles.projectmagus.cinder_death",
+		"sounds": [
+			{
+				"name": "projectmagus:cinder_death"
+			}
+		]
+	},
 	"volcano_rumble": {
 		"subtitle": "subtitles.projectmagus.volcano_rumble",
 		"sounds": [

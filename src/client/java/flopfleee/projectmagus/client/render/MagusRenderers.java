@@ -114,6 +114,10 @@ public final class MagusRenderers {
 			return level == null || !(level.getBlockState(outline.pos()).getBlock() instanceof flopfleee.projectmagus.kiln.StationBlock);
 		});
 		net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(flopfleee.projectmagus.ritual.MagusBlocks.STATION_ENTITY, StationRenderer::new);
+		EntityRendererRegistry.register(MagusEntities.CINDER_ACOLYTE, c -> new CinderMageRenderer(c, flopfleee.projectmagus.entity.CinderMage.Rank.ACOLYTE));
+		EntityRendererRegistry.register(MagusEntities.CINDER_WARDEN, c -> new CinderMageRenderer(c, flopfleee.projectmagus.entity.CinderMage.Rank.WARDEN));
+		EntityRendererRegistry.register(MagusEntities.CINDERWRIGHT, c -> new CinderMageRenderer(c, flopfleee.projectmagus.entity.CinderMage.Rank.WRIGHT));
+		EntityRendererRegistry.register(MagusEntities.EMBER, CinderMageRenderer.Ember::new);
 		EntityRendererRegistry.register(MagusEntities.FIRST_TRY, FirstTryRenderer::new);
 		EntityRendererRegistry.register(MagusEntities.SLAG_HOUND, KilnMobRenderer::new);
 		EntityRendererRegistry.register(MagusEntities.KILNBACK, KilnBeastRenderer::new);

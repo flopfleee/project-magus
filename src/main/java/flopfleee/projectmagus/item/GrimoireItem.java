@@ -45,6 +45,7 @@ public class GrimoireItem extends Item {
 				serverPlayer.sendSystemMessage(Component.translatable("message.projectmagus.awakened").withStyle(ChatFormatting.LIGHT_PURPLE));
 				serverPlayer.sendSystemMessage(Component.translatable("message.projectmagus.kiln.rumour").withColor(0xFFB060));
 			}
+			flopfleee.projectmagus.lore.Pages.give(serverPlayer, 1, false); // it is in the front of every one of them
 			MagusNetworking.send(serverPlayer, new MagusNetworking.OpenGrimoire());
 		}
 		return InteractionResult.SUCCESS;

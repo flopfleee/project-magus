@@ -1,5 +1,6 @@
 """Builds language, recipes, damage types and tags. Run from the project root: python tools/data.py"""
 import json, os
+from pages import PAGES
 
 from arcana import MYTHICS, ULTIMATES, FORBIDDEN, HALLOWED, SPELLS as ARCANA
 
@@ -142,7 +143,7 @@ for spell, words in MYTHICS.items():
 SUBTITLES.update(god_rise="Something climbs out of the dark", god_roar="A god roars", god_whisper="Something whispers", god_limb="A limb bursts from the ground", god_gaze="A god stares", god_inhale="A god breathes in", god_snap="A god bites", god_devour="The light goes out", god_hurt="A god is hurt", god_death="A god dies")
 SUBTITLES.update(dark_cast="Darkness gathers", dark_rend="The world tears", dark_stitch="A shadow is pinned", dark_shut="The night closes", dark_stars="Dead stars ring", dark_shade="A shadow stands up", dark_bolt="Darkness flies", dark_sink="Something goes under", dark_veil="A veil is drawn", dark_eye="An eye stirs", dark_eye_open="An eye opens", dark_sun="The black sun moves", dark_sun_land="The black sun falls")
 SUBTITLES.update(vow_sworn="A vow is sworn", vow_break="A vow breaks", vow_bell="A small bell rings", dawn_choir="Voices, far off", heaven_call="A horn sounds, very high up", chalk="Chalk on stone")
-SUBTITLES.update(forge_take="Metal is set down", forge_light="Coals catch", forge_bellows="Bellows breathe", forge_sand="Sand is packed", forge_pour="Molten metal pours", forge_break="A mould breaks", forge_hearth="A hearth roars", forge_clang="A hammer falls", forge_quench="Hot metal hisses", kiln_open="A furnace opens", hound_growl="A slag hound growls", metal_groan="Something unfinished groans", metal_hurt="Metal is struck", kiln_air="The Kiln breathes", first_step="Something enormous takes a step", first_slam="Iron hits the floor", first_groan="Metal groans", first_crack="Metal cracks", first_core="Something catches fire", first_death="The First Try stops", tank_dump="Water falls", vent_blow="A vent opens", volcano_rumble="The ground rumbles", volcano_erupt="A volcano erupts", lava_bomb="Something falls, burning", bomb_land="Molten rock lands")
+SUBTITLES.update(forge_take="Metal is set down", forge_light="Coals catch", forge_bellows="Bellows breathe", forge_sand="Sand is packed", forge_pour="Molten metal pours", forge_break="A mould breaks", forge_hearth="A hearth roars", forge_clang="A hammer falls", forge_quench="Hot metal hisses", kiln_open="A furnace opens", hound_growl="A slag hound growls", metal_groan="Something unfinished groans", metal_hurt="Metal is struck", kiln_air="The Kiln breathes", cinder_chant="Somebody mutters", cinder_bolt="An ember flies", cinder_burst="An ember bursts", cinder_hurt="A mage is hurt", cinder_death="A mage falls", first_step="Something enormous takes a step", first_slam="Iron hits the floor", first_groan="Metal groans", first_crack="Metal cracks", first_core="Something catches fire", first_death="The First Try stops", tank_dump="Water falls", vent_blow="A vent opens", volcano_rumble="The ground rumbles", volcano_erupt="A volcano erupts", lava_bomb="Something falls, burning", bomb_land="Molten rock lands")
 SUBTITLES.update(michael_swing="Michael swings his sword", michael_clang="Steel rings", michael_wings="Great wings beat", michael_speaks="Michael speaks", michael_spear="A spear of light lands", michael_beam="Light roars", michael_land="Michael lands", michael_yield="Michael kneels", city_break="The city breaks")
 SUBTITLES.update(hell_chant="Something answers from below", hell_whisper="Something whispers a price", hell_claim="Something is claimed", blood_draw="Blood hits the floor", hell_drag="Something takes hold", souls_free="Souls are let go", totem_laugh="A totem laughs", totem_break="A totem breaks", duke_roar="Azberith roars",
                  duke_laugh="Azberith laughs", duke_hurt="Azberith falls to one knee", duke_death="Azberith comes apart", duke_heart="A heart beats", duke_step="Heavy footsteps", duke_sword="A greatsword swings", duke_split="Stone splits",
@@ -370,7 +371,7 @@ lang = {
     "hud.projectmagus.level_up": "Magus level %s! %s point(s) to spend: press K",
     "screen.projectmagus.tab.spells": "Spells",
     "screen.projectmagus.tab.frames": "Frames",
-    "screen.projectmagus.tab.skills": "Skill tree",
+    "screen.projectmagus.tab.skills": "Skills",
     "screen.projectmagus.points": "%s points",
     "screen.projectmagus.level": "Level %s",
     "screen.projectmagus.cost.one": "1 point",
@@ -604,6 +605,45 @@ lang.update({
     "message.projectmagus.first_try.asks": "The First Try: You're not her.",
     "message.projectmagus.first_try.done": "The First Try: Did I come out right?",
     "message.projectmagus.first_try.reward": "He gives you what he was holding.",
+    'item.projectmagus.torn_page': 'Torn Page',
+    'item.projectmagus.torn_page.tooltip': 'Somebody tore this out of a Grimoire. Use it to put it back in yours.',
+    'item.projectmagus.sooty_page': 'Sooty Page',
+    'item.projectmagus.sooty_page.tooltip': 'Left behind in the Kiln, and singed round the edges. Use it to put it in your Grimoire.',
+    'hint.projectmagus.page.all': "You've read every one of these already. Somebody else might like it",
+    'message.projectmagus.page': 'New page: %s (%s of %s)',
+    'screen.projectmagus.tab.pages': 'Pages',
+    'screen.projectmagus.pages.count': '%s of %s found',
+    'screen.projectmagus.pages.empty': 'Somebody has torn most of the pages out of this book.',
+    'screen.projectmagus.pages.missing': 'This page is missing',
+    'screen.projectmagus.pages.cover': 'It should be in the front.',
+    'screen.projectmagus.pages.world': 'They turn up in old chests: dungeons, mineshafts, temples, ancient cities and the like.',
+    'screen.projectmagus.pages.kiln': 'Somebody in the Kiln will have it. Look in the shrines first, and on whoever is looking after them.',
+    'screen.projectmagus.pages.hell': 'Somebody in hell keeps very good accounts.',
+    'screen.projectmagus.pages.heaven': 'Somebody in the Silver City has very neat handwriting.',
+    'screen.projectmagus.pages.dark': 'It is somewhere that no light has ever been.',
+    'entity.projectmagus.cinder_acolyte': 'Cinderkin Acolyte',
+    'entity.projectmagus.cinder_warden': 'Cinderkin Warden',
+    'entity.projectmagus.cinderwright': 'Cinderwright',
+    'item.projectmagus.cinder_acolyte_spawn_egg': 'Cinderkin Acolyte Spawn Egg',
+    'item.projectmagus.cinder_warden_spawn_egg': 'Cinderkin Warden Spawn Egg',
+    'item.projectmagus.cinderwright_spawn_egg': 'Cinderwright Spawn Egg',
+    'block.projectmagus.cinder_grass': 'Cinder Grass',
+    'block.projectmagus.ember_bloom': 'Ember Bloom',
+    'block.projectmagus.glass_reed': 'Glass Reed',
+    'message.projectmagus.first_try.trusted': "The Cinderkin will have seen that. They won't stop you any more.",
+    'message.projectmagus.cinderkin.acolyte.0': "Acolyte: You've got her seal! Can I hold it? I'll give it back.",
+    'message.projectmagus.cinderkin.acolyte.1': "Acolyte: I'm on the south fire tonight. I've never let it go out. It did go out once, but that wasn't me.",
+    'message.projectmagus.cinderkin.acolyte.2': 'Acolyte: Is it true that it gets dark where you come from? All at once?',
+    'message.projectmagus.cinderkin.acolyte.3': 'Acolyte: Did he talk to you? The big one? He never talks to us.',
+    'message.projectmagus.cinderkin.warden.0': 'Warden: Go on through. I never saw you.',
+    'message.projectmagus.cinderkin.warden.1': "Warden: I hit you with a hammer before, didn't I. No hard feelings.",
+    'message.projectmagus.cinderkin.warden.2': "Warden: Mind the hounds. They're not ours. They just like it here.",
+    'message.projectmagus.cinderkin.warden.3': "Warden: Nobody has come through that door in my whole life. Now it's every week.",
+    'message.projectmagus.cinderkin.wright.0': "Cinderwright: Sit down. There's soup. There is always soup.",
+    'message.projectmagus.cinderkin.wright.1': "Cinderwright: She'd have liked you. She'd have told you that you were doing it wrong, but she'd have liked you.",
+    'message.projectmagus.cinderkin.wright.2': "Cinderwright: We don't know where she went. We only know that she said she'd be back.",
+    'message.projectmagus.cinderkin.wright.3': 'Cinderwright: Somebody told me that they all died. I thanked him, and I put another log on.',
+    'message.projectmagus.cinderkin.wright.4': "Cinderwright: You can hear the glass trees when the wind is right. She never told her sister that she'd kept them.",
     "hint.projectmagus.volcano": "The ground is shaking. One of the volcanoes is waking up",
     "commands.projectmagus.kiln.nowhere": "There are only volcanoes in the Kiln",
     "message.projectmagus.kiln.look": "Somewhere out here is the Forge. Whoever used to work on the plates left waystations, and every one of them had a map. Look for their beacons.",
@@ -899,6 +939,18 @@ def chest(name, *pools):
     save(f"data/projectmagus/loot_table/chests/{name}.json", {"type": "minecraft:chest", "pools": [{"rolls": rolls if isinstance(rolls, int) else {"type": "minecraft:uniform", "min": rolls[0], "max": rolls[1]}, "entries": [entry(*e) for e in entries]} for rolls, entries in pools]})
 
 
+for i, (title, text) in enumerate(PAGES):
+    lang[f"page.projectmagus.{i + 1}"] = title
+    lang[f"page.projectmagus.{i + 1}.text"] = text
+BASICS = [("everember", 5, 1, 3), ("raw_kilnsteel", 4, 1, 4), ("casting_sand", 4, 1, 3), ("minecraft:bread", 4, 2, 5), ("minecraft:gold_ingot", 2, 1, 4)]
+chest("camp", ((3, 5), [*BASICS, ("minecraft:cooked_porkchop", 4, 2, 4), ("minecraft:leather", 2, 1, 4), ("sooty_page", 2, 1, 1), ("scorched_map", 1, 1, 1)]))
+chest("shrine", (1, [("sooty_page", 1, 1, 1)]), ((3, 6), [*BASICS, ("minecraft:gold_block", 1, 1, 1), ("minecraft:diamond", 3, 1, 3), ("minecraft:golden_apple", 2, 1, 1), ("hell_shard", 1, 1, 1)]))
+chest("watchtower", ((3, 5), [*BASICS, ("scorched_map", 3, 1, 1), ("minecraft:spyglass", 2, 1, 1), ("minecraft:diamond", 2, 1, 2), ("sooty_page", 3, 1, 1)]))
+chest("village", ((4, 7), [*BASICS, ("minecraft:mushroom_stew", 2, 1, 1), ("minecraft:iron_ingot", 3, 2, 6), ("minecraft:emerald", 2, 1, 3), ("sooty_page", 3, 1, 1), ("scorched_map", 1, 1, 1)]))
+chest("wyrm", ((4, 6), [("raw_kilnsteel", 6, 3, 8), ("everember", 4, 2, 4), ("minecraft:bone_block", 3, 2, 6), ("minecraft:diamond", 3, 1, 4), ("minecraft:gold_block", 2, 1, 2), ("sooty_page", 3, 1, 1), ("minecraft:dragon_breath", 2, 1, 3)]))
+chest("mine", ((4, 6), [("raw_kilnsteel", 7, 3, 8), ("minecraft:iron_pickaxe", 2, 1, 1), ("minecraft:raw_gold", 3, 2, 6), ("everember", 3, 1, 3), ("minecraft:diamond", 2, 1, 2), ("minecraft:rail", 2, 4, 12), ("sooty_page", 3, 1, 1)]))
+for plant in ("cinder_grass", "ember_bloom", "glass_reed"):
+    save(f"data/projectmagus/loot_table/blocks/{plant}.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"projectmagus:{plant}"}]}]})
 chest("waystation", (1, [("scorched_map", 1, 1, 1)]), ((3, 5), [("raw_kilnsteel", 6, 2, 5), ("everember", 4, 1, 2), ("casting_sand", 4, 1, 3), ("minecraft:bread", 4, 2, 4), ("minecraft:iron_ingot", 3, 2, 5), ("minecraft:golden_carrot", 2, 2, 4), ("minecraft:iron_pickaxe", 1, 1, 1)]))
 chest("kennel", ((3, 5), [("everember", 6, 1, 3), ("raw_kilnsteel", 3, 1, 3), ("minecraft:bone", 5, 2, 6), ("minecraft:gold_ingot", 2, 1, 4), ("minecraft:diamond", 1, 1, 2)]))
 chest("casting_yard", ((3, 6), [("raw_kilnsteel", 6, 3, 7), ("casting_sand", 6, 2, 5), ("minecraft:iron_ingot", 3, 3, 7), ("everember", 2, 1, 2), ("minecraft:diamond", 1, 1, 3), ("hell_shard", 1, 1, 1)]))
@@ -948,7 +1000,7 @@ for name, words in DUKE.items():
     save(f"data/projectmagus/damage_type/{name}.json", {"message_id": f"projectmagus.{name}", "exhaustion": 0.1, "scaling": "never"})
     for end in ("", ".player", ".item"):
         lang[f"death.attack.projectmagus.{name}{end}"] = "%1$s " + words
-FORGED = dict(first_slam="was hammered flat by the First Try", first_sweep="was swept aside by the First Try", first_hand="was held a little too tightly", first_charge="was in the First Try's way", first_pour="was cast in iron", first_vent="stood on a vent", lava_bomb="stood where a volcano was aiming", slag_bite="was run down by slag hounds", heavy_hand="was flattened by something Solenne never finished", still_hot="followed somebody in kilnsteel too closely")
+FORGED = dict(cinder_bolt="was shown the door by the Cinderkin", cinder_hammer="argued with a Cinderkin warden", cinder_pillar="stood in the ring for too long", first_slam="was hammered flat by the First Try", first_sweep="was swept aside by the First Try", first_hand="was held a little too tightly", first_charge="was in the First Try's way", first_pour="was cast in iron", first_vent="stood on a vent", lava_bomb="stood where a volcano was aiming", slag_bite="was run down by slag hounds", heavy_hand="was flattened by something Solenne never finished", still_hot="followed somebody in kilnsteel too closely")
 for name, words in FORGED.items():
     save(f"data/projectmagus/damage_type/{name}.json", {"message_id": f"projectmagus.{name}", "exhaustion": 0.1, "scaling": "never"})
     for end in ("", ".player", ".item"):

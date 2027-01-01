@@ -250,7 +250,7 @@ public final class Volcanoes {
 		sound(level, bomb.to, MagusSounds.BOMB_LAND, bomb.big ? 3 : 2, bomb.big ? 0.8F : 1.1F);
 		double reach = reach(bomb.big);
 		var source = level.damageSources().source(BOMB);
-		for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, new AABB(bomb.to, bomb.to).inflate(reach, 2.5, reach), e -> !(e instanceof KilnMob) && !(e instanceof KilnBeast) && !(e instanceof flopfleee.projectmagus.magic.Titan))) {
+		for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, new AABB(bomb.to, bomb.to).inflate(reach, 2.5, reach), e -> !(e instanceof KilnMob) && !(e instanceof KilnBeast) && !(e instanceof flopfleee.projectmagus.entity.CinderMage) && !(e instanceof flopfleee.projectmagus.magic.Titan))) {
 			Vec3 out = near.position().subtract(bomb.to);
 			if (out.horizontalDistance() > reach) {
 				continue;

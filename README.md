@@ -198,6 +198,9 @@ Once you have been inside, furnaces open on its doorstep instead.
 | Dunes | Casting sand as far as you can see |
 | Spires | Basalt columns, with the most kilnsteel ore under them |
 | Scrap | Cogs, chain and ingots the size of carts |
+| The glass forest | Basalt trees with glass leaves, lit from the inside, and ember blooms all over the ground |
+
+There are natural arches and rings of standing stones out there as well.
 
 **Volcanoes** come in three sizes, and no two are the same shape:
 
@@ -213,6 +216,12 @@ The ground shakes for 14 seconds before an eruption. Then it throws lava bombs, 
 | --- | --- |
 | Waystation | A map, supplies, a hearth, and a couple of the Unfinished |
 | Kennel | Four slag hounds, and a chest of everember |
+| Camp | Three tents, a pot on the boil and a lookout post. Four acolytes and a warden |
+| Village | Four houses shaped like bottle kilns, round a well of lava. The most people of anywhere |
+| Shrine | One of Solenne's temples. Its chest always has a **Sooty Page** in it. A cinderwright looks after it |
+| Watchtower | 25 blocks of spiral stairs, with the chest at the top |
+| The wyrm | The bones of something enormous, which you can walk about inside. Slag hounds sleep there |
+| Mine | A ladder down to a gallery with kilnsteel in the walls, and the Unfinished walking about in it |
 | Casting yard | Two giants still in their moulds, plenty of sand and kilnsteel, and the Unfinished |
 
 | Creature | What it does |
@@ -221,6 +230,19 @@ The ground shakes for 14 seconds before an eruption. Then it throws lava bombs, 
 | **The Unfinished** | Slow. Lifts one arm and brings it down like an anvil. Drops casting sand and raw kilnsteel |
 | **Kilnback** | Peaceful, and the size of a cart. Keeps you warm. Drops kilnsteel and everember |
 | **Ashling** | Runs away from you. Sometimes drops an everember |
+
+### The Cinderkin
+They were in the Kiln when it shut, and have kept Solenne's fires burning for nine hundred years. They think that anybody with a book is a thief.
+
+| Who | What they do | What to do |
+| --- | --- | --- |
+| **Acolyte** | Small. Keeps its distance and throws embers | Walk round the ember, or parry it, and it goes back harder |
+| **Warden** | Comes at you with a hammer. From further off, puts a ring under you that goes up a second later | Hit it while it winds up, or parry the hammer. Move off the ring |
+| **Cinderwright** | Three embers at once, a line of fire along the ground, and healing for the others. Steps through the fire if you get close | Go for it first. Sidestep the line |
+
+Hitting any of them while they wind up stops the spell. Fire spells do 40% less to them, and Frost Fangs and Tidebreaker do 50% more. Cinderwrights sometimes drop a Cinder scroll or a Sooty Page.
+
+**Beat the First Try** and get the Seal of the Kiln, and they leave you alone for good unless you hit one. Right-click them to talk.
 
 You can parry hounds and the Unfinished, or hit them first while they wind up. Fire spells hardly hurt them and make them stronger. Frost Fangs and Tidebreaker crack them, and then everything else does 80% more.
 
@@ -351,8 +373,14 @@ Heavenfall needs a sky, so it does nothing in the Nether or the End. The sun or 
 
 If you die, leave or lose a pedestal, it fails too. You keep the vessel, but offerings already taken are gone. Other people can see and hear it from a long way off, so expect company.
 
+## The torn pages
+Somebody tore twenty-eight pages out of the Grimoire, or left them lying about. They tell the story of what happened to the people who made magic, and nobody in the game will explain it to you. Using one puts it on the **Pages** tab of your grimoire (**K**), and you never find the same one twice.
+- **Torn Pages** turn up in old chests all over the world: dungeons, mineshafts, temples, strongholds, ancient cities, bastions and End cities.
+- **Sooty Pages** are in the Kiln, in every shrine and sometimes in other chests and on the Cinderkin.
+- **Three of them** each belong to one boss: Azberith, Michael and Noctharoth.
+
 ## Skill tree
-Landing hits, parrying, blocking and killing with magic earns magus levels, and each level is a point. Spend them on the **Skill tree** page of the grimoire (**K**). Right-click a skill you own to switch it off.
+Landing hits, parrying, blocking and killing with magic earns magus levels, and each level is a point. Spend them on the **Skills** page of the grimoire (**K**). Right-click a skill you own to switch it off.
 
 | Path | Skills |
 |---|---|

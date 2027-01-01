@@ -70,6 +70,11 @@ public final class MagusSounds {
 	public static final SoundEvent FIRST_DEATH = register("first_death");
 	public static final SoundEvent TANK_DUMP = register("tank_dump");
 	public static final SoundEvent VENT_BLOW = register("vent_blow");
+	public static final SoundEvent CINDER_CHANT = register("cinder_chant");
+	public static final SoundEvent CINDER_BOLT = register("cinder_bolt");
+	public static final SoundEvent CINDER_BURST = register("cinder_burst");
+	public static final SoundEvent CINDER_HURT = register("cinder_hurt");
+	public static final SoundEvent CINDER_DEATH = register("cinder_death");
 	public static final SoundEvent KILN_AIR = register("kiln_air");
 	public static final SoundEvent MICHAEL_SWING = register("michael_swing");
 	public static final SoundEvent MICHAEL_CLANG = register("michael_clang");

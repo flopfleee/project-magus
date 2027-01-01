@@ -26,13 +26,41 @@ public record KilnPlace(Kind kind, int x, int z, int floor, int turn) {
 		/** Where slag hounds sleep. */
 		KENNEL("kennel"),
 		/** Where the big ones were cast. Not all of them came out. */
-		YARD("casting_yard");
+		YARD("casting_yard"),
+		/** Tents, and whoever is in them. */
+		CAMP("camp", new Spot(0, 2, 0, 4), new Spot(0, -4, 0, 1), new Spot(0, 3, 0, -3), new Spot(1, 0, 0, 8), new Spot(0, 7, 6, 5)),
+		/** One of hers. Somebody has been keeping the fire in. */
+		SHRINE("shrine", new Spot(2, 0, 3, -5), new Spot(0, -3, 3, 1), new Spot(0, 3, 3, 1), new Spot(1, 0, 3, 4)),
+		TOWER("watchtower", new Spot(1, 0, 0, 10), new Spot(0, 3, 25, 0), new Spot(0, 0, 25, -3), new Spot(1, 0, 25, 4)),
+		/** Four houses and a well. */
+		VILLAGE("village", new Spot(0, 4, 0, 0), new Spot(0, -4, 0, 2), new Spot(0, 2, 0, 6), new Spot(1, 0, 0, -6), new Spot(1, 6, 0, 0), new Spot(2, -6, 0, 0)),
+		/** What is left of something that came in to get warm. */
+		WYRM("wyrm", new Spot(3, 0, 1, -7), new Spot(3, 3, 1, -3), new Spot(3, -2, 1, 3)),
+		MINE("mine", new Spot(0, 4, 0, 6), new Spot(1, -4, 0, 6), new Spot(4, 6, -18, 3), new Spot(4, -3, -18, -6));
 
 		public final ResourceKey<LootTable> loot;
+		/** Who is usually in. */
+		public final java.util.List<Spot> folk;
 
-		Kind(String id) {
+		Kind(String id, Spot... folk) {
+			this.folk = java.util.List.of(folk);
 			loot = ResourceKey.create(Registries.LOOT_TABLE, ProjectMagus.id("chests/" + id));
 		}
+	}
+
+	/** Somebody's place. @param who 0 to 2 are the ranks of the Cinderkin, 3 is a slag hound and 4 is one of the unfinished */
+	public record Spot(int who, int u, int up, int v) {
+	}
+
+	/** Where something in it is, once it has been turned round. */
+	public net.minecraft.world.phys.Vec3 spot(int u, int up, int v) {
+		int dx = turn == 0 ? u : turn == 1 ? -v : turn == 2 ? -u : v;
+		int dz = turn == 0 ? v : turn == 1 ? u : turn == 2 ? -v : -u;
+		return new net.minecraft.world.phys.Vec3(x + dx + 0.5, floor + up, z + dz + 0.5);
+	}
+
+	private BlockState turned(BlockState state) {
+		return state == null ? null : state.rotate(net.minecraft.world.level.block.Rotation.values()[turn]);
 	}
 
 	/** What is there, or null if it is up to the ground. */
@@ -52,13 +80,19 @@ public record KilnPlace(Kind kind, int x, int z, int floor, int turn) {
 			default -> dx;
 		};
 		int up = y - floor;
-		if (up < -3 || up > 26) {
+		if (up < (kind == Kind.MINE ? -KilnSteads.SHAFT - 3 : -3) || up > 30) {
 			return null;
 		}
 		return switch (kind) {
 			case WAYSTATION -> waystation(u, up, v, wx, wz);
 			case KENNEL -> kennel(u, up, v, wx, wz);
 			case YARD -> yard(u, up, v, wx, wz);
+			case CAMP -> turned(KilnSteads.camp(u, up, v, wx, wz));
+			case SHRINE -> turned(KilnSteads.shrine(u, up, v, wx, wz));
+			case TOWER -> turned(KilnSteads.tower(u, up, v, wx, wz));
+			case VILLAGE -> turned(KilnSteads.village(u, up, v, wx, wz));
+			case WYRM -> turned(KilnSteads.wyrm(u, up, v, wx, wz));
+			case MINE -> turned(KilnSteads.mine(u, up, v, wx, wz));
 		};
 	}
 

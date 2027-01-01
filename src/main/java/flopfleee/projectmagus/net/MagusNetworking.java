@@ -475,6 +475,17 @@ public final class MagusNetworking {
 		send(player, new LadderPage(all.size() > 100 ? all.subList(0, 100) : all, open));
 	}
 
+	/** Opens it at something that they have just found. */
+	public record OpenPage(int page) implements CustomPacketPayload {
+		public static final Type<OpenPage> TYPE = new Type<>(ProjectMagus.id("open_page"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, OpenPage> CODEC = StreamCodec.composite(net.minecraft.network.codec.ByteBufCodecs.VAR_INT, OpenPage::page, OpenPage::new);
+
+		@Override
+		public Type<OpenPage> type() {
+			return TYPE;
+		}
+	}
+
 	/** Opens the grimoire screen. */
 	public record OpenGrimoire() implements CustomPacketPayload {
 		public static final Type<OpenGrimoire> TYPE = new Type<>(ProjectMagus.id("open_grimoire"));
@@ -514,6 +525,7 @@ public final class MagusNetworking {
 		PayloadTypeRegistry.clientboundPlay().register(ArenaPractice.TYPE, ArenaPractice.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ArenaBanner.TYPE, ArenaBanner.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(OpenGrimoire.TYPE, OpenGrimoire.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(OpenPage.TYPE, OpenPage.CODEC);
 
 		PayloadTypeRegistry.serverboundPlay().register(Vowing.TYPE, Vowing.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(OpenDawn.TYPE, OpenDawn.CODEC);

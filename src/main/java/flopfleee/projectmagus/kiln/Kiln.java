@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import flopfleee.projectmagus.MagusSounds;
 import flopfleee.projectmagus.ProjectMagus;
+import flopfleee.projectmagus.entity.CinderMage;
 import flopfleee.projectmagus.entity.FirstTryEntity;
 import flopfleee.projectmagus.entity.KilnBeast;
 import flopfleee.projectmagus.entity.KilnMob;
@@ -58,7 +59,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** Solenne's realm, which everybody shares. Nothing in it has ever been allowed to go cold, and that includes whoever is visiting. */
 public final class Kiln {
-	public static final ResourceKey<Level> LEVEL = ResourceKey.create(Registries.DIMENSION, ProjectMagus.id("kiln_realm"));
+	public static final ResourceKey<Level> LEVEL = ResourceKey.create(Registries.DIMENSION, ProjectMagus.id("solennes_kiln"));
 	/** How long a furnace takes to open. */
 	public static final int OPENING = 50;
 	public static final float WARM = 100;
@@ -224,6 +225,11 @@ public final class Kiln {
 	/** @return whether this is the first time, in which case they get the thing that only happens once */
 	public static boolean seal(ServerPlayer player) {
 		return !Boolean.TRUE.equals(player.setAttached(SEALED, true));
+	}
+
+	/** Whether the Cinderkin have decided that somebody is all right. */
+	public static boolean trusted(Player player) {
+		return player.getAttachedOrElse(SEALED, false);
 	}
 
 	/** Straight to the bottom of the stairs, with him in front of you, whatever state he was in. */
@@ -423,13 +429,19 @@ public final class Kiln {
 	private static boolean populate(ServerLevel level, ServerPlayer player) {
 		var random = level.getRandom();
 		AABB all = new AABB(player.position(), player.position()).inflate(64);
-		int hostile = level.getEntitiesOfClass(KilnMob.class, all).size();
+		int hostile = level.getEntitiesOfClass(KilnMob.class, all).size() + level.getEntitiesOfClass(CinderMage.class, all).size();
 		int tame = level.getEntitiesOfClass(KilnBeast.class, all).size();
 		boolean peaceful = level.getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL;
 		// Whatever belongs somewhere turns up there.
 		if (!peaceful && hostile < CROWD + 5 && level.getChunkSource().getGenerator() instanceof KilnGenerator ground) {
 			for (KilnPlace place : ground.around(player.getBlockX(), player.getBlockZ(), 52)) {
 				Vec3 at = new Vec3(place.x() + 0.5, place.floor(), place.z() + 0.5);
+				if (!place.kind().folk.isEmpty()) {
+					if (settle(level, player, place, at)) {
+						return true;
+					}
+					continue;
+				}
 				boolean hounds = place.kind() == KilnPlace.Kind.KENNEL;
 				int there = level.getEntitiesOfClass(KilnMob.class, new AABB(at, at).inflate(18, 10, 18), mob -> mob.hound == hounds).size();
 				int want = hounds ? 4 : 2;
@@ -474,6 +486,41 @@ public final class Kiln {
 			any |= spawn(level, hounds ? MagusEntities.SLAG_HOUND : MagusEntities.UNFINISHED, at.offset(i, 0, 0));
 		}
 		return any;
+	}
+
+	private static final List<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>> FOLK = List.of(MagusEntities.CINDER_ACOLYTE, MagusEntities.CINDER_WARDEN, MagusEntities.CINDERWRIGHT, MagusEntities.SLAG_HOUND, MagusEntities.UNFINISHED);
+
+	/** Puts back whoever is missing from somewhere, one at a time. @return whether anybody was */
+	private static boolean settle(ServerLevel level, ServerPlayer player, KilnPlace place, Vec3 middle) {
+		if (player.position().distanceTo(middle) < 15 || level.getGameTime() - RESTED.getOrDefault(place, -100000L) < 20 * 60 * 5) {
+			return false;
+		}
+		List<KilnPlace.Spot> folk = place.kind().folk;
+		int[] there = new int[FOLK.size()];
+		for (var mob : level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new AABB(middle, middle).inflate(22, 32, 22))) {
+			int who = FOLK.indexOf(mob.getType());
+			if (who >= 0) {
+				there[who]++;
+			}
+		}
+		for (int i = 0; i < folk.size(); i++) {
+			KilnPlace.Spot spot = folk.get(i);
+			if (there[spot.who()]-- > 0) {
+				continue;
+			}
+			Vec3 to = place.spot(spot.u(), spot.up(), spot.v());
+			var mob = FOLK.get(spot.who()).create(level, EntitySpawnReason.STRUCTURE);
+			mob.snapTo(to.x, to.y, to.z, level.getRandom().nextFloat() * 360, 0);
+			mob.setHomeTo(BlockPos.containing(to), spot.up() > 3 ? 5 : 14);
+			boolean came = level.noCollision(mob) && level.addFreshEntity(mob);
+			if (i == folk.size() - 1) {
+				RESTED.put(place, level.getGameTime());
+			}
+			if (came) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** When each place was last full. It stays empty for a while once it has been cleared out. */

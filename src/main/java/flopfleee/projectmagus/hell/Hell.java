@@ -291,6 +291,7 @@ public final class Hell {
 					MagusNetworking.effect(player.level(), FxKind.HELL, player, player.position(), Vec3.ZERO, 12);
 					MagusSounds.play(player.level(), player.position(), MagusSounds.DUKE_HEART, 2, 0.8F);
 					player.sendSystemMessage(Component.translatable("message.projectmagus.hell.won").withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC));
+					flopfleee.projectmagus.lore.Pages.award(player, flopfleee.projectmagus.lore.Pages.From.HELL);
 				}
 			}
 		}

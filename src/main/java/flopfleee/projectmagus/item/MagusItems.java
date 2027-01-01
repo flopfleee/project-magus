@@ -43,12 +43,15 @@ public final class MagusItems {
 	public static final Item FIRST_HEART = register("first_heart", LoreItem::new, new Item.Properties().stacksTo(16).rarity(Rarity.EPIC).fireResistant());
 	/** One seventh of a way in. */
 	public static final Item KILN_SEAL = register("kiln_seal", LoreItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant());
+	public static final Item TORN_PAGE = register("torn_page", p -> new PageItem(flopfleee.projectmagus.lore.Pages.From.WORLD, p), new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
+	public static final Item SOOTY_PAGE = register("sooty_page", p -> new PageItem(flopfleee.projectmagus.lore.Pages.From.KILN, p), new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON).fireResistant());
 	public static final Item FIRST_HAND = register("first_hand", p -> new flopfleee.projectmagus.gear.GearItem(flopfleee.projectmagus.gear.Piece.GAUNTLET, p), new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()
 			.component(flopfleee.projectmagus.gear.Made.TYPE, new flopfleee.projectmagus.gear.Made(flopfleee.projectmagus.gear.Piece.GAUNTLET, 5, 100)).equippable(net.minecraft.world.entity.EquipmentSlot.OFFHAND));
 	/** One for everything that is alive in here, and a couple of things that arguably aren't. */
 	public static final java.util.List<Item> EGGS = java.util.List.of(
 			egg("slag_hound", flopfleee.projectmagus.entity.MagusEntities.SLAG_HOUND), egg("unfinished", flopfleee.projectmagus.entity.MagusEntities.UNFINISHED),
 			egg("kilnback", flopfleee.projectmagus.entity.MagusEntities.KILNBACK), egg("ashling", flopfleee.projectmagus.entity.MagusEntities.ASHLING),
+			egg("cinder_acolyte", flopfleee.projectmagus.entity.MagusEntities.CINDER_ACOLYTE), egg("cinder_warden", flopfleee.projectmagus.entity.MagusEntities.CINDER_WARDEN), egg("cinderwright", flopfleee.projectmagus.entity.MagusEntities.CINDERWRIGHT),
 			register("noctharoth_spawn_egg", p -> new BossEggItem((player, on) -> {
 				flopfleee.projectmagus.duel.GodBout.summon(player.level(), net.minecraft.world.phys.Vec3.atBottomCenterOf(on.getClickedPos().above()), player.getYRot() + 180, flopfleee.projectmagus.duel.Difficulty.MEDIUM);
 				return true;
@@ -143,6 +146,9 @@ public final class MagusItems {
 					output.accept(TONGS);
 					output.accept(SMITHS_HAMMER);
 					output.accept(SCORCHED_MAP);
+					output.accept(TORN_PAGE);
+					output.accept(SOOTY_PAGE);
+					flopfleee.projectmagus.ritual.MagusBlocks.PLANTS.forEach(output::accept);
 					output.accept(flopfleee.projectmagus.ritual.MagusBlocks.KILNSTEEL_ORE_ITEM);
 					output.accept(flopfleee.projectmagus.ritual.MagusBlocks.ALTAR_ITEM);
 					output.accept(flopfleee.projectmagus.ritual.MagusBlocks.BOARD_ITEM);
@@ -158,6 +164,9 @@ public final class MagusItems {
 				LootPool.Builder pool = LootPool.lootPool().when(LootItemRandomChanceCondition.randomChance(0.3F));
 				SCROLLS.values().forEach(scroll -> pool.add(LootItem.lootTableItem(scroll).setWeight(((SpellScrollItem) scroll).spell.tier.lootWeight)));
 				table.withPool(pool);
+			}
+			if (source.isBuiltin() && SCROLL_CHESTS.contains(key)) {
+				table.withPool(LootPool.lootPool().when(LootItemRandomChanceCondition.randomChance(0.4F)).add(LootItem.lootTableItem(TORN_PAGE)));
 			}
 		});
 	}

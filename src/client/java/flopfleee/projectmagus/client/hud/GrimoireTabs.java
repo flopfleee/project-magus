@@ -10,7 +10,7 @@ import net.minecraft.network.chat.Component;
 
 /** The tabs shared by the grimoire's screens. The last two are only there for those it concerns. */
 enum GrimoireTabs {
-	SPELLS, FRAMES, SKILLS, SCHOOL, RANKS, VOWS, SINS;
+	SPELLS, FRAMES, SKILLS, SCHOOL, RANKS, PAGES, VOWS, SINS;
 
 	private static final int GAP = 2;
 	static final int HEIGHT = 14;
@@ -24,7 +24,7 @@ enum GrimoireTabs {
 	}
 
 	private int wide() {
-		return Minecraft.getInstance().font.width(title()) + 9;
+		return Minecraft.getInstance().font.width(title()) + 6;
 	}
 
 	private int x(int right) {
@@ -76,6 +76,7 @@ enum GrimoireTabs {
 			case SKILLS -> new SkillTreeScreen();
 			case SCHOOL -> new SchoolScreen();
 			case RANKS -> new LadderScreen();
+			case PAGES -> new PagesScreen();
 			case VOWS -> new VowScreen();
 			case SINS -> new SinScreen();
 		};

@@ -1189,6 +1189,7 @@ public class FirstTryEntity extends Monster implements Titan {
 			}
 			List<ItemStack> all = new ArrayList<>(List.of(new ItemStack(MagusItems.FIRST_HEART), new ItemStack(MagusItems.RAW_KILNSTEEL, 8 + getRandom().nextInt(6)), new ItemStack(MagusItems.EVEREMBER, 3)));
 			if (flopfleee.projectmagus.kiln.Kiln.seal(player)) {
+				player.sendSystemMessage(Component.translatable("message.projectmagus.first_try.trusted").withColor(0xFFC890));
 				all.addFirst(new ItemStack(MagusItems.KILN_SEAL));
 				all.add(firstHand());
 			} else if (getRandom().nextFloat() < 0.25F) {
