@@ -266,7 +266,7 @@ public class MythicTests {
 		t.at(Spell.HEAVENFALL.windup + 20, () -> check(helper, t.b.getHealth() == 1000, "no warning")); // nothing lands without a second's warning
 		for (int i = 40; i < 190; i++) {
 			t.at(i, () -> {
-				var pieces = helper.getEntities(MagusEntities.MYTHIC).stream().filter(m -> m.spell() == Spell.HEAVENFALL && m.place() > 0).toList();
+				var pieces = helper.getLevel().getEntities(MagusEntities.MYTHIC, m -> m.getOwner() == t.a && m.spell() == Spell.HEAVENFALL && m.place() > 0); // they come in at a slant, sometimes from outside the test
 				most[0] = Math.max(most[0], pieces.size());
 				big[0] |= pieces.stream().anyMatch(m -> m.place() > MythicEntity.PIECE);
 			});
