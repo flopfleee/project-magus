@@ -86,7 +86,7 @@ public class KilnGenerator extends ChunkGenerator {
 	}
 
 	/** One column: how high the ground is, how near the edge of its plate, what sort of place it is, and anything that is standing there. */
-	private record Ground(int height, double edge, Land land, KilnPlace place, Feature feature) {
+	private record Ground(int height, double edge, Land land, KilnPlace place, Feature feature, Volcano volcano, double out, boolean hollow, Span span) {
 	}
 
 	/** Something big standing by itself. */
@@ -106,6 +106,8 @@ public class KilnGenerator extends ChunkGenerator {
 		KilnForge.settle(seed);
 		places.clear();
 		features.clear();
+		volcanoes.clear();
+		mould = null;
 		return super.createState(sets, state, seed);
 	}
 
@@ -196,6 +198,111 @@ public class KilnGenerator extends ChunkGenerator {
 		return new BlockPos(ca * PLACES + Mth.clamp(x - ca * PLACES, 16, PLACES - 16), 0, cb * PLACES + Mth.clamp(z - cb * PLACES, 16, PLACES - 16));
 	}
 
+	// ------------------------------------------------------------------ volcanoes
+
+	private static final int PEAKS = 300;
+	private final Map<Long, Optional<Volcano>> volcanoes = new ConcurrentHashMap<>();
+	private volatile Volcano mould;
+
+	/** The one that is always there, off to one side of the Forge, with stairs up it that face the way that she used to come. */
+	public Volcano mould() {
+		Volcano known = mould;
+		if (known == null) {
+			BlockPos site = KilnForge.site();
+			// Half way between two of the viaducts.
+			double a = Math.atan2(-site.getZ(), -site.getX()) + 0.12 + Math.PI * 0.6;
+			int x = (int) Math.round(site.getX() + Math.cos(a) * 262), z = (int) Math.round(site.getZ() + Math.sin(a) * 262);
+			float back = (float) Math.atan2(site.getZ() - z, site.getX() - x);
+			int foot = (int) Mth.clamp(raw((int) (x + Math.cos(back) * 102), (int) (z + Math.sin(back) * 102))[0], FIRE + 8, 84);
+			mould = known = new Volcano(Volcano.Size.MOULD, Volcano.State.DORMANT, x, z, foot, back);
+		}
+		return known;
+	}
+
+	private Volcano volcano(int a, int b) {
+		return volcanoes.computeIfAbsent(cell(a, b), key -> {
+			if (chance(a, b, 51) > 0.82) {
+				return Optional.empty();
+			}
+			float big = chance(a, b, 52), live = chance(a, b, 53);
+			Volcano.Size size = big < 0.45 ? Volcano.Size.SMALL : big < 0.78 ? Volcano.Size.MIDDLING : Volcano.Size.GREAT;
+			Volcano.State state = live < 0.42 ? Volcano.State.ACTIVE : live < 0.8 ? Volcano.State.DORMANT : Volcano.State.EXTINCT;
+			int room = size.wide + 4;
+			int x = a * PEAKS + room + hash(a, b, 54) % (PEAKS - 2 * room);
+			int z = b * PEAKS + room + hash(a, b, 55) % (PEAKS - 2 * room);
+			BlockPos first = first();
+			if (fromForge(x, z) < KilnForge.PLATE + size.wide + 34 || Math.hypot(x, z) < size.wide + 44 || Math.hypot(x - first.getX(), z - first.getZ()) < size.wide + 30
+					|| mould().from(x, z) < Volcano.Size.MOULD.wide + size.wide + 16) {
+				return Optional.empty();
+			}
+			return Optional.of(new Volcano(size, state, x, z, (int) Mth.clamp(raw(x, z)[0], FIRE + 8, 76), chance(a, b, 56) * 6.28F));
+		}).orElse(null);
+	}
+
+	/** The one that somewhere is on the side of, or null. */
+	public Volcano volcanoAt(int x, int z) {
+		if (mould().from(x, z) < Volcano.Size.MOULD.wide) {
+			return mould();
+		}
+		Volcano volcano = volcano(Math.floorDiv(x, PEAKS), Math.floorDiv(z, PEAKS));
+		return volcano != null && volcano.from(x, z) < volcano.size().wide ? volcano : null;
+	}
+
+	/** Every one of them that could be seen from somewhere. */
+	public List<Volcano> volcanoes(int x, int z, int far) {
+		List<Volcano> all = new java.util.ArrayList<>();
+		if (mould().from(x, z) <= far) {
+			all.add(mould());
+		}
+		for (int a = Math.floorDiv(x - far, PEAKS); a <= Math.floorDiv(x + far, PEAKS); a++) {
+			for (int b = Math.floorDiv(z - far, PEAKS); b <= Math.floorDiv(z + far, PEAKS); b++) {
+				Volcano volcano = volcano(a, b);
+				if (volcano != null && volcano.from(x, z) <= far) {
+					all.add(volcano);
+				}
+			}
+		}
+		return all;
+	}
+
+	/** What a volcano is made of, or null if it is up to the ordinary ground. */
+	private BlockState volcanic(int x, int y, int z, Ground ground) {
+		Volcano v = ground.volcano;
+		double r = ground.out;
+		int deep = ground.height - y;
+		if (v.size() == Volcano.Size.MOULD) {
+			BlockState built = KilnArena.at(v, x, y, z, r);
+			if (built != null) {
+				return built;
+			}
+		}
+		if (deep < 0) {
+			return v.brim() >= y && r < v.size().mouth + 3 ? Blocks.LAVA.defaultBlockState() : null;
+		}
+		if (deep > 9) {
+			return null;
+		}
+		double wander = noise.get(x * 0.045, z * 0.045);
+		boolean inside = r < v.size().mouth;
+		if (inside && v.size() != Volcano.Size.MOULD) {
+			int g = hash(x, z, 61) % 10;
+			return switch (v.state()) {
+				case ACTIVE -> (deep < 2 ? Blocks.MAGMA_BLOCK : Blocks.BLACKSTONE).defaultBlockState();
+				// The lid, with the light coming up through the cracks in it.
+				case DORMANT -> (deep < 2 && Math.abs(noise.get(x * 0.13, z * 0.13)) < 0.12 ? Blocks.MAGMA_BLOCK : g < 3 ? Blocks.SMOOTH_BASALT : Blocks.BLACKSTONE).defaultBlockState();
+				// Nobody has been down here since it went out, and that is where the best of it is.
+				case EXTINCT -> deep == 0 || deep > 3 ? (g < 4 ? Blocks.TUFF : Blocks.SMOOTH_BASALT).defaultBlockState() : g < 2 ? MagusBlocks.KILNSTEEL_ORE.defaultBlockState() : Blocks.TUFF.defaultBlockState();
+			};
+		}
+		int stream = v.stream(x + 0.5, z + 0.5, r, wander);
+		if (stream > 0 && deep < 3) {
+			return (stream == 2 && deep == 0 ? Blocks.LAVA : stream == 2 || deep == 0 && hash(x, z, 62) % 3 > 0 ? Blocks.MAGMA_BLOCK : Blocks.BASALT).defaultBlockState();
+		}
+		double high = (y - v.base()) / (double) (v.rim() - v.base());
+		double skin = noise.get(x * 0.08, z * 0.08) * 0.35 + high;
+		return deep > 2 ? Blocks.BASALT.defaultBlockState() : (skin > 0.85 ? v.state() == Volcano.State.EXTINCT ? Blocks.TUFF : Blocks.SMOOTH_BASALT : skin > 0.45 ? Blocks.BASALT : skin > 0.2 ? Blocks.BLACKSTONE : Blocks.SMOOTH_BASALT).defaultBlockState();
+	}
+
 	private KilnPlace place(int a, int b) {
 		return places.computeIfAbsent(cell(a, b), key -> {
 			BlockPos first = first();
@@ -203,7 +310,7 @@ public class KilnGenerator extends ChunkGenerator {
 			float kind = chance(a, b, 31);
 			int x = sure ? first.getX() : a * PLACES + 16 + hash(a, b, 32) % (PLACES - 32);
 			int z = sure ? first.getZ() : b * PLACES + 16 + hash(a, b, 33) % (PLACES - 32);
-			if (!sure && (kind > 0.86 || Math.hypot(x, z) < 40) || fromForge(x, z) < KilnForge.PLATE + 40) {
+			if (!sure && (kind > 0.86 || Math.hypot(x, z) < 40) || fromForge(x, z) < KilnForge.PLATE + 40 || steep(x, z, 22)) {
 				return Optional.empty();
 			}
 			int floor = (int) Mth.clamp(raw(x, z)[0], FIRE + 7, 96) + 1;
@@ -230,7 +337,20 @@ public class KilnGenerator extends ChunkGenerator {
 		return all;
 	}
 
+	/** Whether there is a volcano in the way. */
+	private boolean steep(int x, int z, int room) {
+		for (Volcano volcano : volcanoes(x, z, Volcano.Size.MOULD.wide + room)) {
+			if (volcano.from(x, z) < volcano.size().wide + room) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	private boolean clear(int x, int z, int room) {
+		if (steep(x, z, room)) {
+			return false;
+		}
 		KilnPlace place = near(x, z);
 		return Math.hypot(x, z) > 34 && fromForge(x, z) > KilnForge.PLATE + room && (place == null || Math.hypot(x - place.x(), z - place.z()) > room + KilnPlace.WIDE);
 	}
@@ -268,6 +388,16 @@ public class KilnGenerator extends ChunkGenerator {
 			height = Mth.lerp(door, KilnForge.FLOOR - 1, height);
 			edge = 20;
 		}
+		Volcano volcano = volcanoAt(x, z);
+		double out = 0;
+		if (volcano != null) {
+			out = volcano.from(x, z);
+			height = volcano.height(out, height, noise.get(x * 0.03 + 40, z * 0.03) * 0.75 + 0.25 * noise.get(x * 0.1, z * 0.1));
+			edge = Math.max(edge, (volcano.size().wide - out) * 0.8 + 1);
+			if (volcano.size() == Volcano.Size.MOULD) {
+				height = KilnArena.stairs(volcano, x, z, out, height);
+			}
+		}
 		KilnPlace place = near(x, z);
 		if (place != null) {
 			double off = Math.max(Math.abs(x - place.x()), Math.abs(z - place.z()));
@@ -280,7 +410,7 @@ public class KilnGenerator extends ChunkGenerator {
 				place = null;
 			}
 		}
-		return new Ground((int) Math.round(height), edge, land(x, z), place, feature(x, z));
+		return new Ground((int) Math.round(height), edge, land(x, z), place, volcano == null ? feature(x, z) : null, volcano, out, place == null && volcano == null && edge >= 7 && clear(x, z, 6), span(x, z));
 	}
 
 	private BlockState at(int x, int y, int z, Ground ground) {
@@ -296,6 +426,12 @@ public class KilnGenerator extends ChunkGenerator {
 		}
 		if (built != null) {
 			return built;
+		}
+		if (ground.volcano != null) {
+			BlockState hot = volcanic(x, y, z, ground);
+			if (hot != null) {
+				return hot;
+			}
 		}
 		boolean open = ground.edge < 3.1;
 		if (open) {
@@ -365,7 +501,7 @@ public class KilnGenerator extends ChunkGenerator {
 
 	/** Where the gas got out while it was setting: long winding holes, which are the way in to whatever is down there. */
 	private boolean cave(int x, int y, int z, Ground ground) {
-		if (ground.place != null || ground.edge < 7 || !clear(x, z, 6)) {
+		if (!ground.hollow) {
 			return false;
 		}
 		double a = veins.get(x * 0.021 + 300, y * 0.034, z * 0.021);
@@ -382,10 +518,11 @@ public class KilnGenerator extends ChunkGenerator {
 	private static final int DECK = KilnForge.FLOOR + 28, REACH = 340;
 
 	/** Great stone gutters that took the metal away from the Forge to wherever it was wanted. Any of them leads back to it. */
-	private BlockState viaduct(int x, int y, int z, Ground ground) {
-		if (y > DECK + 2 || y < FIRE - 8) {
-			return null;
-		}
+	private record Span(double across, double along, int which) {
+	}
+
+	/** Which bit of which of them is over somewhere, or null. */
+	private static Span span(int x, int z) {
 		BlockPos site = KilnForge.site();
 		double dx = x - site.getX(), dz = z - site.getZ();
 		double far = Math.sqrt(dx * dx + dz * dz);
@@ -405,7 +542,15 @@ public class KilnGenerator extends ChunkGenerator {
 		if (across > 2.6) {
 			return null;
 		}
-		int which = Math.floorMod((int) Math.round(turn), 5);
+		return new Span(across, along, Math.floorMod((int) Math.round(turn), 5));
+	}
+
+	private BlockState viaduct(int x, int y, int z, Ground ground) {
+		if (ground.span == null || y > DECK + 2 || y < FIRE - 8) {
+			return null;
+		}
+		double across = ground.span.across, along = ground.span.along;
+		int which = ground.span.which;
 		int span = (int) Math.floor(along / 16);
 		double in = along - span * 16;
 		// The further off, the less of it is still up.

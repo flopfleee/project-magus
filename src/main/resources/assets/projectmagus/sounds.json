@@ -1938,6 +1938,42 @@
 			}
 		]
 	},
+	"volcano_rumble": {
+		"subtitle": "subtitles.projectmagus.volcano_rumble",
+		"sounds": [
+			{
+				"name": "projectmagus:volcano_rumble",
+				"attenuation_distance": 160
+			}
+		]
+	},
+	"volcano_erupt": {
+		"subtitle": "subtitles.projectmagus.volcano_erupt",
+		"sounds": [
+			{
+				"name": "projectmagus:volcano_erupt",
+				"attenuation_distance": 300
+			}
+		]
+	},
+	"lava_bomb": {
+		"subtitle": "subtitles.projectmagus.lava_bomb",
+		"sounds": [
+			{
+				"name": "projectmagus:lava_bomb",
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"bomb_land": {
+		"subtitle": "subtitles.projectmagus.bomb_land",
+		"sounds": [
+			{
+				"name": "projectmagus:bomb_land",
+				"attenuation_distance": 48
+			}
+		]
+	},
 	"kiln_air": {
 		"subtitle": "subtitles.projectmagus.kiln_air",
 		"sounds": [

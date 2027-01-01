@@ -664,36 +664,6 @@ def heavens():
     im[..., 3] = 255 * heat
     Image.fromarray(im).save(out("textures/fx", "cold_sun_fire.png"))
 
-    # Ladles, each about the size of a village, on chains that go up further than anybody has looked.
-    w, h = 64, 256
-    dark = Image.new("RGBA", (w, h))
-    lit = Image.new("RGBA", (w, h))
-    d, e = ImageDraw.Draw(dark), ImageDraw.Draw(lit)
-    iron_, edge = (96, 50, 36, 255), (226, 112, 48, 255)  # they are miles off, and there is a lot of smoke in between
-    for j in range(0, 176, 11):
-        if j // 11 % 2:
-            d.ellipse((27, j, 37, j + 13), outline=iron_, width=3)
-        else:
-            d.rectangle((30, j, 33, j + 13), fill=iron_)
-    d.line((32, 172, 12, 196), fill=iron_, width=3)
-    d.line((32, 172, 52, 196), fill=iron_, width=3)
-    d.polygon([(8, 196), (56, 196), (50, 244), (14, 244)], fill=iron_)
-    d.rectangle((5, 194, 58, 201), fill=(122, 66, 46, 255))
-    for j in (212, 228):
-        d.rectangle((9 + (j - 196) // 9, j, 54 - (j - 196) // 9, j + 2), fill=(130, 70, 48, 255))
-    e.ellipse((8, 189, 55, 198), fill=(255, 196, 96, 255))
-    e.ellipse((16, 191, 44, 195), fill=(255, 244, 196, 255))
-    for j, k in ((18, 214), (41, 206), (47, 221)):  # dribbles
-        e.line((j, 198, j, k), fill=(255, 150, 60, 255), width=2)
-    e.line((6, 201, 13, 244), fill=edge, width=1)
-    e.line((14, 244, 50, 244), fill=edge, width=2)
-    px = dark.load()
-    for j in range(70):  # the chain goes up into the smoke
-        for i in range(w):
-            px[i, j] = (*px[i, j][:3], int(px[i, j][3] * max(0, j - 8) / 62))
-    dark.save(out("textures/fx", "sky_ladle.png"))
-    lit.save(out("textures/fx", "sky_ladle_fire.png"))
-
 
 EGGS = {"slag_hound": ((58, 46, 50), (255, 138, 44)), "unfinished": ((134, 132, 146), (214, 96, 40)), "kilnback": ((108, 78, 64), (255, 130, 44)), "ashling": ((84, 76, 80), (255, 216, 120)), "noctharoth": ((22, 16, 34), (126, 70, 190)), "arch_duke": ((92, 18, 22), (255, 170, 60)), "michael": ((236, 232, 220), (244, 196, 88))}
 

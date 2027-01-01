@@ -653,6 +653,14 @@ public final class MagusNetworking {
 		}
 	}
 
+	/** The same, for things that can be seen from further away than that. */
+	public static void effectFor(ServerLevel level, FxKind kind, Vec3 pos, Vec3 dir, float power, double range) {
+		Effect payload = new Effect(kind, -1, pos, dir, power);
+		for (ServerPlayer viewer : PlayerLookup.around(level, pos, range)) {
+			send(viewer, payload);
+		}
+	}
+
 	public static void animate(Entity entity, String animation) {
 		broadcast(entity, new Animate(entity.getId(), animation));
 	}

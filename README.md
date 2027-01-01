@@ -199,6 +199,16 @@ Once you have been inside, furnaces open on its doorstep instead.
 | Spires | Basalt columns, with the most kilnsteel ore under them |
 | Scrap | Cogs, chain and ingots the size of carts |
 
+**Volcanoes** come in three sizes, and no two are the same shape:
+
+| State | What it does |
+| --- | --- |
+| Active | Has a lake of lava in it, and streams of it down the sides. Erupts every few minutes |
+| Dormant | Has a lid on, with the light showing through the cracks. Wakes up now and then |
+| Extinct | Never erupts. The crater has the richest kilnsteel in the Kiln in its walls |
+
+The ground shakes for 14 seconds before an eruption. Then it throws lava bombs, and each one shows a ring on the ground where it is going to land. They cool down after about a minute, and one in five has kilnsteel ore in the middle of it.
+
 | Place | What is there |
 | --- | --- |
 | Waystation | A map, supplies, a hearth, and a couple of the Unfinished |
@@ -592,7 +602,7 @@ Wards stop things that aren't spells too, and stop explosions throwing you.
 - `/magus duel watch` puts on a live fight: two mages with eight random spells each, health bars and no script. Add `freecam` to walk around it yourself.
 - `/magus spar [easy|medium|hard]` starts a fight against a rival mage, who gets eight random spells too. Medium if you don't say. `/magus stop` ends everything.
 - `/magus god [easy|medium|hard]` calls up Noctharoth. `/magus god watch` has three mages fight it, and `/magus god banish` sends it away and mends the ground.
-- `/magus kiln` takes you to the Kiln without a furnace, and `/magus kiln leave` brings you back
+- `/magus kiln` takes you to the Kiln without a furnace, and `/magus kiln leave` brings you back. In the Kiln, `/magus kiln volcano` takes you to the nearest volcano and `/magus kiln erupt` sets it off
 - Every mob has a spawn egg in the creative tab. The ones for Azberith and Michael take you to them
 - `/magus dummy` puts a training dummy in front of you.
 - `/magus duel showcase` plays the choreographed fight with a film camera, also with `freecam`.

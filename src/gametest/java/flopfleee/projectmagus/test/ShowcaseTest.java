@@ -940,6 +940,37 @@ public class ShowcaseTest implements FabricClientGameTest {
 						from = f.add(7.5, 4.4, 17);
 						to = f.add(0, 1, 8.5);
 					}
+					case "sky0", "sky1" -> {
+						stand = new double[]{200, 110, 200, 0, 0};
+						from = new Vec3(200, 120, 200);
+						to = act.equals("sky0") ? from.add(-8, 6, -10) : from.add(10, 4, 8);
+					}
+					case "SMALL", "MIDDLING", "GREAT", "erupt", "crater", "extinct" -> {
+						var want = act.equals("erupt") || act.equals("crater") ? flopfleee.projectmagus.kiln.Volcano.Size.MIDDLING : act.equals("extinct") ? null : flopfleee.projectmagus.kiln.Volcano.Size.valueOf(act);
+						var state = act.equals("extinct") ? flopfleee.projectmagus.kiln.Volcano.State.EXTINCT : flopfleee.projectmagus.kiln.Volcano.State.ACTIVE;
+						var v = ground.volcanoes(0, 0, 4000).stream().filter(q -> (want == null || q.size() == want) && q.state() == state).min(java.util.Comparator.comparingDouble(q -> q.from(0, 0))).orElseThrow();
+						System.out.println("[kiln] " + v);
+						double wide = v.size().wide;
+						boolean close = act.equals("crater") || act.equals("extinct");
+						stand = new double[]{v.x() + wide * 0.5, 145, v.z() + wide * 0.5, 0, 0};
+						from = close ? new Vec3(v.x() + v.size().mouth * 1.5, v.rim() + 16, v.z() + v.size().mouth * 1.5) : new Vec3(v.x() + wide * 1.25, v.rim() + 6, v.z() + wide * 1.05);
+						to = new Vec3(v.x(), close ? v.rim() - 6 : v.base() + v.size().tall * (act.equals("erupt") ? 1.1 : 0.55), v.z());
+						if (act.equals("erupt")) {
+							flopfleee.projectmagus.kiln.Volcanoes.wake(level, v, true);
+						}
+					}
+					case "mould", "arena", "stairs" -> {
+						var v = ground.mould();
+						Vec3 mid = new Vec3(v.x() + 0.5, flopfleee.projectmagus.kiln.Volcano.ARENA, v.z() + 0.5);
+						Vec3 ahead = v.ahead();
+						Vec3 side = new Vec3(-ahead.z, 0, ahead.x);
+						stand = new double[]{mid.x + ahead.x * 20, 97, mid.z + ahead.z * 20, 0, 0};
+						from = act.equals("mould") ? mid.add(ahead.scale(125)).add(side.scale(70)).add(0, 50, 0) : act.equals("arena") ? mid.add(ahead.scale(24)).add(side.scale(12)).add(0, 17, 0) : mid.add(ahead.scale(110)).add(0, -24, 0);
+						if (act.equals("mould")) {
+							stand = new double[]{mid.x + ahead.x * 60, 130, mid.z + ahead.z * 60, 0, 0};
+						}
+						to = act.equals("stairs") ? mid.add(ahead.scale(30)).add(0, 6, 0) : mid;
+					}
 					case "bellows" -> {
 						from = f.add(-11.5, 4.2, 12.5);
 						to = f.add(-5.5, 0.9, 7.5);
@@ -1089,6 +1120,7 @@ public class ShowcaseTest implements FabricClientGameTest {
 				case "strike" -> 130;
 				case "pump" -> 90;
 				case "fire", "melt", "mobs" -> 40;
+				case "erupt" -> 160;
 				default -> 20;
 			};
 			int frame = 0;

@@ -27,7 +27,7 @@ public final class KilnForge {
 	/** The first thing anybody sees: an old door, standing by itself. */
 	public static final BlockPos GATE = new BlockPos(0, FLOOR, 4);
 	public static final Vec3 ARRIVAL = new Vec3(0.5, FLOOR, 0.5);
-	static final int GATE_PLATE = 11;
+	public static final int GATE_PLATE = 11;
 	private static final int TOWER = 92;
 
 	private static volatile int siteX = 420;

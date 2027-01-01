@@ -14,6 +14,8 @@ import flopfleee.projectmagus.kiln.KilnPlace;
 import flopfleee.projectmagus.kiln.StationBlock;
 import flopfleee.projectmagus.kiln.StationBlock.Kind;
 import flopfleee.projectmagus.kiln.StationBlockEntity;
+import flopfleee.projectmagus.kiln.Volcano;
+import flopfleee.projectmagus.kiln.Volcanoes;
 import flopfleee.projectmagus.kiln.Work;
 import flopfleee.projectmagus.magic.SpellEngine;
 import flopfleee.projectmagus.ritual.MagusBlocks;
@@ -583,6 +585,97 @@ public class KilnTests {
 				Kiln.leave(player);
 				helper.getLevel().getServer().getPlayerList().remove(player);
 				helper.succeed();
+			}
+		});
+	}
+
+	@GameTest(structure = ARENA)
+	public void volcanoesKeepOutOfTheWay(GameTestHelper helper) {
+		ServerLevel kiln = helper.getLevel().getServer().getLevel(Kiln.LEVEL);
+		KilnGenerator ground = (KilnGenerator) kiln.getChunkSource().getGenerator();
+		BlockPos site = KilnForge.site();
+		var all = ground.volcanoes(0, 0, 3000);
+		Map<Volcano.Size, Integer> sizes = new EnumMap<>(Volcano.Size.class);
+		Map<Volcano.State, Integer> states = new EnumMap<>(Volcano.State.class);
+		for (Volcano volcano : all) {
+			sizes.merge(volcano.size(), 1, Integer::sum);
+			states.merge(volcano.state(), 1, Integer::sum);
+			int wide = volcano.size().wide;
+			check(helper, volcano.from(site.getX(), site.getZ()) > wide + KilnForge.PLATE, volcano + " is on top of the Forge");
+			check(helper, volcano.from(0, 0) > wide + KilnForge.GATE_PLATE, volcano + " is on top of the door");
+			for (KilnPlace place : ground.around(volcano.x(), volcano.z(), wide)) {
+				check(helper, false, place + " is buried in " + volcano);
+			}
+		}
+		System.out.println("[kiln] volcanoes within 3000 blocks: " + sizes + " " + states);
+		check(helper, sizes.size() == 4 && sizes.get(Volcano.Size.MOULD) == 1 && states.size() == 3, "there should be some of every kind, and one great one: " + sizes + " " + states);
+		helper.succeed();
+	}
+
+	@GameTest(structure = ARENA, maxTicks = 1200)
+	public void volcanoesGiveFairWarning(GameTestHelper helper) {
+		ServerPlayer player = MockPlayers.survival(helper, new Vec3(10.5, 1, 10.5));
+		Kiln.enter(player);
+		int[] stage = {0}, since = {0};
+		Volcano[] volcano = {null};
+		Vec3[] stand = {null};
+		helper.onEachTick(() -> {
+			settled(player);
+			if (!Kiln.here(player.level())) {
+				return;
+			}
+			ServerLevel kiln = player.level();
+			since[0]++;
+			if (stage[0] == 0) {
+				KilnGenerator ground = (KilnGenerator) kiln.getChunkSource().getGenerator();
+				volcano[0] = ground.volcanoes(0, 0, 3000).stream().filter(v -> v.state() == Volcano.State.ACTIVE).min(java.util.Comparator.comparingDouble(v -> v.from(0, 0))).orElseThrow();
+				stand[0] = new Vec3(volcano[0].x() + 0.5, 190, volcano[0].z() + volcano[0].size().wide + 50.5);
+				kiln.setBlockAndUpdate(BlockPos.containing(stand[0]).below(), Blocks.BLACKSTONE.defaultBlockState());
+				player.setPos(stand[0]);
+				stage[0] = 1;
+				since[0] = 0;
+			} else if (stage[0] == 1 && since[0] == 20) {
+				kiln.getChunkSource().move(player);
+				check(helper, Volcanoes.wake(kiln, volcano[0], false), "it should wake up");
+				stage[0] = 2;
+				since[0] = 0;
+			} else if (stage[0] == 2) {
+				player.setPos(stand[0]);
+				if (Volcanoes.mood(volcano[0]) == Volcanoes.Mood.ERUPTING) {
+					check(helper, since[0] >= Volcanoes.WARNING - 30, "it should shake for a good while first, got " + since[0]);
+					Volcanoes.settle(kiln, volcano[0]);
+					stage[0] = 3;
+					since[0] = 0;
+				}
+			} else if (stage[0] == 3 && since[0] == 100) {
+				player.setHealth(20);
+				player.clearFire();
+				Volcanoes.lob(kiln, stand[0].add(20, 5, 0), stand[0].x, stand[0].z, false, false);
+				since[0] = 0;
+				stage[0] = 4;
+			} else if (stage[0] == 4) {
+				player.setPos(stand[0]);
+				if (player.getHealth() < 20) {
+					check(helper, since[0] >= 45, "there should be time to get out of the way, got " + since[0]);
+					player.setHealth(20);
+					player.clearFire();
+					Volcanoes.lob(kiln, stand[0].add(20, 5, 0), stand[0].x, stand[0].z, false, false);
+					for (int i = 0; i < 9; i++) {
+						kiln.setBlockAndUpdate(BlockPos.containing(stand[0]).offset(0, -1, i), Blocks.BLACKSTONE.defaultBlockState());
+					}
+					stage[0] = 5;
+					since[0] = 0;
+				}
+				check(helper, since[0] < 120, "it should have hit somebody who stood there");
+			} else if (stage[0] == 5) {
+				player.setPos(stand[0].add(0, 0, 7));
+				if (since[0] > 110) {
+					check(helper, player.getHealth() >= 19.9F, "moving should have been enough, but they have " + player.getHealth());
+					stage[0] = 6;
+					Kiln.leave(player);
+					helper.getLevel().getServer().getPlayerList().remove(player);
+					helper.succeed();
+				}
 			}
 		});
 	}

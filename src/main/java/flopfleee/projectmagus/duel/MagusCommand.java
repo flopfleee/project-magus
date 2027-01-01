@@ -76,7 +76,8 @@ public final class MagusCommand {
 						.then(school(op("school")))
 						.then(dark(op("dark")))
 						.then(light(op("light")))
-						.then(op("kiln").executes(c -> flopfleee.projectmagus.kiln.Kiln.enter(c.getSource().getPlayerOrException()) ? 1 : 0)
+						.then(op("kiln").then(Commands.literal("volcano").executes(c -> volcano(c, false))).then(Commands.literal("erupt").executes(c -> volcano(c, true)))
+								.executes(c -> flopfleee.projectmagus.kiln.Kiln.enter(c.getSource().getPlayerOrException()) ? 1 : 0)
 								.then(Commands.literal("leave").executes(c -> flopfleee.projectmagus.kiln.Kiln.leave(c.getSource().getPlayerOrException()) ? 1 : 0)))
 						.then(op("points")
 								.then(Commands.argument("amount", IntegerArgumentType.integer(-1000, 1000)).executes(c -> points(c, List.of(c.getSource().getPlayerOrException())))
@@ -399,6 +400,29 @@ public final class MagusCommand {
 		if (!player.getInventory().contains(relic) && !player.getInventory().add(relic)) {
 			player.drop(relic, false, net.minecraft.util.Prediction.SERVER_ONLY);
 		}
+	}
+
+	/** Goes to the nearest volcano that has any life in it, or sets it off. */
+	private static int volcano(CommandContext<CommandSourceStack> c, boolean erupt) throws CommandSyntaxException {
+		ServerPlayer player = c.getSource().getPlayerOrException();
+		if (!(player.level().getChunkSource().getGenerator() instanceof flopfleee.projectmagus.kiln.KilnGenerator ground)) {
+			c.getSource().sendFailure(Component.translatable("commands.projectmagus.kiln.nowhere"));
+			return 0;
+		}
+		var nearest = ground.volcanoes(player.getBlockX(), player.getBlockZ(), 1200).stream()
+				.filter(v -> v.state() != flopfleee.projectmagus.kiln.Volcano.State.EXTINCT && v.size() != flopfleee.projectmagus.kiln.Volcano.Size.MOULD)
+				.min(java.util.Comparator.comparingDouble(v -> v.from(player.getX(), player.getZ()))).orElse(null);
+		if (nearest == null) {
+			return 0;
+		}
+		if (erupt) {
+			return flopfleee.projectmagus.kiln.Volcanoes.wake(player.level(), nearest, false) ? 1 : 0;
+		}
+		double a = nearest.angle() + 0.5, far = nearest.size().wide + 8;
+		int x = (int) (nearest.x() + Math.cos(a) * far), z = (int) (nearest.z() + Math.sin(a) * far);
+		player.level().getChunk(x >> 4, z >> 4);
+		player.teleportTo(player.level(), x + 0.5, player.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z), z + 0.5, java.util.Set.of(), (float) Math.toDegrees(Math.atan2(-(nearest.x() - x), nearest.z() - z)), -12, true);
+		return 1;
 	}
 
 	private static int points(CommandContext<CommandSourceStack> c, Collection<ServerPlayer> targets) {

@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import flopfleee.projectmagus.MagusParticles;
 import flopfleee.projectmagus.kiln.Kiln;
 import flopfleee.projectmagus.kiln.KilnForge;
+import flopfleee.projectmagus.kiln.Volcanoes;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.client.Minecraft;
@@ -105,6 +106,11 @@ public final class KilnFx {
 				}
 			}
 			case 9 -> steam(pos.add(0, 1, 0), 22, 0.4, 0.07); // cracked
+			case Volcanoes.FX_BOMB, Volcanoes.FX_BOMB_BIG -> bomb(pos, more, what == Volcanoes.FX_BOMB_BIG);
+			case Volcanoes.FX_LANDED -> landed(pos, more.x > 0);
+			case Volcanoes.FX_SMOKE -> smoking(pos, (float) more.x, more.y > 0);
+			case Volcanoes.FX_RUMBLE -> rumble(pos, (float) more.x, (float) more.y);
+			case Volcanoes.FX_ERUPTION -> eruption(pos, (float) more.x, more.z > 0);
 			default -> {
 			}
 		}
@@ -118,6 +124,108 @@ public final class KilnFx {
 		}
 		sparks(pos.add(0, 0.1, 0), 10, new Vec3(0, 0.12, 0), 0.09);
 		steam(pos.add(0, 0.1, 0), 1, 0.5, 0.06);
+	}
+
+	// ------------------------------------------------------------------ volcanoes
+
+	private static void plume(Vec3 pos, double wide, double rise, int colour, float size, float alpha, int life) {
+		MagusParticle.of(MagusParticles.SMOKE, pos.add(RANDOM.triangle(0, wide), 0, RANDOM.triangle(0, wide))).solid().speed(new Vec3(0.1 + RANDOM.triangle(0, 0.08), rise * (0.7 + 0.6 * RANDOM.nextFloat()), RANDOM.triangle(0.02, 0.08))).tint(colour, 0x1E181A).size(size, size * 3.4F).alpha(alpha).life(life + RANDOM.nextInt(50)).drag(0.992F).spin(0.01F).spawn();
+	}
+
+	/** Somebody is in, and that is about all it says. */
+	private static void smoking(Vec3 pos, float size, boolean awake) {
+		float k = size / 76;
+		for (int i = 0; i < (awake ? 5 : 2); i++) {
+			later(i * 7, () -> plume(pos, 7 * k, awake ? 0.3 : 0.16, awake ? 0x5A3830 : 0x8A8488, (awake ? 4 : 2.4F) * (0.5F + k), awake ? 0.6F : 0.35F, 110));
+		}
+		if (awake) {
+			for (int i = 0; i < 4; i++) {
+				later(RANDOM.nextInt(40), () -> MagusParticle.of(MagusParticles.SPARK, pos.add(RANDOM.triangle(0, 9 * k), 0, RANDOM.triangle(0, 9 * k))).speed(new Vec3(RANDOM.triangle(0, 0.1), 0.35 + RANDOM.nextFloat() * 0.3, RANDOM.triangle(0, 0.1))).tint(HOT, DEEP).size(0.8F, 0.1F).life(40).gravity(0.25F).spawn());
+			}
+		}
+	}
+
+	private static void rumble(Vec3 pos, float size, float near) {
+		ScreenFx.shake(pos, 0.5F + 1.1F * near, size * 2.4F + 30);
+		float k = size / 76;
+		for (int i = 0; i < 6 + 8 * near; i++) {
+			later(RANDOM.nextInt(20), () -> plume(pos, 9 * k, 0.3 + 0.3 * near, 0x4A2E2A, 5 * (0.5F + k), 0.75F, 90));
+		}
+		for (int i = 0; i < 20 * near; i++) {
+			later(RANDOM.nextInt(20), () -> MagusParticle.of(MagusParticles.SPARK, pos.add(RANDOM.triangle(0, 8 * k), 0, RANDOM.triangle(0, 8 * k))).speed(new Vec3(RANDOM.triangle(0, 0.2), 0.5 + RANDOM.nextFloat() * 0.5, RANDOM.triangle(0, 0.2))).tint(0xFFF0C0, FIRE).size(1, 0.1F).life(36).gravity(0.4F).spawn());
+		}
+	}
+
+	private static void eruption(Vec3 pos, float size, boolean surge) {
+		float k = size / 76;
+		ScreenFx.shake(pos, surge ? 2.2F : 0.9F, size * 2.6F + 40);
+		if (surge) {
+			ScreenFx.flash(pos, 0xFF9A40, 0.35F, size * 3);
+		}
+		for (int i = 0; i < 9; i++) {
+			later(RANDOM.nextInt(10), () -> plume(pos.add(0, 20 + 14 * k, 0), 7 * k, 0.75, RANDOM.nextInt(3) == 0 ? 0x7A3A22 : 0x322628, 5.5F * (0.45F + k), 0.85F, 110));
+		}
+		// The fountain. Most of it comes back down on the cone.
+		for (int i = 0; i < 52; i++) {
+			later(RANDOM.nextInt(10), () -> {
+				double wide = 0.3 * (0.6 + k);
+				Vec3 up = new Vec3(RANDOM.triangle(0, wide), (0.9 + RANDOM.nextFloat() * 1.1) * (0.7 + 0.5 * k), RANDOM.triangle(0, wide));
+				MagusParticle.of(RANDOM.nextInt(3) == 0 ? MagusParticles.STREAK : MagusParticles.WISP, pos.add(RANDOM.triangle(0, 4 * k), 0, RANDOM.triangle(0, 4 * k))).speed(up).tint(0xFFF2C0, RANDOM.nextBoolean() ? FIRE : DEEP).size(2F + 2.2F * k, 0.5F).life(50 + RANDOM.nextInt(30)).gravity(1.1F).drag(0.985F).spawn();
+			});
+		}
+		add(pos, 14, (poses, out, t, age, camera, facing) -> {
+			float fade = Mth.sin(t * Mth.PI);
+			Draw.sprite(poses, out, MagusRenderTypes.glow("glow"), facing, new Vec3(0, 8, 0), (20 + 4 * RANDOM.nextFloat()) * (0.5F + k), 0, Draw.alpha(FIRE, 0.75F * fade));
+			for (int i = 0; i < 2; i++) {
+				// A column of it, straight up, with a ragged top.
+				Draw.tube(poses, out, MagusRenderTypes.glow("curtain"), (5.5F - 2.5F * i) * (0.4F + k), (7 - 4 * i) * (0.4F + k), (30 + 8 * i) * (0.5F + k), age * (i == 0 ? 0.05F : -0.09F), 5, Draw.alpha(i == 0 ? FIRE : 0xFFF0B0, 0.95F * fade), Draw.alpha(FIRE, 0));
+			}
+		});
+	}
+
+	/** There is a ring on the ground where it is going to be for the whole time that it is in the air. */
+	private static void bomb(Vec3 from, Vec3 way, boolean big) {
+		int flight = Volcanoes.flight(way);
+		double lift = way.y / flight + 0.5 * Volcanoes.GRAVITY * flight;
+		float size = big ? 1.5F : 0.95F;
+		add(from, flight, (poses, out, t, age, camera, facing) -> {
+			Vec3 at = new Vec3(way.x * t, lift * age - 0.5 * Volcanoes.GRAVITY * age * age, way.z * t);
+			double k = Math.max(0, age - 5) / flight;
+			double b = Math.max(0, age - 5);
+			Vec3 was = new Vec3(way.x * k, lift * b - 0.5 * Volcanoes.GRAVITY * b * b, way.z * k);
+			Draw.ribbon(poses, out, MagusRenderTypes.glow("streak"), List.of(at, was.lerp(at, 0.5), was), camera, size * 1.1F, 0.1F, Draw.alpha(0xFFC060, 0.95F), Draw.alpha(DEEP, 0));
+			Draw.sprite(poses, out, MagusRenderTypes.haze("molten"), facing, at, size * 0.5F, age * 17, 0xFFFFFFFF);
+			Draw.sprite(poses, out, MagusRenderTypes.glow("glow"), facing, at, size * 2.6F, 0, Draw.alpha(FIRE, 0.9F));
+		});
+		Vec3 to = from.add(way);
+		float reach = (float) Volcanoes.reach(big);
+		add(to, flight, (poses, out, t, age, camera, facing) -> {
+			poses.translate(0, 0.08, 0);
+			float fade = Mth.clamp(age / 8, 0, 1);
+			Draw.disc(poses, out, MagusRenderTypes.haze("shade"), reach * (0.25F + 0.75F * t), 0, Draw.alpha(0x180806, 0.7F * fade));
+			Draw.disc(poses, out, MagusRenderTypes.glow("ring"), reach, 0, Draw.alpha(FIRE, (0.55F + 0.45F * t) * fade));
+			Draw.disc(poses, out, MagusRenderTypes.glow("ring"), reach * (1.9F - 0.9F * t), age * 3, Draw.alpha(HOT, 0.8F * t));
+		});
+		for (int i = 4; i < flight; i += 2) {
+			int when = i;
+			later(i, () -> {
+				double k = (double) when / flight;
+				Vec3 at = from.add(way.x * k, lift * when - 0.5 * Volcanoes.GRAVITY * when * when, way.z * k);
+				MagusParticle.of(MagusParticles.SMOKE, at.add(scatter(0.2))).solid().speed(scatter(0.02)).tint(0x6A4438, 0x2A2224).size(size * 0.9F, size * 2.2F).alpha(0.55F).life(26 + RANDOM.nextInt(16)).spawn();
+			});
+		}
+	}
+
+	private static void landed(Vec3 pos, boolean big) {
+		float k = big ? 1.5F : 1;
+		ScreenFx.shake(pos, 2.4F * k, 22 * k);
+		flare(pos.add(0, 0.6, 0), 9, 2.6F * k, FIRE);
+		shockwave(pos, 12, 3.6F * k, 0.5F, FIRE);
+		sparks(pos.add(0, 0.3, 0), (int) (34 * k), new Vec3(0, 0.32, 0), 0.24);
+		steam(pos, 6, 1.2 * k, 0.1);
+		for (int i = 0; i < 20 * k; i++) {
+			MagusParticle.of(MagusParticles.SHARD, pos.add(RANDOM.triangle(0, 1), 0.2, RANDOM.triangle(0, 1))).solid().speed(scatter(0.16).add(0, 0.3, 0)).tint(0x4A3A3A, 0x241C1E).size(0.28F * k, 0.16F).life(24 + RANDOM.nextInt(16)).gravity(1).spin(0.2F).spawn();
+		}
 	}
 
 	/** A furnace, opening a good deal further than it should. */
@@ -208,7 +316,6 @@ public final class KilnFx {
 			Draw.tube(poses, out, MagusRenderTypes.sky("kiln_underlight", true), wide - 0.5F, wide * (0.8F - 0.16F * i) - 0.5F, tall, spin, 5 - i, Draw.alpha(0xFF7A28, 0.85F - 0.2F * i), Draw.alpha(0xB83A10, 0.7F - 0.2F * i));
 			poses.popPose();
 		}
-		ladles(poses, out, t);
 		slag(poses, out, t);
 	}
 
@@ -290,35 +397,6 @@ public final class KilnFx {
 	private static float flow(int which, float k, float t) {
 		float ends = Mth.clamp(Math.min(k, 1 - k) * 6, 0, 1);
 		return ends * (0.42F + 0.3F * Mth.sin(k * 14 - t * 0.05F + which));
-	}
-
-	/** They hang down out of the smoke, and every so often one of them pours. */
-	private static void ladles(PoseStack poses, SubmitNodeCollector out, float t) {
-		for (int i = 0; i < 7; i++) {
-			float near = FAR - 46 - 9 * (i % 3);
-			float size = 26 + 9 * (i * 5 % 4);
-			float turn = (t + i * 977) % 1400;
-			float tip = turn > 900 && turn < 1300 ? Mth.clamp(Math.min(turn - 900, 1300 - turn) / 60, 0, 1) : 0;
-			poses.pushPose();
-			aim(poses, i * 51.4F + 20, 0, near);
-			poses.translate(0, 92, 0);
-			poses.rotate(new Quaternionf().rotationZ(0.035F * Mth.sin(t * 0.008F + i * 2)));
-			poses.translate(0, -size * 2, 0);
-			// It is the pot that the chain is painted on, so the whole thing leans.
-			poses.rotate(new Quaternionf().rotationZ(0.13F * tip));
-			Draw.panel(poses, out, MagusRenderTypes.sky("sky_ladle", false), size * 0.5F, size * 2, 0, 0xFFFFFFFF);
-			poses.translate(0, 0, -0.5F);
-			Draw.panel(poses, out, MagusRenderTypes.sky("sky_ladle_fire", true), size * 0.5F, size * 2, 0, Draw.alpha(0xFFFFFF, 0.5F + 0.4F * tip));
-			poses.translate(0, -size * 1.02F, 0);
-			Draw.panel(poses, out, MagusRenderTypes.sky("glow", true), size * 0.7F, size * 0.4F, 0, Draw.alpha(0xFF8A30, 0.4F + 0.5F * tip));
-			if (tip > 0.3F) {
-				float k = (tip - 0.3F) / 0.7F;
-				poses.translate(-size * 0.4F, -60, -0.5F);
-				Draw.panel(poses, out, MagusRenderTypes.sky("solid", true), 0.9F * k, 60, 0, Draw.alpha(0xFFD880, 0.95F * k));
-				Draw.panel(poses, out, MagusRenderTypes.sky("glow", true), 7 * k, 74, 0, Draw.alpha(0xFF6A20, 0.9F * k));
-			}
-			poses.popPose();
-		}
 	}
 
 	/** Bits of the sky, coming off. */

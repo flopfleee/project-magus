@@ -57,7 +57,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** Solenne's realm, which everybody shares. Nothing in it has ever been allowed to go cold, and that includes whoever is visiting. */
 public final class Kiln {
-	public static final ResourceKey<Level> LEVEL = ResourceKey.create(Registries.DIMENSION, ProjectMagus.id("solennes_kiln"));
+	public static final ResourceKey<Level> LEVEL = ResourceKey.create(Registries.DIMENSION, ProjectMagus.id("kiln_realm"));
 	/** How long a furnace takes to open. */
 	public static final int OPENING = 50;
 	public static final float WARM = 100;
@@ -94,6 +94,7 @@ public final class Kiln {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			OPENINGS.clear();
 			RESTED.clear();
+			Volcanoes.clear();
 		});
 		// Her floors are warm, but they were made to be stood on.
 		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !source.is(net.minecraft.world.damagesource.DamageTypes.HOT_FLOOR) || !hers(entity.level(), entity.blockPosition()));
@@ -112,6 +113,9 @@ public final class Kiln {
 		}
 		BlockPos site = KilnForge.site();
 		long x = pos.getX() - site.getX(), z = pos.getZ() - site.getZ();
+		if (level instanceof ServerLevel server && server.getChunkSource().getGenerator() instanceof KilnGenerator ground && ground.mould().from(pos.getX(), pos.getZ()) < Volcano.Size.MOULD.mouth + 6 && pos.getY() > Volcano.ARENA - 8) {
+			return true;
+		}
 		return x * x + z * z < (long) KilnForge.PROTECTED * KilnForge.PROTECTED || Math.hypot(pos.getX(), pos.getZ()) < KilnForge.GATE_PLATE + 1;
 	}
 
@@ -219,6 +223,9 @@ public final class Kiln {
 		ServerLevel kiln = server.getLevel(LEVEL);
 		if (kiln == null) {
 			return;
+		}
+		if (!kiln.players().isEmpty() && kiln.getChunkSource().getGenerator() instanceof KilnGenerator ground) {
+			Volcanoes.tick(kiln, ground);
 		}
 		for (ServerPlayer player : List.copyOf(kiln.players())) {
 			if (player.isSpectator() || !player.isAlive()) {

@@ -58,6 +58,10 @@ public final class MagusSounds {
 	public static final SoundEvent HOUND_GROWL = register("hound_growl");
 	public static final SoundEvent METAL_GROAN = register("metal_groan");
 	public static final SoundEvent METAL_HURT = register("metal_hurt");
+	public static final SoundEvent VOLCANO_RUMBLE = register("volcano_rumble");
+	public static final SoundEvent VOLCANO_ERUPT = register("volcano_erupt");
+	public static final SoundEvent LAVA_BOMB = register("lava_bomb");
+	public static final SoundEvent BOMB_LAND = register("bomb_land");
 	public static final SoundEvent KILN_AIR = register("kiln_air");
 	public static final SoundEvent MICHAEL_SWING = register("michael_swing");
 	public static final SoundEvent MICHAEL_CLANG = register("michael_clang");
