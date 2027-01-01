@@ -24,6 +24,9 @@ public class GearItem extends Item {
 		if (made == null) {
 			return name;
 		}
+		if (stack.is(flopfleee.projectmagus.item.MagusItems.FIRST_HAND)) {
+			return name.copy().withColor(0xFFB040); // there is only the one, and it was never graded
+		}
 		Component full = Component.translatable("item.projectmagus.made", made.grade().title(), name).withColor(made.grade().colour);
 		return made.level() == 0 ? full : Component.empty().append(full).append(Component.literal(" +" + made.level()).withColor(0xFFD080));
 	}
@@ -46,6 +49,9 @@ public class GearItem extends Item {
 		line(lines, "mana", stats.mana(), false);
 		line(lines, "haste", stats.haste(), true);
 		line(lines, "poise", stats.poise(), true);
+		if (stack.is(flopfleee.projectmagus.item.MagusItems.FIRST_HAND)) {
+			flopfleee.projectmagus.item.Lore.add(lines, Component.translatable("item.projectmagus.first_hand.tooltip"), ChatFormatting.GRAY);
+		}
 		lines.accept(Component.translatable("item.projectmagus.made.quality", Math.round(made.quality())).withStyle(ChatFormatting.DARK_GRAY));
 		lines.accept(Component.translatable("set.projectmagus.kilnsteel").withColor(0xFF8A3C));
 		flopfleee.projectmagus.item.Lore.add(lines, Component.translatable("set.projectmagus.kilnsteel.desc"), ChatFormatting.GRAY);

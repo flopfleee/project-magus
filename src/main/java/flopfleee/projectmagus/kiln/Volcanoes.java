@@ -284,7 +284,7 @@ public final class Volcanoes {
 	}
 
 	/** These can be seen and heard from a good deal further off than most things. */
-	private static void show(ServerLevel level, Vec3 at, Vec3 more, int what) {
+	public static void show(ServerLevel level, Vec3 at, Vec3 more, int what) {
 		MagusNetworking.effectFor(level, FxKind.KILN, at, more, what, SIGHT);
 	}
 

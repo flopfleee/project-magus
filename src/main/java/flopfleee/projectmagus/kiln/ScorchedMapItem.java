@@ -41,6 +41,9 @@ public class ScorchedMapItem extends Item {
 		BlockPos site = KilnForge.site();
 		ItemStack map = MapItem.create(server, site.getX(), site.getZ(), (byte) 3, true, true);
 		MapItemSavedData.addTargetDecoration(map, site, "forge", MapDecorationTypes.RED_X);
+		if (server.getChunkSource().getGenerator() instanceof KilnGenerator ground) {
+			MapItemSavedData.addTargetDecoration(map, ground.mould().centre(), "mould", MapDecorationTypes.TARGET_POINT);
+		}
 		map.set(DataComponents.ITEM_NAME, Component.translatable("item.projectmagus.scorched_map.open"));
 		player.getItemInHand(hand).consume(1, player);
 		if (player.getItemInHand(hand).isEmpty()) {

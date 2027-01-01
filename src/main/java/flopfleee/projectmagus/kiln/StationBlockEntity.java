@@ -491,8 +491,16 @@ public class StationBlockEntity extends BlockEntity {
 		if (made == null) {
 			return say(player, "hearth");
 		}
-		if (made.level() >= Made.MOST) {
+		if (stack.is(MagusItems.FIRST_HAND)) {
+			return say(player, "firsthand");
+		}
+		if (made.level() > Made.MOST) {
 			return say(player, "most");
+		}
+		// The last one takes more than metal.
+		boolean heart = made.level() == Made.MOST;
+		if (heart && !player.hasInfiniteMaterials() && player.getInventory().countItem(MagusItems.FIRST_HEART) < 1) {
+			return say(player, "heart");
 		}
 		int cost = made.level() + 1;
 		var bag = player.getInventory();
@@ -511,6 +519,9 @@ public class StationBlockEntity extends BlockEntity {
 		if (!player.hasInfiniteMaterials()) {
 			bag.clearOrCountMatchingItems(s -> s.is(MagusItems.RAW_KILNSTEEL), false, cost * 2, player.inventoryMenu.getCraftSlots());
 			bag.clearOrCountMatchingItems(s -> s.is(MagusItems.EVEREMBER), false, cost, player.inventoryMenu.getCraftSlots());
+			if (heart) {
+				bag.clearOrCountMatchingItems(s -> s.is(MagusItems.FIRST_HEART), false, 1, player.inventoryMenu.getCraftSlots());
+			}
 		}
 		Work.load(tongs, new Work(made.piece(), 300, level.getGameTime(), 0, 0, 0, made.level() + 1, made.quality()), level);
 		stack.shrink(1);

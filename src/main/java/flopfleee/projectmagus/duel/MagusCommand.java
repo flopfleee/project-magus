@@ -77,6 +77,7 @@ public final class MagusCommand {
 						.then(dark(op("dark")))
 						.then(light(op("light")))
 						.then(op("kiln").then(Commands.literal("volcano").executes(c -> volcano(c, false))).then(Commands.literal("erupt").executes(c -> volcano(c, true)))
+								.then(Commands.literal("boss").executes(c -> flopfleee.projectmagus.kiln.Kiln.visit(c.getSource().getPlayerOrException()) ? 1 : 0))
 								.executes(c -> flopfleee.projectmagus.kiln.Kiln.enter(c.getSource().getPlayerOrException()) ? 1 : 0)
 								.then(Commands.literal("leave").executes(c -> flopfleee.projectmagus.kiln.Kiln.leave(c.getSource().getPlayerOrException()) ? 1 : 0)))
 						.then(op("points")

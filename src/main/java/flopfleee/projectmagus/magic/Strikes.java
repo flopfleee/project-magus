@@ -561,6 +561,9 @@ public final class Strikes {
 			return;
 		}
 		landed(state, kind, victim, knock.lengthSqr() < 0.02 ? look : knock.normalize());
+		if (kind.heavy()) {
+			flopfleee.projectmagus.gear.Gear.slag(caster, victim);
+		}
 		if (theirs.inArena && (kind == Kind.SWEEP || aloft && (kind == Kind.OVERHEAD || kind == Kind.JUMP))) {
 			theirs.hardFall = true;
 		}

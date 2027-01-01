@@ -111,8 +111,7 @@ public final class KilnFx {
 			case Volcanoes.FX_SMOKE -> smoking(pos, (float) more.x, more.y > 0);
 			case Volcanoes.FX_RUMBLE -> rumble(pos, (float) more.x, (float) more.y);
 			case Volcanoes.FX_ERUPTION -> eruption(pos, (float) more.x, more.z > 0);
-			default -> {
-			}
+			default -> FirstFx.play(what, pos, more, entity);
 		}
 	}
 
@@ -194,7 +193,7 @@ public final class KilnFx {
 			double b = Math.max(0, age - 5);
 			Vec3 was = new Vec3(way.x * k, lift * b - 0.5 * Volcanoes.GRAVITY * b * b, way.z * k);
 			Draw.ribbon(poses, out, MagusRenderTypes.glow("streak"), List.of(at, was.lerp(at, 0.5), was), camera, size * 1.1F, 0.1F, Draw.alpha(0xFFC060, 0.95F), Draw.alpha(DEEP, 0));
-			Draw.sprite(poses, out, MagusRenderTypes.haze("molten"), facing, at, size * 0.5F, age * 17, 0xFFFFFFFF);
+			Draw.sprite(poses, out, MagusRenderTypes.haze("molten_pool"), facing, at, size * 0.5F, age * 17, 0xFFFFFFFF);
 			Draw.sprite(poses, out, MagusRenderTypes.glow("glow"), facing, at, size * 2.6F, 0, Draw.alpha(FIRE, 0.9F));
 		});
 		Vec3 to = from.add(way);

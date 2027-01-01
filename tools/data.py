@@ -142,7 +142,7 @@ for spell, words in MYTHICS.items():
 SUBTITLES.update(god_rise="Something climbs out of the dark", god_roar="A god roars", god_whisper="Something whispers", god_limb="A limb bursts from the ground", god_gaze="A god stares", god_inhale="A god breathes in", god_snap="A god bites", god_devour="The light goes out", god_hurt="A god is hurt", god_death="A god dies")
 SUBTITLES.update(dark_cast="Darkness gathers", dark_rend="The world tears", dark_stitch="A shadow is pinned", dark_shut="The night closes", dark_stars="Dead stars ring", dark_shade="A shadow stands up", dark_bolt="Darkness flies", dark_sink="Something goes under", dark_veil="A veil is drawn", dark_eye="An eye stirs", dark_eye_open="An eye opens", dark_sun="The black sun moves", dark_sun_land="The black sun falls")
 SUBTITLES.update(vow_sworn="A vow is sworn", vow_break="A vow breaks", vow_bell="A small bell rings", dawn_choir="Voices, far off", heaven_call="A horn sounds, very high up", chalk="Chalk on stone")
-SUBTITLES.update(forge_take="Metal is set down", forge_light="Coals catch", forge_bellows="Bellows breathe", forge_sand="Sand is packed", forge_pour="Molten metal pours", forge_break="A mould breaks", forge_hearth="A hearth roars", forge_clang="A hammer falls", forge_quench="Hot metal hisses", kiln_open="A furnace opens", hound_growl="A slag hound growls", metal_groan="Something unfinished groans", metal_hurt="Metal is struck", kiln_air="The Kiln breathes", volcano_rumble="The ground rumbles", volcano_erupt="A volcano erupts", lava_bomb="Something falls, burning", bomb_land="Molten rock lands")
+SUBTITLES.update(forge_take="Metal is set down", forge_light="Coals catch", forge_bellows="Bellows breathe", forge_sand="Sand is packed", forge_pour="Molten metal pours", forge_break="A mould breaks", forge_hearth="A hearth roars", forge_clang="A hammer falls", forge_quench="Hot metal hisses", kiln_open="A furnace opens", hound_growl="A slag hound growls", metal_groan="Something unfinished groans", metal_hurt="Metal is struck", kiln_air="The Kiln breathes", first_step="Something enormous takes a step", first_slam="Iron hits the floor", first_groan="Metal groans", first_crack="Metal cracks", first_core="Something catches fire", first_death="The First Try stops", tank_dump="Water falls", vent_blow="A vent opens", volcano_rumble="The ground rumbles", volcano_erupt="A volcano erupts", lava_bomb="Something falls, burning", bomb_land="Molten rock lands")
 SUBTITLES.update(michael_swing="Michael swings his sword", michael_clang="Steel rings", michael_wings="Great wings beat", michael_speaks="Michael speaks", michael_spear="A spear of light lands", michael_beam="Light roars", michael_land="Michael lands", michael_yield="Michael kneels", city_break="The city breaks")
 SUBTITLES.update(hell_chant="Something answers from below", hell_whisper="Something whispers a price", hell_claim="Something is claimed", blood_draw="Blood hits the floor", hell_drag="Something takes hold", souls_free="Souls are let go", totem_laugh="A totem laughs", totem_break="A totem breaks", duke_roar="Azberith roars",
                  duke_laugh="Azberith laughs", duke_hurt="Azberith falls to one knee", duke_death="Azberith comes apart", duke_heart="A heart beats", duke_step="Heavy footsteps", duke_sword="A greatsword swings", duke_split="Stone splits",
@@ -575,6 +575,35 @@ lang.update({
     "hint.projectmagus.kiln.unlit": "It has to be burning",
     "hint.projectmagus.kiln.cold": "You're freezing. Find fire, or cast some",
     "message.projectmagus.kiln.arrive": "The Kiln. Don't stand still for long.",
+    "entity.projectmagus.first_try": "The First Try",
+    "item.projectmagus.first_try_spawn_egg": "The First Try Spawn Egg",
+    "item.projectmagus.first_try_spawn_egg.tooltip": "Takes you to him. He is asleep: give him an everember.",
+    "item.projectmagus.first_heart": "First Heart",
+    "item.projectmagus.first_heart.tooltip": "Still beating, more or less. Carry it, and take a +5 piece of kilnsteel to the hearth of Solenne's Forge: it will take one more.",
+    "item.projectmagus.kiln_seal": "Seal of the Kiln",
+    "item.projectmagus.kiln_seal.tooltip": "He had been sitting on it. One of seven. Together they used to open something.",
+    "item.projectmagus.first_hand": "The First Hand",
+    "item.projectmagus.first_hand.tooltip": "Goes in the off hand. Heavy strikes throw molten metal six blocks in front of you. Does nothing to other players.",
+    "hint.projectmagus.forge.firsthand": "She would never forgive you",
+    "hint.projectmagus.forge.heart": "It won't take any more metal. It would take a heart",
+    "hint.projectmagus.first_try.cold": "He has gone out. An everember might start him again",
+    "hint.projectmagus.first_try.hard": "He's too cold to hurt. Get him hot: fire, or the vents in the floor",
+    "hint.projectmagus.first_try.soft": "He's glowing. Hit him now, or drop a tank of water on him",
+    "hint.projectmagus.first_try.empty": "Still filling: %s seconds",
+    "message.projectmagus.first_try.wakes": "The First Try: Is she back?",
+    "message.projectmagus.first_try.holds": "The First Try: Hold still. She always said hold still.",
+    "message.projectmagus.first_try.plate1": "The First Try: She'll be cross about that.",
+    "message.projectmagus.first_try.plate2": "The First Try: That was holding something in.",
+    "message.projectmagus.first_try.plate3": "The First Try: Don't look in there. It isn't done.",
+    "message.projectmagus.first_try.plate4": "The First Try: She spent a whole day on that.",
+    "message.projectmagus.first_try.second": "The First Try: It's hot again. She must be coming.",
+    "message.projectmagus.first_try.third": "The First Try: If she won't finish it, I will.",
+    "message.projectmagus.first_try.remake": "The First Try: I watched her do this. I can do this.",
+    "message.projectmagus.first_try.remake_again": "The First Try: Again. She always did it again.",
+    "message.projectmagus.first_try.stopped": "The First Try: No. No, it hadn't set.",
+    "message.projectmagus.first_try.asks": "The First Try: You're not her.",
+    "message.projectmagus.first_try.done": "The First Try: Did I come out right?",
+    "message.projectmagus.first_try.reward": "He gives you what he was holding.",
     "hint.projectmagus.volcano": "The ground is shaking. One of the volcanoes is waking up",
     "commands.projectmagus.kiln.nowhere": "There are only volcanoes in the Kiln",
     "message.projectmagus.kiln.look": "Somewhere out here is the Forge. Whoever used to work on the plates left waystations, and every one of them had a map. Look for their beacons.",
@@ -919,7 +948,7 @@ for name, words in DUKE.items():
     save(f"data/projectmagus/damage_type/{name}.json", {"message_id": f"projectmagus.{name}", "exhaustion": 0.1, "scaling": "never"})
     for end in ("", ".player", ".item"):
         lang[f"death.attack.projectmagus.{name}{end}"] = "%1$s " + words
-FORGED = dict(lava_bomb="stood where a volcano was aiming", slag_bite="was run down by slag hounds", heavy_hand="was flattened by something Solenne never finished", still_hot="followed somebody in kilnsteel too closely")
+FORGED = dict(first_slam="was hammered flat by the First Try", first_sweep="was swept aside by the First Try", first_hand="was held a little too tightly", first_charge="was in the First Try's way", first_pour="was cast in iron", first_vent="stood on a vent", lava_bomb="stood where a volcano was aiming", slag_bite="was run down by slag hounds", heavy_hand="was flattened by something Solenne never finished", still_hot="followed somebody in kilnsteel too closely")
 for name, words in FORGED.items():
     save(f"data/projectmagus/damage_type/{name}.json", {"message_id": f"projectmagus.{name}", "exhaustion": 0.1, "scaling": "never"})
     for end in ("", ".player", ".item"):

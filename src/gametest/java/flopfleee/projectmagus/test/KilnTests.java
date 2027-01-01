@@ -631,6 +631,10 @@ public class KilnTests {
 				volcano[0] = ground.volcanoes(0, 0, 3000).stream().filter(v -> v.state() == Volcano.State.ACTIVE).min(java.util.Comparator.comparingDouble(v -> v.from(0, 0))).orElseThrow();
 				stand[0] = new Vec3(volcano[0].x() + 0.5, 190, volcano[0].z() + volcano[0].size().wide + 50.5);
 				kiln.setBlockAndUpdate(BlockPos.containing(stand[0]).below(), Blocks.BLACKSTONE.defaultBlockState());
+				// Whatever landed here the last time that this was run in this world is still here.
+				for (BlockPos each : BlockPos.betweenClosed(BlockPos.containing(stand[0]).offset(-4, 0, -4), BlockPos.containing(stand[0]).offset(4, 30, 12))) {
+					kiln.setBlockAndUpdate(each, Blocks.AIR.defaultBlockState());
+				}
 				player.setPos(stand[0]);
 				stage[0] = 1;
 				since[0] = 0;
@@ -647,12 +651,14 @@ public class KilnTests {
 					stage[0] = 3;
 					since[0] = 0;
 				}
-			} else if (stage[0] == 3 && since[0] == 100) {
+			} else if (stage[0] == 3 && since[0] >= 100 && kiln.isPositionEntityTicking(BlockPos.containing(stand[0]))) {
 				player.setHealth(20);
 				player.clearFire();
 				Volcanoes.lob(kiln, stand[0].add(20, 5, 0), stand[0].x, stand[0].z, false, false);
 				since[0] = 0;
 				stage[0] = 4;
+			} else if (stage[0] == 3) {
+				kiln.getChunkSource().move(player); // the land can take a moment to turn up when everything else is running
 			} else if (stage[0] == 4) {
 				player.setPos(stand[0]);
 				if (player.getHealth() < 20) {
@@ -666,7 +672,7 @@ public class KilnTests {
 					stage[0] = 5;
 					since[0] = 0;
 				}
-				check(helper, since[0] < 120, "it should have hit somebody who stood there");
+				check(helper, since[0] < 120, "it should have hit somebody who stood there, at " + player.position() + " with the ground at " + kiln.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, player.getBlockX(), player.getBlockZ()) + ", " + player.getHealth() + ", seen " + kiln.getEntitiesOfClass(ServerPlayer.class, player.getBoundingBox().inflate(1)).size() + " time " + since[0]);
 			} else if (stage[0] == 5) {
 				player.setPos(stand[0].add(0, 0, 7));
 				if (since[0] > 110) {

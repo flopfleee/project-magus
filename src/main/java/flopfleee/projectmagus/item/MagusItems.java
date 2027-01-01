@@ -39,6 +39,12 @@ public final class MagusItems {
 	public static final Item SCORCHED_MAP = register("scorched_map", flopfleee.projectmagus.kiln.ScorchedMapItem::new, new Item.Properties().rarity(Rarity.UNCOMMON));
 	public static final Item SMITHS_HAMMER = register("smiths_hammer", Item::new, new Item.Properties().stacksTo(1).fireResistant());
 	public static final Map<flopfleee.projectmagus.gear.Piece, Item> KILNSTEEL = kilnsteel();
+	/** What she used for a heart, which was the only part of him that she got right the first time. */
+	public static final Item FIRST_HEART = register("first_heart", LoreItem::new, new Item.Properties().stacksTo(16).rarity(Rarity.EPIC).fireResistant());
+	/** One seventh of a way in. */
+	public static final Item KILN_SEAL = register("kiln_seal", LoreItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant());
+	public static final Item FIRST_HAND = register("first_hand", p -> new flopfleee.projectmagus.gear.GearItem(flopfleee.projectmagus.gear.Piece.GAUNTLET, p), new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()
+			.component(flopfleee.projectmagus.gear.Made.TYPE, new flopfleee.projectmagus.gear.Made(flopfleee.projectmagus.gear.Piece.GAUNTLET, 5, 100)).equippable(net.minecraft.world.entity.EquipmentSlot.OFFHAND));
 	/** One for everything that is alive in here, and a couple of things that arguably aren't. */
 	public static final java.util.List<Item> EGGS = java.util.List.of(
 			egg("slag_hound", flopfleee.projectmagus.entity.MagusEntities.SLAG_HOUND), egg("unfinished", flopfleee.projectmagus.entity.MagusEntities.UNFINISHED),
@@ -48,7 +54,8 @@ public final class MagusItems {
 				return true;
 			}, p), new Item.Properties().rarity(Rarity.EPIC)),
 			register("arch_duke_spawn_egg", p -> new BossEggItem((player, on) -> flopfleee.projectmagus.hell.Hell.claim(player), p), new Item.Properties().rarity(Rarity.EPIC)),
-			register("michael_spawn_egg", p -> new BossEggItem((player, on) -> flopfleee.projectmagus.heaven.Heaven.ascend(player), p), new Item.Properties().rarity(Rarity.EPIC)));
+			register("michael_spawn_egg", p -> new BossEggItem((player, on) -> flopfleee.projectmagus.heaven.Heaven.ascend(player), p), new Item.Properties().rarity(Rarity.EPIC)),
+			register("first_try_spawn_egg", p -> new BossEggItem((player, on) -> flopfleee.projectmagus.kiln.Kiln.visit(player), p), new Item.Properties().rarity(Rarity.EPIC)));
 	public static final Map<Spell, Item> SCROLLS = new EnumMap<>(Spell.class);
 
 	/** What holds each Mythic spell, before and after the ritual. */
@@ -127,6 +134,9 @@ public final class MagusItems {
 					output.accept(HELL_SHARD);
 					EGGS.forEach(output::accept);
 					KILNSTEEL.values().forEach(output::accept);
+					output.accept(FIRST_HAND);
+					output.accept(FIRST_HEART);
+					output.accept(KILN_SEAL);
 					output.accept(RAW_KILNSTEEL);
 					output.accept(EVEREMBER);
 					output.accept(CASTING_SAND);

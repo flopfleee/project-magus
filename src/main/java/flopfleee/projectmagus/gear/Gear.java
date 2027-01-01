@@ -152,6 +152,29 @@ public final class Gear {
 		}
 	}
 
+	/** What somebody else's fist does, when you put your own weight behind it. */
+	public static void slag(LivingEntity caster, LivingEntity victim) {
+		CasterState state = SpellEngine.state(caster);
+		if (state.inArena || !(caster.level() instanceof ServerLevel level) || !caster.getOffhandItem().is(flopfleee.projectmagus.item.MagusItems.FIRST_HAND) || caster.tickCount < state.slagAgain && caster.tickCount > state.slagAgain - 60) {
+			return;
+		}
+		state.slagAgain = caster.tickCount + 30;
+		Vec3 ahead = Vec3.directionFromRotation(0, caster.getYRot());
+		Vec3 from = caster.position();
+		MagusNetworking.effect(level, FxKind.KILN, caster, from, ahead, flopfleee.projectmagus.entity.FirstTryEntity.FX_SLAG);
+		flopfleee.projectmagus.MagusSounds.play(level, from, flopfleee.projectmagus.MagusSounds.FORGE_POUR, 1.4F, 1.3F);
+		for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, new AABB(from, from).inflate(7, 2.5, 7))) {
+			Vec3 to = near.position().subtract(from).multiply(1, 0, 1);
+			double along = to.dot(ahead);
+			// Not at people. It was made for bigger things than that.
+			if (near == caster || person(near) || along < 0 || along > 6.5 || to.subtract(ahead.scale(along)).length() > 1.3 + near.getBbWidth() / 2 || !SpellEngine.canHarm(caster, near)) {
+				continue;
+			}
+			SpellEngine.strike(caster, near, caster, "still_hot", 5, near == victim ? Vec3.ZERO : ahead.scale(0.4).add(0, 0.25, 0));
+			near.igniteForSeconds(3);
+		}
+	}
+
 	public static void tick(CasterState state) {
 		if (state.embers <= 0) {
 			return;

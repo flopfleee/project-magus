@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import flopfleee.projectmagus.MagusSounds;
 import flopfleee.projectmagus.ProjectMagus;
+import flopfleee.projectmagus.entity.FirstTryEntity;
 import flopfleee.projectmagus.entity.KilnBeast;
 import flopfleee.projectmagus.entity.KilnMob;
 import flopfleee.projectmagus.entity.MagusEntities;
@@ -82,7 +83,13 @@ public final class Kiln {
 	private static final AttachmentType<BlockPos> SITE = AttachmentRegistry.<BlockPos>builder().syncWith(BlockPos.STREAM_CODEC.cast(), AttachmentSyncPredicate.targetOnly()).buildAndRegister(ProjectMagus.id("kiln_site"));
 	/** Whether they have found it. After that, furnaces open on its doorstep. */
 	private static final AttachmentType<Boolean> FOUND = AttachmentRegistry.<Boolean>builder().persistent(Codec.BOOL).copyOnDeath().buildAndRegister(ProjectMagus.id("kiln_found"));
+	/** Whether the First Try has given them what was under his hand. */
+	private static final AttachmentType<Boolean> SEALED = AttachmentRegistry.<Boolean>builder().persistent(Codec.BOOL).copyOnDeath().buildAndRegister(ProjectMagus.id("kiln_sealed"));
 	private static final Map<UUID, Opening> OPENINGS = new HashMap<>();
+	/** How long it is before somebody has put him back together. */
+	private static final int MENDED = 20 * 60 * 20;
+	private static FirstTryEntity first;
+	private static long again;
 
 	private Kiln() {
 	}
@@ -94,11 +101,19 @@ public final class Kiln {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			OPENINGS.clear();
 			RESTED.clear();
+			first = null;
+			again = 0;
 			Volcanoes.clear();
 		});
 		// Her floors are warm, but they were made to be stood on.
 		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !source.is(net.minecraft.world.damagesource.DamageTypes.HOT_FLOOR) || !hers(entity.level(), entity.blockPosition()));
 		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, block) -> player.isCreative() || !hers(level, pos));
+		// Pulling the chain on one of the tanks, or just hitting it, which does as well.
+		UseBlockCallback.EVENT.register((player, level, hand, hit) -> tank(player, level, hit.getBlockPos()) ? InteractionResult.SUCCESS : InteractionResult.PASS);
+		net.fabricmc.fabric.api.event.player.AttackBlockCallback.EVENT.register((player, level, hand, pos, side) -> {
+			tank(player, level, pos);
+			return InteractionResult.PASS;
+		});
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> !player.isCreative() && hers(level, hit.getBlockPos().relative(hit.getDirection())) && (player.getItemInHand(hand).getItem() instanceof BlockItem || player.getItemInHand(hand).getItem() instanceof net.minecraft.world.item.BucketItem || player.getItemInHand(hand).is(net.minecraft.world.item.Items.FLINT_AND_STEEL)) ? InteractionResult.FAIL : InteractionResult.PASS);
 	}
 
@@ -140,6 +155,97 @@ public final class Kiln {
 		if (count > 0) {
 			player.getInventory().placeItemBackInInventory(new ItemStack(MagusItems.RAW_KILNSTEEL, count), net.minecraft.util.Prediction.SERVER_ONLY);
 		}
+	}
+
+	// ------------------------------------------------------------------ the one in the crater
+
+	/** Whoever is in there now, asleep or otherwise. */
+	public static FirstTryEntity first() {
+		return first == null || first.isRemoved() ? null : first;
+	}
+
+	private static boolean tank(Player player, Level level, BlockPos pos) {
+		if (!(player instanceof ServerPlayer) || player.isSpectator() || !here(level) || !(level instanceof ServerLevel server) || first() == null || !(server.getChunkSource().getGenerator() instanceof KilnGenerator ground)) {
+			return false;
+		}
+		for (int i = 0; i < KilnArena.TANKS; i++) {
+			Vec3 tank = KilnArena.tank(ground.mould(), i);
+			if (Math.abs(pos.getX() + 0.5 - tank.x) <= 2.5 && Math.abs(pos.getZ() + 0.5 - tank.z) <= 2.5 && pos.getY() >= Volcano.ARENA) {
+				if (!first.tank(i) && first.refilling(i) > 0 && first.refilling(i) < 20 * 38) {
+					((ServerPlayer) player).sendOverlayMessage(Component.translatable("hint.projectmagus.first_try.empty", Mth.ceil(first.refilling(i) / 20F)).withColor(0x9AD0FF));
+				}
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Puts him back where she left him, if there is anybody around to see it. */
+	private static void mend(ServerLevel kiln, KilnGenerator ground) {
+		if (kiln.getGameTime() % 20 != 0 || first() != null || kiln.getGameTime() < again) {
+			return;
+		}
+		Volcano mould = ground.mould();
+		for (ServerPlayer player : kiln.players()) {
+			if (mould.from(player.getX(), player.getZ()) < 110 && kiln.isLoaded(mould.centre())) {
+				place(kiln, mould);
+				return;
+			}
+		}
+	}
+
+	private static FirstTryEntity place(ServerLevel kiln, Volcano mould) {
+		for (FirstTryEntity stray : kiln.getEntitiesOfClass(FirstTryEntity.class, new AABB(mould.centre()).inflate(60))) {
+			stray.discard();
+		}
+		first = MagusEntities.FIRST_TRY.create(kiln, EntitySpawnReason.EVENT);
+		first.settle(mould);
+		kiln.addFreshEntity(first);
+		// Something to pull.
+		for (int i = 0; i < KilnArena.TANKS; i++) {
+			BlockPos under = BlockPos.containing(KilnArena.tank(mould, i));
+			for (int up = 2; up < 5; up++) {
+				if (kiln.isLoaded(under) && kiln.getBlockState(under.above(up)).isAir()) {
+					kiln.setBlockAndUpdate(under.above(up), Blocks.IRON_CHAIN.defaultBlockState());
+				}
+			}
+		}
+		return first;
+	}
+
+	/** He is in bits. It won't be for ever: whoever keeps doing it does very tidy work. */
+	public static void beaten(FirstTryEntity him) {
+		if (him == first) {
+			first = null;
+			again = him.level().getGameTime() + MENDED;
+		}
+	}
+
+	/** @return whether this is the first time, in which case they get the thing that only happens once */
+	public static boolean seal(ServerPlayer player) {
+		return !Boolean.TRUE.equals(player.setAttached(SEALED, true));
+	}
+
+	/** Straight to the bottom of the stairs, with him in front of you, whatever state he was in. */
+	public static boolean visit(ServerPlayer player) {
+		ServerLevel kiln = player.level().getServer().getLevel(LEVEL);
+		if (kiln == null || Hell.of(player) != null || PrivateLevel.is(player.level()) || SpellEngine.state(player).inArena || !here(player.level()) && !enter(player) || !(kiln.getChunkSource().getGenerator() instanceof KilnGenerator ground)) {
+			return false;
+		}
+		Volcano mould = ground.mould();
+		Vec3 to = new Vec3(mould.x() + 0.5, Volcano.ARENA, mould.z() + 0.5).add(mould.ahead().scale(22));
+		for (int x = -2; x <= 2; x++) {
+			for (int z = -2; z <= 2; z++) {
+				kiln.getChunk((mould.x() >> 4) + x, (mould.z() >> 4) + z);
+			}
+		}
+		player.teleportTo(kiln, to.x, to.y, to.z, Set.of(), (float) Math.toDegrees(Math.atan2(mould.ahead().x, -mould.ahead().z)), -6, true);
+		player.resetFallDistance();
+		again = 0;
+		if (first() == null) {
+			place(kiln, mould);
+		}
+		return true;
 	}
 
 	// ------------------------------------------------------------------ getting there
@@ -226,6 +332,7 @@ public final class Kiln {
 		}
 		if (!kiln.players().isEmpty() && kiln.getChunkSource().getGenerator() instanceof KilnGenerator ground) {
 			Volcanoes.tick(kiln, ground);
+			mend(kiln, ground);
 		}
 		for (ServerPlayer player : List.copyOf(kiln.players())) {
 			if (player.isSpectator() || !player.isAlive()) {
@@ -259,6 +366,9 @@ public final class Kiln {
 	private static float warmth(ServerLevel level, Vec3 at) {
 		if (KilnForge.inside(at)) {
 			return 2;
+		}
+		if (first() != null && !first.asleep() && first.distanceToSqr(at) < 60 * 60) {
+			return 1; // it isn't the cold that is going to be the problem
 		}
 		float most = level.getEntitiesOfClass(flopfleee.projectmagus.entity.KilnBeast.class, new AABB(at, at).inflate(5), beast -> beast.big).isEmpty() ? 0 : 1.2F;
 		BlockPos feet = BlockPos.containing(at);
@@ -303,6 +413,9 @@ public final class Kiln {
 	/** Nothing wanders in on the Forge, or on whoever has only just come through the door. */
 	private static boolean quiet(double x, double z) {
 		BlockPos site = KilnForge.site();
+		if (first() != null && Math.hypot(x - first.getX(), z - first.getZ()) < Volcano.Size.MOULD.mouth + 8) {
+			return true;
+		}
 		return Math.hypot(x - site.getX(), z - site.getZ()) < KilnForge.PROTECTED + 6 || Math.hypot(x, z) < 26;
 	}
 

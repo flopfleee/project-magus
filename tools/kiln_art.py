@@ -410,6 +410,134 @@ def monsters():
     m.save()
 
 
+def first_try():
+    """Cast in one go, by somebody who had only ever made shelves. Nobody has taken the sprues off."""
+    def hot(x, y, w, h, rng):
+        v = 0.5 + 0.5 * math.sin(x * 0.55 + 1.9 * math.sin(y * 0.4 + w)) * math.cos(y * 0.5 + 0.8 * math.sin(x * 0.7))
+        return lerp((205, 52, 14), (255, 186, 84), min(1, 0.85 * v + 0.15 * rng.random()))
+
+    def cast(a, b, edge, scale=0.1, seam=True):
+        inner = iron(a, b, edge)
+
+        def paint(face, x, y, w, h, rng):
+            c = inner(face, x, y, w, h, rng)["base"]
+            n = math.sin(x * 0.8 + 2.1 * math.sin(y * 0.45 + h)) * math.sin(y * 0.7 + 1.3 * math.sin(x * 0.35))
+            if n > 0.62:
+                c = lerp(c, (88, 54, 40), 0.55)  # rust, or sand that never came off
+            elif n < -0.9:
+                c = lerp(c, (30, 28, 32), 0.5)  # a bubble
+            edge_ = 0.45 if min(x, w - 1 - x, y, h - 1 - y) == 0 else 1
+            out = {"base": c, "heat": shade(hot(x, y, w, h, rng), edge_ * {"up": 1.1, "front": 0.95, "left": 0.7, "right": 0.7, "back": 0.6, "down": 0.5}[face])}
+            if seam and face in ("front", "back") and x == w // 2 and h > 6 and y % 7 != 3:
+                out["base"] = lerp(EMBER, HOT, rng.random() * 0.5)
+                out["glow"] = shade(out["base"], 0.85)
+                out["heat"] = None
+            return out
+        return paint
+    body = cast((150, 146, 154), (92, 88, 98), (190, 186, 192))
+    dark = cast((104, 98, 104), (62, 58, 66), (136, 130, 136), seam=False)
+    plate = cast((188, 188, 200), (128, 126, 140), (228, 228, 236), seam=False)
+
+    def riveted(face, x, y, w, h, rng):
+        o = plate(face, x, y, w, h, rng)
+        if side(face) and w > 6 and h > 6:
+            if x in (1, w - 2) and y % 4 == 2 or y in (1, h - 2) and x % 4 == 2:
+                o["base"] = (214, 212, 220)
+            elif x in (0, w - 1) or y in (0, h - 1):
+                o["base"] = shade(o["base"], 0.62)
+        return o
+
+    def molten(face, x, y, w, h, rng):
+        c = lerp((255, 226, 150), (226, 70, 18), min(1, abs(math.sin(x * 0.8 + y * 0.6 + 1.5 * math.sin(y * 0.5))) + 0.15 * rng.random()))
+        return {"base": c, "glow": c}
+
+    def poured(face, x, y, w, h, rng):
+        """A bar that the metal went in through. It is still hot at the end."""
+        if face == "up" or side(face) and y < 2 + (x * 7) % 3:
+            c = lerp(HOT, EMBER, rng.random())
+            return {"base": c, "glow": c}
+        return dark(face, x, y, w, h, rng)
+
+    def face_(face, x, y, w, h, rng):
+        o = body(face, x, y, w, h, rng)
+        o.pop("glow", None)
+        if face == "front":
+            if 5 <= y <= 7 and 2 <= x <= 5:  # the one eye she finished
+                c = HOT if y == 6 and 3 <= x <= 4 else EMBER
+                return {"base": c, "glow": c}
+            if y == 6 and 8 <= x <= 11:  # and where the other one was marked out
+                return {"base": (30, 26, 30)}
+            if y in (10, 11) and 3 <= x <= 10 and (y == 10 or x % 2):
+                c = (150, 46, 18)
+                return {"base": c, "glow": c}
+        return o
+    m = Model("first_try", 512, 256)
+    m.bone("hips", (0, 30, 0))
+    m.cube("hips", (-9, 26, -6), (18, 9, 12), body)
+    m.cube("hips", (-10, 31, -7), (20, 3, 14), dark)
+    m.bone("body", (0, 34, 0), "hips")
+    m.cube("body", (-8, 34, -5), (16, 8, 11), dark)
+    m.bone("chest", (0, 41, 0), "body")
+    m.cube("chest", (-15, 41, -2), (30, 21, 11), body)
+    m.cube("chest", (-15, 41, -9), (6, 21, 7), body)  # either side of a hole
+    m.cube("chest", (9, 41, -9), (6, 21, 7), body)
+    m.cube("chest", (-9, 57, -9), (18, 5, 7), body)
+    m.cube("chest", (-9, 41, -9), (18, 3, 7), body)
+    m.bone("core", (0, 50, -5), "chest")
+    m.cube("core", (-8.5, 44, -6), (17, 13, 4.5), molten)
+    for i in range(3):  # ribs, which is as far as she got with that idea
+        m.cube("core", (-8.9, 46 + i * 4, -8), (17.8, 1, 1), dark)
+    m.bone("sprues", (0, 58, 6), "chest")
+    for x, y, z, t, tall in ((-11, 60, 4, 4, 13), (-4, 61, 6, 3, 19), (3, 60, 5, 4, 15), (9, 60, 4, 3, 9), (-1, 56, 9, 3, 11)):
+        m.cube("sprues", (x, y, z), (t, tall, t), poured)
+    m.cube("sprues", (-10, 64, 5), (22, 3, 2.4), dark)
+    m.bone("plate2", (0, 52, -9), "chest")
+    m.cube("plate2", (-10, 42, -11.5), (20, 18, 3), riveted)
+    m.cube("plate2", (-3, 46, -13), (6, 9, 2), riveted)
+    m.bone("plate0", (17, 60, 0), "chest")
+    m.cube("plate0", (11, 57, -8), (15, 7, 16), riveted)
+    m.cube("plate0", (14, 63.5, -6), (9, 3, 12), riveted)
+    m.bone("head", (0, 62, -3), "chest")
+    m.cube("head", (-7, 62, -11), (14, 14, 13), face_)
+    m.cube("head", (-5, 60, -9), (10, 3, 9), dark)
+    m.bone("jaw", (0, 64, -3), "head")
+    m.cube("jaw", (-6, 61, -12), (12, 3, 9), dark)
+    m.cube("head", (-2, 76, -5), (4, 8, 4), poured)
+    m.bone("plate3", (0, 70, -11), "head")
+    m.cube("plate3", (0.5, 63, -12.5), (7, 12, 9), riveted)  # half a helmet
+    m.cube("plate3", (0.5, 74.5, -12), (7, 2.5, 14), riveted)
+    # The arm that she got wrong, and then gave him a use for.
+    m.bone("arm_right", (-16, 59, 1), "chest")
+    m.cube("arm_right", (-26, 46, -6), (12, 17, 13), body)
+    m.bone("fore_right", (-20, 47, 1), "arm_right")
+    m.cube("fore_right", (-26.5, 30, -6.5), (13, 18, 14), dark)
+    m.cube("fore_right", (-30, 15, -10), (20, 16, 21), body)
+    m.cube("fore_right", (-31, 24, -11), (22, 3, 23), riveted)
+    m.cube("fore_right", (-28, 11, -8), (16, 4, 17), dark)
+    # And the one that she got right.
+    m.bone("arm_left", (17, 59, 1), "chest")
+    m.cube("arm_left", (15, 46, -4), (8, 16, 9), body)
+    m.bone("fore_left", (19, 47, 1), "arm_left")
+    m.cube("fore_left", (15.5, 31, -3.5), (7, 17, 8), plate)
+    m.cube("fore_left", (15, 35, -4), (8, 4, 9), riveted)
+    m.cube("fore_left", (16, 24, -3), (6, 8, 7), plate)
+    m.bone("fingers", (19, 24, -1), "fore_left")
+    for z in (-3, -0.5, 2):
+        m.cube("fingers", (16, 17, z), (3, 7, 2), plate)
+    m.bone("thumb", (21, 26, -3), "fore_left")
+    m.cube("thumb", (20, 20, -5), (2.5, 7, 2.5), plate)
+    for name, x in (("right", -6), ("left", 6)):
+        m.bone("leg_" + name, (x, 29, 0), "hips")
+        m.cube("leg_" + name, (x - 5, 14, -5), (10, 15, 10), body if name == "right" else dark)
+        m.bone("shin_" + name, (x, 15, 0), "leg_" + name)
+        m.cube("shin_" + name, (x - 6, 3, -6), (12, 13, 12), body)
+        m.cube("shin_" + name, (x - 7, 0, -9), (14, 4, 16), dark)
+    m.bone("plate1", (-6, 22, -5), "leg_right")
+    m.cube("plate1", (-12, 13, -7.5), (12, 17, 3), riveted)
+    m.cube("plate1", (-13, 15, -7), (3, 13, 11), riveted)
+    m.save()
+
+
 # ---------------------------------------------------------------- flat pictures
 
 def pixel(name, rows, colours, folder="textures/item"):
@@ -445,7 +573,10 @@ def icons():
     pixel("kilnsteel_gauntlet", ["................", "...ba.ba........", "...bb.bb.ba.....", "...bb.bb.bb.....", "...babbabbb.....", "..bbaaaaabb.....", "bbcbabboabb.....", "babbabooybc.....", ".bbcbaboobc.....", "..ccbbbbbcc.....", "....bbabcc......", "...baaaaabc.....", "...boooooyc.....", "...bbbbbbcc.....", "....cccddd......"], STEEL)
     p = {"a": (206, 176, 128), "b": (178, 146, 100), "c": (132, 100, 66), "d": (66, 44, 34), "r": (196, 54, 30), "o": (255, 140, 50), "k": (34, 24, 22)}
     pixel("scorched_map", ["................", "..kd.ddd........", ".kbaabbadddk....", ".dabbaaaabbad...", "..abdbabaabbad..", ".dbaadbbaabaad..", ".dabbadabrbrbd..", ".dbaabbdaarabd..", "..aabaabdrbrad..", ".dbbaabaaabbad..", ".daabbaabbaabk..", ".kbbaaabbaabo...", "..dbabbaabkok...", "...ddddbako.....", ".......dk.......", "................"], p)
-    for n in ("scorched_map", "raw_kilnsteel", "everember", "casting_sand", *("kilnsteel_" + p for p in ("helmet", "chestplate", "leggings", "boots", "gauntlet"))):
+    pixel("first_heart", ["................", "................", "...bb....bbb....", "..baab..baabc...", ".baoooabaoobbc..", ".baoyyobooyobc..", ".bboyyyoyyyobc..", ".bcooyyyyyoocc..", "..bcooyyyoocc...", "..ccbooyoobcd...", "...ccbooobcd....", "....ccbobcd.....", ".....ccbcd......", "......ccd.......", ".......d........", "................"], STEEL)
+    pixel("kiln_seal", ["................", ".....bbbbbb.....", "...bbaaaaaabb...", "..baaccccccabb..", "..bacdoooodcab..", ".baadoyddyodcab.", ".bacoydrrdyocbb.", ".bacoydryrdocbb.", ".bacoddrrddocbb.", ".bacdoyddyodcbb.", "..bacdoooodcbc..", "..bbaccccccbcc..", "...bbbaabbbcc...", ".....bccccc.....", "................"], STEEL)
+    pixel("first_hand", ["................", "..ab.ab.ab......", "..ab.ab.ab......", "..ab.ab.ab.ab...", "..oo.oo.oo.ab...", "..ab.ab.ab.ab...", "..aababaab.oo...", "..aaaaaaab.ab...", "..abooooabbab...", "..aboyyobaab....", "..aboyyobab.....", "..abooooab......", "...abbbbb.......", "...oooooo.......", "...abbbbc.......", "...bbbbcc......."], STEEL)
+    for n in ("first_heart", "kiln_seal", "first_hand", "scorched_map", "raw_kilnsteel", "everember", "casting_sand", *("kilnsteel_" + p for p in ("helmet", "chestplate", "leggings", "boots", "gauntlet"))):
         flat(n)
 
 
@@ -579,7 +710,22 @@ def held(shapes):
     display = {"thirdperson_righthand": {}, "thirdperson_lefthand": {}, "firstperson_righthand": {"translation": [0, -40, 0], "scale": [0.01, 0.01, 0.01]}, "firstperson_lefthand": {"translation": [0, -40, 0], "scale": [0.01, 0.01, 0.01]}}
     model("gauntlet_worn", [box((5.5, 3.5, 7.4), (5, 5, 4.2), "#iron"), box((5.1, 3.1, 11.6), (5.8, 5.8, 1), "#hot", 12), box((5.3, 3.3, 12.6), (5.4, 5.4, 3), "#iron"), box((4.8, 2.8, 15.6), (6.4, 6.4, 1.2), "#iron"), box((6, 8.5, 8), (1, 0.8, 3), "#iron"), box((9, 8.5, 8), (1, 0.8, 3), "#iron"), box((7.2, 8.5, 9), (1.6, 1, 1.6), "#hot", 15)], 3)
     item("kilnsteel_gauntlet", {"type": "minecraft:select", "property": "minecraft:display_context", "cases": [{"when": ["gui", "ground", "fixed", "on_shelf"], "model": {"type": "minecraft:model", "model": "projectmagus:item/kilnsteel_gauntlet"}}], "fallback": {"type": "minecraft:model", "model": "projectmagus:item/gauntlet_worn"}})
+    item("first_hand", {"type": "minecraft:select", "property": "minecraft:display_context", "cases": [{"when": ["gui", "ground", "fixed", "on_shelf"], "model": {"type": "minecraft:model", "model": "projectmagus:item/first_hand"}}], "fallback": {"type": "minecraft:model", "model": "projectmagus:item/gauntlet_worn"}})
     item("smiths_hammer", {"type": "minecraft:model", "model": "projectmagus:item/smiths_hammer"})
+
+
+def puddle():
+    """Metal that has got out: round, more or less."""
+    hot = np.asarray(Image.open(out("textures/fx", "molten.png")).convert("RGBA").resize((128, 128))).astype(float)
+    y, x = np.mgrid[0:128, 0:128]
+    dx, dy = (x - 63.5) / 64, (y - 63.5) / 64
+    a = np.arctan2(dy, dx)
+    edge = 0.83 + 0.07 * np.sin(a * 3 + 1) + 0.05 * np.sin(a * 5 + 2.2) + 0.03 * np.sin(a * 9)
+    far = np.hypot(dx, dy) / edge
+    skin = np.clip((far - 0.72) / 0.24, 0, 1)[..., None]
+    hot[..., :3] = hot[..., :3] * (1 - skin) + np.array([70, 26, 16]) * skin
+    hot[..., 3] = 255 * np.clip((1 - far) * 14, 0, 1)
+    Image.fromarray(hot.astype(np.uint8)).save(out("textures/fx", "molten_pool.png"))
 
 
 def marks(shapes):
@@ -665,7 +811,7 @@ def heavens():
     Image.fromarray(im).save(out("textures/fx", "cold_sun_fire.png"))
 
 
-EGGS = {"slag_hound": ((58, 46, 50), (255, 138, 44)), "unfinished": ((134, 132, 146), (214, 96, 40)), "kilnback": ((108, 78, 64), (255, 130, 44)), "ashling": ((84, 76, 80), (255, 216, 120)), "noctharoth": ((22, 16, 34), (126, 70, 190)), "arch_duke": ((92, 18, 22), (255, 170, 60)), "michael": ((236, 232, 220), (244, 196, 88))}
+EGGS = {"slag_hound": ((58, 46, 50), (255, 138, 44)), "unfinished": ((134, 132, 146), (214, 96, 40)), "kilnback": ((108, 78, 64), (255, 130, 44)), "ashling": ((84, 76, 80), (255, 216, 120)), "noctharoth": ((22, 16, 34), (126, 70, 190)), "arch_duke": ((92, 18, 22), (255, 170, 60)), "michael": ((236, 232, 220), (244, 196, 88)), "first_try": ((146, 144, 156), (255, 138, 44))}
 
 
 def eggs():
@@ -691,11 +837,13 @@ def build():
     eggs()
     shapes = stations()
     monsters()
+    first_try()
     icons()
     blocks()
     worn()
     held(shapes)
     marks(shapes)
+    puddle()
 
 
 if __name__ == "__main__":

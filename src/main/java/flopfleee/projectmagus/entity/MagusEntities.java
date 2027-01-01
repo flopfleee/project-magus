@@ -64,6 +64,10 @@ public final class MagusEntities {
 	public static final EntityType<MichaelEntity> MICHAEL = Registry.register(BuiltInRegistries.ENTITY_TYPE, key("michael"),
 			EntityType.Builder.of(MichaelEntity::new, MobCategory.MONSTER).sized(1.3F, 3.5F).eyeHeight(3.0F).noSave().noSummon().noLootTable().fireImmune().clientTrackingRange(12).updateInterval(1).build(key("michael")));
 
+	/** He doesn't get saved. He gets put back. */
+	public static final EntityType<FirstTryEntity> FIRST_TRY = Registry.register(BuiltInRegistries.ENTITY_TYPE, key("first_try"),
+			EntityType.Builder.of(FirstTryEntity::new, MobCategory.MONSTER).sized(3.2F, 7.0F).eyeHeight(6.2F).noSave().noSummon().noLootTable().fireImmune().clientTrackingRange(12).updateInterval(1).build(key("first_try")));
+
 	public static final EntityType<KilnMob> SLAG_HOUND = Registry.register(BuiltInRegistries.ENTITY_TYPE, key("slag_hound"),
 			EntityType.Builder.<KilnMob>of((type, level) -> new KilnMob(type, level, true), MobCategory.MONSTER).sized(0.9F, 1.05F).eyeHeight(0.8F).noLootTable().fireImmune().clientTrackingRange(8).build(key("slag_hound")));
 	public static final EntityType<KilnMob> UNFINISHED = Registry.register(BuiltInRegistries.ENTITY_TYPE, key("unfinished"),
@@ -91,6 +95,7 @@ public final class MagusEntities {
 	public static void init() {
 		FabricDefaultAttributeRegistry.register(NOCTHAROTH, NoctharothEntity.attributes());
 		FabricDefaultAttributeRegistry.register(ARCH_DUKE, ArchDukeEntity.attributes());
+		FabricDefaultAttributeRegistry.register(FIRST_TRY, FirstTryEntity.attributes());
 		FabricDefaultAttributeRegistry.register(SLAG_HOUND, KilnMob.hound());
 		FabricDefaultAttributeRegistry.register(UNFINISHED, KilnMob.unfinished());
 		FabricDefaultAttributeRegistry.register(KILNBACK, KilnBeast.kilnback());

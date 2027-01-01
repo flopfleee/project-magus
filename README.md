@@ -224,6 +224,38 @@ The ground shakes for 14 seconds before an eruption. Then it throws lava bombs, 
 
 You can parry hounds and the Unfinished, or hit them first while they wind up. Fire spells hardly hurt them and make them stronger. Frost Fangs and Tidebreaker crack them, and then everything else does 80% more.
 
+### The First Try
+Solenne had never made anything out of nothing, so she had a go at making somebody out of iron. He is the first try. She meant to come back and finish him.
+
+He is in the crater of the great volcano near the Forge, which the Scorched Map marks as well. Take the stairs up through the side of it. He is asleep, and nothing hurts him until you **right-click him with an everember**. He is eight blocks tall with an anvil for a right hand, and he is fought the way metal is worked:
+
+| | |
+|---|---|
+| **Cold** (blue bar) | Takes about a third of the damage. |
+| **Hot** (red bar) | Takes full damage and a bit more, hits harder, and sets you on fire. |
+| **Cracked** | Put him in water while he is hot. A plate comes off for good, he loses a chunk of health, and he is down for five seconds taking extra damage. |
+
+- **To heat him:** use Cinder spells, or get him to stand on one of the four vents in the floor when it goes off. They glow for about three seconds first, and they burn you too.
+- **To crack him:** lead him next to one of the three water tanks, then click the chain or a leg of it. He also knocks a tank open if he charges into it. A tank takes 40 seconds to fill up again. Frost Fangs and Tidebreaker work as well, three hits or so.
+
+| Attack | What it does | What to do |
+|---|---|---|
+| Hammer | The big arm, straight down, and a ring of fire goes out along the floor | Step aside, and jump the ring |
+| Sweep | A low swing all the way round his front | Jump it, or get behind him |
+| Reach | Picks you up to have a look at you | Move, or hit him hard until he lets go |
+| Throw | A piece of the floor, aimed at where you are going | Change direction. The ring shows where it lands |
+| Charge | In a straight line until he hits something | Sidestep. He needs a moment afterwards |
+| Pour | Opens his chest and pours it out, leaving puddles | Keep walking round him. He turns slowly |
+| Cast | Turns two Kiln monsters out of moulds in the floor | Deal with them before the next thing |
+| Rain | Sets the volcano off | Watch the rings |
+| Recast | Near the end he kneels and hammers himself better | Hit him until he stops |
+
+His hammer, his sweep, his charge and his grab can all be parried with Mirror Ward. Parry two of them close together and he goes down. He goes to a second stage at 62% health and a third at 30%. More players give him more health. If everybody leaves or dies, he goes back to sleep and mends. Once he is beaten it takes 20 minutes for somebody to put him back together.
+
+**What you get:** everybody who hit him gets a **First Heart**, kilnsteel and everember. The first time, you also get the **Seal of the Kiln**, which will matter later, and **the First Hand**, which has a one in four chance of turning up again after that.
+- **First Heart:** carry it and take a +5 piece of kilnsteel to the hearth of the Forge. It is the only way to reach +6.
+- **The First Hand:** goes in the off hand, and counts as a +5 kilnsteel gauntlet. Heavy strikes throw molten metal six blocks in front of you. The metal does nothing to other players.
+
 ### Solenne's Forge
 One forge, the size of a castle keep, with a hall built round it. Nobody can break any of it. The pot hangs over a pit of fire in its mouth and pours forward into the mould. It has a back as well as a front, so two people can work at once. Take the **tongs** and **hammer** from the rack. Every step counts towards how good the piece is, out of 100.
 
@@ -602,7 +634,7 @@ Wards stop things that aren't spells too, and stop explosions throwing you.
 - `/magus duel watch` puts on a live fight: two mages with eight random spells each, health bars and no script. Add `freecam` to walk around it yourself.
 - `/magus spar [easy|medium|hard]` starts a fight against a rival mage, who gets eight random spells too. Medium if you don't say. `/magus stop` ends everything.
 - `/magus god [easy|medium|hard]` calls up Noctharoth. `/magus god watch` has three mages fight it, and `/magus god banish` sends it away and mends the ground.
-- `/magus kiln` takes you to the Kiln without a furnace, and `/magus kiln leave` brings you back. In the Kiln, `/magus kiln volcano` takes you to the nearest volcano and `/magus kiln erupt` sets it off
+- `/magus kiln` takes you to the Kiln without a furnace, and `/magus kiln leave` brings you back. In the Kiln, `/magus kiln volcano` takes you to the nearest volcano `/magus kiln erupt` sets it off, and `/magus kiln boss` takes you to the First Try
 - Every mob has a spawn egg in the creative tab. The ones for Azberith and Michael take you to them
 - `/magus dummy` puts a training dummy in front of you.
 - `/magus duel showcase` plays the choreographed fight with a film camera, also with `freecam`.

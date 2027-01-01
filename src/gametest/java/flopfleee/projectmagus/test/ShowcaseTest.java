@@ -1087,7 +1087,37 @@ public class ShowcaseTest implements FabricClientGameTest {
 					}
 				}
 				player.teleportTo(level, stand[0], stand[1], stand[2], java.util.Set.of(), (float) stand[3], (float) stand[4], true);
-				if (stand[1] >= 80) {
+				if (act.startsWith("F_")) {
+					flopfleee.projectmagus.kiln.Kiln.visit(player);
+					var him = flopfleee.projectmagus.kiln.Kiln.first();
+					var v = ground.mould();
+					Vec3 mid = new Vec3(v.x() + 0.5, flopfleee.projectmagus.kiln.Volcano.ARENA, v.z() + 0.5);
+					Vec3 ahead = v.ahead();
+					Vec3 side = new Vec3(-ahead.z, 0, ahead.x);
+					him.settle(v);
+					him.obedient = true;
+					double far = switch (act) {
+						case "F_SLAM", "F_SWEEP", "F_COMBO", "F_REACH" -> 4.6;
+						case "F_CHARGE", "F_POUR" -> 12;
+						default -> 10;
+					};
+					Vec3 me = mid.add(ahead.scale(far));
+					player.teleportTo(level, me.x, me.y, me.z, java.util.Set.of(), (float) Math.toDegrees(Math.atan2(ahead.x, -ahead.z)), -12, true);
+					from = mid.add(side.scale(act.equals("F_PORTRAIT") ? 4 : 12)).add(ahead.scale(act.equals("F_PORTRAIT") ? 9 : 10)).add(0, act.equals("F_PORTRAIT") ? 4.5 : 5.5, 0);
+					to = mid.add(ahead.scale(act.equals("F_PORTRAIT") ? 0 : 2)).add(0, act.equals("F_PORTRAIT") ? 3.8 : 3.2, 0);
+					if (act.equals("F_TANK")) {
+						Vec3 tank = flopfleee.projectmagus.kiln.KilnArena.tank(v, 0);
+						him.snapTo(tank.x + (mid.x - tank.x) * 0.2, 97, tank.z + (mid.z - tank.z) * 0.2, him.getYRot(), 0);
+						from = tank.add(mid.subtract(tank).scale(0.75)).add(ahead.scale(9)).add(0, 6, 0);
+						to = tank.add(0, 4, 0);
+					} else if (act.equals("F_VENT")) {
+						Vec3 vent = flopfleee.projectmagus.kiln.KilnArena.vent(v, 0);
+						him.snapTo(vent.x, 97, vent.z, him.getYRot(), 0);
+						from = vent.add(ahead.scale(14)).add(side.scale(-6)).add(0, 5, 0);
+						to = vent.add(0, 4, 0);
+					}
+				}
+				if (stand[1] >= 80 && !act.startsWith("F_")) {
 					player.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
 				} else {
 					player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
@@ -1121,14 +1151,46 @@ public class ShowcaseTest implements FabricClientGameTest {
 				case "pump" -> 90;
 				case "fire", "melt", "mobs" -> 40;
 				case "erupt" -> 160;
-				default -> 20;
+				default -> act.startsWith("F_") && !act.equals("F_SLEEP") && !act.equals("F_PORTRAIT") ? switch (act) {
+					case "F_VENT" -> 200;
+					case "F_TANK", "F_QUENCH" -> 70;
+					case "F_REMAKE" -> 130;
+					default -> flopfleee.projectmagus.entity.FirstTryEntity.Act.valueOf(act.substring(2)).ticks;
+				} : 20;
 			};
 			int frame = 0;
 			for (int tick = 0; tick < length; tick++) {
 				boolean use = act.equals("pump") && tick % 20 == 4 || act.equals("strike") && tick % 14 == 6 || act.equals("quench") && tick == 4 || act.equals("pour") && tick == 10;
 				float[] fill = new float[1];
+				int now = tick;
 				on(world, player -> {
 					player.setHealth(player.getMaxHealth());
+					if (act.startsWith("F_")) {
+						player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, 40, 3, false, false));
+						player.clearFire();
+					}
+					if (act.startsWith("F_") && now == 0) {
+						player.level().getEntitiesOfClass(flopfleee.projectmagus.entity.KilnMob.class, player.getBoundingBox().inflate(60)).forEach(net.minecraft.world.entity.Entity::discard);
+						var him = flopfleee.projectmagus.kiln.Kiln.first();
+						String what = act.substring(2);
+						if (!List.of("SLEEP", "WAKE").contains(what)) {
+							him.skipTo(List.of("POUR", "CAST", "RAIN").contains(what) ? 2 : List.of("COMBO", "REMAKE", "DONE").contains(what) ? 3 : 1);
+							if (him.phase() == 1) {
+								him.setHealth(him.getMaxHealth());
+							}
+							him.chase(player);
+							him.begin(flopfleee.projectmagus.entity.FirstTryEntity.Act.NONE);
+							him.warm(List.of("QUENCH", "TANK", "COMBO", "RAIN").contains(what) ? 96 : List.of("POUR", "CAST", "PORTRAIT").contains(what) ? 55 : List.of("SLAM", "SWEEP").contains(what) ? -100 : 25);
+						}
+						switch (what) {
+							case "SLEEP", "PORTRAIT", "VENT" -> {
+							}
+							case "WAKE" -> him.wake(player);
+							case "QUENCH" -> him.quench();
+							case "TANK" -> him.tank(0);
+							default -> him.begin(flopfleee.projectmagus.entity.FirstTryEntity.Act.valueOf(what));
+						}
+					}
 					if (act.equals("pour")) {
 						fill[0] = ((flopfleee.projectmagus.kiln.StationBlockEntity) player.level().getBlockEntity(flopfleee.projectmagus.kiln.KilnForge.station(0, flopfleee.projectmagus.kiln.StationBlock.Kind.MOULD))).fill;
 					}
