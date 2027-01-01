@@ -36,6 +36,10 @@ public class MagusConfig {
 
 	/** Whether everyone can use /magus 2d, or only operators. */
 	public boolean anyoneCanFight2d = true;
+	/** Whether 2D matches between players count towards the leaderboard. */
+	public boolean rankedDuels = true;
+	/** Whether a player's rank is shown in front of their name. */
+	public boolean rankTitles = true;
 
 	public static MagusConfig get() {
 		return instance;

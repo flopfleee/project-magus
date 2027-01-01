@@ -73,6 +73,7 @@ public class ProjectMagusClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(MagusNetworking.ArenaMeters.TYPE, (payload, context) -> Fight2D.onMeters(payload));
 		ClientPlayNetworking.registerGlobalReceiver(MagusNetworking.ArenaCall.TYPE, (payload, context) -> Fight2D.onCall(payload));
 		ClientPlayNetworking.registerGlobalReceiver(MagusNetworking.ArenaBanner.TYPE, (payload, context) -> Fight2D.onBanner(payload));
+		ClientPlayNetworking.registerGlobalReceiver(MagusNetworking.LadderPage.TYPE, (payload, context) -> flopfleee.projectmagus.client.hud.LadderScreen.receive(payload));
 		ClientPlayNetworking.registerGlobalReceiver(MagusNetworking.OpenGrimoire.TYPE, (payload, context) -> context.client().gui.setScreen(new GrimoireScreen()));
 		ClientPlayNetworking.registerGlobalReceiver(MagusNetworking.OpenRites.TYPE, (payload, context) -> context.client().gui.setScreen(new flopfleee.projectmagus.client.hud.RiteScreen(payload.circle())));
 		ClientPlayNetworking.registerGlobalReceiver(MagusNetworking.Gaze.TYPE, (payload, context) -> flopfleee.projectmagus.client.hud.GazeHud.onGaze(payload));

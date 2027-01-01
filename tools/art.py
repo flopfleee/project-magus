@@ -1457,6 +1457,125 @@ def relics():
             json.dump({"model": {"type": "minecraft:model", "model": path}}, open(out("items", f"{kind}_{name}.json"), "w"), indent="\t")
 
 
+def ranks():
+    """A badge and a robe trim for each rank in the 2D mode, and the Duelling Board."""
+    colours = dict(novice=((150, 140, 168), (92, 84, 110)), adept=((190, 226, 244), (92, 134, 168)), magus=((255, 214, 110), (186, 118, 34)), archmagus=((214, 168, 255), (112, 60, 190)), demiurge=((255, 250, 226), (236, 188, 92)))
+    s = 256
+    yy, xx = np.mgrid[0:s, 0:s] / (s - 1)
+    for step, (name, (light, dark)) in enumerate(colours.items()):
+        shape = Image.new("L", (s, s))
+        d = ImageDraw.Draw(shape)
+        c = s / 2
+
+        def star(points, outer, inner, turn=-math.pi / 2):
+            return [(c + math.cos(turn + i * math.pi / points) * (outer if i % 2 == 0 else inner) * s, c + math.sin(turn + i * math.pi / points) * (outer if i % 2 == 0 else inner) * s) for i in range(points * 2)]
+
+        def ring(r, w):
+            d.ellipse([c - r * s, c - r * s, c + r * s, c + r * s], outline=255, width=int(w * s))
+
+        if step == 4:  # rays all the way round
+            for i in range(24):
+                a = i * math.tau / 24
+                far = 0.49 if i % 2 == 0 else 0.43
+                d.polygon([(c + math.cos(a - 0.06) * 0.33 * s, c + math.sin(a - 0.06) * 0.33 * s), (c + math.cos(a) * far * s, c + math.sin(a) * far * s), (c + math.cos(a + 0.06) * 0.33 * s, c + math.sin(a + 0.06) * 0.33 * s)], fill=255)
+        ring(0.33 if step == 4 else 0.4, 0.035)
+        if step >= 2:
+            ring(0.27 if step == 4 else 0.33, 0.016)
+        size = 0.25 if step == 4 else 0.3
+        if step == 0:
+            d.ellipse([c - 0.1 * s, c - 0.1 * s, c + 0.1 * s, c + 0.1 * s], fill=255)
+        else:
+            d.polygon(star(step + 3, size, size * (0.5 if step < 3 else 0.55)), fill=255)
+            hole = size * 0.3
+            d.polygon(star(step + 3, hole, hole * 0.6), fill=60)
+        mask = np.asarray(shape, float) / 255
+        glow = np.asarray(shape.filter(ImageFilter.GaussianBlur(12)), float) / 255
+        sheen = np.clip(1 - yy + 0.12 * np.sin((xx + yy) * 18), 0, 1)[..., None]
+        fill = (np.array(light) * sheen + np.array(dark) * (1 - sheen)) * mask[..., None] + np.array(dark) * 0.5 * (1 - mask[..., None])
+        alpha = np.clip(np.maximum((mask > 0.1) * 255.0, glow * 110), 0, 255)
+        Image.fromarray(np.dstack([np.clip(fill, 0, 255), alpha]).astype(np.uint8)).resize((64, 64), Image.LANCZOS).save(out("textures/rank", name + ".png"))
+
+        # The trim: thread along every edge of the robe, with more of it the higher you go.
+        image = Image.new("RGBA", (64, 64))
+        rng = random.Random(name)
+
+        def box(u, v, w, h, dd, painter):
+            faces = dict(right=(u, v + dd, dd, h), front=(u + dd, v + dd, w, h), left=(u + dd + w, v + dd, dd, h), back=(u + 2 * dd + w, v + dd, w, h))
+            at = dict(right=0, front=dd, left=dd + w, back=2 * dd + w)
+            for face, (x, y, fw, fh) in faces.items():
+                for px in range(fw):
+                    for py in range(fh):
+                        p = painter(face, px, py, fw, fh, at[face] + px)
+                        if p:
+                            image.putpixel((x + px, y + py), (*[int(max(0, min(255, k))) for k in shade(p, 0.9 + rng.random() * 0.16)], 255))
+
+        def coat(face, x, y, w, h, along):
+            if face == "front" and x in (2, 5):
+                return light
+            if y == 0 and step >= 2:
+                return dark
+            if step >= 2 and face in ("front", "back") and y == 1 and x not in (3, 4):
+                return light
+            if step >= 3 and face == "back" and abs(abs(x - 3.5) + abs(y - 4.5) - 2.5) < 0.6:  # a diamond between the shoulders
+                return light if step == 4 else dark
+            if step == 4 and face == "back" and x in (3, 4) and y in (4, 5):
+                return (255, 255, 255)
+            return None
+
+        def skirt(face, x, y, w, h, along):
+            if y == h - 4:
+                return light
+            if step >= 2 and y == h - 6 and along % 2 == 0:
+                return dark
+            if step >= 3 and y == h - 7 and along % 4 == 1:
+                return light
+            return None
+
+        def sleeve(face, x, y, w, h, along):
+            if y == h - 4:
+                return light
+            if step >= 2 and y == h - 6:
+                return dark
+            if step >= 3 and y == h - 5 and along % 3 == 0:
+                return light
+            if step >= 3 and y == 1:
+                return dark
+            if step == 4 and y in (2, 3) and along % 4 == y:
+                return light
+            return None
+
+        if step:
+            box(16, 16, 8, 12, 4, coat)
+            box(0, 16, 4, 12, 4, skirt)
+            box(16, 48, 4, 12, 4, skirt)
+            box(40, 16, 4, 12, 4, sleeve)
+            box(32, 48, 4, 12, 4, sleeve)
+        image.save(out("textures/entity/robes", f"trim_{name}.png"))
+
+    # The board: dark slate in a carved frame, with brass corners. 44 by 32 pixels, kept in the corner of a 64 by 64.
+    rng = random.Random(5)
+    image = Image.new("RGBA", (64, 64), (52, 34, 22, 255))
+    for x in range(44):
+        for y in range(32):
+            edge = min(x, y, 43 - x, 31 - y)
+            if edge < 2:
+                p = shade((96, 62, 36), (1.1 if edge == 0 and (y == 0 or x == 0) else 0.7 if edge == 1 else 0.9) + rng.random() * 0.12)
+            else:
+                p = shade((36, 34, 46), (0.72 if edge == 2 else 0.95) + rng.random() * 0.1)
+            if min(x, 43 - x) + min(y, 31 - y) < 4 and edge < 2 or edge == 0 and x in (21, 22):
+                p = shade((214, 166, 78), 0.85 + rng.random() * 0.25)
+            image.putpixel((x, y), (*[int(min(255, k)) for k in p], 255))
+    image.save(out("textures/block", "duelling_board.png"))
+    u = lambda *px: [v / 4 for v in px]
+    face = lambda *px: {"uv": u(*px), "texture": "#board"}
+    json.dump({"parent": "minecraft:block/block", "textures": {"board": "projectmagus:block/duelling_board", "particle": "minecraft:block/dark_oak_planks"}, "elements": [
+        {"from": [-14, -8, 14], "to": [30, 24, 16], "faces": {"north": face(0, 0, 44, 32), "south": face(46, 34, 60, 48), "east": face(0, 0, 2, 32), "west": face(42, 0, 44, 32), "up": face(0, 0, 44, 2), "down": face(0, 30, 44, 32)}}],
+        "display": {"gui": {"rotation": [0, 180, 0], "scale": [0.36, 0.36, 0.36]}, "fixed": {"scale": [0.36, 0.36, 0.36]}, "ground": {"scale": [0.2, 0.2, 0.2], "translation": [0, 2, 0]},
+                    "firstperson_righthand": {"rotation": [0, 160, 0], "scale": [0.26, 0.26, 0.26], "translation": [0, 3, 0]}, "thirdperson_righthand": {"rotation": [70, 180, 0], "scale": [0.24, 0.24, 0.24], "translation": [0, 3, 1]}}}, open(out("models/block", "duelling_board.json"), "w"), indent="\t")
+    json.dump({"variants": {f"facing={way}": {"model": "projectmagus:block/duelling_board", **({"y": turn} if turn else {})} for way, turn in dict(north=0, east=90, south=180, west=270).items()}}, open(out("blockstates", "duelling_board.json"), "w"), indent="\t")
+    json.dump({"model": {"type": "minecraft:model", "model": "projectmagus:block/duelling_board"}}, open(out("items", "duelling_board.json"), "w"), indent="\t")
+
+
 def stones():
     """The Imbuing Altar and the pedestals."""
     rng = random.Random(77)
@@ -2878,6 +2997,6 @@ def straw_dummy():
 
 if __name__ == "__main__":
     os.makedirs(BB, exist_ok=True)
-    for build in (skull, soul, aegis, ice_fang, chain, light_fist, titan_fist, blade, dragon, grave_hand, raven, hound, statue, huntsman, great_bell, hourglass, training_dummy, colossus, noctharoth, arch_duke, damned, soul_totems, great_eye, corona, black_effigy, sky_shards, relics, stones, effects, particles, icons, skins, dark_arts, straw_dummy):
+    for build in (skull, soul, aegis, ice_fang, chain, light_fist, titan_fist, blade, dragon, grave_hand, raven, hound, statue, huntsman, great_bell, hourglass, training_dummy, colossus, noctharoth, arch_duke, damned, soul_totems, great_eye, corona, black_effigy, sky_shards, relics, stones, ranks, effects, particles, icons, skins, dark_arts, straw_dummy):
         build()
     print("art done")

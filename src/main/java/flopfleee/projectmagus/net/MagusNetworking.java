@@ -421,6 +421,35 @@ public final class MagusNetworking {
 		}
 	}
 
+	/** Client to server: may I see the ladder? */
+	public record AskLadder() implements CustomPacketPayload {
+		public static final Type<AskLadder> TYPE = new Type<>(ProjectMagus.id("ask_ladder"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, AskLadder> CODEC = StreamCodec.unit(new AskLadder());
+
+		@Override
+		public Type<AskLadder> type() {
+			return TYPE;
+		}
+	}
+
+	/** Server to client: the top of it. @param open whether to open the page, rather than only fill it in */
+	public record LadderPage(java.util.List<flopfleee.projectmagus.duel.Ladder.Entry> top, boolean open) implements CustomPacketPayload {
+		public static final Type<LadderPage> TYPE = new Type<>(ProjectMagus.id("ladder_page"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, LadderPage> CODEC = StreamCodec.composite(
+				flopfleee.projectmagus.duel.Ladder.Entry.STREAM.apply(net.minecraft.network.codec.ByteBufCodecs.list()), LadderPage::top,
+				net.minecraft.network.codec.ByteBufCodecs.BOOL, LadderPage::open, LadderPage::new);
+
+		@Override
+		public Type<LadderPage> type() {
+			return TYPE;
+		}
+	}
+
+	public static void ladder(ServerPlayer player, boolean open) {
+		var all = flopfleee.projectmagus.duel.Ladder.of(player.level().getServer()).sorted();
+		send(player, new LadderPage(all.size() > 100 ? all.subList(0, 100) : all, open));
+	}
+
 	/** Opens the grimoire screen. */
 	public record OpenGrimoire() implements CustomPacketPayload {
 		public static final Type<OpenGrimoire> TYPE = new Type<>(ProjectMagus.id("open_grimoire"));
@@ -460,6 +489,10 @@ public final class MagusNetworking {
 		PayloadTypeRegistry.clientboundPlay().register(ArenaPractice.TYPE, ArenaPractice.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ArenaBanner.TYPE, ArenaBanner.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(OpenGrimoire.TYPE, OpenGrimoire.CODEC);
+
+		PayloadTypeRegistry.serverboundPlay().register(AskLadder.TYPE, AskLadder.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(LadderPage.TYPE, LadderPage.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(AskLadder.TYPE, (payload, context) -> ladder(context.player(), false));
 
 		ServerPlayNetworking.registerGlobalReceiver(Cast.TYPE, (payload, context) -> {
 			ServerPlayer player = context.player();

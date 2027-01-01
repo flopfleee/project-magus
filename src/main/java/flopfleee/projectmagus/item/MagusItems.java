@@ -79,6 +79,7 @@ public final class MagusItems {
 					output.accept(RITUAL_KNIFE);
 					output.accept(HELL_SHARD);
 					output.accept(flopfleee.projectmagus.ritual.MagusBlocks.ALTAR_ITEM);
+					output.accept(flopfleee.projectmagus.ritual.MagusBlocks.BOARD_ITEM);
 					output.accept(flopfleee.projectmagus.ritual.MagusBlocks.PEDESTAL_ITEM);
 					RELICS.values().forEach(output::accept);
 					VESSELS.values().forEach(output::accept);

@@ -2,6 +2,6 @@
 	"required": true,
 	"package": "flopfleee.projectmagus.mixin",
 	"compatibilityLevel": "JAVA_25",
-	"mixins": ["LivingEntityMixin", "MinecraftServerAccessor", "WorldDimensionsMixin"],
+	"mixins": ["LivingEntityMixin", "MinecraftServerAccessor", "PlayerMixin", "WorldDimensionsMixin"],
 	"injectors": { "defaultRequire": 1 }
 }

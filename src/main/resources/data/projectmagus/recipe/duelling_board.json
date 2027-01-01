@@ -1,0 +1,13 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:dark_oak_planks",
+		"minecraft:dark_oak_planks",
+		"minecraft:gold_ingot",
+		"minecraft:ink_sac",
+		"minecraft:paper"
+	],
+	"result": {
+		"id": "projectmagus:duelling_board"
+	}
+}

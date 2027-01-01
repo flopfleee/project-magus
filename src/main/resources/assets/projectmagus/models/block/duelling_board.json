@@ -1,0 +1,144 @@
+{
+	"parent": "minecraft:block/block",
+	"textures": {
+		"board": "projectmagus:block/duelling_board",
+		"particle": "minecraft:block/dark_oak_planks"
+	},
+	"elements": [
+		{
+			"from": [
+				-14,
+				-8,
+				14
+			],
+			"to": [
+				30,
+				24,
+				16
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0.0,
+						0.0,
+						11.0,
+						8.0
+					],
+					"texture": "#board"
+				},
+				"south": {
+					"uv": [
+						11.5,
+						8.5,
+						15.0,
+						12.0
+					],
+					"texture": "#board"
+				},
+				"east": {
+					"uv": [
+						0.0,
+						0.0,
+						0.5,
+						8.0
+					],
+					"texture": "#board"
+				},
+				"west": {
+					"uv": [
+						10.5,
+						0.0,
+						11.0,
+						8.0
+					],
+					"texture": "#board"
+				},
+				"up": {
+					"uv": [
+						0.0,
+						0.0,
+						11.0,
+						0.5
+					],
+					"texture": "#board"
+				},
+				"down": {
+					"uv": [
+						0.0,
+						7.5,
+						11.0,
+						8.0
+					],
+					"texture": "#board"
+				}
+			}
+		}
+	],
+	"display": {
+		"gui": {
+			"rotation": [
+				0,
+				180,
+				0
+			],
+			"scale": [
+				0.36,
+				0.36,
+				0.36
+			]
+		},
+		"fixed": {
+			"scale": [
+				0.36,
+				0.36,
+				0.36
+			]
+		},
+		"ground": {
+			"scale": [
+				0.2,
+				0.2,
+				0.2
+			],
+			"translation": [
+				0,
+				2,
+				0
+			]
+		},
+		"firstperson_righthand": {
+			"rotation": [
+				0,
+				160,
+				0
+			],
+			"scale": [
+				0.26,
+				0.26,
+				0.26
+			],
+			"translation": [
+				0,
+				3,
+				0
+			]
+		},
+		"thirdperson_righthand": {
+			"rotation": [
+				70,
+				180,
+				0
+			],
+			"scale": [
+				0.24,
+				0.24,
+				0.24
+			],
+			"translation": [
+				0,
+				3,
+				1
+			]
+		}
+	}
+}

@@ -38,7 +38,7 @@ public class ArenaTests {
 	}
 
 	/** Nobody is really there to say the stage has loaded. */
-	private static void loaded(ServerPlayer player) {
+	static void loaded(ServerPlayer player) {
 		if (!player.connection.hasClientLoaded()) {
 			player.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
 		}
@@ -158,7 +158,7 @@ public class ArenaTests {
 		Spellbook.set(one, Spellbook.of(one).learn(Spell.EMBER_LASH));
 		Match2D[] match = {null};
 		int[] stage = {0};
-		helper.runAtTickTime(2, () -> match[0] = Match2D.versus(one, two, Stage.Theme.FORGE));
+		helper.runAtTickTime(2, () -> match[0] = Match2D.versus(one, two, Stage.Theme.FORGE, true));
 		helper.onEachTick(() -> {
 			Match2D m = match[0];
 			if (m == null) {

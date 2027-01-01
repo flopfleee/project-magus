@@ -37,6 +37,7 @@ public class ProjectMagus implements ModInitializer {
 		MagusNetworking.init();
 		SpellEngine.init();
 		DuelManager.init();
+		flopfleee.projectmagus.duel.Ladder.init();
 		flopfleee.projectmagus.hell.Hell.init();
 		flopfleee.projectmagus.entity.Mending.init();
 		MagusCommand.init();

@@ -75,6 +75,7 @@ public final class Match2D implements DuelManager.Bout {
 	private static final int FINISH_TICKS = 160;
 	private static final int FINISHER_TICKS = 84;
 	private static final int OVER_TICKS = 110;
+	private static final int RESULT_AT = 60;
 	private static final double START = 4.5;
 
 	private static final class Fighter {
@@ -115,6 +116,10 @@ public final class Match2D implements DuelManager.Bout {
 	private Finisher savage;
 	private Vec3 finishedAt = Vec3.ZERO;
 	private boolean done;
+	/** Whether it goes on the ladder, until it has. */
+	private boolean ranked;
+	/** What it did there, for the two of them to see at the end. */
+	private Ladder.Change[] changes;
 	/** Things standing at the back of the stage, waiting to be thrown at somebody. */
 	private final List<Prop> props = new ArrayList<>();
 	private MagusNetworking.ArenaMeters told;
@@ -148,13 +153,19 @@ public final class Match2D implements DuelManager.Bout {
 		return start(new Match2D(stage, human(player), rival, null, "/magus 2d " + difficulty.id()));
 	}
 
-	public static Match2D versus(ServerPlayer one, ServerPlayer two, Stage.Theme theme) {
+	/** @param ranked whether the result goes on the {@link Ladder} */
+	public static Match2D versus(ServerPlayer one, ServerPlayer two, Stage.Theme theme, boolean ranked) {
 		for (ServerPlayer player : List.of(one, two)) {
 			DuelManager.stopInvolving(player);
 			DuelManager.stopWatchedBy(player);
 		}
 		Stage stage = Stage.open(one.level().getServer(), pick(theme));
-		return stage == null ? null : start(new Match2D(stage, human(one), human(two), null, null));
+		if (stage == null) {
+			return null;
+		}
+		Match2D match = new Match2D(stage, human(one), human(two), null, null);
+		match.ranked = ranked && flopfleee.projectmagus.MagusConfig.get().rankedDuels;
+		return start(match);
 	}
 
 	/** One player and a dummy. If they are already practising, it only changes what the dummy does. @param drill null to leave it be */
@@ -197,7 +208,7 @@ public final class Match2D implements DuelManager.Bout {
 	}
 
 	private static Fighter human(ServerPlayer player) {
-		return new Fighter(player, player.getName(), null, Set.of());
+		return new Fighter(player, player.getDisplayName(), null, Set.of());
 	}
 
 	private static Fighter computer(Stage stage, int side, int name, int skin, Difficulty difficulty, Random random) {
@@ -335,6 +346,7 @@ public final class Match2D implements DuelManager.Bout {
 		for (ServerPlayer player : audience()) {
 			if (player.hasDisconnected() || player.isRemoved() || player.level() != stage.level()) {
 				Fighter left = fighter(player);
+				forfeit(player);
 				if (left != null && other(left).player != null) {
 					other(left).player.sendSystemMessage(Component.translatable("arena.projectmagus.left", left.name));
 				}
@@ -414,7 +426,10 @@ public final class Match2D implements DuelManager.Bout {
 			}
 			case FINISHER -> perform();
 			case OVER -> {
-				if (time >= OVER_TICKS) {
+				if (time == RESULT_AT && changes != null) {
+					tellResult();
+				}
+				if (time >= OVER_TICKS + (changes == null ? 0 : 50)) {
 					return false;
 				}
 			}
@@ -877,6 +892,9 @@ public final class Match2D implements DuelManager.Bout {
 	private void finale() {
 		Fighter best = first.wins == second.wins ? null : first.wins > second.wins ? first : second;
 		hold(true);
+		if (best != null) {
+			settle(best);
+		}
 		if (best == null) {
 			banner(Component.translatable("arena.projectmagus.stalemate"), 0xC8C0D8, 100);
 		} else {
@@ -885,6 +903,64 @@ public final class Match2D implements DuelManager.Bout {
 			sound(MagusSounds.DAWN_BURST, 1.2F, 0.9F);
 		}
 		enter(Phase.OVER);
+	}
+
+	// ------------------------------------------------------------------ the ladder
+
+	private void settle(Fighter best) {
+		if (!ranked || best.player == null || other(best).player == null) {
+			return;
+		}
+		ranked = false;
+		ServerPlayer won = best.player;
+		ServerPlayer lost = other(best).player;
+		Ladder ladder = Ladder.of(stage.level().getServer());
+		changes = ladder.record(won.getUUID(), won.getGameProfile().name(), lost.getUUID(), lost.getGameProfile().name(), System.currentTimeMillis());
+		ladder.show(stage.level().getServer());
+	}
+
+	/** Walking out of a ranked match loses it, once it has begun. */
+	void forfeit(LivingEntity by) {
+		Fighter quitter = fighter(by);
+		if (quitter == null || !ranked || round == 0 || first.wins >= WINS || second.wins >= WINS) {
+			if (ranked && quitter != null && (first.wins >= WINS || second.wins >= WINS)) {
+				settle(first.wins >= WINS ? first : second); // it was already decided
+			}
+			return;
+		}
+		settle(other(quitter));
+		for (int i = 0; i < 2; i++) {
+			ServerPlayer player = (i == 0 ? other(quitter) : quitter).player;
+			if (!player.hasDisconnected()) {
+				player.sendSystemMessage(line(changes[i]));
+			}
+		}
+		changes = null;
+	}
+
+	private static Component line(Ladder.Change change) {
+		int points = change.points();
+		return Component.translatable("ladder.projectmagus." + (points >= 0 ? "up" : "down"), Math.abs(points), change.after().score(), change.after().rank().title())
+				.withColor(points >= 0 ? 0x9CE8A0 : 0xE89C9C);
+	}
+
+	private void tellResult() {
+		for (int i = 0; i < 2; i++) {
+			Ladder.Change change = changes[i];
+			ServerPlayer player = first.player.getUUID().equals(change.after().id()) ? first.player : second.player;
+			Component text = change.promoted() ? Component.translatable("ladder.projectmagus.promoted", change.after().rank().title())
+					: change.demoted() ? Component.translatable("ladder.projectmagus.demoted", change.after().rank().title())
+					: Component.translatable("ladder.projectmagus.rating", (change.points() >= 0 ? "+" : "") + change.points());
+			MagusNetworking.send(player, new MagusNetworking.ArenaBanner(text, change.promoted() ? change.after().rank().colour : change.points() >= 0 ? 0x9CE8A0 : 0xE89C9C, 96));
+			player.sendSystemMessage(line(change));
+			if (change.promoted()) {
+				MagusSounds.play(stage.level(), player.position(), MagusSounds.LEARN, 1.4F, 0.8F);
+			}
+		}
+		Ladder.Change best = changes[0];
+		if (best.promoted() && best.after().rank() == Rank.DEMIURGE) {
+			stage.level().getServer().getPlayerList().broadcastSystemMessage(Component.translatable("ladder.projectmagus.demiurge", best.after().name()).withColor(Rank.DEMIURGE.colour), false);
+		}
 	}
 
 	@Override

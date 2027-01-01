@@ -155,6 +155,9 @@ public final class DuelManager {
 	public static void stopInvolving(LivingEntity entity) {
 		for (Bout bout : new ArrayList<>(BOUTS)) {
 			if (bout.involves(entity)) {
+				if (bout instanceof Match2D match) {
+					match.forfeit(entity);
+				}
 				bout.finish();
 				BOUTS.remove(bout);
 			}

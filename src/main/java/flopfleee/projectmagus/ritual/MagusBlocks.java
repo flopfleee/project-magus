@@ -23,6 +23,11 @@ public final class MagusBlocks {
 	public static final BlockEntityType<PlinthBlockEntity> PLINTH = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ProjectMagus.id("plinth"),
 			new BlockEntityType<>(PlinthBlockEntity::new, Set.of(ALTAR, PEDESTAL)));
 
+	public static final flopfleee.projectmagus.duel.BoardBlock BOARD = board();
+	public static final Item BOARD_ITEM = item("duelling_board", BOARD, Rarity.UNCOMMON);
+	public static final BlockEntityType<flopfleee.projectmagus.duel.BoardBlockEntity> BOARD_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ProjectMagus.id("duelling_board"),
+			new BlockEntityType<>(flopfleee.projectmagus.duel.BoardBlockEntity::new, Set.of(BOARD)));
+
 	private MagusBlocks() {
 	}
 
@@ -30,6 +35,12 @@ public final class MagusBlocks {
 		ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, ProjectMagus.id(name));
 		return Registry.register(BuiltInRegistries.BLOCK, key, new PlinthBlock(altar, BlockBehaviour.Properties.of().setId(key)
 				.mapColor(MapColor.COLOR_BLACK).strength(4, 12).requiresCorrectToolForDrops().sound(SoundType.DEEPSLATE_TILES).noOcclusion().lightLevel(state -> altar ? 7 : 3)));
+	}
+
+	private static flopfleee.projectmagus.duel.BoardBlock board() {
+		ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, ProjectMagus.id("duelling_board"));
+		return Registry.register(BuiltInRegistries.BLOCK, key, new flopfleee.projectmagus.duel.BoardBlock(BlockBehaviour.Properties.of().setId(key)
+				.mapColor(MapColor.COLOR_BROWN).strength(2, 4).sound(SoundType.WOOD).noOcclusion().lightLevel(state -> 5)));
 	}
 
 	private static Item item(String name, Block block, Rarity rarity) {

@@ -72,6 +72,7 @@ public final class MagusCommand {
 										})
 										.executes(c -> learn(c, List.of(c.getSource().getPlayerOrException())))
 										.then(Commands.argument("targets", EntityArgument.players()).executes(c -> learn(c, EntityArgument.getPlayers(c, "targets"))))))
+						.then(ladder(op("ladder")))
 						.then(school(op("school")))
 						.then(dark(op("dark")))
 						.then(op("points")
@@ -98,7 +99,7 @@ public final class MagusCommand {
 	/** Who has asked whom for a 2D match, and when. */
 	private static final Map<UUID, Challenge> CHALLENGES = new HashMap<>();
 
-	private record Challenge(UUID from, long until) {
+	private record Challenge(UUID from, long until, boolean ranked) {
 	}
 
 	private static LiteralArgumentBuilder<CommandSourceStack> arena() {
@@ -125,7 +126,12 @@ public final class MagusCommand {
 			return busy ? 1 : 0;
 		}));
 		root.then(Commands.literal("accept").executes(MagusCommand::accept));
-		root.then(Commands.argument("player", EntityArgument.player()).executes(MagusCommand::challenge));
+		root.then(Commands.argument("player", EntityArgument.player()).executes(c -> challenge(c, true))
+				.then(Commands.literal("friendly").executes(c -> challenge(c, false))));
+		root.then(Commands.literal("ranks").executes(c -> {
+			flopfleee.projectmagus.net.MagusNetworking.ladder(c.getSource().getPlayerOrException(), true);
+			return 1;
+		}));
 		return root;
 	}
 
@@ -156,15 +162,16 @@ public final class MagusCommand {
 		return started(c, Match2D.watch(c.getSource().getPlayerOrException(), theme));
 	}
 
-	private static int challenge(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+	private static int challenge(CommandContext<CommandSourceStack> c, boolean wanted) throws CommandSyntaxException {
 		ServerPlayer from = c.getSource().getPlayerOrException();
 		ServerPlayer to = EntityArgument.getPlayer(c, "player");
 		if (from == to || !from.canHarmPlayer(to)) {
 			c.getSource().sendFailure(Component.translatable(from == to ? "commands.projectmagus.2d.yourself" : "commands.projectmagus.2d.no_pvp"));
 			return 0;
 		}
-		CHALLENGES.put(to.getUUID(), new Challenge(from.getUUID(), System.currentTimeMillis() + 60_000));
-		to.sendSystemMessage(Component.translatable("commands.projectmagus.2d.challenged", from.getName()).append(" ")
+		boolean ranked = wanted && MagusConfig.get().rankedDuels;
+		CHALLENGES.put(to.getUUID(), new Challenge(from.getUUID(), System.currentTimeMillis() + 60_000, ranked));
+		to.sendSystemMessage(Component.translatable(ranked ? "commands.projectmagus.2d.challenged.ranked" : "commands.projectmagus.2d.challenged", from.getDisplayName()).append(" ")
 				.append(Component.translatable("commands.projectmagus.2d.accept").withStyle(style -> style.withColor(net.minecraft.ChatFormatting.GREEN).withUnderlined(true).withClickEvent(new net.minecraft.network.chat.ClickEvent.RunCommand("/magus 2d accept")))));
 		c.getSource().sendSuccess(() -> Component.translatable("commands.projectmagus.2d.sent", to.getName()), false);
 		return 1;
@@ -178,7 +185,7 @@ public final class MagusCommand {
 			c.getSource().sendFailure(Component.translatable("commands.projectmagus.2d.nobody"));
 			return 0;
 		}
-		return started(c, Match2D.versus(from, to, null));
+		return started(c, Match2D.versus(from, to, null, challenge.ranked));
 	}
 
 	private static int watch(CommandContext<CommandSourceStack> c, boolean cinematic) throws CommandSyntaxException {
@@ -237,6 +244,27 @@ public final class MagusCommand {
 		ServerPlayer source = c.getSource().getPlayer();
 		ScriptedDuel.withPlayers(first, second, source == null || source == first || source == second ? List.of() : List.of(source));
 		return 1;
+	}
+
+	private static LiteralArgumentBuilder<CommandSourceStack> ladder(LiteralArgumentBuilder<CommandSourceStack> node) {
+		return node.then(Commands.literal("clear").executes(c -> forget(c, null))
+						.then(Commands.argument("player", EntityArgument.player()).executes(c -> forget(c, EntityArgument.getPlayer(c, "player").getUUID()))))
+				.then(Commands.literal("set").then(Commands.argument("player", EntityArgument.player()).then(Commands.argument("rating", IntegerArgumentType.integer(0, 9999)).executes(c -> {
+					ServerPlayer player = EntityArgument.getPlayer(c, "player");
+					Ladder ladder = Ladder.of(c.getSource().getServer());
+					ladder.set(player.getUUID(), player.getGameProfile().name(), IntegerArgumentType.getInteger(c, "rating"));
+					ladder.show(c.getSource().getServer());
+					c.getSource().sendSuccess(() -> Component.translatable("commands.projectmagus.ladder.set", player.getDisplayName(), IntegerArgumentType.getInteger(c, "rating")), true);
+					return 1;
+				}))));
+	}
+
+	private static int forget(CommandContext<CommandSourceStack> c, UUID who) {
+		Ladder ladder = Ladder.of(c.getSource().getServer());
+		int gone = ladder.forget(who);
+		ladder.show(c.getSource().getServer());
+		c.getSource().sendSuccess(() -> Component.translatable("commands.projectmagus.ladder.cleared", gone), true);
+		return gone;
 	}
 
 	private static LiteralArgumentBuilder<CommandSourceStack> school(LiteralArgumentBuilder<CommandSourceStack> node) {

@@ -371,6 +371,27 @@ You can also type them, as in `/magus 2d dummy attack`. The names are `stand`, `
 - Your items, armour and all, are put away for the match and given back in the same slots afterwards, also after a crash. The inventory doesn't open.
 - Mythic spells can't be cast in here.
 
+### Ranked matches
+
+Every 2D match between two players counts towards your rating. Fights against the computer don't. For one that doesn't count, use `/magus 2d <player> friendly`.
+
+- Everybody starts on 1000. Beating someone better than you is worth up to 44 points, and an easy win only a few.
+- The winner gains more than the loser loses, so you climb by playing.
+- Beating the same person again within a day is worth 75%, then 50%, 30% and 10%.
+- Walking out, or leaving the server, loses the match.
+
+| Rank | Rating | Robe trim |
+|---|---|---|
+| Novice | start | none |
+| Adept | 1080 | Silver thread |
+| Magus | 1200 | Gold, with a collar |
+| Archmagus | 1380 | Violet, with a diamond on the back |
+| Demiurge | 1600 | White and gold, and it glows |
+
+Your rank goes in front of your name, and its trim goes on your school's robes. The leaderboard is the **Ranks** page of the grimoire (or `/magus 2d ranks`). You can also craft a **Duelling Board** to hang on a wall, from two dark oak planks, a gold ingot, an ink sac and paper. It shows the best eight, and right-clicking opens the page. Each world has its own.
+
+Operators have `/magus ladder set <player> <rating>` and `/magus ladder clear [player]`. In the config, `rankedDuels` and `rankTitles` turn off ranked matches and the titles on names.
+
 ## Controllers
 Install [Controllable](https://www.curseforge.com/minecraft/mc-mods/controllable) and the [Framework](https://www.curseforge.com/minecraft/mc-mods/framework) library it needs, both for Fabric 26.3. They only go on the client, and the mod works without them. In 2D the whole pad is used as above. Everywhere else Controllable's own controls stay the same, with these on top:
 

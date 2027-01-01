@@ -1,28 +1,35 @@
 package flopfleee.projectmagus.client.hud;
 
+import flopfleee.projectmagus.magic.Damnation;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 /** The tabs shared by the grimoire's screens. The last is only there for those it concerns. */
 enum GrimoireTabs {
-	SPELLS, FRAMES, SKILLS, SCHOOL, SINS;
+	SPELLS, FRAMES, SKILLS, SCHOOL, RANKS, SINS;
 
-	private static final int WIDTH = 55;
-	private static final int NARROW = 52;
+	private static final int GAP = 2;
 	static final int HEIGHT = 14;
 
-	private static int shown() {
-		return flopfleee.projectmagus.magic.Damnation.of(Minecraft.getInstance().player).touched() ? values().length : values().length - 1;
+	private boolean shown() {
+		return this != SINS || Damnation.of(Minecraft.getInstance().player).touched();
 	}
 
-	private static int wide() {
-		return shown() == values().length ? NARROW : WIDTH;
+	private int wide() {
+		return Minecraft.getInstance().font.width(title()) + 9;
 	}
 
 	private int x(int right) {
-		return right - (shown() - ordinal()) * (wide() + 3) + 3;
+		int x = right;
+		for (GrimoireTabs tab : values()) {
+			if (tab.ordinal() >= ordinal() && tab.shown()) {
+				x -= tab.wide() + GAP;
+			}
+		}
+		return x + GAP;
 	}
 
 	private Component title() {
@@ -31,26 +38,27 @@ enum GrimoireTabs {
 
 	/** @param right the x that the last tab ends at */
 	static void draw(GuiGraphicsExtractor graphics, Font font, GrimoireTabs open, int right, int y, int mouseX, int mouseY) {
+		GrimoireTabs over = at(right, y, mouseX, mouseY);
 		for (GrimoireTabs tab : values()) {
-			if (tab.ordinal() >= shown()) {
+			if (!tab.shown()) {
 				continue;
 			}
 			int x = tab.x(right);
+			int wide = tab.wide();
 			boolean here = tab == open;
-			boolean hover = at(right, y, mouseX, mouseY) == tab;
-			graphics.fill(x, y, x + wide(), y + HEIGHT, here ? tab == SINS ? 0xFF5A1418 : 0xFF3A2C58 : hover ? 0xFF2A2140 : 0xFF17112A);
-			graphics.fill(x, y + HEIGHT - 1, x + wide(), y + HEIGHT, here ? 0xFFF0D59A : 0xFF6B4A23);
-			graphics.centeredText(font, tab.title(), x + wide() / 2, y + 3, here ? 0xFFF0D59A : 0xFF9C8FB8);
+			graphics.fill(x, y, x + wide, y + HEIGHT, here ? tab == SINS ? 0xFF5A1418 : 0xFF3A2C58 : over == tab ? 0xFF2A2140 : 0xFF17112A);
+			graphics.fill(x, y + HEIGHT - 1, x + wide, y + HEIGHT, here ? 0xFFF0D59A : 0xFF6B4A23);
+			graphics.centeredText(font, tab.title(), x + wide / 2, y + 3, here ? 0xFFF0D59A : 0xFF9C8FB8);
 		}
 	}
 
 	static GrimoireTabs at(int right, int y, double mouseX, double mouseY) {
 		for (GrimoireTabs tab : values()) {
-			if (tab.ordinal() >= shown()) {
+			if (!tab.shown()) {
 				continue;
 			}
 			int x = tab.x(right);
-			if (mouseX >= x && mouseX < x + wide() && mouseY >= y && mouseY < y + HEIGHT) {
+			if (mouseX >= x && mouseX < x + tab.wide() && mouseY >= y && mouseY < y + HEIGHT) {
 				return tab;
 			}
 		}
@@ -58,7 +66,13 @@ enum GrimoireTabs {
 	}
 
 	void open() {
-		Minecraft minecraft = Minecraft.getInstance();
-		minecraft.gui.setScreen(this == SINS ? new SinScreen() : this == SCHOOL ? new SchoolScreen() : this == SKILLS ? new SkillTreeScreen() : new GrimoireScreen(this));
+		Screen screen = switch (this) {
+			case SPELLS, FRAMES -> new GrimoireScreen(this);
+			case SKILLS -> new SkillTreeScreen();
+			case SCHOOL -> new SchoolScreen();
+			case RANKS -> new LadderScreen();
+			case SINS -> new SinScreen();
+		};
+		Minecraft.getInstance().gui.setScreen(screen);
 	}
 }

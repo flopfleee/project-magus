@@ -545,6 +545,35 @@ lang.update({
     "commands.projectmagus.dark.sworn": "[Dev] Swore the pact of %s",
     "commands.projectmagus.dark.full": "[Dev] Already sworn, or no room for %s",
     "screen.projectmagus.tab.sins": "Damned",
+    "screen.projectmagus.tab.ranks": "Ranks",
+    "rank.projectmagus.novice": "Novice",
+    "rank.projectmagus.adept": "Adept",
+    "rank.projectmagus.magus": "Magus",
+    "rank.projectmagus.archmagus": "Archmagus",
+    "rank.projectmagus.demiurge": "Demiurge",
+    "screen.projectmagus.ladder.none": "You haven't fought a ranked match yet. Challenge somebody with /magus 2d and their name. Only matches against other players count, and beating someone better than you is worth more.",
+    "screen.projectmagus.ladder.empty": "Nobody has fought a ranked match in this world yet. The first one to win is the best there is.",
+    "screen.projectmagus.ladder.rating": "Rating %s",
+    "screen.projectmagus.ladder.next": "%s more for %s",
+    "screen.projectmagus.ladder.highest": "There is nothing above you",
+    "screen.projectmagus.ladder.place": "Place: #%s",
+    "screen.projectmagus.ladder.record": "Won %s, lost %s",
+    "screen.projectmagus.ladder.winning": "Winning streak: %s",
+    "screen.projectmagus.ladder.losing": "Losing streak: %s",
+    "screen.projectmagus.ladder.best": "Best ever: %s",
+    "screen.projectmagus.ladder.short": "%sW %sL",
+    "ladder.projectmagus.up": "+%s rating. You are on %s, %s.",
+    "ladder.projectmagus.down": "-%s rating. You are on %s, %s.",
+    "ladder.projectmagus.rating": "%s rating",
+    "ladder.projectmagus.promoted": "You are now %s",
+    "ladder.projectmagus.demoted": "Back to %s",
+    "ladder.projectmagus.demiurge": "%s has been named Demiurge. Michael himself would bow.",
+    "block.projectmagus.duelling_board": "Duelling Board",
+    "block.projectmagus.duelling_board.title": "Duellists",
+    "block.projectmagus.duelling_board.empty": "Nobody has fought yet",
+    "commands.projectmagus.2d.challenged.ranked": "%s challenges you to a ranked 2D match.",
+    "commands.projectmagus.ladder.set": "%s is now rated %s",
+    "commands.projectmagus.ladder.cleared": "Took %s off the leaderboard",
     "screen.projectmagus.sins.corruption": "Corruption %s%%",
     "screen.projectmagus.sins.shards": "Hell shards: %s",
     "screen.projectmagus.sins.branch": "%s: %s",
@@ -593,10 +622,12 @@ for school, (name, line, gift) in SCHOOLS.items():
     lang.update({f"school.projectmagus.{school}": name, f"school.projectmagus.{school}.line": line, f"school.projectmagus.{school}.gift": gift})
 recipe("training_dummy", ["minecraft:hay_block", "minecraft:stick", "minecraft:stick", "minecraft:string", "minecraft:leather"], "projectmagus:grimoire")
 recipe("imbuing_altar", ["minecraft:enchanting_table", "minecraft:crying_obsidian", "minecraft:netherite_scrap", "minecraft:amethyst_block"], "projectmagus:grimoire")
+recipe("duelling_board", ["minecraft:dark_oak_planks", "minecraft:dark_oak_planks", "minecraft:gold_ingot", "minecraft:ink_sac", "minecraft:paper"], "projectmagus:grimoire")
 recipe("offering_pedestal", ["minecraft:polished_deepslate", "minecraft:polished_deepslate", "minecraft:gold_ingot", "minecraft:amethyst_shard"], "projectmagus:grimoire")
-for block in ("imbuing_altar", "offering_pedestal"):
+for block in ("imbuing_altar", "offering_pedestal", "duelling_board"):
     save(f"data/projectmagus/loot_table/blocks/{block}.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"projectmagus:{block}"}], "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
 save("data/minecraft/tags/block/mineable/pickaxe.json", {"values": ["projectmagus:imbuing_altar", "projectmagus:offering_pedestal"]})
+save("data/minecraft/tags/block/mineable/axe.json", {"values": ["projectmagus:duelling_board"]})
 SKILLS = {
     "wellspring": ("Wellspring", "Mana comes back 20%% faster."),
     "reservoir": ("Reservoir", "20 more maximum mana."),

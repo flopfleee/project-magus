@@ -104,6 +104,7 @@ public final class MagusRenderers {
 		EntityRendererRegistry.register(MagusEntities.SOUL_TOTEM, SoulTotemRenderer::new);
 		EntityRendererRegistry.register(MagusEntities.RITUAL, RitualRenderer::new);
 		net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(flopfleee.projectmagus.ritual.MagusBlocks.PLINTH, PlinthRenderer::new);
+		net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(flopfleee.projectmagus.ritual.MagusBlocks.BOARD_ENTITY, BoardRenderer::new);
 	}
 
 	private static void model(SubmitNodeCollector out, PoseStack poses, String model, RenderType type, int light, int tint, Consumer<GeoModel> pose) {

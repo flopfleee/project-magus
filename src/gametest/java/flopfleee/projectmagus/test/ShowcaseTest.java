@@ -210,6 +210,9 @@ public class ShowcaseTest implements FabricClientGameTest {
 			if (wanted.contains("darkui")) {
 				darkUi(world);
 			}
+			if (wanted.contains("ranks")) {
+				ranks(world);
+			}
 			if (wanted.contains("schoolui")) {
 				schoolUi(world);
 			}
@@ -1319,6 +1322,57 @@ public class ShowcaseTest implements FabricClientGameTest {
 	}
 
 	/** Dev feature: the grimoire's school page, and the emblem and announcement through a player's eyes. */
+	/** Dev feature: the leaderboard page, the board on a wall, and the robe trims. */
+	private void ranks(TestSingleplayerContext world) {
+		resize();
+		var server = world.getServer();
+		meadow(world);
+		server.runCommand("time set 6000");
+		server.runCommand("magus learn all @a");
+		server.runCommand("fill -4 -60 9 5 -56 9 stone_bricks");
+		server.runCommand("fill -5 -61 2 6 -61 9 polished_deepslate");
+		server.runCommand("setblock 0 -58 8 projectmagus:duelling_board[facing=north]");
+		String[] names = {"flopfleee", "Vesper", "Morwen", "Hallam", "Ashgrove", "Ottilie", "Brack", "Sable", "Wren", "Tamsin", "Corvin", "Pell", "Isolde", "Quill"};
+		on(world, player -> {
+			var ladder = flopfleee.projectmagus.duel.Ladder.of(player.level().getServer());
+			for (int i = 1; i < names.length; i++) {
+				ladder.set(java.util.UUID.nameUUIDFromBytes(names[i].getBytes()), names[i], 1668 - i * 57);
+			}
+			ladder.set(player.getUUID(), player.getGameProfile().name(), 1214);
+			for (int i = 0; i < 3; i++) {
+				ladder.record(player.getUUID(), player.getGameProfile().name(), java.util.UUID.nameUUIDFromBytes(names[4 + i].getBytes()), names[4 + i], 0);
+			}
+			ladder.show(player.level().getServer());
+			var level = (net.minecraft.server.level.ServerLevel) player.level();
+			for (int i = 0; i < 4; i++) {
+				var mage = DuelManager.spawnMage(level, new Vec3(-2.8 + i * 2.2, -60, 20), i % 2 == 0 ? 180 : 0, "ember_adept", Component.literal(flopfleee.projectmagus.duel.Rank.ALL[i + 1].title().getString()));
+				flopfleee.projectmagus.magic.School.set(mage, flopfleee.projectmagus.magic.School.ALL[i], true);
+				flopfleee.projectmagus.duel.Standing.set(mage, new flopfleee.projectmagus.duel.Standing(flopfleee.projectmagus.duel.Rank.ALL[i + 1].from, 1));
+			}
+		});
+		server.runCommand("tp @a 0.5 -60 4.5 0 -6");
+		context.waitTicks(160);
+		context.runOnClient(minecraft -> minecraft.gui.setScreen(null));
+		context.waitTicks(4);
+		shot("ranks", "board", 0);
+		server.runCommand("tp @a -2.5 -60 5.2 -35 -8");
+		context.waitTicks(20);
+		shot("ranks", "board_side", 0);
+		context.runOnClient(minecraft -> flopfleee.projectmagus.client.hud.LadderScreen.receive(new flopfleee.projectmagus.net.MagusNetworking.LadderPage(java.util.List.of(), true)));
+		context.waitTicks(10);
+		shot("ranks", "page", 0);
+		context.runOnClient(minecraft -> minecraft.gui.setScreen(new GrimoireScreen()));
+		context.waitTicks(4);
+		shot("ranks", "book", 0);
+		context.runOnClient(minecraft -> minecraft.gui.setScreen(null));
+		server.runCommand("tp @a 0.5 -60 16 0 6");
+		context.waitTicks(20);
+		shot("ranks", "robes", 0);
+		server.runCommand("tp @a 0.5 -60 24 180 6");
+		context.waitTicks(20);
+		shot("ranks", "robes_back", 0);
+	}
+
 	private void schoolUi(TestSingleplayerContext world) {
 		resize();
 		var server = world.getServer();
