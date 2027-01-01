@@ -43,6 +43,7 @@ public final class Gear {
 
 	public static void init() {
 		Made.init();
+		Charms.init();
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			int now = server.getTickCount();
 			EMBERS.removeIf(ember -> ember.until < now || ember.by.isRemoved());
@@ -81,7 +82,18 @@ public final class Gear {
 			haste += piece.haste * worth;
 			poise += piece.poise * worth;
 		}
-		return pieces == 0 ? Stats.NONE : new Stats(power, ward, mana, haste, poise, pieces);
+		for (int i = 0; i < 2; i++) {
+			Charm charm = Charm.of(Charms.of(entity).get(i == 1));
+			if (charm != null) {
+				Stats stats = charm.stats();
+				power += stats.power;
+				ward += stats.ward;
+				mana += stats.mana;
+				haste += stats.haste;
+				poise += stats.poise;
+			}
+		}
+		return new Stats(power, ward, mana, haste, poise, pieces);
 	}
 
 	/** What a piece gives by itself. */
@@ -91,7 +103,7 @@ public final class Gear {
 		return new Stats(p.power * w, p.ward * w, p.mana * w, p.haste * w, p.poise * w, 1);
 	}
 
-	private static boolean person(LivingEntity entity) {
+	static boolean person(LivingEntity entity) {
 		return entity instanceof Player || entity instanceof Mannequin;
 	}
 
@@ -119,7 +131,7 @@ public final class Gear {
 			fought(caster);
 			fought(victim);
 		}
-		return 1 + share(caster, victim, of(caster).power);
+		return (1 + share(caster, victim, of(caster).power)) * Charms.chase(caster, victim);
 	}
 
 	private static void fought(LivingEntity entity) {
@@ -128,7 +140,7 @@ public final class Gear {
 
 	/** What is left of a blow once it has gone through what they are wearing. */
 	public static float soak(LivingEntity victim, LivingEntity by, float amount) {
-		return amount * (1 - Math.min(0.6F, share(victim, by, of(victim).ward)));
+		return Charms.shrug(victim, by, amount * (1 - Math.min(0.6F, share(victim, by, of(victim).ward))));
 	}
 
 	public static float mana(LivingEntity caster) {
@@ -147,6 +159,9 @@ public final class Gear {
 	/** Somebody in all five of them, going somewhere quickly. */
 	public static void moved(CasterState state, Spell spell) {
 		LivingEntity caster = state.caster;
+		if (spell.kind == SpellKind.MOTION && !state.inArena) {
+			Charms.moved(caster);
+		}
 		if (spell.kind == SpellKind.MOTION && !state.inArena && of(caster).pieces == Piece.ALL.length) {
 			state.embers = 16;
 		}

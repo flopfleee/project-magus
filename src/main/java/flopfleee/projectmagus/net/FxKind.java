@@ -64,6 +64,8 @@ public enum FxKind {
 	MICHAEL,
 	/** Sparks, and everything else that goes with a forge. */
 	KILN,
+	/** Whatever goes on in the Gloaming. The power says which: see GloamFx. */
+	GLOAM,
 	/** Something the Arch Duke or one of his totems does. The power says which: see ArchDukeEntity. */
 	DUKE
 }

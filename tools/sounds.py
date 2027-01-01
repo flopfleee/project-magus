@@ -519,8 +519,52 @@ S["archangels_sword"] = reverb(mix((swell(sweep(noise(0.95), 250, 3800, 0.6), 0.
 S["archangels_sword_hit"] = reverb(mix((env(sweep(noise(0.8), 6500, 300, 0.7), 0.002, 0.5), 0, 1.8), (boom(150, 28, 1.3, 0.8), 0.04, 2.6), (env(_choir([147, 220, 294, 588], 1.8), 0.005, 1.3), 0, 1.2), (env(crackle(1.0, 120, 900, 6000), 0.01, 0.8), 0.05, 0.6)), 1.9, 0.5, 8000)
 
 
+# The Gloaming. Nothing in the bed repeats, and nothing in it has a note: only air, and leaves.
+def _night(seconds):
+    """Made the same way as the Kiln's, out of softer stuff: the end runs straight into the start, and nothing in it comes and goes."""
+    r = np.random.default_rng(31)
+    n = int(seconds * SR)
+    f = np.fft.rfftfreq(n, 1 / SR) + 1e-6
+    shape = np.exp(-(np.log2(f / 210) / 1.0) ** 2) + 0.2 * np.exp(-(np.log2(f / 2600) / 0.8) ** 2)
+    y = np.fft.irfft(shape * np.exp(2j * np.pi * r.random(len(f))), n)
+    return y / np.sqrt(np.mean(y ** 2))
+
+
+def _string(freq, seconds=0.9, dull=0.5):
+    return env(modes([freq, freq * 2.003, freq * 3.01, freq * 4.03], seconds, seconds * 0.6, 0.001, dull), 0.001)
+
+
+S["gloam_air"] = _night(52)
+S["gloam_open"] = reverb(mix((swell(tone([66, 88, 74], 2.4, "saw", 0.03, 2), 0.6), 0, 0.3), (env(bones(2.0, 12, 1.4, 160, 700), 0.05, 1.6), 0.1, 0.9), (swell(sweep(noise(2.6), 260, 2600, 0.7), 0.8), 0, 1.2), (swell(_choir([220, 262, 330], 2.2), 0.8), 0.3, 0.6)), 1.8, 0.45, 5200)
+S["hunt_horn"] = reverb(mix((swell(tone([146, 196, 196, 194], 2.6, "saw", 0.004, 5), 0.35), 0, 0.9), (swell(tone([293, 392, 392, 388], 2.6, "saw", 0.005, 5), 0.35), 0, 0.3), (swell(band(noise(2.6), 200, 900), 0.3), 0, 0.35)), 3.0, 0.65, 2200)
+S["hooves"] = mix(*[(boom(rng.uniform(120, 160), 50, 0.16, 0.08), 0.13 * i + (0.05 if i % 3 == 2 else 0), rng.uniform(1.0, 1.6)) for i in range(9)], (env(crackle(1.2, 30, 300, 2600), 0.02, 1.0), 0, 0.4))
+S["stag_snort"] = mix((env(band(noise(0.5), 300, 2200), 0.01, 0.2), 0, 1.6), (moan([190, 150], 0.45, (480, 900, 2000)), 0.04, 0.6), (env(band(noise(0.2), 500, 3000), 0.01, 0.1), 0.34, 0.8))
+S["dusk_growl"] = mix((env(roar(0.8), 0.06, 0.6), 0, 0.7), (env(tone([128, 150, 118], 0.8, "saw", 0.05, 26), 0.05, 0.6), 0, 0.5))
+S["dusk_hurt"] = mix((env(tone([520, 760, 420], 0.3, "saw", 0.02, 9), 0.01, 0.2), 0, 0.45), (env(band(noise(0.25), 500, 3000), 0.005, 0.15), 0, 0.5))
+S["nightmare_scream"] = reverb(mix((env(moan([540, 820, 690, 380], 1.1, (900, 1600, 3100)), 0.02, 0.9), 0, 1.0), (env(moan([548, 790, 712, 360], 1.1, (800, 1500, 2900))[::-1], 0.02, 0.9), 0.02, 0.5), (swell(band(noise(1.1), 1500, 7000), 0.2), 0, 0.5)), 1.0, 0.45, 5200)
+S["nightmare_hurt"] = reverb(mix((env(moan([420, 300], 0.35, (700, 1400, 2800))[::-1], 0.01, 0.3), 0, 1.0), (env(band(noise(0.3), 600, 4000), 0.01, 0.2), 0, 0.4)), 0.6, 0.4, 4000)
+S["moth_wings"] = mix(*[(env(band(noise(0.14), 120, 900), 0.03, 0.06), 0.11 * i, rng.uniform(0.9, 1.3)) for i in range(8)], (swell(crackle(0.9, 60, 4000, 10000), 0.5), 0.1, 0.25))
+S["hush_whisper"] = reverb(mix((swell(band(noise(0.2), 2600, 7000), 0.3), 0, 0.9), (swell(band(noise(0.16), 1200, 3800), 0.5), 0.24, 0.7), (swell(band(noise(0.45), 3200, 9000), 0.3), 0.42, 1.0)), 0.7, 0.35, 7000)
+S["hush_hurt"] = mix((env(band(noise(0.3), 900, 4200), 0.03, 0.16), 0, 1.0), (moan([260, 220], 0.26, (600, 1400, 2700)), 0.02, 0.6))
+S["net_land"] = mix((env(band(noise(0.35), 300, 2400), 0.004, 0.16), 0, 1.3), (boom(120, 60, 0.2, 0.1), 0.02, 1.0), (env(bones(0.4, 9, 0.8, 500, 1800), 0.01, 0.3), 0.03, 0.5))
+S["moonbeam"] = reverb(mix((env(_glass(740, 1.2), 0.002), 0, 0.8), (env(_glass(1109, 1.0), 0.002), 0.03, 0.4), (env(sweep(noise(0.5), 6000, 900, 0.5), 0.004, 0.3), 0, 0.9), (boom(140, 50, 0.4, 0.2), 0, 1.0)), 1.2, 0.4, 8000)
+S["dusk_arrow"] = mix((_string(118, 0.35, 0.7), 0, 1.0), (env(sweep(noise(0.4), 900, 4200, 0.5), 0.005, 0.25), 0.01, 1.2))
+S["dusk_arrow_hit"] = mix((env(band(noise(0.12), 400, 3600), 0.0008, 0.05), 0, 1.5), (boom(210, 90, 0.14, 0.07), 0, 1.3), (env(tone([160, 150], 0.3, "saw", 0.06, 34), 0.002, 0.15), 0.01, 0.25))
+S["track_found"] = mix((env(band(noise(0.16), 300, 1800), 0.01, 0.08), 0, 1.0), (env(_glass(523, 0.7), 0.01), 0.05, 0.3))
+S["loom_string"] = mix(*[(_string(196 * 2 ** (i / 12), 0.7, 0.6), 0.07 * k, 0.7) for k, i in enumerate((0, 3, 7, 10, 12))])
+S["loom_shuttle"] = mix((env(sweep(noise(0.22), 1400, 3400, 0.5), 0.02, 0.14), 0, 1.0), (bones(0.12, 2, 0.5, 700, 1500), 0.19, 1.3), (boom(170, 90, 0.12, 0.06), 0.2, 0.9))
+S["lantern_lit"] = reverb(mix((env(band(noise(0.3), 800, 6000), 0.01, 0.16), 0, 0.8), (env(_glass(587, 1.6), 0.01), 0.06, 0.8), (env(_glass(880, 1.4), 0.01), 0.16, 0.5), (swell(sweep(noise(0.7), 300, 1800, 0.6), 0.3), 0, 0.7)), 1.4, 0.4, 8000)
+S["vayle_hum"] = reverb(mix((swell(moan([330, 392, 349], 1.3, (380, 820, 2400)), 0.45), 0, 1.0), (swell(moan([331, 393, 350], 1.3, (400, 900, 2500)), 0.5), 0.03, 0.5)), 1.5, 0.45, 4200)
+S["vayle_lullaby"] = reverb(mix(*[(swell(moan([f, f * 1.005], 0.95, (560, 1050, 2700)), 0.35), 0.72 * i, 1.0) for i, f in enumerate((392, 330, 349, 294))], (swell(_choir([147, 196, 220], 3.4), 0.5), 0, 0.5)), 2.2, 0.5, 5200)
+S["vayle_hurt"] = reverb(mix((env(moan([700, 620, 440], 1.1, (880, 1500, 3000)), 0.02, 0.9), 0, 1.0), (env(_glass(466, 1.6), 0.002), 0, 0.5), (boom(110, 40, 0.7, 0.4), 0, 1.3)), 1.8, 0.5, 5600)
+S["vayle_gone"] = reverb(mix((swell(_choir([196, 294, 392, 494], 4.2), 0.3), 0, 1.0), (swell(sweep(noise(4.0), 500, 6000, 0.8), 0.6), 0, 0.5), *[(env(_glass(f, 1.8), 0.004), 0.5 + 0.35 * i, 0.45) for i, f in enumerate((587, 740, 880, 1175))]), 3.0, 0.55, 8500)
+S["dream_pop"] = reverb(mix((env(_glass(988, 0.5), 0.001), 0, 0.7), (env(sweep(noise(0.3), 900, 5200, 0.6), 0.002, 0.16), 0, 1.2), (boom(240, 90, 0.16, 0.08), 0, 1.0)), 0.8, 0.35, 8000)
+S["thorns_rise"] = mix((boom(130, 46, 0.4, 0.2), 0, 1.6), (env(bones(0.6, 22, 0.9, 260, 1900), 0.004, 0.4), 0, 1.3), (env(band(noise(0.35), 300, 2600), 0.004, 0.2), 0, 0.9))
+
+
+
 # Sounds that go on all the time, and how loud they are on average.
-BEDS = {"kiln_air": 0.022}
+BEDS = {"kiln_air": 0.022, "gloam_air": 0.022}
 SUBTITLES = {k: f"subtitles.projectmagus.{k}" for k in S}
 
 
@@ -547,7 +591,7 @@ def main():
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", path, "-c:a", "libvorbis", "-q:a", "5", os.path.join(folder, name + ".ogg")], check=True)
         os.unlink(path)
     # Big sounds carry further than the default 16 blocks.
-    far = dict(first_step=48, first_slam=80, first_groan=96, first_crack=80, first_core=96, first_death=128, tank_dump=56, vent_blow=56, volcano_rumble=160, volcano_erupt=300, lava_bomb=32, bomb_land=48, forge_clang=32, kiln_open=32, michael_speaks=64, michael_wings=64, michael_spear=48, michael_beam=96, michael_land=96, michael_yield=96, michael_clang=48, michael_swing=40, city_break=64, vow_break=32, heaven_call=64, dawn_choir=32, stand_fast_hit=32, archangels_sword_hit=40, storm_strike=64, storm_charge=40, aegis_absorb=48, void_collapse=40, kick_impact=32, wall_rise=32, soul_summon=32, storm_leap=32, dawn_burst=40, dive_impact=36, titan_erupt=30, wyrm_breath=36, wyrm_rise=28, wall_slam=28, fist_punch=28, spear_strike=40, palm_strike=24, crescent_swing=24, unmaking=48, unmaking_hit=64, inner_sanctum=32, inner_sanctum_hit=48, starfall=32, starfall_hit=32, damocles_hit=32, sanctuary_hit=32, tidebreaker=24, upside_down_hit=28, shadow_hounds=28, trading_places_hit=28, clash=80, clash_win=96, hell_chant=160, hell_claim=80, hell_whisper=28, hell_drag=48, souls_free=64, totem_laugh=40, totem_break=64, duke_roar=128, duke_laugh=96, duke_hurt=80, duke_death=128, duke_heart=64, duke_step=40, duke_sword=48, duke_split=72, duke_chain=56, duke_fire=64, duke_rock=56, duke_floor=128, soul_tear=64, demon_shriek=40, flay_hit=40, blood_puppet_hit=36, black_mass=32, black_mass_hit=48, devour=32, devour_hit=32, last_rites=36, last_rites_hit=64, living_flame=40, living_flame_hit=72, lights_out=40, lights_out_hit=64, stolen_hour=40, stolen_hour_hit=64, full_deck=32, full_deck_hit=40, fire_eater=48, fire_eater_hit=80, true_name_hit=40, salt_circle_hit=28, bottled_spell_hit=28, wings_of_wax_hit=28, bad_penny_hit=28, worldsplitter=40, worldsplitter_hit=72, wild_hunt=96, wild_hunt_hit=32, death_knell=40, death_knell_hit=72, colossus=48, colossus_hit=48, standstill=40, standstill_hit=48, heavenfall=64, heavenfall_hit=96, ritual_chant=48, ritual_offering=32, ritual_binding=48, ritual_done=96, ritual_fail=48, strike_heavy=24, breaker=40, god_rise=96, god_roar=128, god_whisper=48, god_limb=40, god_gaze=80, god_inhale=80, god_snap=80, god_devour=128, god_hurt=96, god_death=160, **{f'dark_{n}': r for n, r in dict(cast=64, rend=64, stitch=40, shut=48, stars=56, shade=40, bolt=32, sink=64, veil=64, eye=96, eye_open=96, sun=128, sun_land=160).items()})
+    far = dict(hunt_horn=240, hooves=56, nightmare_scream=32, dusk_growl=32, gloam_open=32, vayle_hum=64, vayle_lullaby=80, vayle_hurt=96, vayle_gone=128, thorns_rise=32, lantern_lit=40, first_step=48, first_slam=80, first_groan=96, first_crack=80, first_core=96, first_death=128, tank_dump=56, vent_blow=56, volcano_rumble=160, volcano_erupt=300, lava_bomb=32, bomb_land=48, forge_clang=32, kiln_open=32, michael_speaks=64, michael_wings=64, michael_spear=48, michael_beam=96, michael_land=96, michael_yield=96, michael_clang=48, michael_swing=40, city_break=64, vow_break=32, heaven_call=64, dawn_choir=32, stand_fast_hit=32, archangels_sword_hit=40, storm_strike=64, storm_charge=40, aegis_absorb=48, void_collapse=40, kick_impact=32, wall_rise=32, soul_summon=32, storm_leap=32, dawn_burst=40, dive_impact=36, titan_erupt=30, wyrm_breath=36, wyrm_rise=28, wall_slam=28, fist_punch=28, spear_strike=40, palm_strike=24, crescent_swing=24, unmaking=48, unmaking_hit=64, inner_sanctum=32, inner_sanctum_hit=48, starfall=32, starfall_hit=32, damocles_hit=32, sanctuary_hit=32, tidebreaker=24, upside_down_hit=28, shadow_hounds=28, trading_places_hit=28, clash=80, clash_win=96, hell_chant=160, hell_claim=80, hell_whisper=28, hell_drag=48, souls_free=64, totem_laugh=40, totem_break=64, duke_roar=128, duke_laugh=96, duke_hurt=80, duke_death=128, duke_heart=64, duke_step=40, duke_sword=48, duke_split=72, duke_chain=56, duke_fire=64, duke_rock=56, duke_floor=128, soul_tear=64, demon_shriek=40, flay_hit=40, blood_puppet_hit=36, black_mass=32, black_mass_hit=48, devour=32, devour_hit=32, last_rites=36, last_rites_hit=64, living_flame=40, living_flame_hit=72, lights_out=40, lights_out_hit=64, stolen_hour=40, stolen_hour_hit=64, full_deck=32, full_deck_hit=40, fire_eater=48, fire_eater_hit=80, true_name_hit=40, salt_circle_hit=28, bottled_spell_hit=28, wings_of_wax_hit=28, bad_penny_hit=28, worldsplitter=40, worldsplitter_hit=72, wild_hunt=96, wild_hunt_hit=32, death_knell=40, death_knell_hit=72, colossus=48, colossus_hit=48, standstill=40, standstill_hit=48, heavenfall=64, heavenfall_hit=96, ritual_chant=48, ritual_offering=32, ritual_binding=48, ritual_done=96, ritual_fail=48, strike_heavy=24, breaker=40, god_rise=96, god_roar=128, god_whisper=48, god_limb=40, god_gaze=80, god_inhale=80, god_snap=80, god_devour=128, god_hurt=96, god_death=160, **{f'dark_{n}': r for n, r in dict(cast=64, rend=64, stitch=40, shut=48, stars=56, shade=40, bolt=32, sink=64, veil=64, eye=96, eye_open=96, sun=128, sun_land=160).items()})
     json.dump({n: {"subtitle": SUBTITLES[n], "sounds": [{"name": f"projectmagus:{n}", **({"attenuation_distance": far[n]} if n in far else {})}]} for n in S},
               open(os.path.join(ASSETS, "sounds.json"), "w"), indent="\t")
     print(len(S), "sounds")

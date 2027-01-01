@@ -27,14 +27,19 @@ public final class Pages {
 		/** In the Kiln. */
 		KILN,
 		/** Only ever from one person each. */
-		HELL, HEAVEN, DARK
+		HELL, HEAVEN, DARK,
+		/** In the Gloaming. */
+		GLOAM,
+		/** What she was going to say. */
+		DREAM
 	}
 
 	/** In the order that they go in the book. The names and the words are in the language file, by number. */
 	private static final From[] ALL = {
 			From.COVER, From.WORLD, From.WORLD, From.WORLD, From.KILN, From.WORLD, From.WORLD, From.KILN, From.WORLD, From.WORLD,
 			From.WORLD, From.KILN, From.WORLD, From.KILN, From.WORLD, From.KILN, From.WORLD, From.HELL, From.HEAVEN, From.DARK,
-			From.KILN, From.KILN, From.KILN, From.KILN, From.KILN, From.KILN, From.KILN, From.KILN};
+			From.KILN, From.KILN, From.KILN, From.KILN, From.KILN, From.KILN, From.KILN, From.KILN,
+			From.GLOAM, From.GLOAM, From.GLOAM, From.GLOAM, From.GLOAM, From.GLOAM, From.GLOAM, From.GLOAM, From.GLOAM, From.DREAM};
 	public static final int COUNT = ALL.length;
 	private static final AttachmentType<List<Integer>> FOUND = AttachmentRegistry.<List<Integer>>builder().persistent(Codec.INT.listOf()).copyOnDeath()
 			.syncWith(ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()).cast(), AttachmentSyncPredicate.targetOnly()).buildAndRegister(ProjectMagus.id("pages"));

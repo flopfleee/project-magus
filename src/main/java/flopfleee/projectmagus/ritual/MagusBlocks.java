@@ -41,6 +41,20 @@ public final class MagusBlocks {
 	public static final Block GLASS_REED = plant("glass_reed", 5);
 	public static final java.util.List<Item> PLANTS = java.util.List.of(item("cinder_grass", CINDER_GRASS, Rarity.COMMON), item("ember_bloom", EMBER_BLOOM, Rarity.COMMON), item("glass_reed", GLASS_REED, Rarity.COMMON));
 
+	/** Tall enough to sit down in, and nothing ever rustles. */
+	public static final Block HUSHFERN = plant("hushfern", 0);
+	public static final Block MOONPETAL = plant("moonpetal", 6);
+	public static final Block MOONFLAX = plant("moonflax", 3);
+	public static final Block DUSKCAP = plant("duskcap", 7);
+	public static final java.util.List<Item> GLOAM_PLANTS = java.util.List.of(item("hushfern", HUSHFERN, Rarity.COMMON), item("moonpetal", MOONPETAL, Rarity.COMMON), item("duskcap", DUSKCAP, Rarity.COMMON));
+	public static final Block MOON_LANTERN = special("moon_lantern", flopfleee.projectmagus.gloam.GloamBlocks.Lantern::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3, 1200).sound(SoundType.LANTERN).noOcclusion()
+			.lightLevel(state -> state.getValue(flopfleee.projectmagus.gloam.GloamBlocks.Lantern.LIT) ? 15 : 0));
+	public static final Block DUSK_ARCH = special("dusk_arch", flopfleee.projectmagus.gloam.GloamBlocks.Arch::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(-1, 3600000).noLootTable().sound(SoundType.AMETHYST).noCollision().lightLevel(state -> 11));
+	public static final Block LOOM = special("vayles_loom", p -> new flopfleee.projectmagus.gloam.GloamStation(true, p), BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(-1, 3600000).noLootTable().sound(SoundType.WOOD).noOcclusion().lightLevel(state -> 6));
+	public static final Block BASIN = special("moon_basin", p -> new flopfleee.projectmagus.gloam.GloamStation(false, p), BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(-1, 3600000).noLootTable().sound(SoundType.STONE).noOcclusion().lightLevel(state -> 10));
+	public static final BlockEntityType<flopfleee.projectmagus.gloam.LoomEntity> LOOM_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ProjectMagus.id("loom"),
+			new BlockEntityType<>(flopfleee.projectmagus.gloam.LoomEntity::new, Set.of(LOOM, BASIN)));
+
 	private MagusBlocks() {
 	}
 
@@ -67,6 +81,11 @@ public final class MagusBlocks {
 					}))));
 		}
 		return all;
+	}
+
+	private static Block special(String name, java.util.function.Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties properties) {
+		ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, ProjectMagus.id(name));
+		return Registry.register(BuiltInRegistries.BLOCK, key, factory.apply(properties.setId(key)));
 	}
 
 	private static Block plant(String name, int light) {

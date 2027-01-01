@@ -102,6 +102,22 @@
 		"projectmagus:lava_bomb",
 		"projectmagus:slag_bite",
 		"projectmagus:heavy_hand",
-		"projectmagus:still_hot"
+		"projectmagus:still_hot",
+		"projectmagus:dusk_bite",
+		"projectmagus:hunt_spear",
+		"projectmagus:nightmare",
+		"projectmagus:moth_dust",
+		"projectmagus:dusk_arrow",
+		"projectmagus:hush_net",
+		"projectmagus:moonbeam",
+		"projectmagus:fell_asleep",
+		"projectmagus:vayle_lullaby",
+		"projectmagus:vayle_garden",
+		"projectmagus:vayle_hands",
+		"projectmagus:vayle_thorns",
+		"projectmagus:vayle_embrace",
+		"projectmagus:vayle_arrow",
+		"projectmagus:vayle_leap",
+		"projectmagus:vayle_knife"
 	]
 }

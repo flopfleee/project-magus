@@ -2272,5 +2272,224 @@
 				"attenuation_distance": 40
 			}
 		]
+	},
+	"gloam_air": {
+		"subtitle": "subtitles.projectmagus.gloam_air",
+		"sounds": [
+			{
+				"name": "projectmagus:gloam_air"
+			}
+		]
+	},
+	"gloam_open": {
+		"subtitle": "subtitles.projectmagus.gloam_open",
+		"sounds": [
+			{
+				"name": "projectmagus:gloam_open",
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"hunt_horn": {
+		"subtitle": "subtitles.projectmagus.hunt_horn",
+		"sounds": [
+			{
+				"name": "projectmagus:hunt_horn",
+				"attenuation_distance": 240
+			}
+		]
+	},
+	"hooves": {
+		"subtitle": "subtitles.projectmagus.hooves",
+		"sounds": [
+			{
+				"name": "projectmagus:hooves",
+				"attenuation_distance": 56
+			}
+		]
+	},
+	"stag_snort": {
+		"subtitle": "subtitles.projectmagus.stag_snort",
+		"sounds": [
+			{
+				"name": "projectmagus:stag_snort"
+			}
+		]
+	},
+	"dusk_growl": {
+		"subtitle": "subtitles.projectmagus.dusk_growl",
+		"sounds": [
+			{
+				"name": "projectmagus:dusk_growl",
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"dusk_hurt": {
+		"subtitle": "subtitles.projectmagus.dusk_hurt",
+		"sounds": [
+			{
+				"name": "projectmagus:dusk_hurt"
+			}
+		]
+	},
+	"nightmare_scream": {
+		"subtitle": "subtitles.projectmagus.nightmare_scream",
+		"sounds": [
+			{
+				"name": "projectmagus:nightmare_scream",
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"nightmare_hurt": {
+		"subtitle": "subtitles.projectmagus.nightmare_hurt",
+		"sounds": [
+			{
+				"name": "projectmagus:nightmare_hurt"
+			}
+		]
+	},
+	"moth_wings": {
+		"subtitle": "subtitles.projectmagus.moth_wings",
+		"sounds": [
+			{
+				"name": "projectmagus:moth_wings"
+			}
+		]
+	},
+	"hush_whisper": {
+		"subtitle": "subtitles.projectmagus.hush_whisper",
+		"sounds": [
+			{
+				"name": "projectmagus:hush_whisper"
+			}
+		]
+	},
+	"hush_hurt": {
+		"subtitle": "subtitles.projectmagus.hush_hurt",
+		"sounds": [
+			{
+				"name": "projectmagus:hush_hurt"
+			}
+		]
+	},
+	"net_land": {
+		"subtitle": "subtitles.projectmagus.net_land",
+		"sounds": [
+			{
+				"name": "projectmagus:net_land"
+			}
+		]
+	},
+	"moonbeam": {
+		"subtitle": "subtitles.projectmagus.moonbeam",
+		"sounds": [
+			{
+				"name": "projectmagus:moonbeam"
+			}
+		]
+	},
+	"dusk_arrow": {
+		"subtitle": "subtitles.projectmagus.dusk_arrow",
+		"sounds": [
+			{
+				"name": "projectmagus:dusk_arrow"
+			}
+		]
+	},
+	"dusk_arrow_hit": {
+		"subtitle": "subtitles.projectmagus.dusk_arrow_hit",
+		"sounds": [
+			{
+				"name": "projectmagus:dusk_arrow_hit"
+			}
+		]
+	},
+	"track_found": {
+		"subtitle": "subtitles.projectmagus.track_found",
+		"sounds": [
+			{
+				"name": "projectmagus:track_found"
+			}
+		]
+	},
+	"loom_string": {
+		"subtitle": "subtitles.projectmagus.loom_string",
+		"sounds": [
+			{
+				"name": "projectmagus:loom_string"
+			}
+		]
+	},
+	"loom_shuttle": {
+		"subtitle": "subtitles.projectmagus.loom_shuttle",
+		"sounds": [
+			{
+				"name": "projectmagus:loom_shuttle"
+			}
+		]
+	},
+	"lantern_lit": {
+		"subtitle": "subtitles.projectmagus.lantern_lit",
+		"sounds": [
+			{
+				"name": "projectmagus:lantern_lit",
+				"attenuation_distance": 40
+			}
+		]
+	},
+	"vayle_hum": {
+		"subtitle": "subtitles.projectmagus.vayle_hum",
+		"sounds": [
+			{
+				"name": "projectmagus:vayle_hum",
+				"attenuation_distance": 64
+			}
+		]
+	},
+	"vayle_lullaby": {
+		"subtitle": "subtitles.projectmagus.vayle_lullaby",
+		"sounds": [
+			{
+				"name": "projectmagus:vayle_lullaby",
+				"attenuation_distance": 80
+			}
+		]
+	},
+	"vayle_hurt": {
+		"subtitle": "subtitles.projectmagus.vayle_hurt",
+		"sounds": [
+			{
+				"name": "projectmagus:vayle_hurt",
+				"attenuation_distance": 96
+			}
+		]
+	},
+	"vayle_gone": {
+		"subtitle": "subtitles.projectmagus.vayle_gone",
+		"sounds": [
+			{
+				"name": "projectmagus:vayle_gone",
+				"attenuation_distance": 128
+			}
+		]
+	},
+	"dream_pop": {
+		"subtitle": "subtitles.projectmagus.dream_pop",
+		"sounds": [
+			{
+				"name": "projectmagus:dream_pop"
+			}
+		]
+	},
+	"thorns_rise": {
+		"subtitle": "subtitles.projectmagus.thorns_rise",
+		"sounds": [
+			{
+				"name": "projectmagus:thorns_rise",
+				"attenuation_distance": 32
+			}
+		]
 	}
 }

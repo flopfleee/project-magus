@@ -555,13 +555,14 @@ public class KilnTests {
 		int i = 0;
 		for (Item egg : MagusItems.EGGS) {
 			if (egg instanceof net.minecraft.world.item.SpawnEggItem) {
-				BlockPos pos = helper.absolutePos(new BlockPos(3 + 2 * (i % 4) * 2, 0, 9 + 4 * (i++ / 4)));
+				BlockPos pos = helper.absolutePos(new BlockPos(3 + 2 * (i % 4) * 2, 0, 4 + 4 * (i++ / 4)));
 				player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(egg));
 				player.getMainHandItem().useOn(new net.minecraft.world.item.context.UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false)));
 			}
 		}
 		var mobs = helper.getEntities(MagusEntities.SLAG_HOUND).size() + helper.getEntities(MagusEntities.UNFINISHED).size() + helper.getEntities(MagusEntities.KILNBACK).size() + helper.getEntities(MagusEntities.ASHLING).size()
-				+ helper.getEntities(MagusEntities.CINDER_ACOLYTE).size() + helper.getEntities(MagusEntities.CINDER_WARDEN).size() + helper.getEntities(MagusEntities.CINDERWRIGHT).size();
+				+ helper.getEntities(MagusEntities.CINDER_ACOLYTE).size() + helper.getEntities(MagusEntities.CINDER_WARDEN).size() + helper.getEntities(MagusEntities.CINDERWRIGHT).size()
+				+ helper.getEntities(MagusEntities.DUSK_HOUND).size() + helper.getEntities(MagusEntities.HUNTSMAN).size() + helper.getEntities(MagusEntities.NIGHTMARE).size() + helper.getEntities(MagusEntities.DUSK_HART).size() + helper.getEntities(MagusEntities.MOON_MOTH).size() + helper.getEntities(MagusEntities.HUSHED_CUB).size() + helper.getEntities(MagusEntities.HUSHED_STALKER).size() + helper.getEntities(MagusEntities.HUSHED_SEER).size();
 		check(helper, i >= 4 && mobs == i, "each egg should leave one behind: " + mobs + " of " + i);
 		helper.succeed();
 	}

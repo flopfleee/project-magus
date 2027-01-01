@@ -27,6 +27,9 @@ public class GrimoireItem extends Item {
 	@Override
 	public InteractionResult useOn(net.minecraft.world.item.context.UseOnContext context) {
 		var state = context.getLevel().getBlockState(context.getClickedPos());
+		if (flopfleee.projectmagus.gloam.Gloam.oak(state) && context.getPlayer() instanceof Player seeker && !flopfleee.projectmagus.gloam.Gloam.here(context.getLevel())) {
+			return !(seeker instanceof ServerPlayer one) || flopfleee.projectmagus.gloam.Gloam.knock(one, context.getClickedPos(), state) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+		}
 		if (!state.is(net.minecraft.world.level.block.Blocks.BLAST_FURNACE) || !(context.getPlayer() instanceof Player player) || flopfleee.projectmagus.kiln.Kiln.here(context.getLevel())) {
 			return InteractionResult.PASS;
 		}

@@ -1,0 +1,350 @@
+{
+	"textures": {
+		"side": "projectmagus:block/moon_lantern_lit",
+		"top": "projectmagus:block/moon_lantern_top",
+		"particle": "projectmagus:block/moon_lantern_top"
+	},
+	"elements": [
+		{
+			"from": [
+				3,
+				1,
+				3
+			],
+			"to": [
+				13,
+				12,
+				13
+			],
+			"faces": {
+				"north": {
+					"texture": "#side",
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					]
+				},
+				"south": {
+					"texture": "#side",
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					]
+				},
+				"east": {
+					"texture": "#side",
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					]
+				},
+				"west": {
+					"texture": "#side",
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					]
+				},
+				"up": {
+					"texture": "#top",
+					"uv": [
+						3,
+						3,
+						13,
+						13
+					]
+				},
+				"down": {
+					"texture": "#top",
+					"uv": [
+						3,
+						3,
+						13,
+						13
+					]
+				}
+			},
+			"shade": false
+		},
+		{
+			"from": [
+				2,
+				0,
+				2
+			],
+			"to": [
+				14,
+				1,
+				14
+			],
+			"faces": {
+				"north": {
+					"texture": "#top",
+					"uv": [
+						2,
+						2,
+						14,
+						14
+					]
+				},
+				"south": {
+					"texture": "#top",
+					"uv": [
+						2,
+						2,
+						14,
+						14
+					]
+				},
+				"east": {
+					"texture": "#top",
+					"uv": [
+						2,
+						2,
+						14,
+						14
+					]
+				},
+				"west": {
+					"texture": "#top",
+					"uv": [
+						2,
+						2,
+						14,
+						14
+					]
+				},
+				"up": {
+					"texture": "#top",
+					"uv": [
+						2,
+						2,
+						14,
+						14
+					]
+				},
+				"down": {
+					"texture": "#top",
+					"uv": [
+						2,
+						2,
+						14,
+						14
+					]
+				}
+			}
+		},
+		{
+			"from": [
+				1,
+				12,
+				1
+			],
+			"to": [
+				15,
+				13.5,
+				15
+			],
+			"faces": {
+				"north": {
+					"texture": "#top",
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					]
+				},
+				"south": {
+					"texture": "#top",
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					]
+				},
+				"east": {
+					"texture": "#top",
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					]
+				},
+				"west": {
+					"texture": "#top",
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					]
+				},
+				"up": {
+					"texture": "#top",
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					]
+				},
+				"down": {
+					"texture": "#top",
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					]
+				}
+			}
+		},
+		{
+			"from": [
+				4,
+				13.5,
+				4
+			],
+			"to": [
+				12,
+				15,
+				12
+			],
+			"faces": {
+				"north": {
+					"texture": "#top",
+					"uv": [
+						4,
+						4,
+						12,
+						12
+					]
+				},
+				"south": {
+					"texture": "#top",
+					"uv": [
+						4,
+						4,
+						12,
+						12
+					]
+				},
+				"east": {
+					"texture": "#top",
+					"uv": [
+						4,
+						4,
+						12,
+						12
+					]
+				},
+				"west": {
+					"texture": "#top",
+					"uv": [
+						4,
+						4,
+						12,
+						12
+					]
+				},
+				"up": {
+					"texture": "#top",
+					"uv": [
+						4,
+						4,
+						12,
+						12
+					]
+				},
+				"down": {
+					"texture": "#top",
+					"uv": [
+						4,
+						4,
+						12,
+						12
+					]
+				}
+			}
+		},
+		{
+			"from": [
+				6.5,
+				15,
+				6.5
+			],
+			"to": [
+				9.5,
+				16,
+				9.5
+			],
+			"faces": {
+				"north": {
+					"texture": "#top",
+					"uv": [
+						6,
+						6,
+						9,
+						9
+					]
+				},
+				"south": {
+					"texture": "#top",
+					"uv": [
+						6,
+						6,
+						9,
+						9
+					]
+				},
+				"east": {
+					"texture": "#top",
+					"uv": [
+						6,
+						6,
+						9,
+						9
+					]
+				},
+				"west": {
+					"texture": "#top",
+					"uv": [
+						6,
+						6,
+						9,
+						9
+					]
+				},
+				"up": {
+					"texture": "#top",
+					"uv": [
+						6,
+						6,
+						9,
+						9
+					]
+				},
+				"down": {
+					"texture": "#top",
+					"uv": [
+						6,
+						6,
+						9,
+						9
+					]
+				}
+			}
+		}
+	]
+}

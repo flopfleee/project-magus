@@ -143,6 +143,7 @@ for spell, words in MYTHICS.items():
 SUBTITLES.update(god_rise="Something climbs out of the dark", god_roar="A god roars", god_whisper="Something whispers", god_limb="A limb bursts from the ground", god_gaze="A god stares", god_inhale="A god breathes in", god_snap="A god bites", god_devour="The light goes out", god_hurt="A god is hurt", god_death="A god dies")
 SUBTITLES.update(dark_cast="Darkness gathers", dark_rend="The world tears", dark_stitch="A shadow is pinned", dark_shut="The night closes", dark_stars="Dead stars ring", dark_shade="A shadow stands up", dark_bolt="Darkness flies", dark_sink="Something goes under", dark_veil="A veil is drawn", dark_eye="An eye stirs", dark_eye_open="An eye opens", dark_sun="The black sun moves", dark_sun_land="The black sun falls")
 SUBTITLES.update(vow_sworn="A vow is sworn", vow_break="A vow breaks", vow_bell="A small bell rings", dawn_choir="Voices, far off", heaven_call="A horn sounds, very high up", chalk="Chalk on stone")
+SUBTITLES.update(gloam_open="A tree opens", gloam_air="The Gloaming breathes", hunt_horn="A horn, a long way off", hooves="Hooves", stag_snort="A stag snorts", dusk_growl="A dusk hound growls", dusk_hurt="A dusk hound yelps", nightmare_scream="Somebody screams in your voice", nightmare_hurt="Something flinches", moth_wings="Big soft wings", hush_whisper="Somebody whispers", hush_hurt="Somebody gasps", net_land="A net lands", moonbeam="Moonlight falls", dusk_arrow="A bow is loosed", dusk_arrow_hit="An arrow lands", track_found="A footprint", loom_string="Thread is pulled tight", loom_shuttle="A shuttle flies", lantern_lit="A lantern lights", vayle_hum="Vayle hums", vayle_lullaby="Vayle sings", vayle_hurt="Vayle cries out", vayle_gone="Vayle wakes up", dream_pop="A dream bursts", thorns_rise="Thorns come up")
 SUBTITLES.update(forge_take="Metal is set down", forge_light="Coals catch", forge_bellows="Bellows breathe", forge_sand="Sand is packed", forge_pour="Molten metal pours", forge_break="A mould breaks", forge_hearth="A hearth roars", forge_clang="A hammer falls", forge_quench="Hot metal hisses", kiln_open="A furnace opens", hound_growl="A slag hound growls", metal_groan="Something unfinished groans", metal_hurt="Metal is struck", kiln_air="The Kiln breathes", cinder_chant="Somebody mutters", cinder_bolt="An ember flies", cinder_burst="An ember bursts", cinder_hurt="A mage is hurt", cinder_death="A mage falls", first_step="Something enormous takes a step", first_slam="Iron hits the floor", first_groan="Metal groans", first_crack="Metal cracks", first_core="Something catches fire", first_death="The First Try stops", tank_dump="Water falls", vent_blow="A vent opens", volcano_rumble="The ground rumbles", volcano_erupt="A volcano erupts", lava_bomb="Something falls, burning", bomb_land="Molten rock lands")
 SUBTITLES.update(michael_swing="Michael swings his sword", michael_clang="Steel rings", michael_wings="Great wings beat", michael_speaks="Michael speaks", michael_spear="A spear of light lands", michael_beam="Light roars", michael_land="Michael lands", michael_yield="Michael kneels", city_break="The city breaks")
 SUBTITLES.update(hell_chant="Something answers from below", hell_whisper="Something whispers a price", hell_claim="Something is claimed", blood_draw="Blood hits the floor", hell_drag="Something takes hold", souls_free="Souls are let go", totem_laugh="A totem laughs", totem_break="A totem breaks", duke_roar="Azberith roars",
@@ -582,7 +583,7 @@ lang.update({
     "item.projectmagus.first_heart": "First Heart",
     "item.projectmagus.first_heart.tooltip": "Still beating, more or less. Carry it, and take a +5 piece of kilnsteel to the hearth of Solenne's Forge: it will take one more.",
     "item.projectmagus.kiln_seal": "Seal of the Kiln",
-    "item.projectmagus.kiln_seal.tooltip": "He had been sitting on it. One of seven. Together they used to open something.",
+    "item.projectmagus.kiln_seal.tooltip": "He had been sitting on it. One of seven. Hold your grimoire to a dark oak while the sun is setting, and it will let you through to the next one.",
     "item.projectmagus.first_hand": "The First Hand",
     "item.projectmagus.first_hand.tooltip": "Goes in the off hand. Heavy strikes throw molten metal six blocks in front of you. Does nothing to other players.",
     "hint.projectmagus.forge.firsthand": "She would never forgive you",
@@ -1011,6 +1012,192 @@ for name, words in LIGHT.items():
     for end in ("", ".player", ".item"):
         lang[f"death.attack.projectmagus.{name}{end}"] = "%1$s " + words
 recipe("black_effigy", ["minecraft:nether_star", "minecraft:wither_skeleton_skull", "minecraft:echo_shard", "minecraft:echo_shard", "minecraft:crying_obsidian", "minecraft:crying_obsidian", "minecraft:ender_eye", "minecraft:ink_sac", "minecraft:nautilus_shell"], "minecraft:nether_star")
+# ---------------------------------------------------------------- the Gloaming
+lang.update({
+    "biome.projectmagus.gloaming": "The Gloaming",
+    "hint.projectmagus.gloam.seal": "It knows that you haven't finished what you were doing in the Kiln",
+    "hint.projectmagus.gloam.dusk": "Not yet. Come back when the sun is going down",
+    "message.projectmagus.gloam.arrive": "The Gloaming. Keep your voice down.",
+    "message.projectmagus.gloam.look": "Vayle's Lodge is out here somewhere. There are hollow trees with doors on, and every one of them has a map in it. Lights, running and loud spells will get you noticed. Ferns and water will hide you.",
+    "message.projectmagus.gloam.found": "Vayle's Lodge",
+    "message.projectmagus.gloam.found.sub": "The bed is still made",
+    "message.projectmagus.gloam.how": "Nothing will follow you in here. String the loom with moonflax, weave in something that you caught, and then put it in the moon basin at the back. Dark oaks will open here from now on.",
+    "message.projectmagus.gloam.where": "The Lodge is about %s blocks to the %s. The glade is marked as well. Nobody has gone there on purpose for a long time",
+    "hint.projectmagus.hide_map": "This isn't a map of anywhere round here",
+    "item.projectmagus.hide_map": "Hide Map",
+    "item.projectmagus.hide_map.open": "Map to the Lodge",
+    "item.projectmagus.hide_map.tooltip": "Use it in the Gloaming to unfold it.",
+    "screen.projectmagus.gloam.notice": "Noticed",
+    "screen.projectmagus.gloam.hidden": "Hidden",
+    "screen.projectmagus.vayle.drowsy": "Drowsy",
+    "hint.projectmagus.hunt.horn": "A horn. You've been heard. Hide, quickly",
+    "hint.projectmagus.hunt.passed": "They went straight past",
+    "hint.projectmagus.hunt.rides": "The Wild Hunt is riding",
+    "hint.projectmagus.hunt.lost": "They've lost you",
+    "hint.projectmagus.hunt.won": "Without him, they're only dogs",
+    "hint.projectmagus.tracks.fresh": "Fresh tracks. Follow them, and go quietly",
+    "hint.projectmagus.tracks.near": "It's just ahead. Slowly, now",
+    "hint.projectmagus.bounty.more": "%s: %s of %s",
+    "hint.projectmagus.bounty.done": "%s: done. Go and tell a seer",
+    "bounty.projectmagus.hounds": "Dusk hounds",
+    "bounty.projectmagus.mares": "Nightmares",
+    "bounty.projectmagus.moths": "Moon moths",
+    "bounty.projectmagus.hart": "A dusk hart",
+    "bounty.projectmagus.huntsman": "The huntsman",
+    "message.projectmagus.bounty.ask.hounds": "Seer: The dogs have been at the bottom of the ladder all week. We can't get down to fetch water.",
+    "message.projectmagus.bounty.ask.mares": "Seer: One of the little ones met herself in the wood, and it wasn't smiling the way that she does. Would you see to it?",
+    "message.projectmagus.bounty.ask.moths": "Seer: We need silk. They'll come to you if you hold a light up. Mind the dust.",
+    "message.projectmagus.bounty.ask.hart": "Seer: Somebody is ill, and it wants broth. Follow the footprints. Don't run.",
+    "message.projectmagus.bounty.ask.huntsman": "Seer: I'll say this quietly. Somebody ought to tell him that he can stop. He won't listen, so you'll have to tell him hard.",
+    "message.projectmagus.bounty.terms": "%s, %s in all. Come back to any seer when it's done.",
+    "message.projectmagus.bounty.still": "Seer: %s. That's %s of %s. I can wait. It's always evening.",
+    "message.projectmagus.bounty.paid": "Seer: Good. Thank you. Take this, and don't tell the others how much.",
+    "message.projectmagus.hushed.warn.0": "Somebody whispers: Put that out.",
+    "message.projectmagus.hushed.warn.1": "Somebody whispers: You'll bring them down on all of us. Hush.",
+    "message.projectmagus.hushed.warn.2": "Somebody whispers: Be quiet, or be somewhere else.",
+    "message.projectmagus.hushed.cub.0": "Cub: Are you allowed out on your own?",
+    "message.projectmagus.hushed.cub.1": "Cub: I can go a whole day without making a noise. Listen.",
+    "message.projectmagus.hushed.cub.2": "Cub: If you meet yourself in the wood, don't blink.",
+    "message.projectmagus.hushed.cub.3": "Cub: There's a lady in the glade who gives you cake. We aren't allowed.",
+    "message.projectmagus.hushed.cub.4": "Cub: Did you really see her? Was she nice?",
+    "message.projectmagus.hushed.cub.5": "Cub: Seer says that you're allowed to shout now, if you want to. Go on. Do one.",
+    "message.projectmagus.hushed.stalker.0": "Stalker: You walk like a cow. No offence.",
+    "message.projectmagus.hushed.stalker.1": "Stalker: If the horn goes, get in the ferns. Don't think about it. Ferns.",
+    "message.projectmagus.hushed.stalker.2": "Stalker: The harts hear you long before you see them. Crouch when you think it's too early to.",
+    "message.projectmagus.hushed.stalker.3": "Stalker: He charges in a straight line. Everybody forgets that he can't turn.",
+    "message.projectmagus.hushed.stalker.4": "Stalker: So it's done. I thought that I'd feel better about it.",
+    "message.projectmagus.hushed.stalker.5": "Stalker: You can carry a light here. Nobody will say a word.",
+    "entity.projectmagus.dusk_hound": "Dusk Hound", "entity.projectmagus.huntsman": "The Huntsman", "entity.projectmagus.nightmare": "Nightmare",
+    "entity.projectmagus.dusk_hart": "Dusk Hart", "entity.projectmagus.moon_moth": "Moon Moth",
+    "entity.projectmagus.hushed_cub": "Hushed Cub", "entity.projectmagus.hushed_stalker": "Hushed Stalker", "entity.projectmagus.hushed_seer": "Hushed Seer",
+    "entity.projectmagus.kind_vayle": "The Kind Vayle", "entity.projectmagus.vayle_dream": "The Kind Vayle", "entity.projectmagus.dusk_arrow": "Dusk Arrow",
+    "item.projectmagus.dusk_hound_spawn_egg": "Dusk Hound Spawn Egg", "item.projectmagus.huntsman_spawn_egg": "Huntsman Spawn Egg", "item.projectmagus.nightmare_spawn_egg": "Nightmare Spawn Egg",
+    "item.projectmagus.dusk_hart_spawn_egg": "Dusk Hart Spawn Egg", "item.projectmagus.moon_moth_spawn_egg": "Moon Moth Spawn Egg",
+    "item.projectmagus.hushed_cub_spawn_egg": "Hushed Cub Spawn Egg", "item.projectmagus.hushed_stalker_spawn_egg": "Hushed Stalker Spawn Egg", "item.projectmagus.hushed_seer_spawn_egg": "Hushed Seer Spawn Egg",
+    "item.projectmagus.kind_vayle_spawn_egg": "Kind Vayle Spawn Egg",
+    "block.projectmagus.hushfern": "Hushfern", "block.projectmagus.moonpetal": "Moonpetal", "block.projectmagus.moonflax": "Moonflax", "block.projectmagus.duskcap": "Duskcap",
+    "block.projectmagus.moon_lantern": "Moon Lantern", "block.projectmagus.dusk_arch": "The Way Back", "block.projectmagus.vayles_loom": "Vayle's Loom", "block.projectmagus.moon_basin": "Moon Basin",
+    "item.projectmagus.moonflax": "Moonflax",
+    "item.projectmagus.hart_velvet": "Hart Velvet", "item.projectmagus.hart_velvet.tooltip": "Off a dusk hart. Weave it into something that keeps you moving.",
+    "item.projectmagus.hound_fang": "Hound Fang", "item.projectmagus.hound_fang.tooltip": "Off a dusk hound. Weave it into something that hits harder.",
+    "item.projectmagus.moth_silk": "Moth Silk", "item.projectmagus.moth_silk.tooltip": "Off a moon moth. Weave it into something that holds mana.",
+    "item.projectmagus.mare_hair": "Nightmare Hair", "item.projectmagus.mare_hair.tooltip": "Off a nightmare. Nobody knows whose it was. Weave it into something that keeps you safe.",
+    "item.projectmagus.dream_silk": "Dream Silk", "item.projectmagus.dream_silk.tooltip": "All that there is left of her. It will take a +5 ring or amulet one further.",
+    "item.projectmagus.hart_ring": "Hart Ring", "item.projectmagus.hart_amulet": "Hart Amulet",
+    "item.projectmagus.hound_ring": "Hound Ring", "item.projectmagus.hound_amulet": "Hound Amulet",
+    "item.projectmagus.moth_ring": "Moth Ring", "item.projectmagus.moth_amulet": "Moth Amulet",
+    "item.projectmagus.mare_ring": "Nightmare Ring", "item.projectmagus.mare_amulet": "Nightmare Amulet",
+    "item.projectmagus.kind_amulet": "The Kind Dream",
+    "item.projectmagus.charm.unset": "Unfinished %s",
+    "item.projectmagus.charm.unset.tooltip": "Put it in the moon basin at the back of Vayle's Lodge, and take it out when it's brightest.",
+    "item.projectmagus.charm.wear": "Use it to put it on",
+    "amulet.projectmagus.hart": "Movement spells leave you running faster for a moment.",
+    "amulet.projectmagus.hound": "Keep hitting the same monster and each hit does 3% more, up to 15%.",
+    "amulet.projectmagus.moth": "Killing a monster gives you 15 mana.",
+    "amulet.projectmagus.mare": "Every 30 seconds, one hit from a monster does half as much.",
+    "amulet.projectmagus.kind": "Every 10 minutes, something that should have killed you doesn't. People still can.",
+    "hint.projectmagus.charm.unset": "It isn't finished. It needs the moon on it first",
+    "hint.projectmagus.charm.on": "You put on %s",
+    "hint.projectmagus.charm.woken": "You wake up. It was only a dream",
+    "hint.projectmagus.loom.string": "String it with %s moonflax first",
+    "hint.projectmagus.loom.ring": "It will be a ring. Use an empty hand to change that, or weave something in",
+    "hint.projectmagus.loom.amulet": "It will be an amulet. Use an empty hand to change that, or weave something in",
+    "hint.projectmagus.loom.essence": "It wants velvet, a fang, silk or hair. Or something that you've already made",
+    "hint.projectmagus.loom.start": "Throw the shuttle when the light is over the mark",
+    "hint.projectmagus.loom.perfect": "Perfect. %s to go",
+    "hint.projectmagus.loom.good": "Near enough. %s to go",
+    "hint.projectmagus.loom.poor": "Too loose. %s to go",
+    "hint.projectmagus.loom.off": "It's off the loom. Now it needs the moon on it",
+    "hint.projectmagus.loom.kind": "You couldn't make this any better",
+    "hint.projectmagus.loom.most": "There isn't any further for it to go",
+    "hint.projectmagus.loom.dream": "To go past +5 it needs dream silk as well",
+    "hint.projectmagus.loom.upgrade": "Improving that takes %s %s",
+    "hint.projectmagus.loom.basin": "Put something straight off the loom in here",
+    "hint.projectmagus.loom.soak": "Take it out when it's brightest",
+    "hint.projectmagus.loom.done": "%s. You took it out at just the right moment",
+    "hint.projectmagus.loom.early": "%s. It could have stayed in for longer",
+    "hint.projectmagus.loom.late": "%s. It was in there for too long",
+    "advice.projectmagus.loom.string": "String it with moonflax",
+    "advice.projectmagus.loom.weave": "%s. Weave in what you caught",
+    "advice.projectmagus.loom.throw": "Throw when the light meets the mark",
+    "advice.projectmagus.loom.ring": "Ring",
+    "advice.projectmagus.loom.amulet": "Amulet",
+    "advice.projectmagus.loom.basin": "Put unfinished jewellery in",
+    "advice.projectmagus.loom.wait": "Wait for it",
+    "advice.projectmagus.loom.now": "Now",
+    "advice.projectmagus.loom.spoiling": "Too long",
+    "hint.projectmagus.vayle.stay": "She'd rather that you stayed",
+    "hint.projectmagus.vayle.dream": "You're hitting a dream. Light a lantern, and get her to come to it",
+    "hint.projectmagus.vayle.lit": "She's in the light. Now",
+    "hint.projectmagus.vayle.asleep": "You fall asleep",
+    "item.projectmagus.gloam_seal": "Seal of the Gloaming",
+    "item.projectmagus.gloam_seal.tooltip": "She had been using it to keep a page flat. Two of seven.",
+    "item.projectmagus.pressed_page": "Pressed Page",
+    "item.projectmagus.pressed_page.tooltip": "Kept flat between two leaves. Use it to put it in your Grimoire.",
+    "screen.projectmagus.pages.gloam": "Somebody in the Gloaming will have it. The seers keep them in their shrines.",
+    "screen.projectmagus.pages.dream": "She has it. She doesn't know that she has.",
+    "screen.projectmagus.tab.gear": "Gear",
+    "screen.projectmagus.gear.title": "What you're wearing",
+    "screen.projectmagus.gear.ring": "Ring",
+    "screen.projectmagus.gear.amulet": "Amulet",
+    "screen.projectmagus.gear.none": "Nothing",
+    "screen.projectmagus.gear.take": "Click to take it off",
+    "screen.projectmagus.gear.total": "Against monsters",
+    "screen.projectmagus.gear.people": "Against people it counts for %s%% of that, and nothing at all in ranked 2D.",
+    "screen.projectmagus.gear.empty": "Kilnsteel comes from Solenne's Forge. Rings and amulets come off Vayle's loom.",
+})
+for line, words in dict(
+        sees="Oh! Hello. You came. Nobody ever comes. Do sit down.",
+        talk1="Are you cold? You look cold. Is that better?",
+        talk2="Everybody is very happy here. You can ask anybody. Well. You could.",
+        talk3="I had sisters. I think they're late.",
+        talk4="You aren't frightened of me, are you? No. Of course you aren't. Nobody is. That was the whole idea.",
+        talk5="You keep looking at the gate. Don't look at the gate.",
+        struck="Ow. That's all right. You didn't mean it. Come here.",
+        leaving="You're going? But you only just got here.",
+        rise="Let me look at you. Oh, you're tired. I can always tell.",
+        second="You're not very good at being looked after, are you?",
+        third="I was the best there ever was at this. I gave it up. I gave it up so that you would stay.",
+        guess="Guess who.", dreams="There. Now there's enough of me to go round.", wolves="You remember the dogs. They only want to play.", embrace="There. There. Isn't that better?",
+        run="I'll count to three. You should run. I'd like it if you ran.",
+        plead="Stop. Please. Put it down. You don't have to do anything. Just stay, and it'll all be as it was.",
+        refused="No. No, they never do.", stayed="Thank you. You see? That's so much better.",
+        end1="You're still here. You're frightened to death, and you're still here.",
+        end2="So that's what it's like. I thought it would be different.",
+        end3="It's all right. It was only ever me. Go home, love. Mind the step.",
+        ).items():
+    lang["message.projectmagus.vayle." + line] = "Vayle: " + words
+lang["message.projectmagus.kiln.onward"] = "The seal opens the way to the Gloaming. Hold your grimoire to a dark oak in the overworld while the sun is setting."
+lang["message.projectmagus.vayle.trusted"] = "The wood has gone quiet in a different way. The Hushed won't mind what you carry from now on."
+lang["message.projectmagus.vayle.reward"] = "There was something woven into the swing. It will take a +5 ring or amulet to +6, on the loom."
+DUSK = dict(dusk_bite="was brought down by dusk hounds", hunt_spear="was run down by the Wild Hunt", nightmare="met somebody they knew", moth_dust="stood under a moth", dusk_arrow="was asked to be quiet", hush_net="got tangled up with the Hushed", moonbeam="was found by the moon",
+            fell_asleep="fell asleep, and stayed", vayle_lullaby="was sung to sleep by Vayle", vayle_garden="lay down in the flowers", vayle_hands="guessed wrong", vayle_thorns="walked through Vayle's garden", vayle_embrace="was held until it stopped hurting", vayle_arrow="was shot by the best there ever was", vayle_leap="didn't look up", vayle_knife="should have run faster")
+FORGED.update(DUSK)
+for name, words in DUSK.items():
+    save(f"data/projectmagus/damage_type/{name}.json", {"message_id": f"projectmagus.{name}", "exhaustion": 0.1, "scaling": "never"})
+    for end in ("", ".player", ".item"):
+        lang[f"death.attack.projectmagus.{name}{end}"] = "%1$s " + words
+WILD = [("moonflax", 6, 2, 5), ("minecraft:sweet_berries", 4, 2, 6), ("minecraft:glow_berries", 3, 2, 5), ("minecraft:arrow", 2, 4, 12), ("minecraft:iron_ingot", 2, 1, 4)]
+CATCH = [("hart_velvet", 2, 1, 1), ("hound_fang", 2, 1, 1), ("moth_silk", 2, 1, 1), ("mare_hair", 1, 1, 1)]
+chest("gloam_hollow", (1, [("hide_map", 1, 1, 1)]), ((3, 5), [*WILD, ("minecraft:bread", 4, 2, 4), ("minecraft:golden_carrot", 2, 2, 4), *CATCH]))
+chest("gloam_camp", ((3, 6), [*WILD, ("minecraft:cooked_beef", 4, 2, 4), ("minecraft:leather", 3, 1, 4), *CATCH, ("pressed_page", 2, 1, 1), ("hide_map", 1, 1, 1)]))
+chest("gloam_stones", ((3, 5), [("moonflax", 4, 2, 6), ("minecraft:amethyst_shard", 4, 2, 6), ("minecraft:diamond", 3, 1, 3), ("minecraft:ender_pearl", 2, 1, 2), ("mare_hair", 3, 1, 2), ("pressed_page", 3, 1, 1)]))
+chest("gloam_ruin", ((4, 7), [*WILD, *CATCH, ("minecraft:gold_ingot", 3, 2, 6), ("minecraft:diamond", 3, 1, 3), ("minecraft:golden_apple", 2, 1, 1), ("minecraft:emerald", 2, 1, 4), ("pressed_page", 3, 1, 1)]))
+chest("gloam_shrine", (1, [("pressed_page", 1, 1, 1)]), ((3, 6), [*WILD, *CATCH, ("minecraft:diamond", 3, 1, 3), ("minecraft:golden_apple", 2, 1, 1), ("minecraft:amethyst_shard", 3, 2, 5)]))
+chest("gloam_nest", ((3, 5), [("moth_silk", 6, 1, 3), ("moonflax", 4, 2, 5), ("minecraft:string", 4, 3, 9), ("minecraft:glow_berries", 3, 2, 6), ("minecraft:diamond", 2, 1, 2), ("pressed_page", 1, 1, 1)]))
+chest("gloam_village", ((5, 8), [*WILD, *CATCH, ("minecraft:rabbit_stew", 2, 1, 1), ("minecraft:emerald", 3, 1, 4), ("minecraft:diamond", 2, 1, 2), ("hide_map", 1, 1, 1), ("pressed_page", 3, 1, 1)]))
+for plant in ("hushfern", "moonpetal", "duskcap", "moon_lantern"):
+    save(f"data/projectmagus/loot_table/blocks/{plant}.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"projectmagus:{plant}"}]}]} if plant != "moon_lantern" else {"type": "minecraft:block"})
+save("data/projectmagus/loot_table/blocks/moonflax.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "projectmagus:moonflax", "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 3}}]}]}]})
+DUSKFOG = "#2b2547"
+save("data/projectmagus/dimension_type/gloaming.json", {"ambient_light": 0.42, "attributes": {"minecraft:gameplay/bed_rule": {"can_set_spawn": "never", "can_sleep": "never"}, "minecraft:gameplay/can_start_raid": False, "minecraft:gameplay/respawn_anchor_works": False,
+    "minecraft:visual/ambient_light_color": "#8c8cc4", "minecraft:visual/fog_color": DUSKFOG, "minecraft:visual/fog_start_distance": 18.0, "minecraft:visual/fog_end_distance": 150.0, "minecraft:visual/sky_light_factor": 0.0},
+    "cardinal_light": "default", "coordinate_scale": 1.0, "has_ceiling": False, "has_ender_dragon_fight": False, "has_fixed_time": True, "has_skylight": False, "height": 256, "infiniburn": "#minecraft:infiniburn_overworld", "logical_height": 256, "min_y": 0,
+    "monster_spawn_block_light_limit": 0, "monster_spawn_light_level": 0, "skybox": "none", "timelines": []})
+save("data/projectmagus/worldgen/biome/gloaming.json", {"attributes": {"minecraft:visual/fog_color": DUSKFOG, "minecraft:audio/ambient_sounds": {"loop": "projectmagus:gloam_air"}}, "carvers": [], "downfall": 0.6,
+    "effects": {"water_color": "#4a6ac8", "grass_color": "#4f7d78", "foliage_color": "#46528c", "dry_foliage_color": "#5a5480"}, "features": [], "has_precipitation": False, "temperature": 0.5})
+save("data/projectmagus/dimension/vayles_gloaming.json", {"type": "projectmagus:gloaming", "generator": {"type": "projectmagus:gloaming", "biome": "projectmagus:gloaming"}})
+
 DAMAGING = [s for s, v in SPELLS.items() if v[5]] + list(MYTHICS) + list(ULTIMATES) + [s for s, v in [*FORBIDDEN.items(), *HALLOWED.items()] if v[4]] + ["salt_burn", "slam", "backlash", "strike"] + list(DARK) + list(DUKE) + list(LIGHT) + list(FORGED)
 save("assets/projectmagus/lang/en_us.json", lang)
 save("assets/projectmagus/lang/en_gb.json", lang)

@@ -10,7 +10,7 @@ import net.minecraft.network.chat.Component;
 
 /** The tabs shared by the grimoire's screens. The last two are only there for those it concerns. */
 enum GrimoireTabs {
-	SPELLS, FRAMES, SKILLS, SCHOOL, RANKS, PAGES, VOWS, SINS;
+	SPELLS, FRAMES, SKILLS, SCHOOL, RANKS, PAGES, GEAR, VOWS, SINS;
 
 	private static final int GAP = 2;
 	static final int HEIGHT = 14;
@@ -77,6 +77,7 @@ enum GrimoireTabs {
 			case SCHOOL -> new SchoolScreen();
 			case RANKS -> new LadderScreen();
 			case PAGES -> new PagesScreen();
+			case GEAR -> new GearScreen();
 			case VOWS -> new VowScreen();
 			case SINS -> new SinScreen();
 		};

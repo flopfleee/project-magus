@@ -299,6 +299,80 @@ Pieces come out **Rough**, **Sound** (50), **Fine** (75) or **Masterwork** (92).
 
 **Against other players** these stats count for a quarter, and never more than 15%. In 2D matches they count for nothing. Against monsters they count in full.
 
+## The Gloaming
+Vayle's realm, and the second of the seven. It is a forest as big as you like, and it has been five minutes from dark for nine hundred years.
+
+**Getting there:** beat the First Try and get the Seal of the Kiln. Then hold your grimoire to a **dark oak** in the overworld **while the sun is setting**, and stand still. You come out next to an arch between two pale trees. Use the arch to go home.
+
+**You are being listened to.** The eye at the top of the screen opens as you get noticed. Holding a light, running, standing in the light, being on fire and casting all open it. Loud spells are worse than quiet ones, fire is the worst, and the school of Shadow hardly makes a sound. Crouching, standing still and water close it. Standing in tall blue **hushfern**, or crouching in water, hides you completely.
+
+If it opens all the way, a horn goes. You have eight seconds to hide before the **Wild Hunt** rides: a huntsman on a stag, and his dogs. Lose them in the ferns, get indoors, or kill the huntsman.
+
+### What is out there
+| Place | What it is like |
+|---|---|
+| Hollow tree | Somebody lives in it. Three floors, and always a **Hide Map** with the Lodge and the glade marked on it. There is one near where you arrive |
+| Hunters' camp | Lean-tos round a blue fire |
+| Standing stones | Nobody will say who put them there. Nightmares like them |
+| Ruin | Older than Vayle, and full of dogs |
+| Shrine | A seer looks after it. Always has a **Pressed Page** |
+| Moth nest | Silk, slung between four trees |
+| Treetop village | Six trees, joined up by bridges, with a ladder up the middle one |
+| **Vayle's Lodge** | Nothing will follow you in. Her loom and the moon basin are inside |
+| **The glade** | Don't |
+
+| Creature | What it does |
+|---|---|
+| Dusk hound | Goes round you in a pack. One at a time crouches, and then jumps. You can only see them properly when they have made their minds up |
+| The huntsman | Paws the ground, shows you the line he is going to take, and then can't turn. Throws his spear from further off |
+| Nightmare | Has borrowed your name. Only moves when nobody is looking at it, and can't stand light |
+| Dusk hart | Runs if it hears you. Crouch. One in seven is white, and drops more |
+| Moon moth | Comes to a light. Hit it, and it lets go of a ring of dust that blinds you |
+
+**Tracks:** every so often there are glowing hoofprints near you. Follow them quietly and there is a hart at the end.
+
+**The Hushed** live here, and whisper. They leave you alone unless you are making a noise, and they tell you once before they do anything about it. Cubs throw nets, stalkers draw a bow that you can see being drawn, and seers bring the moon down in rings. Right-click a **seer** and she will have a job for you, and pays for it in moonflax and parts.
+
+### Vayle's loom
+It makes the two things that the Forge can't: a **ring** and an **amulet**. They have their own slots, on the **Gear** tab of your grimoire (**K**), which also adds up everything that you have on.
+1. **String it** with six moonflax. Use an empty hand to change between a ring and an amulet.
+2. **Weave in** something you caught: hart velvet, a hound fang, moth silk or nightmare hair.
+3. **Throw the shuttle** eight times. A light goes back and forth, faster each time, and you want it over the mark.
+4. **Soak it** in the moon basin at the back, and take it out when it is brightest.
+
+| Made with | Ring | Amulet (half as much, and also) |
+|---|---|---|
+| Hart velvet | Faster cooldowns, shorter staggers | Movement spells leave you running faster |
+| Hound fang | Spell power | Hitting the same monster again does 3% more each time, up to 15% |
+| Moth silk | Mana | Killing a monster gives you 15 mana |
+| Nightmare hair | Less damage taken | Every 30 seconds, one hit from a monster does half |
+
+Put a finished one back on the loom with more of the same to improve it, up to +5. Like the rest of your gear, they count for a quarter as much against people and do nothing in ranked 2D, and what the amulets do only works on monsters.
+
+### The Kind Vayle
+She dreamt of a world where nobody was afraid of her. She died, and the dream didn't. It sits on a swing under a very big tree, it is delighted to see you, and it won't let you leave.
+
+Talk to her, hit her, or talk to her once and then try to go. **In the dark she is only a dream**, and you do less than a third of your damage. There are **four moon lanterns** round the glade: hit or use one and it burns for 24 seconds, and in its light she is real. Get her to come to you there.
+
+Most of what she does makes you **drowsy**. At the top of the bar you fall asleep for two seconds, and it hurts. It wears off faster in lantern light.
+
+| What she does | What to do about it |
+|---|---|
+| Embrace | Arms out, and then along the line on the ground. Step off it or parry. If she gets you, hit her until she lets go |
+| Lullaby | Three rings, with four gaps in each. Stand in the gaps |
+| Garden | Buds come up under you and burst. Keep moving |
+| Guess who | She vanishes, and there is a ring behind you. Get out of it |
+| Dreams | Three of her. Two are fakes, and hitting one makes you drowsy. The real one has a shadow, and the light bursts the others |
+| Thorns | A line of them, three times |
+| The dogs | Three hounds |
+| Snuff | Puts your lantern out |
+| Arrows | Five at once, and you can see where each one is going |
+| Leap | A big ring. Don't be in it |
+| "Run" | It goes dark, and she comes out of it three times with a knife |
+| Pleading | She kneels and gets better. Hit her until she stops |
+
+**What you get:** **Dream Silk**, which takes a +5 ring or amulet to +6, and a lot of moonflax and parts. The first time, the **Seal of the Gloaming** and an amulet called **The Kind Dream**: every ten minutes, something that should have killed you doesn't, unless it was a person. It has a one in four chance of turning up after that. The Hushed don't mind what you do from then on. She is back after twenty minutes.
+
 ## Object spells
 Eight spells need something to work with, the way a street magician does. Learn them from scrolls like any other. The number on the slot is how many casts you're carrying, and a grey slot means you're out. You use up nothing in creative mode or in 2D matches.
 
@@ -374,10 +448,11 @@ Heavenfall needs a sky, so it does nothing in the Nether or the End. The sun or 
 If you die, leave or lose a pedestal, it fails too. You keep the vessel, but offerings already taken are gone. Other people can see and hear it from a long way off, so expect company.
 
 ## The torn pages
-Somebody tore twenty-eight pages out of the Grimoire, or left them lying about. They tell the story of what happened to the people who made magic, and nobody in the game will explain it to you. Using one puts it on the **Pages** tab of your grimoire (**K**), and you never find the same one twice.
+Somebody tore thirty-eight pages out of the Grimoire, or left them lying about. They tell the story of what happened to the people who made magic, and nobody in the game will explain it to you. Using one puts it on the **Pages** tab of your grimoire (**K**), and you never find the same one twice.
 - **Torn Pages** turn up in old chests all over the world: dungeons, mineshafts, temples, strongholds, ancient cities, bastions and End cities.
 - **Sooty Pages** are in the Kiln, in every shrine and sometimes in other chests and on the Cinderkin.
-- **Three of them** each belong to one boss: Azberith, Michael and Noctharoth.
+- **Pressed Pages** are in the Gloaming, in every shrine and sometimes in other chests, on the Hushed, or from a seer you have done something for.
+- **Four of them** each belong to one boss: Azberith, Michael, Noctharoth and the Kind Vayle.
 
 ## Skill tree
 Landing hits, parrying, blocking and killing with magic earns magus levels, and each level is a point. Spend them on the **Skills** page of the grimoire (**K**). Right-click a skill you own to switch it off.
@@ -663,6 +738,7 @@ Wards stop things that aren't spells too, and stop explosions throwing you.
 - `/magus spar [easy|medium|hard]` starts a fight against a rival mage, who gets eight random spells too. Medium if you don't say. `/magus stop` ends everything.
 - `/magus god [easy|medium|hard]` calls up Noctharoth. `/magus god watch` has three mages fight it, and `/magus god banish` sends it away and mends the ground.
 - `/magus kiln` takes you to the Kiln without a furnace, and `/magus kiln leave` brings you back. In the Kiln, `/magus kiln volcano` takes you to the nearest volcano `/magus kiln erupt` sets it off, and `/magus kiln boss` takes you to the First Try
+- `/magus gloaming` takes you to the Gloaming without a tree, and `/magus gloaming leave` brings you back. `/magus gloaming lodge` takes you to Vayle's Lodge, `boss` to the Kind Vayle, `hunt` calls the Wild Hunt and `tracks` puts some hoofprints down
 - Every mob has a spawn egg in the creative tab. The ones for Azberith and Michael take you to them
 - `/magus dummy` puts a training dummy in front of you.
 - `/magus duel showcase` plays the choreographed fight with a film camera, also with `freecam`.

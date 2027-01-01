@@ -111,7 +111,7 @@ public final class MagusRenderers {
 		// The machinery of the Forge is all in one piece, and a box round one block of it gives the game away.
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.BEFORE_BLOCK_OUTLINE.register((context, outline) -> {
 			var level = net.minecraft.client.Minecraft.getInstance().level;
-			return level == null || !(level.getBlockState(outline.pos()).getBlock() instanceof flopfleee.projectmagus.kiln.StationBlock);
+			return level == null || !(level.getBlockState(outline.pos()).getBlock() instanceof flopfleee.projectmagus.kiln.StationBlock || level.getBlockState(outline.pos()).getBlock() instanceof flopfleee.projectmagus.gloam.GloamStation || level.getBlockState(outline.pos()).getBlock() instanceof flopfleee.projectmagus.gloam.GloamBlocks.Arch);
 		});
 		net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(flopfleee.projectmagus.ritual.MagusBlocks.STATION_ENTITY, StationRenderer::new);
 		EntityRendererRegistry.register(MagusEntities.CINDER_ACOLYTE, c -> new CinderMageRenderer(c, flopfleee.projectmagus.entity.CinderMage.Rank.ACOLYTE));
@@ -119,6 +119,18 @@ public final class MagusRenderers {
 		EntityRendererRegistry.register(MagusEntities.CINDERWRIGHT, c -> new CinderMageRenderer(c, flopfleee.projectmagus.entity.CinderMage.Rank.WRIGHT));
 		EntityRendererRegistry.register(MagusEntities.EMBER, CinderMageRenderer.Ember::new);
 		EntityRendererRegistry.register(MagusEntities.FIRST_TRY, FirstTryRenderer::new);
+		for (var type : java.util.List.of(MagusEntities.DUSK_HOUND, MagusEntities.HUNTSMAN, MagusEntities.NIGHTMARE)) {
+			EntityRendererRegistry.register(type, c -> new DuskRenderer.Hunter(c, type == MagusEntities.DUSK_HOUND ? flopfleee.projectmagus.entity.DuskMob.Kind.HOUND : type == MagusEntities.HUNTSMAN ? flopfleee.projectmagus.entity.DuskMob.Kind.HUNTSMAN : flopfleee.projectmagus.entity.DuskMob.Kind.NIGHTMARE));
+		}
+		EntityRendererRegistry.register(MagusEntities.DUSK_HART, c -> new DuskRenderer.Beast(c, true));
+		EntityRendererRegistry.register(MagusEntities.MOON_MOTH, c -> new DuskRenderer.Beast(c, false));
+		EntityRendererRegistry.register(MagusEntities.HUSHED_CUB, c -> new DuskRenderer.Folk(c, flopfleee.projectmagus.entity.Hushed.Rank.CUB));
+		EntityRendererRegistry.register(MagusEntities.HUSHED_STALKER, c -> new DuskRenderer.Folk(c, flopfleee.projectmagus.entity.Hushed.Rank.STALKER));
+		EntityRendererRegistry.register(MagusEntities.HUSHED_SEER, c -> new DuskRenderer.Folk(c, flopfleee.projectmagus.entity.Hushed.Rank.SEER));
+		EntityRendererRegistry.register(MagusEntities.DUSK_ARROW, DuskRenderer.Arrow::new);
+		EntityRendererRegistry.register(MagusEntities.KIND_VAYLE, c -> new VayleRenderer<>(c, true));
+		EntityRendererRegistry.register(MagusEntities.VAYLE_DREAM, c -> new VayleRenderer<>(c, false));
+		net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(flopfleee.projectmagus.ritual.MagusBlocks.LOOM_ENTITY, LoomRenderer::new);
 		EntityRendererRegistry.register(MagusEntities.SLAG_HOUND, KilnMobRenderer::new);
 		EntityRendererRegistry.register(MagusEntities.KILNBACK, KilnBeastRenderer::new);
 		EntityRendererRegistry.register(MagusEntities.ASHLING, KilnBeastRenderer::new);

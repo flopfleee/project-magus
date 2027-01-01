@@ -45,6 +45,7 @@ public class ProjectMagus implements ModInitializer {
 		flopfleee.projectmagus.gear.Gear.init();
 		flopfleee.projectmagus.lore.Pages.init();
 		flopfleee.projectmagus.kiln.Kiln.init();
+		flopfleee.projectmagus.gloam.Gloam.init();
 		MagusCommand.init();
 	}
 }

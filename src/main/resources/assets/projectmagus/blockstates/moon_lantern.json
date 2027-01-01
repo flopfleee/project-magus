@@ -1,0 +1,10 @@
+{
+	"variants": {
+		"lit=false": {
+			"model": "projectmagus:block/moon_lantern"
+		},
+		"lit=true": {
+			"model": "projectmagus:block/moon_lantern_lit"
+		}
+	}
+}

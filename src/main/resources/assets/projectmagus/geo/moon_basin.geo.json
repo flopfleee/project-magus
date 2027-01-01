@@ -1,0 +1,127 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.projectmagus.moon_basin",
+				"texture_width": 128,
+				"texture_height": 128,
+				"visible_bounds_width": 4,
+				"visible_bounds_height": 4,
+				"visible_bounds_offset": [
+					0,
+					1,
+					0
+				]
+			},
+			"bones": [
+				{
+					"name": "bowl",
+					"pivot": [
+						0,
+						0,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								-6,
+								0,
+								-6
+							],
+							"size": [
+								12,
+								5,
+								12
+							],
+							"uv": [
+								0,
+								0
+							]
+						},
+						{
+							"origin": [
+								-12,
+								4,
+								-12
+							],
+							"size": [
+								24,
+								2,
+								24
+							],
+							"uv": [
+								0,
+								17
+							]
+						},
+						{
+							"origin": [
+								-14,
+								5,
+								-14
+							],
+							"size": [
+								28,
+								5,
+								3
+							],
+							"uv": [
+								0,
+								43
+							]
+						},
+						{
+							"origin": [
+								-14,
+								5,
+								11
+							],
+							"size": [
+								28,
+								5,
+								3
+							],
+							"uv": [
+								62,
+								43
+							]
+						},
+						{
+							"origin": [
+								-14,
+								5,
+								-11
+							],
+							"size": [
+								3,
+								5,
+								22
+							],
+							"uv": [
+								0,
+								51
+							]
+						},
+						{
+							"origin": [
+								11,
+								5,
+								-11
+							],
+							"size": [
+								3,
+								5,
+								22
+							],
+							"uv": [
+								50,
+								51
+							]
+						}
+					]
+				}
+			]
+		}
+	]
+}

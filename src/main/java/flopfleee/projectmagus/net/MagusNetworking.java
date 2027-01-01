@@ -475,6 +475,17 @@ public final class MagusNetworking {
 		send(player, new LadderPage(all.size() > 100 ? all.subList(0, 100) : all, open));
 	}
 
+	/** Taking off whatever is on a finger, or round a neck. */
+	public record TakeOff(boolean amulet) implements CustomPacketPayload {
+		public static final Type<TakeOff> TYPE = new Type<>(ProjectMagus.id("take_off"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, TakeOff> CODEC = StreamCodec.composite(net.minecraft.network.codec.ByteBufCodecs.BOOL, TakeOff::amulet, TakeOff::new);
+
+		@Override
+		public Type<TakeOff> type() {
+			return TYPE;
+		}
+	}
+
 	/** Opens it at something that they have just found. */
 	public record OpenPage(int page) implements CustomPacketPayload {
 		public static final Type<OpenPage> TYPE = new Type<>(ProjectMagus.id("open_page"));
@@ -537,8 +548,10 @@ public final class MagusNetworking {
 				}
 			}
 		});
+		PayloadTypeRegistry.serverboundPlay().register(TakeOff.TYPE, TakeOff.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(AskLadder.TYPE, AskLadder.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(LadderPage.TYPE, LadderPage.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(TakeOff.TYPE, (payload, context) -> flopfleee.projectmagus.gear.Charms.remove(context.player(), payload.amulet()));
 		ServerPlayNetworking.registerGlobalReceiver(AskLadder.TYPE, (payload, context) -> ladder(context.player(), false));
 
 		ServerPlayNetworking.registerGlobalReceiver(Cast.TYPE, (payload, context) -> {

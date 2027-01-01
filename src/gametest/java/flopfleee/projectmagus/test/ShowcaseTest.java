@@ -208,6 +208,9 @@ public class ShowcaseTest implements FabricClientGameTest {
 			if (wanted.contains("hell")) {
 				hell(world);
 			}
+			if (wanted.contains("gloam")) {
+				gloam(world);
+			}
 			if (wanted.contains("kiln")) {
 				kiln(world);
 			}
@@ -1318,6 +1321,299 @@ public class ShowcaseTest implements FabricClientGameTest {
 				context.waitTick();
 			}
 			context.getInput().releaseKey(options -> options.keyUse);
+		}
+	}
+
+	/** The same, for the Gloaming. */
+	private void gloam(TestSingleplayerContext world) {
+		resize();
+		boolean hud = Boolean.getBoolean("magus.hud");
+		if (!hud) {
+			context.runOnClient(minecraft -> minecraft.gui.hud.toggle());
+		}
+		context.runOnClient(minecraft -> minecraft.options.renderDistance().set(Integer.getInteger("magus.distance", 8)));
+		var server = world.getServer();
+		server.runCommand("time set 12700");
+		meadow(world);
+		server.runCommand("gamemode survival @a");
+		server.runCommand("tp @a 0.5 -60 7.5 0 0");
+		server.runCommand("fill 0 -60 10 0 -56 10 minecraft:dark_oak_log");
+		context.waitTicks(20);
+		for (String when : System.getProperty("magus.when", "gate").split(",")) {
+			boolean eyes = when.startsWith("eye");
+			String act = when.replace("eye", "");
+			if (!act.equals("knock")) {
+				on(world, player -> flopfleee.projectmagus.gloam.Gloam.enter(player));
+				for (int i = 0; i < 300 && context.computeOnClient(m -> m.player == null || !flopfleee.projectmagus.gloam.Gloam.here(m.level)); i++) {
+					context.waitTick();
+				}
+			}
+			String[] camera = {"-3.4 -57.8 5|-38 12"};
+			on(world, player -> {
+				var level = player.level();
+				player.setHealth(player.getMaxHealth());
+				player.getInventory().clearContent();
+				player.getAbilities().flying = false;
+				if (act.equals("knock")) {
+					player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(flopfleee.projectmagus.item.MagusItems.GRIMOIRE));
+					BlockPos at = new BlockPos(0, -59, 10);
+					flopfleee.projectmagus.kiln.Kiln.seal(player);
+					flopfleee.projectmagus.gloam.Gloam.knock(player, at, level.getBlockState(at));
+					return;
+				}
+				var ground = (flopfleee.projectmagus.gloam.GloamGenerator) level.getChunkSource().getGenerator();
+				Vec3 lodge = Vec3.atBottomCenterOf(flopfleee.projectmagus.gloam.GloamLand.lodge()), glade = Vec3.atBottomCenterOf(flopfleee.projectmagus.gloam.GloamLand.glade());
+				Vec3 stand = new Vec3(0.5, 68, 8), from = null, to = null;
+				boolean ghost = true;
+				var types = java.util.List.of(flopfleee.projectmagus.entity.MagusEntities.HUSHED_CUB, flopfleee.projectmagus.entity.MagusEntities.HUSHED_STALKER, flopfleee.projectmagus.entity.MagusEntities.HUSHED_SEER, flopfleee.projectmagus.entity.MagusEntities.DUSK_HOUND, flopfleee.projectmagus.entity.MagusEntities.NIGHTMARE, flopfleee.projectmagus.entity.MagusEntities.MOON_MOTH, flopfleee.projectmagus.entity.MagusEntities.DUSK_HART, flopfleee.projectmagus.entity.MagusEntities.HUNTSMAN);
+				if (act.startsWith("P_") || act.startsWith("I_") || act.startsWith("LIVE_")) {
+					var kind = flopfleee.projectmagus.gloam.GloamPlace.Kind.valueOf(act.substring(act.indexOf('_') + 1));
+					var place = ground.around(0, 0, 1500).stream().filter(q -> q.kind() == kind).min(java.util.Comparator.comparingDouble(q -> Math.hypot(q.x(), q.z()))).orElseThrow();
+					System.out.println("[gloam] " + place);
+					boolean in = act.startsWith("I");
+					double[] w = switch (act) {
+						case "P_VILLAGE" -> new double[]{26, 24, 34, 0, 12, 0};
+						case "I_VILLAGE" -> new double[]{5, 18, 12, -3, 15.5, -2};
+						case "I_HOLLOW" -> new double[]{1, 2.6, 4, -1, 1, -3};
+						case "I_CAMP" -> new double[]{5, 2.6, 9, -1, 1, -2};
+						case "I_STONES" -> new double[]{2, 2, 9, 0, 2, -3};
+						case "I_RUIN" -> new double[]{1, 3, 9, 0, 2, -6};
+						case "I_SHRINE" -> new double[]{2, 2.6, 8, 0, 2, -3};
+						case "I_NEST" -> new double[]{1, 2, 9, 0, 5, -3};
+						default -> new double[]{12, 11, 20, 0, 4, 0};
+					};
+					from = place.spot((int) w[0], 0, (int) w[2]).add(0, w[1], 0);
+					to = place.spot((int) w[3], 0, (int) w[5]).add(0, w[4], 0);
+					stand = from.add(0, 12, 0);
+					if (act.startsWith("LIVE_")) {
+						Vec3 by = place.spot(0, 0, kind.wide + 6);
+						int h = ground.getBaseHeight((int) by.x, (int) by.z, net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, level, level.getChunkSource().randomState());
+						stand = new Vec3(by.x, h + 1.1, by.z);
+						ghost = false;
+					} else {
+						for (var spot : kind.folk) {
+							Vec3 there = place.spot(spot.u(), spot.up(), spot.v());
+							level.getChunk(BlockPos.containing(there));
+							var mob = types.get(spot.who()).create(level, net.minecraft.world.entity.EntitySpawnReason.STRUCTURE);
+							mob.snapTo(there.x, there.y, there.z, level.getRandom().nextFloat() * 360, 0);
+							System.out.println("[gloam] " + spot + " fits " + level.noCollision(mob));
+							level.addFreshEntity(mob);
+						}
+					}
+				} else if (act.startsWith("L_") || act.startsWith("LOW_")) {
+					var land = flopfleee.projectmagus.gloam.GloamGenerator.Land.valueOf(act.substring(act.indexOf('_') + 1));
+					search:
+					for (int r = 60; r < 1500; r += 16) {
+						for (int k = 0; k < 24; k++) {
+							int x = (int) (Math.cos(k * 0.2618) * r), z = (int) (Math.sin(k * 0.2618) * r);
+							if (ground.land(x, z) == land && ground.land(x + 30, z) == land && ground.land(x, z + 30) == land && ground.land(x - 30, z - 20) == land) {
+								stand = new Vec3(x + 0.5, 100, z + 0.5);
+								break search;
+							}
+						}
+					}
+					int h = ground.getBaseHeight((int) stand.x, (int) stand.z, net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, level, level.getChunkSource().randomState());
+					from = act.startsWith("LOW") ? new Vec3(stand.x, h + 3, stand.z) : new Vec3(stand.x - 30, h + 34, stand.z - 30);
+					to = act.startsWith("LOW") ? from.add(12, 0.6, 9) : new Vec3(stand.x + 14, h, stand.z + 14);
+				} else if (act.startsWith("V_")) {
+					flopfleee.projectmagus.gloam.Gloam.visit(player);
+					var her = flopfleee.projectmagus.gloam.Gloam.vayle();
+					her.settle();
+					her.obedient = true;
+					boolean sitting = java.util.List.of("V_SIT", "V_RISE").contains(act);
+					double far = switch (act) {
+						case "V_EMBRACE", "V_VOLLEY", "V_THORNS", "V_LULLABY" -> 11;
+						case "V_FACE", "V_FACE2", "V_FACE3" -> 30;
+						default -> 7;
+					};
+					if (!sitting) {
+						her.snapTo(glade.x, 68, glade.z, 0, 0);
+					}
+					Vec3 mid = sitting ? flopfleee.projectmagus.gloam.GloamLand.seat() : glade;
+					stand = mid.add(0, 0, far);
+					boolean face = act.startsWith("V_FACE") || sitting;
+					from = face ? mid.add(1.6, 2.9, 4.6) : mid.add(13, 6.5, 9);
+					to = face ? mid.add(0, 2.1, 0) : mid.add(0, 1.2, 4);
+					ghost = act.startsWith("V_FACE");
+				} else {
+					switch (act) {
+						case "gate" -> {
+							from = new Vec3(8, 72, 16);
+							to = new Vec3(0.5, 72, -2);
+						}
+						case "LODGE" -> {
+							from = lodge.add(24, 20, 44);
+							to = lodge.add(0, 8, 0);
+							stand = lodge.add(0, 0, 30);
+						}
+						case "HALL" -> {
+							from = lodge.add(6, 6.5, 15);
+							to = lodge.add(-1, 2, 0);
+							stand = lodge.add(0, 1, 14);
+						}
+						case "GLADE" -> {
+							from = glade.add(20, 22, 42);
+							to = glade.add(0, 9, -10);
+							stand = glade.add(0, 0, 30);
+						}
+						case "SWING" -> {
+							from = glade.add(5, 4, 4);
+							to = glade.add(0, 3, -12);
+							stand = glade.add(0, 0, 30);
+						}
+						case "SKY", "SKY2" -> {
+							from = lodge.add(0, 70, 120);
+							to = act.equals("SKY") ? from.add(-10, 3, 1) : from.add(5, 5, 8);
+							stand = from;
+						}
+						case "LOOM", "BASIN" -> {
+							boolean loom = act.equals("LOOM");
+							BlockPos at = loom ? flopfleee.projectmagus.gloam.GloamLand.loom() : flopfleee.projectmagus.gloam.GloamLand.basin();
+							stand = Vec3.atBottomCenterOf(at).add(0, 0, 3);
+							from = Vec3.atBottomCenterOf(at).add(1.6, 2.2, 3);
+							to = Vec3.atBottomCenterOf(at).add(0, 1, 0);
+							level.getChunk(at);
+							var one = (flopfleee.projectmagus.gloam.LoomEntity) level.getBlockEntity(at);
+							one.strung = loom;
+							one.essence = loom ? flopfleee.projectmagus.gear.Essence.MARE : null;
+							one.passes = 4;
+							one.since = level.getGameTime();
+							one.soaking = loom ? null : new flopfleee.projectmagus.gear.Charm(flopfleee.projectmagus.gear.Essence.MOTH, true, 0, 60, false);
+							one.sunk = level.getGameTime() + 90;
+							level.sendBlockUpdated(at, one.getBlockState(), one.getBlockState(), 3);
+							ghost = false;
+						}
+						case "GEAR" -> {
+							stand = lodge.add(0, 1, 14);
+							for (var each : flopfleee.projectmagus.gear.Piece.ALL) {
+								player.setItemSlot(each.slot, new net.minecraft.world.item.ItemStack(flopfleee.projectmagus.item.MagusItems.KILNSTEEL.get(each)));
+							}
+							for (int i = 0; i < 2; i++) {
+								flopfleee.projectmagus.gear.Charms.wear(player, new net.minecraft.world.item.ItemStack(flopfleee.projectmagus.item.MagusItems.CHARMS.get(i == 0 ? flopfleee.projectmagus.gear.Essence.HOUND : flopfleee.projectmagus.gear.Essence.KIND)[i]));
+							}
+							ghost = false;
+						}
+						case "FOLK", "BEASTS", "HUNT", "TRACKS" -> {
+							Vec3 mid = glade.add(0, 0, 14);
+							level.getChunk(BlockPos.containing(mid));
+							stand = mid.add(0, 0, 12);
+							if (act.equals("FOLK") || act.equals("BEASTS")) {
+								var who = act.equals("FOLK") ? types.subList(0, 3) : types.subList(3, 8);
+								double[] x = act.equals("FOLK") ? new double[]{-1.9, 0, 1.9} : new double[]{-4.8, -2.8, -0.8, 1.6, 4.6};
+								for (int i = 0; i < who.size(); i++) {
+									var mob = who.get(i).create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+									mob.snapTo(mid.x + x[i], mid.y + (i == 2 && act.equals("BEASTS") ? 1.4 : 0), mid.z, -25, 0);
+									mob.setNoAi(true);
+									mob.setYBodyRot(-25);
+									mob.setYHeadRot(-25);
+									level.addFreshEntity(mob);
+								}
+								from = mid.add(1, act.equals("FOLK") ? 2.2 : 3.2, act.equals("FOLK") ? 4.6 : 8);
+								to = mid.add(0, 1, 0);
+							} else {
+								stand = new Vec3(60, 0, 60);
+								search:
+								for (int r = 60; r < 900; r += 16) {
+									for (int k = 0; k < 24; k++) {
+										int x = (int) (Math.cos(k * 0.2618) * r), z = (int) (Math.sin(k * 0.2618) * r);
+										if (ground.land(x, z) == flopfleee.projectmagus.gloam.GloamGenerator.Land.MEADOW && ground.land(x + 20, z) == flopfleee.projectmagus.gloam.GloamGenerator.Land.MEADOW && ground.land(x, z + 20) == flopfleee.projectmagus.gloam.GloamGenerator.Land.MEADOW) {
+											stand = new Vec3(x + 0.5, 0, z + 0.5);
+											break search;
+										}
+									}
+								}
+								int h = ground.getBaseHeight((int) stand.x, (int) stand.z, net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, level, level.getChunkSource().randomState());
+								stand = new Vec3(stand.x, h + 1.1, stand.z);
+								from = stand.add(7, 8, 9);
+								to = stand;
+								ghost = false;
+							}
+						}
+						case "WALK" -> {
+							ghost = false;
+							stand = new Vec3(60.5, ground.getBaseHeight(60, 60, net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, level, level.getChunkSource().randomState()) + 1, 60.5);
+							player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TORCH));
+						}
+						default -> {
+						}
+					}
+				}
+				player.teleportTo(level, stand.x, stand.y, stand.z, java.util.Set.of(), 180, act.equals("LOOM") || act.equals("BASIN") ? 22 : 0, true);
+				player.setGameMode(ghost ? net.minecraft.world.level.GameType.SPECTATOR : act.startsWith("HUNT") ? net.minecraft.world.level.GameType.CREATIVE : net.minecraft.world.level.GameType.SURVIVAL);
+				if (from != null) {
+					camera[0] = look(from, to);
+				}
+			});
+			context.waitTicks(act.equals("knock") ? 6 : Integer.getInteger("magus.settle", 90));
+			String around = System.getProperty("magus.camera", "");
+			context.runOnClient(minecraft -> {
+				minecraft.gui.setScreen(null);
+				flopfleee.projectmagus.client.fx.DuelCamera.devView = eyes ? null : view(around.isEmpty() ? camera[0] : around);
+				minecraft.options.setCameraType(eyes ? net.minecraft.client.CameraType.FIRST_PERSON : net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+			});
+			int length = Integer.getInteger("magus.length", act.equals("knock") ? 50 : act.equals("HUNT") ? 200 : act.equals("LOOM") || act.equals("BASIN") ? 110 : act.startsWith("V_") && !act.startsWith("V_FACE") && !act.equals("V_SIT") ? flopfleee.projectmagus.entity.KindVayleEntity.Act.valueOf(act.substring(2)).ticks : 20);
+			int frame = 0;
+			for (int tick = 0; tick < length; tick++) {
+				int now = tick;
+				on(world, player -> {
+					player.setHealth(player.getMaxHealth());
+					if (act.startsWith("LIVE") && now == 0) {
+						var all = new java.util.TreeMap<String, Integer>();
+						player.level().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, player.getBoundingBox().inflate(50)).forEach(m -> all.merge(m.getType().toShortString(), 1, Integer::sum));
+						System.out.println("[gloam] living there: " + all + ", player " + player.getHealth() + " " + player.position());
+					}
+					if (act.equals("WALK") && now == 0) {
+						flopfleee.projectmagus.gloam.Gloam.stir(player, 70);
+					}
+					if (act.equals("V_LULLABY") && now == 40) {
+						flopfleee.projectmagus.gloam.Gloam.vayle().drowse(player, 45);
+					}
+					if (act.equals("TRACKS") && now == 0) {
+						flopfleee.projectmagus.gloam.Tracks.begin(player.level(), player);
+					}
+					if (act.equals("HUNT") && now == 0) {
+						for (int i = 0; i < 4; i++) {
+							var mob = (i == 0 ? flopfleee.projectmagus.entity.MagusEntities.HUNTSMAN : flopfleee.projectmagus.entity.MagusEntities.DUSK_HOUND).create(player.level(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+							mob.snapTo(player.getX() - 3 + i * 2, player.getY() + 1, player.getZ() - 12, 0, 0);
+							mob.setTarget(player);
+							player.level().addFreshEntity(mob);
+						}
+						player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+					}
+					if (act.equals("HUNT") || act.startsWith("V_")) {
+						player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, 40, 3, false, false));
+					}
+					if (act.equals("GEAR") && now == 0) {
+						flopfleee.projectmagus.lore.Pages.give(player, 1, false);
+					}
+					if (act.startsWith("V_") && now == 0) {
+						var her = flopfleee.projectmagus.gloam.Gloam.vayle();
+						String what = act.substring(2);
+						if (!what.equals("SIT")) {
+							int phase = java.util.List.of("VOLLEY", "LEAP", "HUNT", "PLEAD", "FACE3", "GONE").contains(what) ? 3 : java.util.List.of("DREAMS", "THORNS", "WOLVES", "FACE2", "SNUFF").contains(what) ? 2 : 1;
+							if (phase > 1) {
+								her.skipTo(phase);
+							}
+							her.chase(player);
+							her.begin(what.startsWith("FACE") ? flopfleee.projectmagus.entity.KindVayleEntity.Act.NONE : flopfleee.projectmagus.entity.KindVayleEntity.Act.valueOf(what));
+						}
+						if (what.equals("SNUFF") || what.equals("WOKEN")) {
+							flopfleee.projectmagus.gloam.GloamBlocks.Lantern.light(player.level(), flopfleee.projectmagus.gloam.GloamLand.lantern(0));
+							her.snapTo(flopfleee.projectmagus.gloam.GloamLand.lantern(0).getX() - 4, 68, flopfleee.projectmagus.gloam.GloamLand.lantern(0).getZ() - 3, 0, 0);
+						}
+					}
+				});
+				if (act.equals("GEAR") && tick == 2) {
+					context.runOnClient(minecraft -> minecraft.gui.setScreen(new flopfleee.projectmagus.client.hud.GearScreen()));
+				}
+				if (act.equals("LOOM") && hud && tick % 16 == 10) {
+					context.getInput().pressKey(options -> options.keyUse);
+				}
+				if (tick % step == 0) {
+					frame = film("kiln/" + when, frame, perTick);
+				}
+				context.waitTick();
+			}
 		}
 	}
 

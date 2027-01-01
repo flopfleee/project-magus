@@ -1,0 +1,6 @@
+{
+	"parent": "minecraft:item/generated",
+	"textures": {
+		"layer0": "projectmagus:item/dusk_hart_spawn_egg"
+	}
+}

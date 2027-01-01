@@ -76,6 +76,22 @@ public final class MagusCommand {
 						.then(school(op("school")))
 						.then(dark(op("dark")))
 						.then(light(op("light")))
+						.then(op("gloaming").executes(c -> flopfleee.projectmagus.gloam.Gloam.enter(c.getSource().getPlayerOrException()) ? 1 : 0)
+								.then(Commands.literal("leave").executes(c -> flopfleee.projectmagus.gloam.Gloam.leave(c.getSource().getPlayerOrException()) ? 1 : 0))
+								.then(Commands.literal("lodge").executes(c -> flopfleee.projectmagus.gloam.Gloam.lodge(c.getSource().getPlayerOrException()) ? 1 : 0))
+								.then(Commands.literal("boss").executes(c -> flopfleee.projectmagus.gloam.Gloam.visit(c.getSource().getPlayerOrException()) ? 1 : 0))
+								.then(Commands.literal("hunt").executes(c -> {
+									ServerPlayer hunted = c.getSource().getPlayerOrException();
+									if (!flopfleee.projectmagus.gloam.Gloam.here(hunted.level())) {
+										return 0;
+									}
+									flopfleee.projectmagus.gloam.Hunt.call(hunted.level(), hunted);
+									return 1;
+								}))
+								.then(Commands.literal("tracks").executes(c -> {
+									ServerPlayer tracker = c.getSource().getPlayerOrException();
+									return flopfleee.projectmagus.gloam.Gloam.here(tracker.level()) && flopfleee.projectmagus.gloam.Tracks.begin(tracker.level(), tracker) ? 1 : 0;
+								})))
 						.then(op("kiln").then(Commands.literal("volcano").executes(c -> volcano(c, false))).then(Commands.literal("erupt").executes(c -> volcano(c, true)))
 								.then(Commands.literal("boss").executes(c -> flopfleee.projectmagus.kiln.Kiln.visit(c.getSource().getPlayerOrException()) ? 1 : 0))
 								.executes(c -> flopfleee.projectmagus.kiln.Kiln.enter(c.getSource().getPlayerOrException()) ? 1 : 0)

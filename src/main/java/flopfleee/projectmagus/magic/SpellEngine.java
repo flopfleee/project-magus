@@ -444,6 +444,7 @@ public final class SpellEngine {
 		state.lastCast = spell;
 		flopfleee.projectmagus.gear.Gear.moved(state, spell);
 		flopfleee.projectmagus.kiln.Kiln.cast(caster, spell);
+		flopfleee.projectmagus.gloam.Gloam.cast(caster, spell);
 		state.longer = Damnation.longer(caster, spell);
 		state.castLevel = spell.tier.level;
 		state.castTick = 0;

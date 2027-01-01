@@ -43,6 +43,16 @@ public final class MagusItems {
 	public static final Item FIRST_HEART = register("first_heart", LoreItem::new, new Item.Properties().stacksTo(16).rarity(Rarity.EPIC).fireResistant());
 	/** One seventh of a way in. */
 	public static final Item KILN_SEAL = register("kiln_seal", LoreItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant());
+	/** The second of the seven. */
+	public static final Item GLOAM_SEAL = register("gloam_seal", LoreItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant());
+	/** What everything in the Gloaming is sewn together with. */
+	public static final Item MOONFLAX = register("moonflax", p -> new net.minecraft.world.item.BlockItem(flopfleee.projectmagus.ritual.MagusBlocks.MOONFLAX, p), new Item.Properties().useBlockDescriptionPrefix());
+	public static final Item HIDE_MAP = register("hide_map", flopfleee.projectmagus.gloam.HideMapItem::new, new Item.Properties().rarity(Rarity.UNCOMMON));
+	public static final Item PRESSED_PAGE = register("pressed_page", p -> new PageItem(flopfleee.projectmagus.lore.Pages.From.GLOAM, p), new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
+	/** One for each thing that there is to catch. */
+	public static final Map<flopfleee.projectmagus.gear.Essence, Item> ESSENCES = essences();
+	/** A ring, and then an amulet, out of each of them. */
+	public static final Map<flopfleee.projectmagus.gear.Essence, Item[]> CHARMS = charms();
 	public static final Item TORN_PAGE = register("torn_page", p -> new PageItem(flopfleee.projectmagus.lore.Pages.From.WORLD, p), new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
 	public static final Item SOOTY_PAGE = register("sooty_page", p -> new PageItem(flopfleee.projectmagus.lore.Pages.From.KILN, p), new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON).fireResistant());
 	public static final Item FIRST_HAND = register("first_hand", p -> new flopfleee.projectmagus.gear.GearItem(flopfleee.projectmagus.gear.Piece.GAUNTLET, p), new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()
@@ -52,6 +62,10 @@ public final class MagusItems {
 			egg("slag_hound", flopfleee.projectmagus.entity.MagusEntities.SLAG_HOUND), egg("unfinished", flopfleee.projectmagus.entity.MagusEntities.UNFINISHED),
 			egg("kilnback", flopfleee.projectmagus.entity.MagusEntities.KILNBACK), egg("ashling", flopfleee.projectmagus.entity.MagusEntities.ASHLING),
 			egg("cinder_acolyte", flopfleee.projectmagus.entity.MagusEntities.CINDER_ACOLYTE), egg("cinder_warden", flopfleee.projectmagus.entity.MagusEntities.CINDER_WARDEN), egg("cinderwright", flopfleee.projectmagus.entity.MagusEntities.CINDERWRIGHT),
+			egg("dusk_hound", flopfleee.projectmagus.entity.MagusEntities.DUSK_HOUND), egg("huntsman", flopfleee.projectmagus.entity.MagusEntities.HUNTSMAN), egg("nightmare", flopfleee.projectmagus.entity.MagusEntities.NIGHTMARE),
+			egg("dusk_hart", flopfleee.projectmagus.entity.MagusEntities.DUSK_HART), egg("moon_moth", flopfleee.projectmagus.entity.MagusEntities.MOON_MOTH),
+			egg("hushed_cub", flopfleee.projectmagus.entity.MagusEntities.HUSHED_CUB), egg("hushed_stalker", flopfleee.projectmagus.entity.MagusEntities.HUSHED_STALKER), egg("hushed_seer", flopfleee.projectmagus.entity.MagusEntities.HUSHED_SEER),
+			register("kind_vayle_spawn_egg", p -> new BossEggItem((player, on) -> flopfleee.projectmagus.gloam.Gloam.visit(player), p), new Item.Properties().rarity(Rarity.EPIC)),
 			register("noctharoth_spawn_egg", p -> new BossEggItem((player, on) -> {
 				flopfleee.projectmagus.duel.GodBout.summon(player.level(), net.minecraft.world.phys.Vec3.atBottomCenterOf(on.getClickedPos().above()), player.getYRot() + 180, flopfleee.projectmagus.duel.Difficulty.MEDIUM);
 				return true;
@@ -115,6 +129,28 @@ public final class MagusItems {
 		return all;
 	}
 
+	private static Map<flopfleee.projectmagus.gear.Essence, Item> essences() {
+		Map<flopfleee.projectmagus.gear.Essence, Item> all = new EnumMap<>(flopfleee.projectmagus.gear.Essence.class);
+		for (var essence : flopfleee.projectmagus.gear.Essence.values()) {
+			all.put(essence, register(essence.item, LoreItem::new, new Item.Properties().rarity(essence == flopfleee.projectmagus.gear.Essence.KIND ? Rarity.EPIC : Rarity.UNCOMMON)));
+		}
+		return all;
+	}
+
+	private static Map<flopfleee.projectmagus.gear.Essence, Item[]> charms() {
+		Map<flopfleee.projectmagus.gear.Essence, Item[]> all = new EnumMap<>(flopfleee.projectmagus.gear.Essence.class);
+		for (var essence : flopfleee.projectmagus.gear.Essence.values()) {
+			boolean kind = essence == flopfleee.projectmagus.gear.Essence.KIND;
+			Item[] two = new Item[2];
+			for (int i = kind ? 1 : 0; i < 2; i++) {
+				two[i] = register(essence.id() + (i == 0 ? "_ring" : "_amulet"), CharmItem::new, new Item.Properties().stacksTo(1).fireResistant().rarity(kind ? Rarity.EPIC : Rarity.RARE)
+						.component(flopfleee.projectmagus.gear.Charm.TYPE, new flopfleee.projectmagus.gear.Charm(essence, i == 1, kind ? 5 : 0, kind ? 100 : 60, true)));
+			}
+			all.put(essence, two);
+		}
+		return all;
+	}
+
 	private static Item egg(String name, net.minecraft.world.entity.EntityType<?> type) {
 		return register(name + "_spawn_egg", net.minecraft.world.item.SpawnEggItem::new, new Item.Properties().spawnEgg(type));
 	}
@@ -146,6 +182,19 @@ public final class MagusItems {
 					output.accept(TONGS);
 					output.accept(SMITHS_HAMMER);
 					output.accept(SCORCHED_MAP);
+					output.accept(GLOAM_SEAL);
+					ESSENCES.values().forEach(output::accept);
+					output.accept(MOONFLAX);
+					CHARMS.values().forEach(two -> {
+						for (Item each : two) {
+							if (each != null) {
+								output.accept(each);
+							}
+						}
+					});
+					output.accept(HIDE_MAP);
+					output.accept(PRESSED_PAGE);
+					flopfleee.projectmagus.ritual.MagusBlocks.GLOAM_PLANTS.forEach(output::accept);
 					output.accept(TORN_PAGE);
 					output.accept(SOOTY_PAGE);
 					flopfleee.projectmagus.ritual.MagusBlocks.PLANTS.forEach(output::accept);

@@ -69,6 +69,24 @@ public final class MagusEntities {
 	public static final EntityType<CinderMage> CINDER_WARDEN = cinderkin("cinder_warden", CinderMage.Rank.WARDEN, 0.9F, 2.3F);
 	public static final EntityType<CinderMage> CINDERWRIGHT = cinderkin("cinderwright", CinderMage.Rank.WRIGHT, 0.7F, 2.2F);
 
+	public static final EntityType<DuskArrowEntity> DUSK_ARROW = register("dusk_arrow", DuskArrowEntity::new, 0.4F, 0.4F);
+	public static final EntityType<DuskMob> DUSK_HOUND = dusk("dusk_hound", DuskMob.Kind.HOUND, 0.9F, 1.05F);
+	public static final EntityType<DuskMob> HUNTSMAN = dusk("huntsman", DuskMob.Kind.HUNTSMAN, 1.6F, 3.1F);
+	public static final EntityType<DuskMob> NIGHTMARE = dusk("nightmare", DuskMob.Kind.NIGHTMARE, 0.6F, 2.1F);
+	public static final EntityType<GloamBeast> DUSK_HART = Registry.register(BuiltInRegistries.ENTITY_TYPE, key("dusk_hart"),
+			EntityType.Builder.<GloamBeast>of((type, level) -> new GloamBeast(type, level, true), MobCategory.CREATURE).sized(1.2F, 2.0F).eyeHeight(1.9F).noLootTable().clientTrackingRange(8).build(key("dusk_hart")));
+	public static final EntityType<GloamBeast> MOON_MOTH = Registry.register(BuiltInRegistries.ENTITY_TYPE, key("moon_moth"),
+			EntityType.Builder.<GloamBeast>of((type, level) -> new GloamBeast(type, level, false), MobCategory.CREATURE).sized(1.3F, 0.9F).eyeHeight(0.5F).noLootTable().clientTrackingRange(8).build(key("moon_moth")));
+	public static final EntityType<Hushed> HUSHED_CUB = hushed("hushed_cub", Hushed.Rank.CUB, 0.5F, 1.35F);
+	public static final EntityType<Hushed> HUSHED_STALKER = hushed("hushed_stalker", Hushed.Rank.STALKER, 0.6F, 1.95F);
+	public static final EntityType<Hushed> HUSHED_SEER = hushed("hushed_seer", Hushed.Rank.SEER, 0.65F, 2.15F);
+
+	/** Only ever where she lives. Anywhere else there would be no lanterns, and no hurting her. */
+	public static final EntityType<KindVayleEntity> KIND_VAYLE = Registry.register(BuiltInRegistries.ENTITY_TYPE, key("kind_vayle"),
+			EntityType.Builder.of(KindVayleEntity::new, MobCategory.MONSTER).sized(1.1F, 3.1F).eyeHeight(2.7F).noSave().noSummon().noLootTable().fireImmune().clientTrackingRange(12).updateInterval(1).build(key("kind_vayle")));
+	public static final EntityType<VayleDreamEntity> VAYLE_DREAM = Registry.register(BuiltInRegistries.ENTITY_TYPE, key("vayle_dream"),
+			EntityType.Builder.of(VayleDreamEntity::new, MobCategory.MONSTER).sized(1.1F, 3.1F).eyeHeight(2.7F).noSave().noSummon().noLootTable().fireImmune().clientTrackingRange(12).updateInterval(1).build(key("vayle_dream")));
+
 	/** He doesn't get saved. He gets put back. */
 	public static final EntityType<FirstTryEntity> FIRST_TRY = Registry.register(BuiltInRegistries.ENTITY_TYPE, key("first_try"),
 			EntityType.Builder.of(FirstTryEntity::new, MobCategory.MONSTER).sized(3.2F, 7.0F).eyeHeight(6.2F).noSave().noSummon().noLootTable().fireImmune().clientTrackingRange(12).updateInterval(1).build(key("first_try")));
@@ -90,6 +108,16 @@ public final class MagusEntities {
 		return ResourceKey.create(Registries.ENTITY_TYPE, ProjectMagus.id(name));
 	}
 
+	private static EntityType<DuskMob> dusk(String name, DuskMob.Kind kind, float width, float height) {
+		return Registry.register(BuiltInRegistries.ENTITY_TYPE, key(name), EntityType.Builder.<DuskMob>of((type, level) -> new DuskMob(type, level, kind), MobCategory.MONSTER)
+				.sized(width, height).eyeHeight(height * 0.84F).noLootTable().clientTrackingRange(8).updateInterval(kind == DuskMob.Kind.HUNTSMAN ? 1 : 3).build(key(name)));
+	}
+
+	private static EntityType<Hushed> hushed(String name, Hushed.Rank rank, float width, float height) {
+		return Registry.register(BuiltInRegistries.ENTITY_TYPE, key(name), EntityType.Builder.<Hushed>of((type, level) -> new Hushed(type, level, rank), MobCategory.MONSTER)
+				.sized(width, height).eyeHeight(height * 0.84F).noLootTable().clientTrackingRange(8).build(key(name)));
+	}
+
 	private static EntityType<CinderMage> cinderkin(String name, CinderMage.Rank rank, float width, float height) {
 		return Registry.register(BuiltInRegistries.ENTITY_TYPE, key(name), EntityType.Builder.<CinderMage>of((type, level) -> new CinderMage(type, level, rank), MobCategory.MONSTER)
 				.sized(width, height).eyeHeight(height * 0.84F).noLootTable().fireImmune().clientTrackingRange(8).build(key(name)));
@@ -108,6 +136,16 @@ public final class MagusEntities {
 		FabricDefaultAttributeRegistry.register(CINDER_ACOLYTE, CinderMage.attributes(CinderMage.Rank.ACOLYTE));
 		FabricDefaultAttributeRegistry.register(CINDER_WARDEN, CinderMage.attributes(CinderMage.Rank.WARDEN));
 		FabricDefaultAttributeRegistry.register(CINDERWRIGHT, CinderMage.attributes(CinderMage.Rank.WRIGHT));
+		FabricDefaultAttributeRegistry.register(DUSK_HOUND, DuskMob.attributes(DuskMob.Kind.HOUND));
+		FabricDefaultAttributeRegistry.register(HUNTSMAN, DuskMob.attributes(DuskMob.Kind.HUNTSMAN));
+		FabricDefaultAttributeRegistry.register(NIGHTMARE, DuskMob.attributes(DuskMob.Kind.NIGHTMARE));
+		FabricDefaultAttributeRegistry.register(DUSK_HART, GloamBeast.hart());
+		FabricDefaultAttributeRegistry.register(MOON_MOTH, GloamBeast.moth());
+		FabricDefaultAttributeRegistry.register(HUSHED_CUB, Hushed.attributes(Hushed.Rank.CUB));
+		FabricDefaultAttributeRegistry.register(HUSHED_STALKER, Hushed.attributes(Hushed.Rank.STALKER));
+		FabricDefaultAttributeRegistry.register(HUSHED_SEER, Hushed.attributes(Hushed.Rank.SEER));
+		FabricDefaultAttributeRegistry.register(KIND_VAYLE, KindVayleEntity.attributes());
+		FabricDefaultAttributeRegistry.register(VAYLE_DREAM, KindVayleEntity.attributes());
 		FabricDefaultAttributeRegistry.register(FIRST_TRY, FirstTryEntity.attributes());
 		FabricDefaultAttributeRegistry.register(SLAG_HOUND, KilnMob.hound());
 		FabricDefaultAttributeRegistry.register(UNFINISHED, KilnMob.unfinished());

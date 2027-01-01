@@ -105,7 +105,8 @@ public class PagesScreen extends Screen {
 			return;
 		}
 		boolean sooty = Pages.from(open) == Pages.From.KILN;
-		graphics.fillGradient(x, y, right, bottom, sooty ? 0xFFD9C096 : 0xFFEBDCB6, sooty ? 0xFFB08A5C : 0xFFD2BA8A);
+		boolean pressed = Pages.from(open) == Pages.From.GLOAM || Pages.from(open) == Pages.From.DREAM;
+		graphics.fillGradient(x, y, right, bottom, sooty ? 0xFFD9C096 : pressed ? 0xFFE6DDE8 : 0xFFEBDCB6, sooty ? 0xFFB08A5C : pressed ? 0xFFB8AACC : 0xFFD2BA8A);
 		// The side that it was torn out by, and what has happened to the corners since.
 		for (int i = y; i < bottom; i++) {
 			int bite = (i * 7 + open * 13) % 11 * (i * 3 + open) % 5;
