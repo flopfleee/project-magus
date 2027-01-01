@@ -2,8 +2,10 @@ package flopfleee.projectmagus.client.mixin;
 
 import flopfleee.projectmagus.client.arena.Fight2D;
 import flopfleee.projectmagus.client.fx.DuelCamera;
+import flopfleee.projectmagus.client.fx.HellFx;
 import flopfleee.projectmagus.client.fx.ScreenFx;
 import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -20,6 +22,8 @@ public abstract class CameraMixin {
 	private float yRot;
 	@Shadow
 	private boolean detached;
+	@Shadow
+	private Vec3 position;
 
 	@Shadow
 	protected abstract void setRotation(float yRot, float xRot);
@@ -34,6 +38,12 @@ public abstract class CameraMixin {
 			setPosition(view.position());
 			setRotation(view.yaw(), view.pitch());
 			this.detached = true;
+		}
+		if (view == null && Minecraft.getInstance().player != null) {
+			float sunk = HellFx.sunk(Minecraft.getInstance().player.getId(), partialTicks);
+			if (sunk > 0) {
+				setPosition(this.position.subtract(0, Math.min(sunk, 1.45), 0)); // never quite under, or there would be nothing to see
+			}
 		}
 		float[] shake = ScreenFx.shakeOffset(partialTicks);
 		if (shake != null) {

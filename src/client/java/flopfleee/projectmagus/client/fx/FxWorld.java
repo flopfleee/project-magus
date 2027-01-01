@@ -86,6 +86,8 @@ public final class FxWorld {
 			}
 			if (!minecraft.isPaused()) {
 				ScreenFx.tick();
+				HellScene.tick();
+				HellFx.tick();
 				List<Delayed> due = DELAYED.stream().filter(delayed -> --delayed.ticks <= 0).toList();
 				DELAYED.removeAll(due);
 				due.forEach(delayed -> delayed.action.run());
@@ -97,6 +99,7 @@ public final class FxWorld {
 			Quaternionf facing = new Quaternionf(context.levelState().cameraRenderState.orientation);
 			float partial = context.levelState().worldPartialTicks;
 			PoseStack poses = context.poseStack();
+			HellScene.draw(poses, context.submitNodeCollector(), camera, facing, partial);
 			for (Effect effect : EFFECTS) {
 				float age = effect.age + partial;
 				Draw.begin(effect.pos.add(0, 0.2, 0), camera);
@@ -191,6 +194,7 @@ public final class FxWorld {
 		switch (fx.kind()) {
 			case HELL -> HellFx.play((int) fx.power(), pos, dir, entity);
 			case GOD -> GodFx.play((int) fx.power(), pos, dir, entity);
+			case DUKE -> DukeFx.play((int) fx.power(), pos, dir, entity);
 			case SOUL_RELEASE -> {
 				for (int i = 0; i < 6; i++) {
 					MagusParticle.of(MagusParticles.WISP, pos).speed(dir.scale(0.2).add(scatter(0.05))).tint(0x9DFBE6, 0x1FA8B8).size(0.18F, 0).life(12).spawn();

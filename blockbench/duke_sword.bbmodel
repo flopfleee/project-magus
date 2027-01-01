@@ -1,0 +1,170 @@
+{
+	"meta": {
+		"format_version": "4.10",
+		"model_format": "bedrock",
+		"box_uv": true
+	},
+	"name": "duke_sword",
+	"model_identifier": "projectmagus.duke_sword",
+	"visible_box": [
+		4,
+		4,
+		1
+	],
+	"resolution": {
+		"width": 64,
+		"height": 64
+	},
+	"elements": [
+		{
+			"name": "sword",
+			"box_uv": true,
+			"rescale": false,
+			"locked": false,
+			"from": [
+				-1,
+				0,
+				-1
+			],
+			"to": [
+				1,
+				7,
+				1
+			],
+			"autouv": 0,
+			"color": 0,
+			"inflate": 0,
+			"origin": [
+				0,
+				0,
+				0
+			],
+			"uv_offset": [
+				0,
+				0
+			],
+			"type": "cube",
+			"uuid": "bee50d6f-3a67-587f-a95d-069e16142508"
+		},
+		{
+			"name": "sword",
+			"box_uv": true,
+			"rescale": false,
+			"locked": false,
+			"from": [
+				-6,
+				-2,
+				-1.5
+			],
+			"to": [
+				6,
+				0,
+				1.5
+			],
+			"autouv": 0,
+			"color": 1,
+			"inflate": 0,
+			"origin": [
+				0,
+				0,
+				0
+			],
+			"uv_offset": [
+				8,
+				0
+			],
+			"type": "cube",
+			"uuid": "c5d46075-df55-5252-ba3d-cc7e1d766fe1"
+		},
+		{
+			"name": "sword",
+			"box_uv": true,
+			"rescale": false,
+			"locked": false,
+			"from": [
+				-3.5,
+				-40,
+				-0.5
+			],
+			"to": [
+				3.5,
+				-2,
+				0.5
+			],
+			"autouv": 0,
+			"color": 2,
+			"inflate": 0,
+			"origin": [
+				0,
+				0,
+				0
+			],
+			"uv_offset": [
+				38,
+				0
+			],
+			"type": "cube",
+			"uuid": "b1b9d3f9-5c51-575b-a2c5-3c624fc0a1ff"
+		}
+	],
+	"outliner": [
+		{
+			"name": "sword",
+			"origin": [
+				0,
+				0,
+				0
+			],
+			"rotation": [
+				0,
+				0,
+				0
+			],
+			"uuid": "03ff6fd2-2d84-5e73-ae6b-405c4ab3c447",
+			"export": true,
+			"isOpen": true,
+			"locked": false,
+			"visibility": true,
+			"autouv": 0,
+			"children": [
+				"bee50d6f-3a67-587f-a95d-069e16142508",
+				"c5d46075-df55-5252-ba3d-cc7e1d766fe1",
+				"b1b9d3f9-5c51-575b-a2c5-3c624fc0a1ff"
+			]
+		}
+	],
+	"textures": [
+		{
+			"name": "duke_sword.png",
+			"folder": "",
+			"namespace": "",
+			"id": "0",
+			"width": 64,
+			"height": 64,
+			"uv_width": 64,
+			"uv_height": 64,
+			"particle": false,
+			"visible": true,
+			"mode": "bitmap",
+			"saved": true,
+			"uuid": "d8bf2961-c0c6-5f61-ab78-e9880f1c8d8f",
+			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAIOElEQVR4Xu1a208c9xk9szt7BRbMLni9sNDYDi7YYBuTGCeGNG7SpmrVRmrV9h+oqualalWpD+0/UKlSHypF6kOf+9AHV01UW7ELvmDiYAfCxVDbDQEbA8uysFfY60x1vmVRIE48vDRTOkfC2vW3szPf7XyX3yrYwmGfT6+8JmaTSeXT74kffffHusvlRiqVgs2mwOvxIJVOoyEQwMbGJvKFAux2GzY3N+F0uvDhxB25jtcUCnk4XS4U+BmbDSVNg65pcLlc0HUdhWIRD2cf7Ljn279/e8czGcVbv3rrM8/+eVArghafd8dnZpPJz1zz68xV/CLShSqvB/F4HL9xTONPvn7MP3oERVFgt9ths9kRja1Ctdnxu/o1/DJSA00r6zHYuYq+MS/yugZN45+OjY0NMdZuUPm/XrwIj8eD1dgqPvhzD/p/Ngm3240r1y8plL97+TKKxSLyhTwG/9iBY9+/inBz2KidBGrF84+SGzsurPz/pyPhpytHkEwuibL02m+9R5CLzaJULMq1Pp8PyS3DORwO/CRCR6ShQIFdtaNn2I58IbFlKJtck8/nsbG5+dSHHrx1RWk/2qnzXrg2jmQqjeWVZbz+yrfEov+4+nflQt839FwuJ3Iah/c9dbxH/+jeXUNRoO72/G4E2zp1epZf7Ha5EQ43IR5PwO1xw6YoUB0O8QL/VFVFY2MALrcHxUIeB/y1yOXyUORRFGRzWdhsNjgdTjicji3vOwFdRzabg8fbrjMtqC/Rc7JXlGsINADTD+BxN4u3F5cXRf5a/xv6ZnYTtb5aYHoKqtqIT+Y+2VMUqLs9vxub2TmMnS/i9JCKudc1dA77JNfplYsdKfzwXr2EM9/TUMzx6qpq5PI5aLqGPxyM4eeLdbjUmcbXR11QVTtKpRKGz+bRd9cDG6/J58WAhMvpgmIrO4/RVFVVBSqJQhE6dDSHmuV6gvfjdU8WnwDhojwHozCTyRhOg2dGwLWFJ0rwb+Xvc/2F/y5tf3m3vFz9wpt97zHF62gvO20bre984WWEXl1dLd5PpVPA4UPwzfsQiUQwMTOq/ODNN/VkKinK0kiUe6c98NX4cHngXUPhTzwzAr5MjE6OKC+efkmnZ9HXidKVBdTU1Gw/0vt3byq9Z87rXo8X6DuG2hvRPT/uMyPgadXgv4Xuzhf1eCJevt3sEhaXFlFXV4e+3leFJb756rf1hcUFST/K0+ks+Pne7vP67dEhQ1Fg6gio8EldbR0w9m94PHXlcmuzi02isai8TyQTwNgKYmseMZBq367uz4T6tIbHLJj815jCSkDmRyIDtzsoJXUluiKPODoxojAa1tfXgcQaws1tWFtfQywWM6xCuRibFB1tXfqBugNSLhHyS0NElp9+OCHh/cKpczpJsCnUJHKmAgnz/uw9Q+FPmNoApWJJcprlDr0dCDeFkc1mt93FljuzkWGLIXIaiL3KXmBqAzQ0NEjNZzuMYklyvVgq4vSJF4QEDwUPSRMk3WexJJ0g+4KTHWcMzxCmNsDQB9cUf71fukeMzIiC9LAYBJCZgCVSWuGRmXJjVCrPBkZhnC6/BBw/dlKn1zl9YnkdyZQTuqaXGx8A7c936k6nUzpPLC9AtYekcRKDGISpI6BYKEqes9ThQLW0yeQEep76MRooq8jZMkdWIhgZG94fJEjvlrSShDW6n5cukOPuGxe+IzkuykPB44XHImekHD18VIYogwFg7ghgHyA57/YATQFEV6NYWl7Ceny93AdMjiicUiUCmgLwer2yp+CSxShMzQEcdwvFAtLpNDA0hYA/IApW2mPZFUAvj79DUyiV7Ehn0nvqBE3NAfQuc1qGnbkI1tbWQIMcbDgoDm5taRVlhSTnIrKPYNu8lwgwtQEu/fMdhcTH8geXQxg+2BjEjdsDQnIce1WHWk4Jl0MihUa6O357f5AgR2ESn5Dgia9IRCxHltHZflpI7mz3y3oikUDoUEjkjY2NwgPHjhzfHyTINpeNTiFfAM51iKcZDTL+AlL/WQU4ElNOsmTn2NLcYpQDzZ0CVJSDkJDe9XGJAOZ4pdHhe+K51udETnBYqqzMjMDUHDD9YEJhby+kNiO7NZn2Ghsa5TU5gLKFJwsiZyNEQiRRGoWpDUAOqHgZmibKcxq8NXJdSI7rMLbKsjDRNOkMA4EAbt4e3B8kyKGHIS05fzQkoc9e4EzXWSEBcgLrPnsByrkoYQT0917YHyTITQ+7PG6H0d+F1nCrTHqyJt+aBbgekx1Bf5es4bdnA4MwdQpw/c3aLhuh6fntEyn2AsT49IdKMBgsG2B6HvV19dBK2va5ghGY2gDc93HlxTTA+MfbBx4DQ+9Jjn/t5dd07gBlFhj/WFKF0XHt1lXDHGDqWSC2FhNSi0ajQDorDRE3xRXISVC1r8wB6RUpi+SIvcDUEcAyyG2QHJs1BWBTbOJtLkup5I33BxRGANtfykmKJM4TXz21P0iQ4AjcEm4BXuqQfQBZXjZAW2B68CyAcp40L0WWZHlqFKZOAS4+6HFue5FxyhxAZWU/AKD/3AWdw9L843kg45cGiEtSOUs0CFOnAEfhRwvlH19g5D78fr+QHH83QP3YA7BKBA8GRc6xmYciXKYa1N/cBhibuqPQo1IGo3FZfzPMK+DJEI/hhSOicUmNUChkVHeBqSOAGL5zQ5EfSPh9wvozDyd3eJdrMZkV/D45FttLCfyfMAAhP5joaZMl6eeip00MtFeYPgKIgZvvKfDXyu8Bnqbg4NAVkU/d/8hw7luwYMGCBQsWLFiwYMGCBQsWLFiwYMGCBQsWLPzf4T+BsPArHkebHQAAAABJRU5ErkJggg=="
+		},
+		{
+			"name": "duke_sword_glow.png",
+			"folder": "",
+			"namespace": "",
+			"id": "1",
+			"width": 64,
+			"height": 64,
+			"uv_width": 64,
+			"uv_height": 64,
+			"particle": false,
+			"visible": true,
+			"mode": "bitmap",
+			"saved": true,
+			"uuid": "9689a08b-74cb-59a9-aea1-2b2e284e2ff8",
+			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABrElEQVR4Xu2ZsUpCcRyFJYiWqORakS0N2RAVEhYVVENDk9DaS/QOvUAv0tTQAwRNDooQXYKKxCGjoYKEQvM2uHQlzzFcPHS+Tb574c93fz+5YiJheqe4l4p+Xn2+nox97uQ0OxHz1fw0vB4RFY/gvczLE53s4gDEd2NIpsx1BR+V+S70FKB20B7dz8OZ2FPoXInfOMu11yTcn4zdW8lP/W0dGk0cgHl1ouM1vALE9zUBA8H2Mj4G8/2swEBw/4iPwbx8gNItDsC8fIC3Og7AvHyAdIADMC8fYGMRB2BePkDzCwdgXj5AIcQBmJcPUHvBAZiXD5AcxQGYlw+wmsEBmJcPMJvCAZiXD3B5hQMwLx/g4QkHYF4+wMgwDsC8fIClORyAefkAm+RVmHn5ABdlPAHMywcIqzgA8/IBWi0cgHn5APNpHIB5+QA7KzgA8/IB2B8fzMsHKN/hCWBePsD7Bw7AvHwA9muPefkAW+RNkHn5AHWyAszLByjc4O8A5uUDPL/iAMzLBwjGcADm5QPkFnAA5uUDBONkAog3xhhjjDHGGGOMMcYYY4z573wD+C5zZEiJsRoAAAAASUVORK5CYII="
+		}
+	]
+}

@@ -174,7 +174,7 @@ public class SinScreen extends Screen {
 			small(graphics, text, left + 15, line, 0.75F, 0xFFE8D0C8);
 			line += 8;
 		}
-		small(graphics, Component.translatable(looking.needs() != null && !now.owns(looking.needs()) ? "screen.projectmagus.sins.needs" : "screen.projectmagus.sins.hint").getVisualOrderText(), left + 15, top + HEIGHT - 12, 0.6F, 0xFFA06860);
+		small(graphics, Component.translatable(looking.needs() != null && !now.owns(looking.needs()) ? "screen.projectmagus.sins.needs" : now.master() ? "screen.projectmagus.sins.master" : now.scarred() ? "screen.projectmagus.sins.scarred" : "screen.projectmagus.sins.hint").getVisualOrderText(), left + 15, top + HEIGHT - 12, 0.6F, 0xFFA06860);
 		if (tip != null) {
 			graphics.setTooltipForNextFrame(font, font.split(tip, 170), Math.round(mouseX * fit), Math.round(mouseY * fit));
 		}

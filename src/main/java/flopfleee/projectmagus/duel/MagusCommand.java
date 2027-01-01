@@ -286,6 +286,13 @@ public final class MagusCommand {
 					flopfleee.projectmagus.magic.Damnation.tip(player, before);
 					return 1;
 				})))
+				.then(Commands.literal("hell").executes(c -> flopfleee.projectmagus.hell.Hell.claim(c.getSource().getPlayerOrException()) ? 1 : 0)
+						.then(Commands.literal("leave").executes(c -> flopfleee.projectmagus.hell.Hell.release(c.getSource().getPlayerOrException()) ? 1 : 0)
+								.then(Commands.argument("targets", EntityArgument.players()).executes(c -> (int) EntityArgument.getPlayers(c, "targets").stream().filter(flopfleee.projectmagus.hell.Hell::release).count()))))
+				.then(Commands.literal("master").executes(c -> {
+					flopfleee.projectmagus.magic.Damnation.master(c.getSource().getPlayerOrException());
+					return 1;
+				}))
 				.then(Commands.literal("cleanse").executes(c -> {
 					flopfleee.projectmagus.magic.Damnation.cleanse(c.getSource().getPlayerOrException());
 					c.getSource().sendSuccess(() -> Component.translatable("message.projectmagus.blood.cleansed"), true);

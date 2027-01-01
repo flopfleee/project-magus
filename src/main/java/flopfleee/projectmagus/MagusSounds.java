@@ -115,6 +115,23 @@ public final class MagusSounds {
 	public static final SoundEvent HELL_WHISPER = register("hell_whisper");
 	public static final SoundEvent HELL_CLAIM = register("hell_claim");
 	public static final SoundEvent BLOOD_DRAW = register("blood_draw");
+	public static final SoundEvent HELL_DRAG = register("hell_drag");
+	public static final SoundEvent SOULS_FREE = register("souls_free");
+	public static final SoundEvent TOTEM_LAUGH = register("totem_laugh");
+	public static final SoundEvent TOTEM_BREAK = register("totem_break");
+	public static final SoundEvent DUKE_ROAR = register("duke_roar");
+	public static final SoundEvent DUKE_LAUGH = register("duke_laugh");
+	public static final SoundEvent DUKE_HURT = register("duke_hurt");
+	public static final SoundEvent DUKE_DEATH = register("duke_death");
+	public static final SoundEvent DUKE_HEART = register("duke_heart");
+	public static final SoundEvent DUKE_STEP = register("duke_step");
+	public static final SoundEvent DUKE_SWORD = register("duke_sword");
+	public static final SoundEvent DUKE_SPLIT = register("duke_split");
+	public static final SoundEvent DUKE_CHAIN = register("duke_chain");
+	public static final SoundEvent DUKE_FIRE = register("duke_fire");
+	public static final SoundEvent DUKE_ROCK = register("duke_rock");
+	public static final SoundEvent DUKE_FLOOR = register("duke_floor");
+	public static final SoundEvent SOUL_TEAR = register("soul_tear");
 
 	private static final Map<String, SoundEvent> BY_SPELL = new HashMap<>();
 
@@ -129,7 +146,7 @@ public final class MagusSounds {
 
 	/** The newer spells each have two sounds named after them: one for casting, one for when it does its thing. */
 	public static SoundEvent of(Spell spell, boolean hit) {
-		return BY_SPELL.get(spell.id() + (hit ? "_hit" : ""));
+		return spell == null ? null : BY_SPELL.get(spell.id() + (hit ? "_hit" : ""));
 	}
 
 	/** Dev feature: the capture test listens here so it can rebuild the duel's soundtrack. */
@@ -146,6 +163,9 @@ public final class MagusSounds {
 	}
 
 	public static void play(ServerLevel level, Vec3 pos, SoundEvent sound, float volume, float pitch) {
+		if (sound == null) {
+			return; // whoever was casting it has been interrupted by their own spell
+		}
 		level.playSound(null, pos.x, pos.y, pos.z, sound, SoundSource.PLAYERS, volume, pitch);
 		if (devListener != null) {
 			devListener.accept(new Played(level.getGameTime(), sound.location().getPath(), pos, volume, pitch));

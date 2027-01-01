@@ -84,9 +84,43 @@ You can hold three pacts. They last through death, until a Cleansing. The first 
 | Devour | Eats the next spell from the front, heals you, and lets you cast it once | Make them miss. Astral Palm and Fire Eater can't be eaten |
 | Last Rites | You both lose half the health you have left | Counterspell, or Mirror Ward so that only they pay |
 
-**Corruption** goes up with every pact and shard, and only a Cleansing lowers that part. Each dark spell adds 6 more, which wears off. It makes your dark spells up to half as strong again, but it shows: veins from 25, eyes from 50, horns from 75. Dawnflare hurts you more the higher it is, enemy Salt Circles burn you from 25, and you heal a quarter less from 75. All three pacts and the whole Damned page come to exactly 100. When you reach 100, you lose half your health and all your mana on the spot. It can happen again when you cast a dark spell at 100, but not within 2 minutes of the last time.
+**Corruption** goes up with every pact and shard, and only a Cleansing lowers that part. Each dark spell adds 6 more, which wears off. It makes your dark spells up to half as strong again, but it shows: veins from 25, eyes from 50, horns from 75. Dawnflare hurts you more the higher it is, enemy Salt Circles burn you from 25, and you heal a quarter less from 75. All three pacts and the whole Damned page come to exactly 100. From 80 you hear whispers, and from 90 hands come up out of the ground near you. At 100, something comes for you.
 
 None of it works in 2D matches.
+
+### The Arch Duke of Hell
+At 100 corruption, hands drag you through the floor. It takes four seconds, you can't move or cast, and you can still be killed while it happens, so it won't get you out of a fight. Then you're in hell, with full health and mana, in front of the Arch Duke.
+
+**Each hell belongs to one player.** It's a dimension made for that descent and deleted afterwards, so two people going down at once never meet. You can't dig there, build there or die there. Falling in the fire costs you 2½ hearts and puts you back on the floor. If you leave the game, they come for you again when you're back, and the fight starts over.
+
+**1. The throne.** Nothing touches him while the four totems feeding him stand. Each breaks its own way, and the souls in it fight for you later.
+
+| Totem | How to break it |
+|---|---|
+| **Gluttony** | It eats every spell. Feed it faster than it can digest and it bursts, so stand back |
+| **Wrath** | It laughs at you. Get the Duke to hit it himself, with Brimstone or a thrown sword. Twice does it |
+| **Greed** | Only from inside its ring, where it drains your mana |
+| **Pride** | Can't be hurt by anyone looking at it. Throw something slow and turn your back. Four of his own blows also do it |
+
+**2. He gets up.** He also uses whatever you swore: with Blood he hits harder as he's hurt, with Hollow Heart he refuses to die once, with Second Shadow every swing comes again from the other side, with Borrowed Name he casts your own last spell at you, and with Open Eye he aims where you're going. When he chains himself to a broken totem he's healing. Break the chain at the totem and he drops to one knee.
+
+**3. The floor goes.** What's left is islands over the fire. He tears your soul out and goes for the body you left behind. Get back to it: every blow on it lands on you.
+
+**The end.** The souls hold him down. Walk up and take it out of his chest.
+
+| His spell | The answer |
+|---|---|
+| Hooks | Keep moving: chains come up through the circles and hold you there |
+| Pyre | Stand in the lit lane, or jump or Blink over the wall |
+| Brimstone | Leave the ring, or Zenith Aegis |
+| Hurl, Cleave | Mirror Ward, or get out of the line or behind him |
+| Guillotine | Step to the side |
+| Reel | Mirror Ward, Ossuary Wall, or step to the side |
+| Whirl | Jump it, twice |
+
+**Win** and you come back to where you were taken from. Dark spells stop corrupting you, pacts and sins cost you half as much, and you get two more hearts, 20 more mana and a crown of fire. They never come for you again.
+
+**Lose** and the souls you freed carry you back up, without your pacts, corruption, dark spells or the hell shards you had on you. You also lose a heart until you swear a new pact. Everything else you were carrying stays with you.
 
 ## Object spells
 Eight spells need something to work with, the way a street magician does. Learn them from scrolls like any other. The number on the slot is how many casts you're carrying, and a grey slot means you're out. You use up nothing in creative mode or in 2D matches.
@@ -430,7 +464,7 @@ Wards stop things that aren't spells too, and stop explosions throwing you.
 - `/magus duel players <player1> <player2>` walks two real players through it (stand 7 to 18 blocks apart).
 - `/magus learn <spell|all> [players]`, `/magus reload`. For a Mythic spell, `learn` hands over its relic
 - `/magus school <cinder|shadow|time|street|none> [players]` puts people in a school (`time` is Hours). `/magus school charge` fills your ultimate *(dev feature)*
-- `/magus dark pact <name>`, `/magus dark shards <amount>`, `/magus dark corruption <0-100>` and `/magus dark cleanse` *(dev features)* try out the dark arts without the rituals
+- `/magus dark pact <name>`, `/magus dark shards <amount>`, `/magus dark corruption <0-100>` `/magus dark master`, `/magus dark hell` and `/magus dark cleanse` *(dev features)* try out the dark arts without the rituals. `/magus dark hell leave [players]` lets people back out, with nothing won or lost
 - `/magus points <amount> [players]` hands out skill points, `/magus respec [players]` gives them all back
 - `/magus dev nocooldowns`, `/magus dev unlockall` *(dev features)*. `unlockall` gives you all six relics too
 

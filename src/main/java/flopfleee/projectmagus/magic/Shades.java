@@ -93,7 +93,7 @@ public final class Shades {
 	static void echo(CasterState state) {
 		LivingEntity mage = state.caster;
 		if (COPIES.contains(state.casting) && Damnation.has(mage, Pact.SECOND_SHADOW) && !state.freeCasting && mage.getRandom().nextFloat() < COPY_CHANCE) {
-			copy(state, state.casting, mage.getRandom().nextFloat() < BETRAYAL);
+			copy(state, state.casting, mage.getRandom().nextFloat() < BETRAYAL * Damnation.toll(mage));
 		}
 	}
 

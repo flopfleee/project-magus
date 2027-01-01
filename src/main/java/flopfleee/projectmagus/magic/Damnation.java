@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import flopfleee.projectmagus.MagusSounds;
 import flopfleee.projectmagus.ProjectMagus;
 import flopfleee.projectmagus.entity.PropEntity;
+import flopfleee.projectmagus.hell.Hell;
 import flopfleee.projectmagus.item.MagusItems;
 import flopfleee.projectmagus.net.FxKind;
 import flopfleee.projectmagus.net.MagusNetworking;
@@ -37,9 +38,11 @@ import net.minecraft.world.phys.Vec3;
  * @param heat  the part that comes from casting dark spells, and wears off
  * @param pacts what they have promised
  * @param sins  what they have bought with it
+ * @param scarred whether they have been to hell and lost, and not promised anything since
+ * @param master whether they have been there and won, and so answer to nobody
  */
-public record Damnation(float stain, int heat, List<String> pacts, List<String> sins) {
-	public static final Damnation NONE = new Damnation(0, 0, List.of(), List.of());
+public record Damnation(float stain, int heat, List<String> pacts, List<String> sins, boolean scarred, boolean master) {
+	public static final Damnation NONE = new Damnation(0, 0, List.of(), List.of(), false, false);
 	public static final int FULL = 100;
 	/** How long after collecting before it will collect again. */
 	private static final int SATED = 20 * 120;
@@ -54,7 +57,9 @@ public record Damnation(float stain, int heat, List<String> pacts, List<String> 
 			Codec.FLOAT.optionalFieldOf("stain", 0F).forGetter(Damnation::stain),
 			Codec.INT.optionalFieldOf("heat", 0).forGetter(Damnation::heat),
 			Codec.STRING.listOf().optionalFieldOf("pacts", List.of()).forGetter(Damnation::pacts),
-			Codec.STRING.listOf().optionalFieldOf("sins", List.of()).forGetter(Damnation::sins)
+			Codec.STRING.listOf().optionalFieldOf("sins", List.of()).forGetter(Damnation::sins),
+			Codec.BOOL.optionalFieldOf("scarred", false).forGetter(Damnation::scarred),
+			Codec.BOOL.optionalFieldOf("master", false).forGetter(Damnation::master)
 	).apply(i, Damnation::new));
 
 	private static final AttachmentType<Damnation> TYPE = AttachmentRegistry.<Damnation>builder()
@@ -90,7 +95,7 @@ public record Damnation(float stain, int heat, List<String> pacts, List<String> 
 
 	/** Whether the dark has any hold on them at all, which is what puts the page in the grimoire. */
 	public boolean touched() {
-		return !pacts.isEmpty() || !sins.isEmpty() || stain > 0;
+		return !pacts.isEmpty() || !sins.isEmpty() || stain > 0 || master;
 	}
 
 	public int depth(Sin.Branch branch) {
@@ -107,7 +112,7 @@ public record Damnation(float stain, int heat, List<String> pacts, List<String> 
 		}
 		List<String> more = new ArrayList<>(pacts);
 		more.add(pact.id());
-		return new Damnation(Math.min(FULL, stain + PACT_STAIN), heat, List.copyOf(more), sins);
+		return new Damnation(Math.min(FULL, stain + PACT_STAIN), heat, List.copyOf(more), sins, false, master);
 	}
 
 	public Damnation commit(Sin sin) {
@@ -116,15 +121,23 @@ public record Damnation(float stain, int heat, List<String> pacts, List<String> 
 		}
 		List<String> more = new ArrayList<>(sins);
 		more.add(sin.id());
-		return new Damnation(Math.min(FULL, stain + sin.cost() * Sin.STAIN), heat, pacts, List.copyOf(more));
+		return new Damnation(Math.min(FULL, stain + sin.cost() * Sin.STAIN), heat, pacts, List.copyOf(more), scarred, master);
 	}
 
 	public Damnation heated(int heat) {
-		return new Damnation(stain, Mth.clamp(heat, 0, FULL - (int) stain), pacts, sins);
+		return new Damnation(stain, Mth.clamp(heat, 0, FULL - (int) stain), pacts, sins, scarred, master);
 	}
 
 	public Damnation stained(float stain) {
-		return new Damnation(Mth.clamp(stain, 0, FULL), heat, pacts, sins);
+		return new Damnation(Mth.clamp(stain, 0, FULL), heat, pacts, sins, scarred, master);
+	}
+
+	public Damnation scarred(boolean scarred) {
+		return new Damnation(stain, heat, pacts, sins, scarred, master);
+	}
+
+	public Damnation master(boolean master) {
+		return new Damnation(stain, master ? 0 : heat, pacts, sins, scarred && !master, master);
 	}
 
 	public static void init() {
@@ -143,6 +156,11 @@ public record Damnation(float stain, int heat, List<String> pacts, List<String> 
 
 	public static boolean has(LivingEntity entity, Sin sin) {
 		return entity != null && of(entity).owns(sin) && fair(entity);
+	}
+
+	/** What everything costs them, which is half as much once it is theirs. */
+	static float toll(LivingEntity entity) {
+		return of(entity).master ? 0.5F : 1;
 	}
 
 	private static int deep(LivingEntity entity, Sin.Branch branch) {
@@ -170,7 +188,7 @@ public record Damnation(float stain, int heat, List<String> pacts, List<String> 
 	/** What the beam does to the person it is coming out of. Never enough to finish them. */
 	public static void scald(LivingEntity caster, int tick) {
 		int depth = deep(caster, Sin.Branch.GLUTTONY);
-		if (depth > 0 && tick % Math.max(5, 14 - depth * 2) == 0) {
+		if (depth > 0 && tick % Math.round(Math.max(5, 14 - depth * 2) / toll(caster)) == 0) {
 			bleed(caster, 1);
 		}
 	}
@@ -188,11 +206,11 @@ public record Damnation(float stain, int heat, List<String> pacts, List<String> 
 
 	/** Ticks taken off a Mirror Ward by a bad temper. */
 	static int parryLoss(LivingEntity victim) {
-		return (int) Math.ceil(deep(victim, Sin.Branch.WRATH) * 1.5F);
+		return (int) Math.ceil(deep(victim, Sin.Branch.WRATH) * 1.5F * toll(victim));
 	}
 
 	static float regen(LivingEntity caster) {
-		return 1 - 0.12F * deep(caster, Sin.Branch.GREED);
+		return 1 - 0.12F * deep(caster, Sin.Branch.GREED) * toll(caster);
 	}
 
 	static float might(LivingEntity caster, LivingEntity victim, Spell spell) {
@@ -207,7 +225,7 @@ public record Damnation(float stain, int heat, List<String> pacts, List<String> 
 		}
 		scale *= 1 + (has(caster, Sin.FURY) ? 0.3F : has(caster, Sin.SPITE) ? 0.15F : 0) * hurt;
 		if (spell == Spell.DAWNFLARE && fair(victim)) {
-			scale *= 1 + of(victim).corruption() / 40F; // it was made for this
+			scale *= 1 + of(victim).corruption() / 40F * toll(victim); // it was made for this
 		}
 		return scale;
 	}
@@ -218,7 +236,7 @@ public record Damnation(float stain, int heat, List<String> pacts, List<String> 
 	}
 
 	static float healing(LivingEntity entity) {
-		return (has(entity, Pact.HOLLOW_HEART) ? 0.5F : 1) * (of(entity).corruption() >= 75 && fair(entity) ? 0.75F : 1);
+		return (has(entity, Pact.HOLLOW_HEART) ? 1 - 0.5F * toll(entity) : 1) * (of(entity).corruption() >= 75 && fair(entity) ? 1 - 0.25F * toll(entity) : 1);
 	}
 
 	/** Called for everything that heals anybody. */
@@ -246,7 +264,7 @@ public record Damnation(float stain, int heat, List<String> pacts, List<String> 
 
 	/** Something they cast has begun. */
 	static void cast(CasterState state) {
-		if (state.casting.isDark() && !state.freeCasting && state.caster instanceof ServerPlayer player) {
+		if (state.casting.isDark() && !state.freeCasting && state.caster instanceof ServerPlayer player && !of(player).master) {
 			Damnation now = of(player);
 			set(player, now.heated(now.heat + CAST_HEAT));
 			if (of(player).corruption() >= FULL && state.sated <= 0) {
@@ -257,14 +275,17 @@ public record Damnation(float stain, int heat, List<String> pacts, List<String> 
 
 	/** Call after anything that adds to the part that stays: going over the edge that way counts too. */
 	public static void tip(ServerPlayer player, Damnation before) {
-		if (before.corruption() < FULL && of(player).corruption() >= FULL) {
+		if (before.corruption() < FULL && of(player).corruption() >= FULL && !before.master) {
 			reckoning(SpellEngine.state(player));
 		}
 	}
 
-	/** They are all the way gone, and something comes to collect. Then it leaves them alone for a while, however many more they cast. */
+	/** They are all the way gone, and something comes to collect. If it can't take them, it takes what it can reach, and leaves them alone for a while. */
 	private static void reckoning(CasterState state) {
 		LivingEntity mage = state.caster;
+		if (mage instanceof ServerPlayer player && (Hell.of(player) != null || Hell.claim(player))) {
+			return;
+		}
 		state.sated = SATED;
 		set(mage, of(mage).heated(0));
 		state.mana = 0;
@@ -344,7 +365,7 @@ public record Damnation(float stain, int heat, List<String> pacts, List<String> 
 		}
 		LivingEntity mage = state.caster;
 		if (mage.tickCount % 20 == 0 && mage instanceof Player) {
-			hearts(mage, has(mage, Pact.BLOOD));
+			hearts(mage);
 		}
 		Damnation now = of(mage);
 		if (now == NONE) {
@@ -356,8 +377,11 @@ public record Damnation(float stain, int heat, List<String> pacts, List<String> 
 		if (mage.tickCount % 20 == 0 && now.corruption() >= 25 && fair(mage)) {
 			// Salt burns them.
 			for (PropEntity circle : ObjectSpells.near((ServerLevel) mage.level(), mage.position(), PropEntity.SALT_RADIUS + 1, e -> e.spell() == Spell.SALT_CIRCLE && e.around(mage.position()) && SpellEngine.canHarm(e.getOwner(), mage))) {
-				SpellEngine.strike(circle.getOwner(), mage, circle, "salt_burn", 1.5F, Vec3.ZERO);
+				SpellEngine.strike(circle.getOwner(), mage, circle, "salt_burn", 1.5F * toll(mage), Vec3.ZERO);
 			}
+		}
+		if (!now.master && mage.tickCount % 20 == 0 && now.corruption() >= 80 && mage instanceof ServerPlayer player) {
+			omens(player, now.corruption());
 		}
 		if (mage.tickCount % 10 == 0 && glows(state)) {
 			mage.addEffect(new MobEffectInstance(MobEffects.GLOWING, 14, 0, true, false, false));
@@ -368,6 +392,9 @@ public record Damnation(float stain, int heat, List<String> pacts, List<String> 
 	}
 
 	private static boolean glows(CasterState state) {
+		if (of(state.caster).master && state.caster.tickCount % 400 >= 200) {
+			return false; // half the time, they can close it
+		}
 		if (has(state.caster, Pact.OPEN_EYE)) {
 			return true;
 		}
@@ -376,17 +403,43 @@ public record Damnation(float stain, int heat, List<String> pacts, List<String> 
 		return pride > 0 && School.of(state.caster) != null && state.fervour >= School.FULL * (1.1F - 0.1F * pride);
 	}
 
-	private static void hearts(LivingEntity mage, boolean fewer) {
+	private static void hearts(LivingEntity mage) {
+		Damnation now = of(mage);
+		hearts(mage, "blood_pact", has(mage, Pact.BLOOD) ? -6 * toll(mage) : 0);
+		hearts(mage, "hell_scar", now.scarred && fair(mage) ? -2 : 0);
+		hearts(mage, "hell_master", now.master && fair(mage) ? 4 : 0);
+		mage.setHealth(Math.min(mage.getHealth(), mage.getMaxHealth()));
+	}
+
+	private static void hearts(LivingEntity mage, String name, double amount) {
 		var health = mage.getAttribute(Attributes.MAX_HEALTH);
-		var id = ProjectMagus.id("blood_pact");
-		if (health == null || fewer == (health.getModifier(id) != null)) {
+		var id = ProjectMagus.id(name);
+		if (health == null) {
 			return;
 		}
-		if (fewer) {
-			health.addTransientModifier(new AttributeModifier(id, -6, AttributeModifier.Operation.ADD_VALUE));
-			mage.setHealth(Math.min(mage.getHealth(), mage.getMaxHealth()));
-		} else {
-			health.removeModifier(id);
+		AttributeModifier now = health.getModifier(id);
+		if ((now == null ? 0 : now.amount()) == amount) {
+			return;
+		}
+		health.removeModifier(id);
+		if (amount != 0) {
+			health.addTransientModifier(new AttributeModifier(id, amount, AttributeModifier.Operation.ADD_VALUE));
+		}
+	}
+
+	/** It gets harder not to notice. Only they can hear it, but anybody can see the hands. */
+	private static void omens(ServerPlayer player, int corruption) {
+		if (Hell.of(player) != null) {
+			return;
+		}
+		if (player.getRandom().nextInt(16) == 0) {
+			player.sendOverlayMessage(Component.translatable("message.projectmagus.omen." + player.getRandom().nextInt(6)).withStyle(ChatFormatting.DARK_RED, ChatFormatting.ITALIC));
+			MagusSounds.play(player.level(), player.position().add(player.getLookAngle().scale(-2)), MagusSounds.HELL_WHISPER, 0.8F, 0.7F + player.getRandom().nextFloat() * 0.4F);
+		}
+		if (corruption >= 90 && player.onGround() && player.getRandom().nextInt(4) == 0) {
+			double a = player.getRandom().nextFloat() * Math.PI * 2;
+			Vec3 at = SpellActions.ground(player.level(), player.position().add(Math.cos(a) * 1.8, 1, Math.sin(a) * 1.8), 3);
+			MagusNetworking.effect(player.level(), FxKind.HELL, player, at, player.position().subtract(at), 10);
 		}
 	}
 
@@ -449,7 +502,7 @@ public record Damnation(float stain, int heat, List<String> pacts, List<String> 
 
 	/** All of it, gone: the pacts, what the shards bought, and the spells. */
 	public static void cleanse(ServerPlayer player) {
-		set(player, NONE);
+		set(player, NONE.scarred(of(player).scarred));
 		Spellbook book = Spellbook.of(player);
 		for (Spell spell : Spell.ALL) {
 			if (spell.isDark()) {
@@ -457,6 +510,26 @@ public record Damnation(float stain, int heat, List<String> pacts, List<String> 
 			}
 		}
 		Spellbook.set(player, book);
-		hearts(player, false);
+		hearts(player);
+	}
+
+	/** They went down and didn't win. Everything goes, and so does a heart, until they have promised something again. */
+	public static void forsake(ServerPlayer player) {
+		cleanse(player);
+		set(player, NONE.scarred(true));
+		player.getInventory().clearOrCountMatchingItems(stack -> stack.is(MagusItems.HELL_SHARD), false, -1, player.inventoryMenu.getCraftSlots());
+		hearts(player);
+	}
+
+	/** They went down and came back with what was supposed to be holding the other end of it. */
+	public static void master(ServerPlayer player) {
+		set(player, of(player).master(true));
+		hearts(player);
+	}
+
+	/** Somebody killed them before they could be taken. It will wait. */
+	public static void sate(ServerPlayer player) {
+		SpellEngine.state(player).sated = SATED;
+		set(player, of(player).heated(0));
 	}
 }

@@ -1,10 +1,20 @@
 package flopfleee.projectmagus.client.fx;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import flopfleee.projectmagus.MagusParticles;
+import flopfleee.projectmagus.ProjectMagus;
 import flopfleee.projectmagus.entity.DarkEntity;
+import flopfleee.projectmagus.hell.Hell;
 import flopfleee.projectmagus.magic.Spell;
 import flopfleee.projectmagus.ritual.BloodCircleEntity;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
@@ -12,6 +22,7 @@ import net.minecraft.world.phys.Vec3;
 import static flopfleee.projectmagus.client.fx.FxWorld.RANDOM;
 import static flopfleee.projectmagus.client.fx.FxWorld.add;
 import static flopfleee.projectmagus.client.fx.FxWorld.flare;
+import static flopfleee.projectmagus.client.fx.FxWorld.later;
 import static flopfleee.projectmagus.client.fx.FxWorld.onRing;
 import static flopfleee.projectmagus.client.fx.FxWorld.scatter;
 import static flopfleee.projectmagus.client.fx.FxWorld.shockwave;
@@ -21,7 +32,82 @@ public final class HellFx {
 	public static final int BLOOD = 0xC01020;
 	private static final int CLOT = 0x4A0810;
 
+	/** Everybody who is being pulled through the floor at the moment, and how far along it is. */
+	private static final Map<Integer, Integer> SINKING = new HashMap<>();
+	private static final Identifier HAND = ProjectMagus.id("textures/entity/grave_hand.png");
+
 	private HellFx() {
+	}
+
+	static void tick() {
+		if (Minecraft.getInstance().level == null) {
+			SINKING.clear();
+			return;
+		}
+		SINKING.replaceAll((who, ticks) -> ticks + 1);
+		SINKING.values().removeIf(ticks -> ticks > Hell.DRAG + 2);
+	}
+
+	/** How far into the ground somebody has been pulled. */
+	public static float sunk(int entity, float partial) {
+		Integer ticks = SINKING.get(entity);
+		return ticks == null || HellScene.here() ? 0 : 1.9F * Mth.square(Mth.clamp((ticks + partial - 14) / (Hell.DRAG - 18), 0, 1));
+	}
+
+	/** One of a crowd of them, reaching for somebody. */
+	private static void hand(PoseStack poses, SubmitNodeCollector out, Vec3 root, Vec3 towards, float up, float lean, float size, float age) {
+		poses.pushPose();
+		poses.translate(root.x, root.y - 1.1 * size * (1 - up), root.z);
+		poses.rotateDegrees(Axis.YP, (float) -(Mth.atan2(towards.z, towards.x) * Mth.RAD_TO_DEG) + 90);
+		poses.rotateDegrees(Axis.XP, lean + 7 * Mth.sin(age * 0.4F + (float) root.x * 5));
+		poses.scale(-size, -size, size);
+		Draw.model(poses, out, "grave_hand", RenderTypes.entityCutout(HAND), Draw.FULL_BRIGHT, 0xFF8A2A22, m -> {
+		});
+		poses.popPose();
+	}
+
+	/** They come up round somebody, take hold, and go back down with them. */
+	private static void drag(Vec3 pos, Entity entity, int life) {
+		if (entity != null) {
+			SINKING.put(entity.getId(), 0);
+		}
+		ScreenFx.shake(pos, 5, 30);
+		ScreenFx.flash(pos, BLOOD, 0.5F, 24);
+		add(pos, life, (poses, out, t, age, camera, facing) -> {
+			if (entity != null && !entity.isAlive()) {
+				return;
+			}
+			float open = Draw.easeOut(age / 16);
+			poses.pushPose();
+			poses.translate(0, 0.05, 0);
+			Draw.disc(poses, out, MagusRenderTypes.haze("orb"), 3.4F * open, 0, Draw.alpha(0x0A0103, 0.97F));
+			Draw.disc(poses, out, MagusRenderTypes.haze("orb"), 2.6F * open, 0, Draw.alpha(0x0A0103, 0.97F));
+			Draw.disc(poses, out, MagusRenderTypes.glow("mandala_infernal"), 3 * open, age * 3, Draw.alpha(0xFF5A20, 0.85F));
+			Draw.disc(poses, out, MagusRenderTypes.glow("glow"), 2.6F * open, 0, Draw.alpha(BLOOD, 0.4F + 0.5F * t));
+			poses.popPose();
+			Draw.tube(poses, out, MagusRenderTypes.glow("fade_up"), 3 * open, 3.3F * open, 2 + 3 * t, age * 0.03F, 6, Draw.alpha(0xFF5A20, 0.5F), Draw.alpha(BLOOD, 0));
+			for (int i = 0; i < 14; i++) {
+				double a = i * 2.39996;
+				boolean near = i < 7;
+				float up = Mth.clamp((age - 4 - i) / 9, 0, 1);
+				float down = Mth.clamp((age - (life - 16)) / 16, 0, 1);
+				Vec3 root = onRing(a, near ? 1.05 : 1.6 + 0.08 * i, -2.2 * down);
+				hand(poses, out, root, root.scale(-1), Draw.easeOutBack(up), near ? 16 + 10 * t : 34, near ? 1.3F : 1.9F, age + i * 9);
+			}
+			if (age > life - 12) {
+				float over = (age - life + 12) / 12;
+				Draw.sprite(poses, out, MagusRenderTypes.haze("orb"), facing, new Vec3(0, 1, 0), 3.4F * over, 0, Draw.alpha(0x050001, over));
+			}
+		});
+		for (int i = 4; i < life; i += 4) {
+			later(i, () -> {
+				ScreenFx.shake(pos, 2.4F, 18);
+				embers(pos.add(onRing(RANDOM.nextFloat() * Mth.TWO_PI, 1.6, 0.1)), 9, 0.1);
+				smoke(pos.add(0, 0.1, 0), 4, 1.1, 0.6F, 18);
+			});
+		}
+		later(life - 6, () -> ScreenFx.flash(pos, 0x000000, 1, 6));
+		later(life - 3, () -> ScreenFx.flash(pos, 0x000000, 1, 6));
 	}
 
 	private static void smoke(Vec3 at, int count, double spread, float size, int life) {
@@ -104,6 +190,45 @@ public final class HellFx {
 					MagusParticle.of(i % 3 == 0 ? MagusParticles.STREAK : MagusParticles.WISP, middle.add(scatter(0.5))).speed(scatter(0.08).add(0, 0.16, 0)).tint(0xFFFFFF, 0xFFE0A0).size(0.28F, 0).life(24 + RANDOM.nextInt(24)).drag(0.96F).spawn();
 				}
 				smoke(pos.add(0, 0.2, 0), 30, 1.4, 0.8F, 26); // on its way out
+			}
+			case 10 -> { // one of them, seeing how close it can get
+				add(pos, 34, (poses, out, t, age, camera, facing) -> {
+					float up = Mth.sin(Math.min(1, t * 1.05F) * Mth.PI);
+					poses.pushPose();
+					poses.translate(0, 0.04, 0);
+					Draw.disc(poses, out, MagusRenderTypes.haze("orb"), 0.9F * up, 0, Draw.alpha(0x0A0103, 0.95F));
+					poses.popPose();
+					hand(poses, out, Vec3.ZERO, dir, up, 24, 1.1F, age);
+				});
+				smoke(pos, 4, 0.3, 0.3F, 12);
+			}
+			case 11 -> drag(pos, entity, (int) dir.x);
+			case 12 -> { // home, and not the same
+				ScreenFx.flash(middle, 0xFF7A30, 0.75F, 40);
+				ScreenFx.shake(pos, 7, 50);
+				shockwave(pos, 24, 10, 4, 0xFF7A30);
+				embers(middle, 140, 0.35);
+				smoke(pos.add(0, 0.2, 0), 24, 1.8, 0.7F, 22);
+				add(pos, 40, (poses, out, t, age, camera, facing) -> {
+					Draw.tube(poses, out, MagusRenderTypes.glow("curtain"), 2.2F * (1 - t) + 0.4F, 1.2F, 9 * (1 - t), age * 0.2F, 5, Draw.alpha(0xFF9A40, 1 - t), Draw.alpha(BLOOD, 0));
+					poses.translate(0, 0.06, 0);
+					Draw.disc(poses, out, MagusRenderTypes.glow("mandala_infernal"), 4, age * 3, Draw.alpha(0xFF7A30, 1 - t));
+				});
+			}
+			case 13 -> { // the ones they let out, getting them out
+				int life = (int) dir.x;
+				ScreenFx.flash(middle, 0xE8FFFA, 0.6F, 30);
+				add(pos, life, (poses, out, t, age, camera, facing) -> {
+					Vec3 at = entity == null ? Vec3.ZERO : entity.position().subtract(pos);
+					Draw.tube(poses, out, MagusRenderTypes.glow("fade_up"), 1.6F, 2.4F, 24, age * 0.03F, 5, Draw.alpha(DukeFx.GHOST, 0.55F * Math.min(1, age / 10)), Draw.alpha(0xFFFFFF, 0));
+					for (int i = 0; i < 6; i++) {
+						float a = i * Mth.TWO_PI / 6 + age * 0.05F;
+						float r = 1.1F + 5 * (1 - Draw.easeOut(age / 16));
+						DukeFx.soul(poses, out, at.add(onRing(a, r, 0.2 + 0.5 * (i % 3))), a * Mth.RAD_TO_DEG + 90, age + i * 9, 1, 0.9F, DukeFx.GHOST, 1);
+					}
+				});
+				later(life - 5, () -> ScreenFx.flash(entity == null ? pos : entity.position(), 0xFFFFFF, 1, 20));
+				later(life - 2, () -> ScreenFx.flash(entity == null ? pos : entity.position(), 0xFFFFFF, 1, 20));
 			}
 			case 9 -> {
 				ScreenFx.shake(pos, 3, 30);

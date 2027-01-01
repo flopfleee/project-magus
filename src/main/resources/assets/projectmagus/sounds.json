@@ -1618,5 +1618,158 @@
 				"attenuation_distance": 64
 			}
 		]
+	},
+	"hell_drag": {
+		"subtitle": "subtitles.projectmagus.hell_drag",
+		"sounds": [
+			{
+				"name": "projectmagus:hell_drag",
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"souls_free": {
+		"subtitle": "subtitles.projectmagus.souls_free",
+		"sounds": [
+			{
+				"name": "projectmagus:souls_free",
+				"attenuation_distance": 64
+			}
+		]
+	},
+	"totem_laugh": {
+		"subtitle": "subtitles.projectmagus.totem_laugh",
+		"sounds": [
+			{
+				"name": "projectmagus:totem_laugh",
+				"attenuation_distance": 40
+			}
+		]
+	},
+	"totem_break": {
+		"subtitle": "subtitles.projectmagus.totem_break",
+		"sounds": [
+			{
+				"name": "projectmagus:totem_break",
+				"attenuation_distance": 64
+			}
+		]
+	},
+	"duke_roar": {
+		"subtitle": "subtitles.projectmagus.duke_roar",
+		"sounds": [
+			{
+				"name": "projectmagus:duke_roar",
+				"attenuation_distance": 128
+			}
+		]
+	},
+	"duke_laugh": {
+		"subtitle": "subtitles.projectmagus.duke_laugh",
+		"sounds": [
+			{
+				"name": "projectmagus:duke_laugh",
+				"attenuation_distance": 96
+			}
+		]
+	},
+	"duke_hurt": {
+		"subtitle": "subtitles.projectmagus.duke_hurt",
+		"sounds": [
+			{
+				"name": "projectmagus:duke_hurt",
+				"attenuation_distance": 80
+			}
+		]
+	},
+	"duke_death": {
+		"subtitle": "subtitles.projectmagus.duke_death",
+		"sounds": [
+			{
+				"name": "projectmagus:duke_death",
+				"attenuation_distance": 128
+			}
+		]
+	},
+	"duke_heart": {
+		"subtitle": "subtitles.projectmagus.duke_heart",
+		"sounds": [
+			{
+				"name": "projectmagus:duke_heart",
+				"attenuation_distance": 64
+			}
+		]
+	},
+	"duke_step": {
+		"subtitle": "subtitles.projectmagus.duke_step",
+		"sounds": [
+			{
+				"name": "projectmagus:duke_step",
+				"attenuation_distance": 40
+			}
+		]
+	},
+	"duke_sword": {
+		"subtitle": "subtitles.projectmagus.duke_sword",
+		"sounds": [
+			{
+				"name": "projectmagus:duke_sword",
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"duke_split": {
+		"subtitle": "subtitles.projectmagus.duke_split",
+		"sounds": [
+			{
+				"name": "projectmagus:duke_split",
+				"attenuation_distance": 72
+			}
+		]
+	},
+	"duke_chain": {
+		"subtitle": "subtitles.projectmagus.duke_chain",
+		"sounds": [
+			{
+				"name": "projectmagus:duke_chain",
+				"attenuation_distance": 56
+			}
+		]
+	},
+	"duke_fire": {
+		"subtitle": "subtitles.projectmagus.duke_fire",
+		"sounds": [
+			{
+				"name": "projectmagus:duke_fire",
+				"attenuation_distance": 64
+			}
+		]
+	},
+	"duke_rock": {
+		"subtitle": "subtitles.projectmagus.duke_rock",
+		"sounds": [
+			{
+				"name": "projectmagus:duke_rock",
+				"attenuation_distance": 56
+			}
+		]
+	},
+	"duke_floor": {
+		"subtitle": "subtitles.projectmagus.duke_floor",
+		"sounds": [
+			{
+				"name": "projectmagus:duke_floor",
+				"attenuation_distance": 128
+			}
+		]
+	},
+	"soul_tear": {
+		"subtitle": "subtitles.projectmagus.soul_tear",
+		"sounds": [
+			{
+				"name": "projectmagus:soul_tear",
+				"attenuation_distance": 64
+			}
+		]
 	}
 }

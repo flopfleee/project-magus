@@ -990,6 +990,278 @@ def noctharoth():
     m.save()
 
 
+def arch_duke():
+    """The Arch Duke of Hell. Tall, thin, armoured and very well dressed, with a furnace where a heart would go."""
+    m = Model("arch_duke", 256, 256)
+    light = {"up": 1.3, "front": 1.05, "left": 0.86, "right": 0.86, "back": 0.78, "down": 0.55}
+    IRON_A, IRON_B, GOLD, EMBER, HOT = (92, 84, 92), (30, 24, 32), (196, 142, 62), (255, 92, 26), (255, 206, 110)
+
+    def iron(face, x, y, w, h, rng, cracks=0.05):
+        c = lerp(IRON_A, IRON_B, min(1, 0.2 + 0.6 * y / max(1, h - 1) + 0.3 * rng.random()))
+        if side(face) and y in (0, h - 1) and h > 5:
+            return {"base": shade(lerp(GOLD, (96, 58, 26), rng.random() * 0.6), light[face])}
+        if abs(math.sin(x * 0.8 + math.sin(y * 0.55 + w) * 2.1)) < cracks:
+            hot = lerp(EMBER, (120, 22, 10), rng.random() * 0.7)
+            return {"base": hot, "glow": hot}
+        return {"base": shade(c, light[face])}
+
+    def side(face):
+        return face not in ("up", "down")
+
+    def skin(face, x, y, w, h, rng):
+        c = lerp((120, 34, 30), (50, 12, 16), min(1, 0.3 + 0.45 * y / max(1, h - 1) + 0.35 * rng.random()))
+        return {"base": shade(c, light[face])}
+
+    def bone_(face, x, y, w, h, rng):
+        c = lerp((232, 214, 184), (128, 96, 74), 0.65 * y / max(1, h - 1) + 0.3 * rng.random())
+        return {"base": shade(c, light[face])}
+
+    def horn(face, x, y, w, h, rng):
+        ring = 0.7 if y % 3 == 0 and side(face) else 1
+        c = lerp((66, 48, 46), (20, 12, 16), rng.random() * 0.6)
+        return {"base": shade(c, light[face] * ring)}
+
+    def tip(face, x, y, w, h, rng):
+        t = y / max(1, h - 1)
+        c = lerp((255, 190, 90), (110, 26, 16), t) if side(face) else (255, 190, 90)
+        return {"base": c, "glow": shade(c, 1 - t * 0.8)}
+
+    def cloth(ragged, gold=True):
+        def paint(face, x, y, w, h, rng):
+            if not side(face):
+                return {"base": (36, 8, 14)}
+            if ragged and y > h * (0.6 + 0.34 * abs(math.sin(x * 1.1 + w))):
+                return {}
+            fold = 0.5 + 0.5 * math.sin(x * 1.5 + 0.6 * math.sin(y * 0.3))
+            c = lerp((108, 14, 26), (38, 6, 16), min(1, 0.35 + 0.5 * fold + 0.2 * rng.random()))
+            if gold and (x in (0, w - 1) and face in ("front", "back")):
+                c = lerp(GOLD, (110, 64, 28), rng.random() * 0.5)
+            if ragged and y > h * (0.52 + 0.34 * abs(math.sin(x * 1.1 + w))):
+                return {"base": EMBER, "glow": shade(EMBER, 0.8)}  # still burning, along the hem
+            return {"base": shade(c, light[face])}
+        return paint
+
+    def breast(face, x, y, w, h, rng):
+        """An open ribcage with a fire in it, and plate round the rest."""
+        if face != "front":
+            return iron(face, x, y, w, h, rng)
+        cx, cy = (x + 0.5 - w / 2) / 4.6, (y + 0.5 - 6.5) / 5.6
+        if cx * cx + cy * cy < 1:
+            if y % 3 == 1 and abs(x + 0.5 - w / 2) > 0.8:
+                return {"base": lerp((224, 200, 168), (140, 104, 80), rng.random())}
+            d = math.hypot(cx, cy)
+            c = lerp(HOT, (190, 30, 10), min(1, d * 1.1 + 0.2 * rng.random()))
+            return {"base": c, "glow": c}
+        return iron(face, x, y, w, h, rng)
+
+    def mask(face, x, y, w, h, rng):
+        if face != "front":
+            return skin(face, x, y, w, h, rng)
+        # Bone, three eyes, and a mouth that goes further round than it should.
+        for ex, ey, rx, ry in ((2.2, 4.2, 1.3, 0.9), (w - 2.2, 4.2, 1.3, 0.9), (w / 2, 1.7, 0.8, 1.1)):
+            d = ((x + 0.5 - ex) / rx) ** 2 + ((y + 0.5 - ey) / ry) ** 2
+            if d <= 1:
+                return {"base": HOT, "glow": HOT}
+            if d <= 2.4:
+                return {"base": (36, 10, 12)}
+        if y in (h - 2, h - 3) and 0 < x < w - 1:
+            return {"base": (28, 6, 8)} if (x + y) % 2 else {"base": (240, 226, 200)}
+        return bone_(face, x, y, w, h, rng)
+
+    def blade(face, x, y, w, h, rng):
+        if face in ("front", "back"):
+            bite = 1 if math.sin(y * 1.7) > 0.55 else 0
+            if x < bite or x >= w - (1 if math.sin(y * 1.3 + 2) > 0.6 else 0):
+                return {}
+            if h - y <= abs(x + 0.5 - w / 2) * 1.6:
+                return {}
+            if abs(x + 0.5 - w / 2) < 1:
+                hot = lerp(HOT, EMBER, abs(math.sin(y * 0.6)))
+                return {"base": hot, "glow": hot}
+            return {"base": lerp((74, 68, 78), (28, 24, 32), rng.random() * 0.8)}
+        return {"base": (150, 140, 150)}
+
+    m.bone("hips", (0, 20, 0))
+    m.cube("hips", (-4.5, 18, -3), (9, 5, 6), iron)
+    m.cube("hips", (-1.5, 17.5, -4), (3, 4, 1), tip)
+    m.bone("body", (0, 22, 0), "hips")
+    m.cube("body", (-4, 22, -2.5), (8, 7, 5), skin)
+    for i in range(3):
+        m.cube("body", (-4.5, 22.8 + i * 2, -3), (9, 1, 6), iron)
+    m.bone("chest", (0, 28, 0), "body")
+    m.cube("chest", (-7, 28, -4), (14, 13, 8), breast)
+    m.cube("chest", (-5, 41, -3), (10, 2, 6), iron)
+    # A collar that says he has never had to look behind him.
+    for name, s in (("left", 1), ("right", -1)):
+        m.bone("collar_" + name, (s * 4, 42, 2), "chest", (14, 0, s * 22))
+        m.cube("collar_" + name, (s * 4 - 2.5, 42, 2), (5, 8, 1), cloth(False))
+    m.bone("collar_back", (0, 42, 3), "chest", (16, 0, 0))
+    m.cube("collar_back", (-4, 42, 3), (8, 9, 1), cloth(False))
+
+    m.bone("head", (0, 43, 0), "chest")
+    m.cube("head", (-4, 43, -4.5), (8, 9, 8), mask)
+    m.bone("jaw", (0, 45, -3), "head")
+    m.cube("jaw", (-2.5, 41, -4.8), (5, 3, 4), bone_)
+    uv = {}
+    for name, s in (("left", 1), ("right", -1)):
+        # Out, back, and a very long way up.
+        parent = "head"
+        x, y, z = s * 3.5, 50, -1
+        for j, (thick, long, turn) in enumerate([(3, 6, (-12, 0, s * 62)), (3, 7, (-10, 0, s * -34)), (2, 7, (-8, 0, s * -30)), (1, 7, (10, 0, s * -18))]):
+            bone = f"horn_{name}{j}"
+            m.bone(bone, (x, y, z), parent, turn)
+            uv[j] = m.cube(bone, (x - thick / 2, y - 0.5, z - thick / 2), (thick, long, thick), tip if j == 3 else horn, same_uv=uv.get(j))
+            parent, y = bone, y + long - 1
+    # And a crown, because of course.
+    m.bone("crown", (0, 52, 0), "head")
+    for i in range(8):
+        a = i * math.tau / 8
+        bone = f"point{i}"
+        m.bone(bone, (math.sin(a) * 4.4, 51.5, math.cos(a) * 4.4 - 0.5), "crown", (0, math.degrees(a), 0))
+        long = 5 if i % 2 == 0 else 3
+        uv[f"p{long}"] = m.cube(bone, (math.sin(a) * 4.4 - 1, 51, math.cos(a) * 4.4 - 1), (2, long, 1), lambda face, x, y, w, h, rng: {"base": shade(lerp((255, 206, 110), (150, 90, 34), y / h + 0.2 * rng.random()), light[face])}, same_uv=uv.get(f"p{long}"))
+
+    for name, s in (("right", -1), ("left", 1)):
+        m.bone("arm_" + name, (s * 8.5, 39, 0), "chest")
+        x = s * 9.5
+        uv["shoulder"] = m.cube("arm_" + name, (x - 4, 36.5, -4), (8, 6, 8), iron, same_uv=uv.get("shoulder"))
+        uv["spike"] = m.cube("arm_" + name, (x + s * 2 - 1, 42, -1), (2, 6, 2), tip, same_uv=uv.get("spike"))
+        uv["spike2"] = m.cube("arm_" + name, (x - s * 1 - 1, 42, -1), (2, 4, 2), tip, same_uv=uv.get("spike2"))
+        uv["upper"] = m.cube("arm_" + name, (x - 2, 27, -2), (4, 11, 4), skin, same_uv=uv.get("upper"))
+        m.bone("fore_" + name, (x, 28, 0), "arm_" + name)
+        uv["fore"] = m.cube("fore_" + name, (x - 2.5, 17, -2.5), (5, 11, 5), iron, same_uv=uv.get("fore"))
+        uv["hand"] = m.cube("fore_" + name, (x - 2, 13.5, -2), (4, 4, 4), skin, same_uv=uv.get("hand"))
+        for f in range(3):
+            uv["claw"] = m.cube("fore_" + name, (x - 2 + f * 1.5, 11, -2), (1, 3, 1), bone_, same_uv=uv.get("claw"))
+        m.bone("leg_" + name, (s * 3, 20, 0), "hips")
+        uv["thigh"] = m.cube("leg_" + name, (s * 3 - 2.5, 10, -2.5), (5, 11, 5), iron, same_uv=uv.get("thigh"))
+        m.bone("shin_" + name, (s * 3, 10.5, 0), "leg_" + name)
+        uv["shin"] = m.cube("shin_" + name, (s * 3 - 2, 1, -2), (4, 10, 4), iron, same_uv=uv.get("shin"))
+        uv["knee"] = m.cube("shin_" + name, (s * 3 - 1.5, 9, -4), (3, 4, 2), bone_, same_uv=uv.get("knee"))
+        uv["foot"] = m.cube("shin_" + name, (s * 3 - 2.5, 0, -5), (5, 2, 7), iron, same_uv=uv.get("foot"))
+
+    # The sword, which goes on in the same direction as the arm.
+    m.bone("sword", (-9.5, 15, 0), "fore_right")
+    m.cube("sword", (-10.5, 14, -1), (2, 7, 2), lambda face, x, y, w, h, rng: {"base": (64, 28, 24) if y % 2 else (34, 14, 14)})
+    m.cube("sword", (-15.5, 12, -1.5), (12, 2, 3), iron)
+    m.cube("sword", (-10.5, 20.5, -1), (2, 2, 2), tip)
+    m.cube("sword", (-13, -26, -0.5), (7, 38, 1), lambda face, x, y, w, h, rng: blade(face, x, y, w, h, rng))
+
+    # The same again by itself, for when he has thrown it.
+    loose = Model("duke_sword", 64, 64)
+    loose.bone("sword", (0, 0, 0))
+    loose.cube("sword", (-1, 0, -1), (2, 7, 2), lambda face, x, y, w, h, rng: {"base": (64, 28, 24) if y % 2 else (34, 14, 14)})
+    loose.cube("sword", (-6, -2, -1.5), (12, 2, 3), iron)
+    loose.cube("sword", (-3.5, -40, -0.5), (7, 38, 1), lambda face, x, y, w, h, rng: blade(face, x, y, w, h, rng))
+    loose.save()
+
+    # A chain wound round the other wrist, with more of it than there should be.
+    parent = "fore_left"
+    y = 14
+    for j in range(6):
+        bone = f"link{j}"
+        m.bone(bone, (9.5, y, 0), parent)
+        flat = j % 2
+        size = (1, 4, 3) if flat else (3, 4, 1)
+        uv[f"link{flat}"] = m.cube(bone, (9.5 - size[0] / 2, y - 3.5, -size[2] / 2), size, lambda face, x, y, w, h, rng: {} if max(w, 3) == w and side(face) and 0 < x < w - 1 and 0 < y < h - 1 else {"base": shade(lerp((120, 110, 112), (52, 44, 50), rng.random()), light[face])}, same_uv=uv.get(f"link{flat}"))
+        parent, y = bone, y - 3
+
+    # A coat to below the knee, in four pieces that swing by themselves, and a cape.
+    for name, x, z, w, d, turn in (("front", 0, -3.2, 5, 1, 0), ("back", 0, 2.6, 9, 1, 0), ("left", 4.4, 0, 1, 6, 0), ("right", -4.4, 0, 1, 6, 0)):
+        m.bone("coat_" + name, (x, 20, z), "hips")
+        m.cube("coat_" + name, (x - w / 2, 11, z - d / 2), (w, 9, d), cloth(False))
+        m.bone("hem_" + name, (x, 11, z), "coat_" + name)
+        m.cube("hem_" + name, (x - w / 2, 2, z - d / 2), (w, 9, d), cloth(True))
+    parent, y = "chest", 41
+    for j in range(4):
+        bone = f"cape{j}"
+        wide = 16 + j * 2
+        m.bone(bone, (0, y, 4.5), parent)
+        m.cube(bone, (-wide / 2, y - 10, 4.5), (wide, 10, 1), cloth(j == 3))
+        parent, y = bone, y - 10
+    m.save()
+
+
+def soul_totems():
+    """Three faces, one on top of another, and no two totems have the same three. Somebody is in there."""
+    light = {"up": 1.3, "front": 1.05, "left": 0.9, "right": 0.9, "back": 0.8, "down": 0.55}
+    for kind, hot, pale in (("gluttony", (255, 138, 42), (116, 78, 54)), ("wrath", (255, 58, 42), (104, 50, 48)), ("greed", (255, 208, 64), (122, 104, 56)), ("pride", (192, 112, 255), (92, 74, 116))):
+        m = Model("totem_" + kind, 128, 128)
+
+        def stone(face, x, y, w, h, rng, kind=kind, hot=hot, pale=pale):
+            c = lerp(pale, (30, 24, 28), min(1, 0.3 + 0.35 * y / max(1, h - 1) + 0.4 * rng.random()))
+            if abs(math.sin(x * 0.7 + math.sin(y * 0.6 + h) * 2)) < 0.05:
+                return {"base": hot, "glow": shade(hot, 0.7)}
+            return {"base": shade(c, light[face])}
+
+        def face_of(level, kind=kind, hot=hot, pale=pale, stone=stone):
+            def paint(face, x, y, w, h, rng):
+                if face in ("up", "down"):
+                    return stone(face, x, y, w, h, rng)
+                u, v = (x + 0.5) / w * 2 - 1, (y + 0.5) / h * 2 - 1
+                # Eyes: wide, narrowed, coins, or closed because nobody here is worth looking at.
+                for s in (-1, 1):
+                    ex, ey = (u - s * 0.45) / 0.26, (v + 0.3) / 0.26
+                    if kind == "wrath":
+                        ey += s * ex * 0.7
+                    if kind == "pride":
+                        if abs(ex) < 1.1 and abs(ey - 0.3 * ex * ex) < 0.28:
+                            return {"base": (16, 10, 18)}
+                        continue
+                    d = ex * ex + ey * ey
+                    if d < 1:
+                        if kind == "greed" and abs(ex) < 0.3:
+                            return {"base": (70, 44, 12)}
+                        return {"base": hot, "glow": hot}
+                    if d < 1.7:
+                        return {"base": (18, 12, 16)}
+                # Mouths: one that fills half the face, teeth, a smirk, a thin line.
+                if kind == "gluttony":
+                    mouth = (u / 0.82) ** 2 + ((v - 0.5) / 0.44) ** 2
+                    if mouth < 1:
+                        edge = mouth > 0.62 and x % 2 == 0
+                        return {"base": (232, 214, 184)} if edge else {"base": shade(hot, 0.5 + 0.5 * (1 - mouth)), "glow": shade(hot, 0.9 - 0.6 * mouth)}
+                elif kind == "wrath":
+                    if abs(v - 0.5) < 0.2 and abs(u) < 0.72:
+                        return {"base": (232, 214, 184)} if (x + (1 if v > 0.5 else 0)) % 2 else {"base": hot, "glow": hot}
+                elif kind == "greed":
+                    if abs(v - 0.48 + 0.3 * u * u) < 0.12 and abs(u) < 0.75:
+                        return {"base": (255, 226, 130), "glow": (160, 110, 30)} if x % 3 == 0 else {"base": (18, 12, 16)}
+                elif abs(v - 0.5 - 0.1 * u) < 0.08 and abs(u) < 0.45:
+                    return {"base": (16, 10, 18)}
+                return stone(face, x, y, w, h, rng)
+            return paint
+
+        m.bone("base", (0, 0, 0))
+        m.cube("base", (-9, 0, -9), (18, 3, 18), stone)
+        m.bone("low", (0, 3, 0))
+        m.cube("low", (-7, 3, -7), (14, 12, 14), face_of(0))
+        m.bone("middle", (0, 15, 0))
+        m.cube("middle", (-6, 15, -6), (12, 11, 12), face_of(1))
+        m.bone("top", (0, 26, 0))
+        m.cube("top", (-5, 26, -5), (10, 10, 10), face_of(2))
+        bone = lambda face, x, y, w, h, rng: {"base": shade(lerp((226, 208, 178), (120, 92, 72), 0.6 * y / max(1, h - 1) + 0.3 * rng.random()), light[face])}
+        metal = lambda face, x, y, w, h, rng: {"base": shade(lerp((255, 214, 110), (140, 88, 30), 0.5 * y / max(1, h - 1) + 0.4 * rng.random()), light[face])}
+        if kind == "gluttony":  # hands, holding its own belly
+            for s in (-1, 1):
+                m.bone(f"hand{s}", (s * 7, 9, -6), "low", (0, 0, s * 18))
+                m.cube(f"hand{s}", (s * 7 - 2, 4, -9), (4, 7, 2), bone)
+        elif kind == "wrath":
+            for s in (-1, 1):
+                m.bone(f"horn{s}", (s * 4, 34, -2), "top", (-14, 0, s * 34))
+                m.cube(f"horn{s}", (s * 4 - 1.5, 33, -3.5), (3, 10, 3), bone)
+        elif kind == "greed":
+            for s in (-1, 1):
+                m.bone(f"ring{s}", (s * 6, 22, 0), "middle")
+                m.cube(f"ring{s}", (s * 7.5 - 1.5, 16, -2.5), (3, 5, 5), metal)
+            m.cube("top", (-6, 34, -6), (12, 2, 12), metal)
+        else:
+            m.bone("crown", (0, 36, 0), "top")
+            for i, (x, z) in enumerate([(-5, -5), (0, -5), (4, -5), (-5, 4), (0, 4), (4, 4), (-5, 0), (4, 0)]):
+                m.cube("crown", (x, 36, z), (1, 5 if i % 2 else 3, 1), metal)
+        m.save()
+
+
 def great_eye():
     n = 128
     image = Image.new("RGBA", (n, n))
@@ -2547,6 +2819,6 @@ def straw_dummy():
 
 if __name__ == "__main__":
     os.makedirs(BB, exist_ok=True)
-    for build in (skull, soul, aegis, ice_fang, chain, light_fist, titan_fist, blade, dragon, grave_hand, raven, hound, statue, huntsman, great_bell, hourglass, training_dummy, colossus, noctharoth, great_eye, corona, black_effigy, sky_shards, relics, stones, effects, particles, icons, skins, dark_arts, straw_dummy):
+    for build in (skull, soul, aegis, ice_fang, chain, light_fist, titan_fist, blade, dragon, grave_hand, raven, hound, statue, huntsman, great_bell, hourglass, training_dummy, colossus, noctharoth, arch_duke, soul_totems, great_eye, corona, black_effigy, sky_shards, relics, stones, effects, particles, icons, skins, dark_arts, straw_dummy):
         build()
     print("art done")

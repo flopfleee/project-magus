@@ -33,6 +33,11 @@ public final class Draw {
 	/** Drawing something wholly on the far side of the surface, which should simply be tinted by the water. */
 	private static boolean beyond;
 
+	/** For scenery: behind everything else that is see-through, whatever order it was drawn in. Until the next {@link #begin}. */
+	static void backdrop() {
+		beyond = true;
+	}
+
 	/** Call before drawing anything at a world position. */
 	public static void begin(Vec3 at, Vec3 camera) {
 		surface = Float.NaN;

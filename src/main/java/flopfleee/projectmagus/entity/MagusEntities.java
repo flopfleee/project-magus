@@ -51,6 +51,12 @@ public final class MagusEntities {
 	public static final EntityType<NoctharothEntity> NOCTHAROTH = Registry.register(BuiltInRegistries.ENTITY_TYPE, key("noctharoth"),
 			EntityType.Builder.of(NoctharothEntity::new, MobCategory.MONSTER).sized(4.4F, 9.0F).eyeHeight((float) flopfleee.projectmagus.magic.Titan.MOUTH).noSave().noLootTable().clientTrackingRange(12).updateInterval(1).build(key("noctharoth")));
 
+	/** Only ever where he lives. Anywhere else there would be no totems to break, and no hurting him. */
+	public static final EntityType<ArchDukeEntity> ARCH_DUKE = Registry.register(BuiltInRegistries.ENTITY_TYPE, key("arch_duke"),
+			EntityType.Builder.of(ArchDukeEntity::new, MobCategory.MONSTER).sized(2.2F, 6.2F).eyeHeight(5.2F).noSave().noSummon().noLootTable().fireImmune().clientTrackingRange(12).updateInterval(1).build(key("arch_duke")));
+	public static final EntityType<SoulTotemEntity> SOUL_TOTEM = Registry.register(BuiltInRegistries.ENTITY_TYPE, key("soul_totem"),
+			EntityType.Builder.of(SoulTotemEntity::new, MobCategory.MISC).sized(2.5F, 5.2F).eyeHeight(2.8F).noSave().noSummon().noLootTable().fireImmune().clientTrackingRange(12).updateInterval(1).build(key("soul_totem")));
+
 	private MagusEntities() {
 	}
 
@@ -67,6 +73,8 @@ public final class MagusEntities {
 
 	public static void init() {
 		FabricDefaultAttributeRegistry.register(NOCTHAROTH, NoctharothEntity.attributes());
+		FabricDefaultAttributeRegistry.register(ARCH_DUKE, ArchDukeEntity.attributes());
+		FabricDefaultAttributeRegistry.register(SOUL_TOTEM, SoulTotemEntity.attributes());
 		FabricDefaultAttributeRegistry.register(TRAINING_DUMMY, TrainingDummy.attributes());
 	}
 }

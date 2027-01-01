@@ -3,6 +3,8 @@ package flopfleee.projectmagus.client.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 import flopfleee.projectmagus.ProjectMagus;
 import flopfleee.projectmagus.magic.Damnation;
+import flopfleee.projectmagus.client.fx.Draw;
+import flopfleee.projectmagus.client.fx.MagusRenderTypes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -20,8 +22,9 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 
-/** How far gone somebody is, on their skin: veins from 25, eyes from 50, and horns from 75. */
+/** How far gone somebody is, on their skin: veins from 25, eyes from 50, and horns from 75. Anybody who has been down and won wears a crown of fire as well. */
 class CorruptionLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 	private static final Identifier HORNS = texture("horns");
 	private final PlayerModel veins;
@@ -50,7 +53,11 @@ class CorruptionLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 		if (state.isInvisible || level == null) {
 			return;
 		}
-		int corruption = Damnation.of(level.getEntity(state.id)).corruption();
+		Damnation damned = Damnation.of(level.getEntity(state.id));
+		int corruption = damned.corruption();
+		if (damned.master()) {
+			crown(poses, out, state.ageInTicks);
+		}
 		int stage = corruption >= 75 ? 3 : corruption >= 50 ? 2 : corruption >= 25 ? 1 : 0;
 		if (stage == 0) {
 			return;
@@ -64,5 +71,37 @@ class CorruptionLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 			out.submitModelPart(horns, poses, RenderTypes.entityCutout(HORNS), light, LivingEntityRenderer.getOverlayCoords(state, 0), null);
 			poses.popPose();
 		}
+	}
+
+	/** Fire, between the horns, in the shape he used to wear. */
+	private void crown(PoseStack poses, SubmitNodeCollector out, float t) {
+		poses.pushPose();
+		getParentModel().head.translateAndRotate(poses);
+		poses.translate(0, -0.56, 0);
+		Draw.geometry(poses, out, MagusRenderTypes.glow("fade_up"), (pose, vc) -> {
+			int points = 9;
+			for (int i = 0; i < points; i++) {
+				float a = i * Mth.TWO_PI / points;
+				float wide = 0.2F;
+				float tall = (i % 3 == 0 ? 0.46F : 0.3F) * (1 + 0.22F * Mth.sin(t * 0.6F + i * 2.1F));
+				float lean = 0.03F * Mth.sin(t * 0.37F + i);
+				for (int k = 0; k < 2; k++) {
+					// A hot one inside a wider, redder one.
+					float r = 0.27F + 0.012F * k;
+					float w = wide * (k == 0 ? 1.3F : 0.7F);
+					float h = tall * (k == 0 ? 1.15F : 0.75F);
+					float x0 = Mth.cos(a - w) * r, z0 = Mth.sin(a - w) * r, x1 = Mth.cos(a + w) * r, z1 = Mth.sin(a + w) * r;
+					float tx = Mth.cos(a + lean) * (r + 0.05F), tz = Mth.sin(a + lean) * (r + 0.05F);
+					int low = Draw.alpha(k == 0 ? 0xFF5A18 : 0xFFE8B0, 1);
+					int high = Draw.alpha(k == 0 ? 0xD02008 : 0xFF9A30, 0.35F);
+					Draw.vertex(pose, vc, x0, 0, z0, 0, 1, low);
+					Draw.vertex(pose, vc, x1, 0, z1, 1, 1, low);
+					Draw.vertex(pose, vc, tx, -h, tz, 0.6F, 0.35F, high);
+					Draw.vertex(pose, vc, tx, -h, tz, 0.4F, 0.35F, high);
+				}
+			}
+		});
+		Draw.disc(poses, out, MagusRenderTypes.glow("ring"), 0.36F, t * 3, Draw.alpha(0xFF9A40, 0.9F));
+		poses.popPose();
 	}
 }

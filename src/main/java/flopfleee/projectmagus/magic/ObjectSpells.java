@@ -177,7 +177,7 @@ public final class ObjectSpells {
 				SpellEngine.stagger(victim, 8);
 				blind(victim, glows);
 			}
-			MagusSounds.play(level, centre, MagusSounds.of(s.casting, true), 1.2F, 1);
+			MagusSounds.play(level, centre, MagusSounds.of(Spell.SPILT_INK, true), 1.2F, 1);
 		}
 	}
 

@@ -132,6 +132,10 @@ public class ShowcaseTest implements FabricClientGameTest {
 	public void runTest(ClientGameTestContext context) {
 		this.context = context;
 		List<String> wanted = List.of(System.getProperty("magus.capture", "gui").split(","));
+		if (wanted.contains("hellquit")) {
+			hellQuit();
+			return;
+		}
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
 			world.getServer().runCommand("time set " + System.getProperty("magus.time", "12700"));
 			world.getServer().runCommand("weather clear 100000");
@@ -199,6 +203,9 @@ public class ShowcaseTest implements FabricClientGameTest {
 			}
 			if (wanted.contains("dark")) {
 				dark(world);
+			}
+			if (wanted.contains("hell")) {
+				hell(world);
 			}
 			if (wanted.contains("darkui")) {
 				darkUi(world);
@@ -811,6 +818,206 @@ public class ShowcaseTest implements FabricClientGameTest {
 	}
 
 	/** Dev feature: what corruption does to a body, the ritual, and each dark spell. */
+	/** The whole way down and back, with a real player in it. Each part carries on from the one before. */
+	private void hell(TestSingleplayerContext world) {
+		resize();
+		if (!Boolean.getBoolean("magus.hud")) {
+			context.runOnClient(minecraft -> minecraft.gui.hud.toggle());
+		}
+		var server = world.getServer();
+		server.runCommand("time set 13600");
+		meadow(world);
+		server.runCommand("gamerule minecraft:natural_health_regeneration false");
+		server.runCommand("gamemode survival @a");
+		server.runCommand("tp @a 0.5 -60 7.5 0 0");
+		on(world, player -> {
+			var damned = flopfleee.projectmagus.magic.Damnation.NONE;
+			for (String pact : System.getProperty("magus.pacts", "blood,second_shadow").split(",")) {
+				for (var each : flopfleee.projectmagus.magic.Pact.ALL) {
+					damned = each.id().equals(pact) ? damned.swear(each) : damned;
+				}
+			}
+			flopfleee.projectmagus.magic.Damnation.set(player, damned.stained(92));
+			flopfleee.projectmagus.magic.School.set(player, flopfleee.projectmagus.magic.School.CINDER, true);
+		});
+		context.waitTicks(30);
+		boolean eyes = Boolean.getBoolean("magus.eyes");
+		String around = System.getProperty("magus.camera", "");
+		for (String when : System.getProperty("magus.when", "omen,drag,arrive,hooks,pyre,brimstone,hurl,totems,rise,cleave,guillotine,reel,whirl,feed,break,tear,held,ripped,home").split(",")) {
+			String view = !around.isEmpty() ? around : switch (when) {
+				case "omen" -> "-3.4 -57.9 11.5|-140 16";
+				case "drag" -> "-4.6 -57.6 11.6|-128 12";
+				case "arrive" -> "3.6 66.6 22|172 -4";
+				case "throne" -> "-4.5 72 -14|-156 8";
+				case "hooks", "brimstone", "hurl" -> "-9 69 20|-152 12";
+				case "pyre" -> "-13 73 17|-146 20";
+				case "totems" -> "5 68.5 4|-45 8";
+				case "rise" -> "-9 67 10|-147 2";
+				case "feed" -> "0.5 74 20|180 24";
+				case "break" -> "-17 78 21|-142 28";
+				case "tear" -> "-10 73 12|-140 22";
+				case "held", "ripped" -> "-6.4 66.4 4.8|-122 3";
+				case "home" -> "-3 -58.2 11.4|-139 4";
+				default -> "-9 67.6 5.6|-106 9";
+			};
+			int length = switch (when) {
+				case "drag" -> 80;
+				case "arrive" -> 70;
+				case "throne" -> 20;
+				case "pyre", "rise" -> 84;
+				case "brimstone", "break" -> 96;
+				case "feed" -> 90;
+				case "tear" -> 110;
+				case "held" -> 46;
+				case "ripped" -> 88;
+				case "totems" -> 120;
+				case "home" -> 70;
+				default -> 72;
+			};
+			if (when.equals("arrive")) {
+				on(world, player -> flopfleee.projectmagus.hell.Hell.claim(player)); // unless it already has
+				for (int i = 0; i < 160 && context.computeOnClient(m -> m.player == null || !flopfleee.projectmagus.hell.PrivateLevel.is(m.level)); i++) {
+					context.waitTick();
+				}
+				context.waitTicks(12);
+				on(world, player -> flopfleee.projectmagus.hell.Hell.of(player).duke().obedient = true);
+			}
+			on(world, player -> {
+				player.setHealth(player.getMaxHealth());
+				var hell = flopfleee.projectmagus.hell.Hell.of(player);
+				var duke = hell == null ? null : hell.duke();
+				Vec3 c = flopfleee.projectmagus.hell.HellArena.CENTRE;
+				if (when.equals("drag")) {
+					flopfleee.projectmagus.hell.Hell.claim(player);
+				}
+				if (duke == null || when.equals("arrive")) {
+					return;
+				}
+				SpellEngine.renew(player);
+				if (duke.phase() == 1 && !List.of("throne", "hooks", "pyre", "brimstone", "hurl", "totems").contains(when)) {
+					duke.totems().forEach(totem -> totem.hurtServer(hell.level(), hell.level().damageSources().genericKill(), 1));
+					if (!when.equals("rise")) {
+						duke.setPos(c.add(0, 0, -6));
+					}
+				}
+				if (duke.phase() == 2 && List.of("break", "tear", "held", "ripped").contains(when)) {
+					duke.setHealth(duke.getMaxHealth() * 0.41F);
+					duke.hurtServer(hell.level(), hell.level().damageSources().playerAttack(player), 60);
+				}
+				Vec3 at = switch (when) {
+					case "hooks", "pyre", "brimstone", "hurl" -> c.add(0, 0, 11);
+					case "totems" -> flopfleee.projectmagus.hell.HellArena.TOTEMS[0].add(-6, 0, -6);
+					case "rise" -> c.add(0, 0, 6);
+					case "cleave" -> c.add(0, 0, -1.5);
+					case "held", "ripped" -> c.add(0, 0, -2.6);
+					default -> c.add(0, 0, 2);
+				};
+				player.teleportTo(hell.level(), at.x, at.y, at.z, java.util.Set.of(), when.equals("totems") ? -45 : 180, 0, true);
+				if (List.of("cleave", "guillotine", "reel", "whirl", "feed", "break", "tear", "held", "ripped").contains(when)) {
+					duke.setPos(c.add(0, 0, -6));
+				}
+				switch (when) {
+					case "arrive", "throne", "rise", "totems", "break", "home", "omen" -> {
+					}
+					default -> duke.begin(flopfleee.projectmagus.entity.ArchDukeEntity.Act.valueOf(when.toUpperCase(Locale.ROOT)));
+				}
+			});
+			if (when.equals("home")) {
+				for (int i = 0; i < 200 && context.computeOnClient(m -> m.player == null || flopfleee.projectmagus.hell.PrivateLevel.is(m.level)); i++) {
+					context.waitTick();
+				}
+			}
+			context.runOnClient(minecraft -> {
+				flopfleee.projectmagus.client.fx.DuelCamera.devView = eyes ? null : view(view);
+				minecraft.options.setCameraType(eyes ? net.minecraft.client.CameraType.FIRST_PERSON : net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+			});
+			int frame = 0;
+			for (int tick = 0; tick < length; tick++) {
+				int now = tick;
+				on(world, player -> {
+					var hell = flopfleee.projectmagus.hell.Hell.of(player);
+					var duke = hell == null ? null : hell.duke();
+					if (when.equals("omen") && now % 16 == 2) {
+						double a = now * 0.3;
+						Vec3 at = player.position().add(Math.cos(a) * 1.8, 0, Math.sin(a) * 1.8);
+						MagusNetworking.effect(player.level(), flopfleee.projectmagus.net.FxKind.HELL, player, at, player.position().subtract(at), 10);
+					}
+					if (duke == null) {
+						return;
+					}
+					player.setHealth(player.getMaxHealth());
+					Vec3 to = duke.refuge(player);
+					if (to != null && now % 2 == 0) {
+						Vec3 step = to.subtract(player.position()).multiply(1, 0, 1);
+						SpellEngine.impulse(player, step.normalize().scale(Math.min(0.42, step.length())).add(0, player.onGround() ? 0 : player.getDeltaMovement().y, 0));
+					}
+					if (when.equals("totems") && now % 24 == 6) {
+						SpellEngine.state(player).clearCooldowns();
+						SpellEngine.state(player).mana = 100;
+						SpellEngine.tryCast(player, now < 50 ? Spell.SUNSPEAR : Spell.SPECTRAL_BLADES, Vec3.ZERO);
+						duke.totems().get(0).hurtServer(hell.level(), hell.level().damageSources().playerAttack(player), 11);
+					}
+					if (when.equals("feed") && now == 62) {
+						duke.totems().stream().filter(t -> t.state() == flopfleee.projectmagus.entity.SoulTotemEntity.State.SHACKLED).forEach(t -> t.hurtServer(hell.level(), hell.level().damageSources().playerAttack(player), 40));
+					}
+					if (when.equals("tear") && duke.body() != null && now > 84) {
+						Vec3 body = duke.body().position();
+						player.teleportTo(body.x, body.y, body.z);
+					}
+				});
+				if (tick % step == 0) {
+					frame = film("hell/" + when, frame, perTick);
+				}
+				context.waitTick();
+			}
+			if (when.equals("ripped")) {
+				on(world, player -> System.out.println("HELL after ripping " + flopfleee.projectmagus.hell.Hell.of(player).stage()));
+			}
+		}
+		context.waitTicks(20);
+		System.out.println("HELL left open: " + flopfleee.projectmagus.hell.Hell.open());
+	}
+
+	/** Leaves the game in the middle of it, comes back, and checks that it is waiting for them and that nothing was left in the save. */
+	private void hellQuit() {
+		net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave save;
+		Path[] folder = new Path[1];
+		java.util.function.Consumer<String> say = text -> System.out.println("QUIT " + text);
+		try (TestSingleplayerContext world = context.worldBuilder().create()) {
+			save = world.getWorldSave();
+			meadow(world);
+			world.getServer().runCommand("gamemode survival @a");
+			world.getServer().runCommand("tp @a 0.5 -60 7.5 0 0");
+			context.waitTicks(10);
+			on(world, player -> {
+				flopfleee.projectmagus.magic.Damnation.set(player, flopfleee.projectmagus.magic.Damnation.NONE.swear(flopfleee.projectmagus.magic.Pact.BLOOD).stained(99));
+				flopfleee.projectmagus.hell.Hell.claim(player);
+			});
+			context.waitTicks(150);
+			on(world, player -> {
+				var hell = flopfleee.projectmagus.hell.Hell.of(player);
+				say.accept("before leaving: " + player.level().dimension().identifier() + " " + hell.stage());
+				folder[0] = ((flopfleee.projectmagus.mixin.MinecraftServerAccessor) player.level().getServer()).projectmagus$storage().getDimensionPath(player.level().dimension()).getParent();
+				player.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND, 5));
+			});
+		}
+		say.accept("save has a hell folder after leaving: " + Files.exists(folder[0]) + " " + folder[0]);
+		try (TestSingleplayerContext world = save.open()) {
+			context.waitTicks(5);
+			on(world, player -> say.accept("after coming back: " + player.level().dimension().identifier() + " at " + player.position() + ", " + (flopfleee.projectmagus.hell.Hell.of(player) == null ? "nothing waiting" : flopfleee.projectmagus.hell.Hell.of(player).stage().toString())));
+			context.waitTicks(140);
+			on(world, player -> {
+				say.accept("and then: " + player.level().dimension().identifier() + " " + flopfleee.projectmagus.hell.Hell.of(player).stage() + ", diamonds " + player.getInventory().countItem(net.minecraft.world.item.Items.DIAMOND));
+				player.setInvulnerableTime(0);
+				player.hurtServer(player.level(), player.level().damageSources().genericKill(), 1000);
+			});
+			context.waitTicks(110);
+			on(world, player -> say.accept("having died there: " + player.level().dimension().identifier() + " at " + player.position() + " alive " + player.isAlive() + ", hearts " + player.getMaxHealth() / 2 + ", corruption " + flopfleee.projectmagus.magic.Damnation.of(player).corruption() + ", diamonds " + player.getInventory().countItem(net.minecraft.world.item.Items.DIAMOND) + ", hells " + flopfleee.projectmagus.hell.Hell.open()));
+			context.waitTicks(200);
+			on(world, player -> say.accept("later, hells " + flopfleee.projectmagus.hell.Hell.open() + ", folder " + Files.exists(folder[0])));
+		}
+	}
+
 	private void dark(TestSingleplayerContext world) {
 		resize();
 		context.runOnClient(minecraft -> minecraft.gui.hud.toggle());

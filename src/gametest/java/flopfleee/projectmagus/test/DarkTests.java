@@ -460,6 +460,21 @@ public class DarkTests {
 		});
 	}
 
+	/** A parry ends the spell halfway through the crowd it was thrown at, which used to take the whole server with it. */
+	@GameTest(maxTicks = 60, structure = ARENA, skyAccess = true)
+	public void inkThrownAtACrowdSurvivesAParry(GameTestHelper helper) {
+		Scene s = new Scene(helper, 4);
+		java.util.List<Mannequin> crowd = new java.util.ArrayList<>();
+		for (int i = -2; i <= 2; i++) {
+			crowd.add(DuelManager.spawnMage(helper.getLevel(), helper.absoluteVec(new Vec3(9.3, 1, 10.5 + i * 0.3)), 90, "bone_warden", Component.literal("One of many")));
+		}
+		s.mine().onlyHarms = null;
+		s.player.getInventory().add(new ItemStack(net.minecraft.world.item.Items.INK_SAC, 4));
+		s.at(6, () -> check(helper, s.foeCasts(Spell.MIRROR_WARD), "one of them should put up a ward"));
+		s.at(7, () -> check(helper, s.cast(Spell.SPILT_INK), "and then the ink"));
+		s.end(7 + Spell.SPILT_INK.windup + 10, () -> crowd.forEach(Mannequin::discard));
+	}
+
 	@GameTest(maxTicks = 40, structure = ARENA, skyAccess = true)
 	public void corruptionBitesBack(GameTestHelper helper) {
 		Scene s = new Scene(helper, 5);
@@ -477,7 +492,8 @@ public class DarkTests {
 				s.mine().stagger = 0;
 				s.cast(Spell.DEVOUR);
 			}
-			check(helper, Damnation.of(s.player).corruption() < 100 && s.player.getHealth() <= 11, "going over the edge should cost them half of what they had: " + s.player.getHealth() + ", at " + Damnation.of(s.player).corruption());
+			check(helper, flopfleee.projectmagus.hell.Hell.of(s.player) != null, "going over the edge should bring something up after them, at " + Damnation.of(s.player).corruption());
+			flopfleee.projectmagus.hell.Hell.release(s.player);
 			s.mine().inArena = true;
 			SpellEngine.interrupt(s.mine(), 0);
 			s.mine().stagger = 0;
@@ -487,7 +503,7 @@ public class DarkTests {
 	}
 
 	@GameTest(maxTicks = 40, structure = ARENA, skyAccess = true)
-	public void everythingComesToAHundredAndIsCollectedOnce(GameTestHelper helper) {
+	public void everythingComesToAHundredAndNotBefore(GameTestHelper helper) {
 		Scene s = new Scene(helper, 5);
 		s.end(5, () -> {
 			s.player.getInventory().add(new ItemStack(MagusItems.HELL_SHARD, 40));
@@ -496,17 +512,11 @@ public class DarkTests {
 			Damnation.promise(s.player, Pact.BORROWED_NAME);
 			s.player.setHealth(14);
 			for (Sin sin : Sin.ALL) {
-				check(helper, s.player.getHealth() == 14, "nothing should come before the last of it");
+				check(helper, flopfleee.projectmagus.hell.Hell.of(s.player) == null, "nothing should come before the last of it");
 				check(helper, Damnation.spend(s.player, sin), "forty shards should buy all of it, " + sin + " included");
 			}
 			check(helper, Damnation.of(s.player).corruption() == 100, "all of it should come to a hundred, not " + Damnation.of(s.player).corruption());
-			check(helper, s.player.getHealth() == 7, "and be collected on, leaving seven, not " + s.player.getHealth());
-			check(helper, s.cast(Spell.DEVOUR) && s.player.getHealth() == 7, "but the next spell should be free");
-			SpellEngine.interrupt(s.mine(), 0);
-			s.mine().stagger = 0;
-			s.mine().sated = 0;
-			check(helper, s.cast(Spell.DEVOUR) && s.player.getHealth() == 3.5F, "until it gets hungry again: " + s.player.getHealth());
-			check(helper, Damnation.of(s.player).corruption() == 100, "and it shouldn't bring them back from it");
+			check(helper, flopfleee.projectmagus.hell.Hell.release(s.player), "and something should have come for them");
 		});
 	}
 }

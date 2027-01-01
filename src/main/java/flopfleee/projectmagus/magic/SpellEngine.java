@@ -111,6 +111,9 @@ public final class SpellEngine {
 				Decoys.burst(decoy);
 				return false;
 			}
+			if (entity instanceof Mannequin empty && empty.entityTags().contains(flopfleee.projectmagus.entity.ArchDukeEntity.BODY)) {
+				return false;
+			}
 			if (entity instanceof Mannequin body && !Shades.hit(body, source, amount)) {
 				return false;
 			}
@@ -255,7 +258,7 @@ public final class SpellEngine {
 
 	private static void refreshMaxMana(CasterState state) {
 		if (state.caster instanceof Player player) {
-			state.maxMana = Spellbook.of(player).maxMana() + 20 * Mastery.count(player, MagusTree.RESERVOIR_1, MagusTree.RESERVOIR_2, MagusTree.RESERVOIR_3);
+			state.maxMana = Spellbook.of(player).maxMana() + 20 * Mastery.count(player, MagusTree.RESERVOIR_1, MagusTree.RESERVOIR_2, MagusTree.RESERVOIR_3) + (Damnation.of(player).master() && !state.inArena ? 20 : 0);
 		}
 	}
 
