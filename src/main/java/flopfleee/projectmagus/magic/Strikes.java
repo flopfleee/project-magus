@@ -475,7 +475,7 @@ public final class Strikes {
 			}
 		}
 		if (SpellEngine.strike(state.caster, victim, state.caster, "strike", Kind.THROW.damage, flat.scale(0.6).add(0, 0.46, 0))) {
-			landed(state, victim, flat);
+			landed(state, Kind.THROW, victim, flat);
 			SpellEngine.state(victim).hardFall = true;
 			MagusNetworking.animate(victim, "juggled");
 		}
@@ -560,7 +560,7 @@ public final class Strikes {
 		if (!SpellEngine.strike(caster, victim, caster, "strike", kind.damage, knock)) {
 			return;
 		}
-		landed(state, victim, knock.lengthSqr() < 0.02 ? look : knock.normalize());
+		landed(state, kind, victim, knock.lengthSqr() < 0.02 ? look : knock.normalize());
 		if (theirs.inArena && (kind == Kind.SWEEP || aloft && (kind == Kind.OVERHEAD || kind == Kind.JUMP))) {
 			theirs.hardFall = true;
 		}
@@ -572,9 +572,8 @@ public final class Strikes {
 		}
 	}
 
-	/** What every strike that gets through has in common. */
-	private static void landed(CasterState state, LivingEntity victim, Vec3 way) {
-		Kind kind = state.strike;
+	/** What every strike that gets through has in common. The one who threw it may already have been knocked out of it, if the blow came back at them. */
+	private static void landed(CasterState state, Kind kind, LivingEntity victim, Vec3 way) {
 		ServerLevel level = (ServerLevel) victim.level();
 		Vec3 centre = Titan.middle(victim, state.caster);
 		SpellEngine.stagger(victim, kind.stun);

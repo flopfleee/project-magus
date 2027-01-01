@@ -93,6 +93,23 @@ public class StrikeTests {
 		});
 	}
 
+	/** Whoever is struck may be wearing something that strikes back, such as Sympathy, before the blow has finished landing. */
+	@GameTest(maxTicks = 80, skyAccess = true, structure = ARENA)
+	public void aBlowCanComeStraightBack(GameTestHelper helper) {
+		Bout t = new Bout(helper, 2);
+		int[] times = new int[1];
+		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, dealt, taken, blocked) -> {
+			if (entity == t.b && source.getEntity() == t.a && times[0]++ < 3) {
+				SpellEngine.stagger(t.a, 10);
+			}
+		});
+		t.string(0, false, false);
+		t.end(26, () -> {
+			check(helper, times[0] > 0, "something should have landed");
+			check(helper, t.state(t.b).comboHits > 0, "and counted");
+		});
+	}
+
 	@GameTest(maxTicks = 80, skyAccess = true, structure = ARENA)
 	public void aSpellFreesTheHandsAgain(GameTestHelper helper) {
 		Bout t = new Bout(helper, 2);

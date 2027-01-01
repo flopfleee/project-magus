@@ -475,6 +475,7 @@ Balance settings are in `config/projectmagus.json`. Spell timings and costs are 
 - Run **Minecraft Client** in IntelliJ (or `./gradlew runClient`) to play. Every launch pulls the latest `main` from GitHub first. If your own edits clash, it leaves them alone and builds what you have.
 - **Minecraft Client 2** is a second player to duel, for testing PvP on one computer.
 - `./gradlew runGameTest` checks every counter on a real server.
+- `MAGUS_BALANCE=10000 MAGUS_BALANCE_OUT=/tmp/duels.tsv ./gradlew runGameTest` has computers fight that many duels, and `python3 tools/balance.py /tmp/duels.tsv` says which spells win too much. Add `MAGUS_BALANCE_2D=1` for the 2D stage.
 - `blockbench/` holds the models. Export as Bedrock Geometry over `assets/projectmagus/geo`, then press F3+T in game.
 - `blockbench/magus_player.bbmodel` is a player rig carrying every animation. Blockbench needs the Player Animation Library plugin to keep elbow and knee bends on export.
 - `tools/` holds the scripts that made the art, animations and sounds. Rerunning one overwrites hand edits to its output.
