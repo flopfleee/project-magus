@@ -45,6 +45,15 @@ public final class MagusSounds {
 	public static final SoundEvent DAWN_CHOIR = register("dawn_choir");
 	public static final SoundEvent HEAVEN_CALL = register("heaven_call");
 	public static final SoundEvent CHALK = register("chalk");
+	public static final SoundEvent MICHAEL_SWING = register("michael_swing");
+	public static final SoundEvent MICHAEL_CLANG = register("michael_clang");
+	public static final SoundEvent MICHAEL_WINGS = register("michael_wings");
+	public static final SoundEvent MICHAEL_SPEAKS = register("michael_speaks");
+	public static final SoundEvent MICHAEL_SPEAR = register("michael_spear");
+	public static final SoundEvent MICHAEL_BEAM = register("michael_beam");
+	public static final SoundEvent MICHAEL_LAND = register("michael_land");
+	public static final SoundEvent MICHAEL_YIELD = register("michael_yield");
+	public static final SoundEvent CITY_BREAK = register("city_break");
 
 	public static final SoundEvent WALL_SLAM = register("wall_slam");
 	public static final SoundEvent CHAIN_HURL = register("chain_hurl");

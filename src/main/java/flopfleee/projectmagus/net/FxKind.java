@@ -60,6 +60,8 @@ public enum FxKind {
 	HELL,
 	/** Everything to do with vows. What it is, is in the power. */
 	HOLY,
+	/** Whatever Michael is doing. */
+	MICHAEL,
 	/** Something the Arch Duke or one of his totems does. The power says which: see ArchDukeEntity. */
 	DUKE
 }

@@ -241,7 +241,7 @@ public record Grace(List<String> vows, List<String> broken, float grace, boolean
 			return;
 		}
 		Trial trial = trial(caster);
-		if (person(victim) && mine.keeps(Vow.HONOUR) && behind(caster, victim)) {
+		if ((person(victim) || victim instanceof flopfleee.projectmagus.entity.MichaelEntity) && mine.keeps(Vow.HONOUR) && behind(caster, victim)) {
 			slip(caster, Vow.HONOUR);
 		}
 		if (person(victim) && mine.keeps(Vow.MERCY)) {
@@ -321,6 +321,7 @@ public record Grace(List<String> vows, List<String> broken, float grace, boolean
 		SpellEngine.state(mage).dirty = true;
 		if (mage instanceof ServerPlayer player) {
 			player.sendSystemMessage(Component.translatable("message.projectmagus.vow.broken", vow.title(), (int) BREAK).withStyle(ChatFormatting.GRAY));
+			flopfleee.projectmagus.heaven.Heaven.broke(player);
 		}
 	}
 
@@ -410,7 +411,7 @@ public record Grace(List<String> vows, List<String> broken, float grace, boolean
 				LivingEntity foe = trial.foe;
 				// Whoever moves away is the one who ran.
 				Vec3 away = mage.position().subtract(foe.position()).normalize();
-				boolean mine = mage.getKnownMovement().dot(away) >= foe.getKnownMovement().dot(away.scale(-1));
+				boolean mine = mage.getKnownMovement().dot(away) > 0.02 && mage.getKnownMovement().dot(away) >= foe.getKnownMovement().dot(away.scale(-1));
 				trial.foe = null;
 				if (mine) {
 					breaks(mage, Vow.COURAGE);

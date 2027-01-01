@@ -30,7 +30,7 @@ public final class HellScene {
 
 	public static boolean here() {
 		ClientLevel level = Minecraft.getInstance().level;
-		return level != null && PrivateLevel.is(level);
+		return level != null && PrivateLevel.is(level, PrivateLevel.Kind.HELL);
 	}
 
 	/** Whether somebody's empty body is still standing there. */

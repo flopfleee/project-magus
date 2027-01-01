@@ -58,14 +58,14 @@ public final class DukePose {
 
 	/** Moves everything part of the way to somewhere else. */
 	private static float[] mix(float[] a, float[] b, float t) {
-		float[] out = new float[CHANNELS];
-		for (int i = 0; i < CHANNELS; i++) {
+		float[] out = new float[a.length];
+		for (int i = 0; i < a.length; i++) {
 			out[i] = Mth.lerp(Mth.clamp(t, 0, 1), a[i], b[i]);
 		}
 		return out;
 	}
 
-	private static float[] with(float[] base, float... pairs) {
+	static float[] with(float[] base, float... pairs) {
 		float[] out = base.clone();
 		for (int i = 0; i < pairs.length; i += 2) {
 			out[(int) pairs[i]] = pairs[i + 1];
@@ -74,7 +74,7 @@ public final class DukePose {
 	}
 
 	/** Through a list of poses, each reached at a given tick. */
-	private static float[] keys(float into, Object... keys) {
+	static float[] keys(float into, Object... keys) {
 		float[] last = (float[]) keys[1];
 		float from = (Float) keys[0];
 		for (int i = 2; i < keys.length; i += 2) {

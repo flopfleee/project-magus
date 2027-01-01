@@ -43,6 +43,10 @@ public final class MagusRenderTypes {
 			.withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
 			.withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
 			.build());
+	/** For things so far away that fog has no business being in front of them. */
+	private static final RenderPipeline.Snippet SKY = RenderPipeline.builder(RenderPipelines.GUI_TEXTURED_SNIPPET).withCull(false).withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false)).buildSnippet();
+	private static final RenderPipeline SKY_HAZE = RenderPipelines.register(RenderPipeline.builder(SKY).withLocation(ProjectMagus.id("pipeline/sky_haze")).build());
+	private static final RenderPipeline SKY_GLOW = RenderPipelines.register(RenderPipeline.builder(SKY).withLocation(ProjectMagus.id("pipeline/sky_glow")).withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING)).build());
 	private static final RenderPipeline GLOW_PARTICLE = RenderPipelines.register(RenderPipeline.builder(RenderPipelines.PARTICLE_SNIPPET)
 			.withLocation(ProjectMagus.id("pipeline/glow_particle"))
 			.withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING))
@@ -56,6 +60,11 @@ public final class MagusRenderTypes {
 	private static final Function<Identifier, RenderType> HAZE_TYPE = Util.memoize(texture -> RenderType.create("projectmagus_haze",
 			RenderSetup.builder(HAZE).setOitPipelines(RenderPipelines.OIT_EYES).withTexture("Sampler0", texture).sortOnUpload().createRenderSetup()));
 
+	private static final Function<Identifier, RenderType> SKY_HAZE_TYPE = Util.memoize(texture -> RenderType.create("projectmagus_sky_haze",
+			RenderSetup.builder(SKY_HAZE).withTexture("Sampler0", texture).createRenderSetup()));
+	private static final Function<Identifier, RenderType> SKY_GLOW_TYPE = Util.memoize(texture -> RenderType.create("projectmagus_sky_glow",
+			RenderSetup.builder(SKY_GLOW).withTexture("Sampler0", texture).createRenderSetup()));
+
 	private MagusRenderTypes() {
 	}
 
@@ -67,6 +76,11 @@ public final class MagusRenderTypes {
 	/** Ordinary see-through blending. Good for smoke and darkness. */
 	public static RenderType haze(String texture) {
 		return HAZE_TYPE.apply(ProjectMagus.id("textures/fx/" + texture + ".png"));
+	}
+
+	/** As {@link #haze} or {@link #glow}, with no fog in front of it. */
+	public static RenderType sky(String texture, boolean glowing) {
+		return (glowing ? SKY_GLOW_TYPE : SKY_HAZE_TYPE).apply(ProjectMagus.id("textures/fx/" + texture + ".png"));
 	}
 
 	/** The same, for one of the game's own textures. */

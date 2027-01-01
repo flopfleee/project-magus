@@ -60,6 +60,10 @@ public final class MagusEntities {
 	public static final EntityType<SoulTotemEntity> SOUL_TOTEM = Registry.register(BuiltInRegistries.ENTITY_TYPE, key("soul_totem"),
 			EntityType.Builder.of(SoulTotemEntity::new, MobCategory.MISC).sized(2.5F, 5.2F).eyeHeight(2.8F).noSave().noSummon().noLootTable().fireImmune().clientTrackingRange(12).updateInterval(1).build(key("soul_totem")));
 
+	/** Only ever where he lives, like the other one. */
+	public static final EntityType<MichaelEntity> MICHAEL = Registry.register(BuiltInRegistries.ENTITY_TYPE, key("michael"),
+			EntityType.Builder.of(MichaelEntity::new, MobCategory.MONSTER).sized(1.3F, 3.5F).eyeHeight(3.0F).noSave().noSummon().noLootTable().fireImmune().clientTrackingRange(12).updateInterval(1).build(key("michael")));
+
 	private MagusEntities() {
 	}
 
@@ -77,6 +81,7 @@ public final class MagusEntities {
 	public static void init() {
 		FabricDefaultAttributeRegistry.register(NOCTHAROTH, NoctharothEntity.attributes());
 		FabricDefaultAttributeRegistry.register(ARCH_DUKE, ArchDukeEntity.attributes());
+		FabricDefaultAttributeRegistry.register(MICHAEL, MichaelEntity.attributes());
 		FabricDefaultAttributeRegistry.register(SOUL_TOTEM, SoulTotemEntity.attributes());
 		FabricDefaultAttributeRegistry.register(TRAINING_DUMMY, TrainingDummy.attributes());
 	}

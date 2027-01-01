@@ -207,6 +207,9 @@ public class ShowcaseTest implements FabricClientGameTest {
 			if (wanted.contains("hell")) {
 				hell(world);
 			}
+			if (wanted.contains("heaven")) {
+				heaven(world);
+			}
 			if (wanted.contains("darkui")) {
 				darkUi(world);
 			}
@@ -828,6 +831,138 @@ public class ShowcaseTest implements FabricClientGameTest {
 
 	/** Dev feature: what corruption does to a body, the ritual, and each dark spell. */
 	/** The whole way down and back, with a real player in it. Each part carries on from the one before. */
+	private void heaven(TestSingleplayerContext world) {
+		resize();
+		if (!Boolean.getBoolean("magus.hud")) {
+			context.runOnClient(minecraft -> minecraft.gui.hud.toggle());
+		}
+		var server = world.getServer();
+		server.runCommand("time set 23600");
+		meadow(world);
+		server.runCommand("gamerule minecraft:natural_health_regeneration false");
+		server.runCommand("gamemode survival @a");
+		server.runCommand("tp @a 0.5 -60 7.5 0 0");
+		on(world, player -> {
+			for (var vow : List.of(flopfleee.projectmagus.magic.Vow.HONOUR, flopfleee.projectmagus.magic.Vow.MERCY, flopfleee.projectmagus.magic.Vow.COURAGE)) {
+				flopfleee.projectmagus.magic.Grace.swear(player, vow);
+			}
+			flopfleee.projectmagus.magic.Grace.set(player, flopfleee.projectmagus.magic.Grace.of(player).at(100));
+			flopfleee.projectmagus.magic.School.set(player, flopfleee.projectmagus.magic.School.CINDER, true);
+		});
+		context.waitTicks(30);
+		String around = System.getProperty("magus.camera", "");
+		boolean eyes = Boolean.getBoolean("magus.eyes");
+		for (String when : System.getProperty("magus.when", "rise,arrive,sky,sweep,combo,thrust,bash,guard,spears,kneel,mirror,unfold,dive,pass,feathers,day,verdict,edge,yield,give,home").split(",")) {
+			String view = !around.isEmpty() ? around : switch (when) {
+				case "rise" -> "-5 -57 13|-140 -14";
+				case "arrive" -> "4 103.4 24|170 -6";
+				case "sky" -> "-20 104 20|-135 -12";
+				case "down" -> "-30 124 30|-135 34";
+				case "mirror" -> "-10 104 9|-132 8";
+				case "dive", "spears", "feathers" -> "-11 106.5 11|-135 18";
+				case "pass" -> "-15 107 15|-135 14";
+				case "day" -> "-15 109 15|-135 26";
+				case "verdict", "edge" -> "-18 114 18|-135 30";
+				case "yield", "give" -> "-5.5 102.6 1.6|-118 9";
+				case "unfold" -> "-7 102 8|-140 -8";
+				case "home" -> "-3 -58.2 11.4|-139 4";
+				default -> "-7.5 103.2 1|-98 10";
+			};
+			int length = switch (when) {
+				case "rise" -> 100;
+				case "sky", "down" -> 12;
+				case "mirror" -> 150;
+				case "verdict" -> 150;
+				case "day" -> 110;
+				case "edge" -> 60;
+				case "unfold" -> 96;
+				case "dive", "pass", "spears", "give", "combo" -> 88;
+				case "home" -> 80;
+				default -> 62;
+			};
+			if (when.equals("rise") || flopfleee.projectmagus.hell.PrivateLevel.is(context.computeOnClient(m -> m.level)) == false && !when.equals("home")) {
+				on(world, player -> flopfleee.projectmagus.heaven.Heaven.ascend(player));
+				if (!when.equals("rise")) {
+					for (int i = 0; i < 400 && context.computeOnClient(m -> m.player == null || !flopfleee.projectmagus.hell.PrivateLevel.is(m.level)); i++) {
+						context.waitTick();
+					}
+					context.waitTicks(14);
+					on(world, player -> flopfleee.projectmagus.heaven.Heaven.of(player).michael().obedient = true);
+				}
+			}
+			on(world, player -> {
+				player.setHealth(player.getMaxHealth());
+				var heaven = flopfleee.projectmagus.heaven.Heaven.of(player);
+				var michael = heaven == null ? null : heaven.michael();
+				if (michael == null || List.of("arrive", "sky", "down", "home").contains(when)) {
+					return;
+				}
+				Vec3 c = flopfleee.projectmagus.heaven.SilverCity.CENTRE;
+				boolean late = List.of("dive", "pass", "feathers", "day", "verdict", "edge", "yield", "give").contains(when) || Boolean.getBoolean("magus.winged");
+				if (late && michael.phase() != 3) {
+					michael.skipTo(3);
+				}
+				if (!when.equals("give")) {
+					double far = switch (when) {
+						case "thrust" -> 9;
+						case "guard", "sweep", "combo", "bash", "kneel" -> 3.6;
+						case "yield" -> 3;
+						default -> 7;
+					};
+					player.teleportTo(heaven.level(), c.x, c.y, c.z + (far > 5 ? 4 : 1.8), java.util.Set.of(), 180, 0, true);
+					michael.setPos(c.add(0, 0, (far > 5 ? 4 : 1.8) - far));
+				}
+				switch (when) {
+					case "edge" -> michael.setHealth(michael.getMaxHealth() * 0.2F);
+					case "give" -> {
+					}
+					default -> michael.begin(flopfleee.projectmagus.entity.MichaelEntity.Act.valueOf(when.toUpperCase(Locale.ROOT)));
+				}
+			});
+			context.runOnClient(minecraft -> {
+				flopfleee.projectmagus.client.fx.DuelCamera.devView = eyes ? null : view(view);
+				minecraft.options.setCameraType(eyes ? net.minecraft.client.CameraType.FIRST_PERSON : net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+			});
+			if (when.equals("home")) {
+				for (int i = 0; i < 300 && context.computeOnClient(m -> m.player == null || flopfleee.projectmagus.hell.PrivateLevel.is(m.level)); i++) {
+					context.waitTick();
+				}
+			}
+			int frame = 0;
+			for (int tick = 0; tick < length; tick++) {
+				int now = tick;
+				on(world, player -> {
+					var heaven = flopfleee.projectmagus.heaven.Heaven.of(player);
+					var michael = heaven == null ? null : heaven.michael();
+					if (michael == null) {
+						return;
+					}
+					player.setHealth(player.getMaxHealth());
+					Vec3 to = michael.refuge(player);
+					if (to != null && now % 2 == 0) {
+						Vec3 step = to.subtract(player.position()).multiply(1, 0, 1);
+						SpellEngine.impulse(player, step.normalize().scale(Math.min(0.42, step.length())).add(0, player.onGround() ? 0 : player.getDeltaMovement().y, 0));
+					}
+					if (when.equals("guard") && now == 22) {
+						michael.hurtServer(heaven.level(), heaven.level().damageSources().playerAttack(player), 5);
+					}
+					if (when.equals("give")) {
+						player.setShiftKeyDown(now < 40);
+					}
+					if (when.equals("mirror") && now == 132 && michael.reflection() != null) {
+						michael.reflection().body().hurtServer(heaven.level(), heaven.level().damageSources().genericKill(), 500);
+					}
+				});
+				if (tick % step == 0) {
+					frame = film("heaven/" + when, frame, perTick);
+				}
+				context.waitTick();
+			}
+		}
+		context.waitTicks(20);
+		System.out.println("HEAVEN left open: " + flopfleee.projectmagus.heaven.Heaven.open());
+	}
+
 	private void hell(TestSingleplayerContext world) {
 		resize();
 		if (!Boolean.getBoolean("magus.hud")) {

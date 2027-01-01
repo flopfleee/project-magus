@@ -101,6 +101,7 @@ public class LadderTests {
 		ServerPlayer one = player(helper, 6.5);
 		ServerPlayer two = player(helper, 12.5);
 		Ladder ladder = Ladder.of(helper.getLevel().getServer());
+		ladder.forget(null); // whatever an earlier run left behind
 		BlockPos spot = new BlockPos(3, 3, 3);
 		helper.setBlock(spot, MagusBlocks.BOARD.defaultBlockState().setValue(BoardBlock.FACING, Direction.EAST));
 		Match2D[] match = {null};

@@ -353,6 +353,8 @@ public final class MagusCommand {
 					flopfleee.projectmagus.magic.Grace.earn(player, to - Math.min(to, now.grace()));
 					return 1;
 				})))
+				.then(Commands.literal("heaven").executes(c -> flopfleee.projectmagus.heaven.Heaven.ascend(c.getSource().getPlayerOrException()) ? 1 : 0)
+						.then(Commands.literal("leave").executes(c -> flopfleee.projectmagus.heaven.Heaven.release(c.getSource().getPlayerOrException()) ? 1 : 0)))
 				.then(Commands.literal("bless").executes(c -> {
 					flopfleee.projectmagus.magic.Grace.bless(c.getSource().getPlayerOrException());
 					return 1;

@@ -40,7 +40,18 @@ import net.minecraft.world.level.storage.DerivedLevelData;
  */
 public final class PrivateLevel {
 	public static final Identifier TYPE = ProjectMagus.id("hell");
-	public static final String FOLDER = "hell/";
+	public enum Kind {
+		HELL("hell"), HEAVEN("silver_city");
+
+		final Identifier id;
+		final String folder;
+
+		Kind(String name) {
+			this.id = ProjectMagus.id(name);
+			this.folder = name + "/";
+		}
+	}
+
 	/** How high the fire comes. */
 	public static final int SEA = 33;
 	/** If it still hasn't emptied after this long, it is closed anyway. */
@@ -70,20 +81,24 @@ public final class PrivateLevel {
 
 	/** Whether a level is one of these, on either side. */
 	public static boolean is(Level level) {
+		return is(level, Kind.HELL) || is(level, Kind.HEAVEN);
+	}
+
+	public static boolean is(Level level, Kind kind) {
 		Identifier id = level.dimension().identifier();
-		return id.getNamespace().equals(ProjectMagus.MOD_ID) && id.getPath().startsWith(FOLDER);
+		return id.getNamespace().equals(ProjectMagus.MOD_ID) && id.getPath().startsWith(kind.folder);
 	}
 
 	/** Call between ticks, never while levels are being ticked. */
-	static PrivateLevel open(MinecraftServer server) {
+	public static PrivateLevel open(MinecraftServer server, Kind kind) {
 		var registries = server.registryAccess();
 		var access = (MinecraftServerAccessor) server;
-		var biome = registries.lookupOrThrow(Registries.BIOME).getOrThrow(ResourceKey.create(Registries.BIOME, TYPE));
-		var type = registries.lookupOrThrow(Registries.DIMENSION_TYPE).getOrThrow(ResourceKey.create(Registries.DIMENSION_TYPE, TYPE));
+		var biome = registries.lookupOrThrow(Registries.BIOME).getOrThrow(ResourceKey.create(Registries.BIOME, kind.id));
+		var type = registries.lookupOrThrow(Registries.DIMENSION_TYPE).getOrThrow(ResourceKey.create(Registries.DIMENSION_TYPE, kind.id));
 		FlatLevelGeneratorSettings ground = new FlatLevelGeneratorSettings(Optional.of(HolderSet.empty()), biome, List.of())
-				.withBiomeAndLayers(List.of(new FlatLayerInfo(1, Blocks.BEDROCK), new FlatLayerInfo(SEA - 4, Blocks.BLACKSTONE), new FlatLayerInfo(3, Blocks.LAVA)), Optional.of(HolderSet.empty()), biome);
+				.withBiomeAndLayers(kind == Kind.HEAVEN ? List.of(new FlatLayerInfo(1, Blocks.AIR)) : List.of(new FlatLayerInfo(1, Blocks.BEDROCK), new FlatLayerInfo(SEA - 4, Blocks.BLACKSTONE), new FlatLayerInfo(3, Blocks.LAVA)), Optional.of(HolderSet.empty()), biome);
 		// Never the same name twice, so nothing can be left over from the last one.
-		ResourceKey<Level> key = ResourceKey.create(Registries.DIMENSION, ProjectMagus.id(FOLDER + Long.toString(System.currentTimeMillis(), 36) + "_" + made++));
+		ResourceKey<Level> key = ResourceKey.create(Registries.DIMENSION, ProjectMagus.id(kind.folder + Long.toString(System.currentTimeMillis(), 36) + "_" + made++));
 		ServerLevel level = new ServerLevel(server, access.projectmagus$executor(), access.projectmagus$storage(), new DerivedLevelData(server.getWorldData(), server.getWorldData().overworldData()),
 				key, new LevelStem(type, new FlatLevelSource(ground)), false, BiomeManager.obfuscateSeed(0), List.of(), false);
 		level.noSave = true;
@@ -95,12 +110,12 @@ public final class PrivateLevel {
 		return new PrivateLevel(server, level);
 	}
 
-	ServerLevel level() {
+	public ServerLevel level() {
 		return level;
 	}
 
 	/** Begins to let go of it. Everybody has to have left by now. */
-	void release() {
+	public void release() {
 		if (released) {
 			return;
 		}
@@ -186,7 +201,9 @@ public final class PrivateLevel {
 
 	/** Whatever a crash left behind. */
 	static void sweep(MinecraftServer server) {
-		delete(((MinecraftServerAccessor) server).projectmagus$storage().getDimensionPath(ResourceKey.create(Registries.DIMENSION, TYPE)));
+		for (Kind kind : Kind.values()) {
+			delete(((MinecraftServerAccessor) server).projectmagus$storage().getDimensionPath(ResourceKey.create(Registries.DIMENSION, kind.id)));
+		}
 	}
 
 	private static void delete(Path folder) {

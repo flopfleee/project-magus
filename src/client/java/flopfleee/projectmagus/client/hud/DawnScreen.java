@@ -35,6 +35,8 @@ public class DawnScreen extends Screen {
 		top = (height - HEIGHT) / 2;
 		if (!flopfleee.projectmagus.magic.Grace.clean(minecraft.player)) {
 			looking = DawnRite.RENOUNCE;
+		} else if (DawnRite.ASCEND.problem(minecraft.player) == null) {
+			looking = DawnRite.ASCEND;
 		}
 	}
 
@@ -70,7 +72,7 @@ public class DawnScreen extends Screen {
 			y = words(graphics, looking.vow.text("gift"), x, y, 0xFFF4ECDC) + 4;
 			words(graphics, Component.translatable("screen.projectmagus.vows.spell", looking.vow.spell.title().copy().withColor(looking.vow.spell.colour)), x, y, 0xFFD0C4AC);
 		} else {
-			words(graphics, Component.translatable("dawn.projectmagus.renounce.desc"), x, y, 0xFFF4ECDC);
+			words(graphics, Component.translatable("dawn.projectmagus." + looking.id() + ".desc"), x, y, 0xFFF4ECDC);
 		}
 		String problem = looking.problem(minecraft.player);
 		int line = top + HEIGHT - 49;

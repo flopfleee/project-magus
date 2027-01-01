@@ -70,6 +70,26 @@ public final class HolyFx {
 					MagusParticle.of(i % 2 == 0 ? MagusParticles.STREAK : MagusParticles.SPARK, pos).speed(dir.scale(0.16 + RANDOM.nextFloat() * 0.3).add(scatter(0.13))).tint(0xFFFFFF, GOLD).size(0.24F, 0).life(9 + RANDOM.nextInt(10)).drag(0.9F).spawn();
 				}
 			}
+			case 8 -> { // going up
+				shaft(pos, (int) dir.x + 12, 2.2F, GOLD);
+				feathers(pos.add(0, 7, 0), 50, 1.6, 0.03);
+				for (int i = 0; i < (int) dir.x; i += 3) {
+					later(i, () -> motes(entity == null ? pos : entity.position(), 6, 0.9, GOLD, 0.16));
+				}
+				later((int) dir.x - 8, () -> ScreenFx.flash(entity == null ? pos : entity.position(), 0xFFFFFF, 1, 30));
+			}
+			case 9 -> { // back, and blessed
+				ScreenFx.flash(middle, 0xFFFFFF, 0.9F, 40);
+				shaft(pos, 110, 3, GOLD);
+				shockwave(pos, 24, 9, 2, GOLD);
+				feathers(pos.add(0, 4, 0), 70, 2, 0.05);
+				motes(middle, 60, 1.2, GOLD, 0.1);
+			}
+			case 10 -> { // not today
+				ScreenFx.flash(middle, 0xFFFFFF, 0.8F, 30);
+				feathers(middle, 40, 0.8, 0.08);
+				flare(middle, 12, 4, PALE);
+			}
 			case 7 -> { // sworn
 				ScreenFx.flash(middle, PALE, 0.45F, 14);
 				shockwave(pos, 20, 6, 1.6F, GOLD);

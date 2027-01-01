@@ -87,6 +87,7 @@ public final class FxWorld {
 			if (!minecraft.isPaused()) {
 				ScreenFx.tick();
 				HellScene.tick();
+				HeavenScene.tick();
 				HellFx.tick();
 				List<Delayed> due = DELAYED.stream().filter(delayed -> --delayed.ticks <= 0).toList();
 				DELAYED.removeAll(due);
@@ -100,6 +101,7 @@ public final class FxWorld {
 			float partial = context.levelState().worldPartialTicks;
 			PoseStack poses = context.poseStack();
 			HellScene.draw(poses, context.submitNodeCollector(), camera, facing, partial);
+			HeavenScene.draw(poses, context.submitNodeCollector(), camera, facing, partial);
 			for (Effect effect : EFFECTS) {
 				float age = effect.age + partial;
 				Draw.begin(effect.pos.add(0, 0.2, 0), camera);
@@ -195,6 +197,7 @@ public final class FxWorld {
 			case HELL -> HellFx.play((int) fx.power(), pos, dir, entity);
 			case HOLY -> HolyFx.play((int) fx.power(), pos, dir, entity);
 			case GOD -> GodFx.play((int) fx.power(), pos, dir, entity);
+			case MICHAEL -> MichaelFx.play((int) fx.power(), pos, dir, entity);
 			case DUKE -> DukeFx.play((int) fx.power(), pos, dir, entity);
 			case SOUL_RELEASE -> {
 				for (int i = 0; i < 6; i++) {

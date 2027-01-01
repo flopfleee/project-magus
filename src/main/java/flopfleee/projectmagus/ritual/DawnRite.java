@@ -11,7 +11,9 @@ import net.minecraft.world.item.Items;
 public enum DawnRite {
 	HONOUR(Vow.HONOUR), MERCY(Vow.MERCY), COURAGE(Vow.COURAGE), SILENCE(Vow.SILENCE), POVERTY(Vow.POVERTY),
 	/** Everything the dark ever gave them, given back. */
-	RENOUNCE(null);
+	RENOUNCE(null),
+	/** Up. */
+	ASCEND(null);
 
 	public static final DawnRite[] ALL = values();
 	public final Vow vow;
@@ -40,6 +42,9 @@ public enum DawnRite {
 	/** Why it can't be done, or null if it can. */
 	public String problem(Player player) {
 		Grace now = Grace.of(player);
+		if (this == ASCEND) {
+			return now.blessed() ? "blessed" : now.grace() < Grace.FULL ? "grace" : null;
+		}
 		if (this == RENOUNCE) {
 			return Grace.clean(player) ? "clean" : null;
 		}

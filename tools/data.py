@@ -142,6 +142,7 @@ for spell, words in MYTHICS.items():
 SUBTITLES.update(god_rise="Something climbs out of the dark", god_roar="A god roars", god_whisper="Something whispers", god_limb="A limb bursts from the ground", god_gaze="A god stares", god_inhale="A god breathes in", god_snap="A god bites", god_devour="The light goes out", god_hurt="A god is hurt", god_death="A god dies")
 SUBTITLES.update(dark_cast="Darkness gathers", dark_rend="The world tears", dark_stitch="A shadow is pinned", dark_shut="The night closes", dark_stars="Dead stars ring", dark_shade="A shadow stands up", dark_bolt="Darkness flies", dark_sink="Something goes under", dark_veil="A veil is drawn", dark_eye="An eye stirs", dark_eye_open="An eye opens", dark_sun="The black sun moves", dark_sun_land="The black sun falls")
 SUBTITLES.update(vow_sworn="A vow is sworn", vow_break="A vow breaks", vow_bell="A small bell rings", dawn_choir="Voices, far off", heaven_call="A horn sounds, very high up", chalk="Chalk on stone")
+SUBTITLES.update(michael_swing="Michael swings his sword", michael_clang="Steel rings", michael_wings="Great wings beat", michael_speaks="Michael speaks", michael_spear="A spear of light lands", michael_beam="Light roars", michael_land="Michael lands", michael_yield="Michael kneels", city_break="The city breaks")
 SUBTITLES.update(hell_chant="Something answers from below", hell_whisper="Something whispers a price", hell_claim="Something is claimed", blood_draw="Blood hits the floor", hell_drag="Something takes hold", souls_free="Souls are let go", totem_laugh="A totem laughs", totem_break="A totem breaks", duke_roar="Azberith roars",
                  duke_laugh="Azberith laughs", duke_hurt="Azberith falls to one knee", duke_death="Azberith comes apart", duke_heart="A heart beats", duke_step="Heavy footsteps", duke_sword="A greatsword swings", duke_split="Stone splits",
                  duke_chain="Chains rattle", duke_fire="Fire rushes past", duke_rock="Burning rock lands", duke_floor="The floor gives way", soul_tear="A soul is torn loose", demon_shriek="Something starved screams")
@@ -476,6 +477,34 @@ lang.update({
     "tier.projectmagus.hallowed": "Hallowed",
     "item.projectmagus.dawn_chalk": "Dawn Chalk",
     "item.projectmagus.dawn_chalk.tooltip": "Use it on flat ground, under open sky, by day, to draw a circle. Stand four lit white candles on its points, then use it on the circle again to swear a vow.",
+    "dawn.projectmagus.ascend": "Ascend",
+    "dawn.projectmagus.ascend.desc": "Go up to the Silver City, where the Archangel Michael Demiurgos will test you. Fall short and he sends you home with half your Grace, and you can't go back until you have a hundred again.",
+    "screen.projectmagus.dawn.ascend": "I'm ready",
+    "message.projectmagus.dawn.no.grace": "You need a hundred Grace before they will ask for you",
+    "message.projectmagus.dawn.no.blessed": "You have already been, and you passed",
+    "message.projectmagus.dawn.no.busy": "Not from here",
+    "entity.projectmagus.michael": "Michael Demiurgos",
+    "entity.projectmagus.reflection": "Yourself",
+    "message.projectmagus.heaven.lost": "He sent you home. Half your Grace stayed up there. Earn it back and he'll see you again.",
+    "message.projectmagus.heaven.walked_out": "You left before he had finished with you. Half your Grace stayed up there.",
+    "message.projectmagus.heaven.won": "You are blessed. Two more hearts, light spells that hit a quarter harder for half the mana, and Grace that never falls below fifty. The Archangel's Sword is in your grimoire.",
+    "message.projectmagus.michael.greets": "Michael: You kept your word, and you came when you were ready. Good. Show me how you fight.",
+    "message.projectmagus.michael.mirror": "Michael: You know how to fight me. See how you do against somebody who knows you.",
+    "message.projectmagus.michael.mirror_spared": "Michael: You let yourself go. Hardly anybody does that.",
+    "message.projectmagus.michael.mirror_broken": "Michael: Most people find that one harder than me.",
+    "message.projectmagus.michael.wings": "Michael: Now I'll stop holding back.",
+    "message.projectmagus.michael.verdict": "Michael: This is for everyone who ever gave me their word. Stand where you kept yours.",
+    "message.projectmagus.michael.verdict_again": "Michael: Again. Stand where you kept your word.",
+    "message.projectmagus.michael.witnessed": "Michael: You promised. I was listening when you did it, and I'm watching now.",
+    "message.projectmagus.michael.yields": "Michael: That's enough. I've seen what I needed to see. Come here.",
+    "message.projectmagus.michael.gives": "Michael: I used this to build everything he imagined. They called me Demiurge for it. Now they can call you that too.",
+    "message.projectmagus.michael.dismisses": "Michael: Not today. Go home, and come back when you're ready.",
+    "hint.projectmagus.michael.guard": "He wants you to hit the shield. Don't",
+    "hint.projectmagus.michael.mirror": "It has your spells and your vows",
+    "hint.projectmagus.michael.day": "Jump over the blade when it comes round",
+    "hint.projectmagus.michael.verdict": "You have kept %s vows. Get into one of the circles!",
+    "hint.projectmagus.michael.verdict.one": "There's only one safe circle. Get into it!",
+    "hint.projectmagus.michael.kneel": "Go to him and crouch",
     "dawn.projectmagus.renounce": "Renounce",
     "dawn.projectmagus.renounce.desc": "Give back everything the dark has ever given you: pacts, shards spent, forbidden spells, and mastery if you have it. You can't swear a vow while any of it is left.",
     "screen.projectmagus.dawn": "What will you keep to?",
@@ -498,7 +527,7 @@ lang.update({
     "message.projectmagus.vow.kneeling": "They are on their knees. Let them be",
     "message.projectmagus.vow.relic": "You have sworn to carry nothing like that. Put it down",
     "message.projectmagus.vow.forsaken": "Every vow you ever made goes out like a candle.",
-    "message.projectmagus.grace.invited": "Somewhere above you, somebody has said your name.",
+    "message.projectmagus.grace.invited": "Somewhere above you, somebody has said your name. Draw a dawn circle when you're ready to answer.",
     "message.projectmagus.grace.full": "Your Grace is full.",
     "message.projectmagus.rescued": "%s has pulled %s back from hell.",
     "message.projectmagus.hell.rescued": "Something has hold of your other arm. Something warm.",
@@ -736,8 +765,13 @@ for name, words in DUKE.items():
     save(f"data/projectmagus/damage_type/{name}.json", {"message_id": f"projectmagus.{name}", "exhaustion": 0.1, "scaling": "never"})
     for end in ("", ".player", ".item"):
         lang[f"death.attack.projectmagus.{name}{end}"] = "%1$s " + words
+LIGHT = dict(sword_of_michael="was found wanting by Michael", spear_of_light="was standing where the light came down", six_wings="was in the way of six wings", sword_of_day="didn't jump over the sword", verdict="wasn't standing where they kept their word", fall_from_grace="fell a very long way", aegis_of_dawn="ran into Michael's shield")
+for name, words in LIGHT.items():
+    save(f"data/projectmagus/damage_type/{name}.json", {"message_id": f"projectmagus.{name}", "exhaustion": 0.1, "scaling": "never"})
+    for end in ("", ".player", ".item"):
+        lang[f"death.attack.projectmagus.{name}{end}"] = "%1$s " + words
 recipe("black_effigy", ["minecraft:nether_star", "minecraft:wither_skeleton_skull", "minecraft:echo_shard", "minecraft:echo_shard", "minecraft:crying_obsidian", "minecraft:crying_obsidian", "minecraft:ender_eye", "minecraft:ink_sac", "minecraft:nautilus_shell"], "minecraft:nether_star")
-DAMAGING = [s for s, v in SPELLS.items() if v[5]] + list(MYTHICS) + list(ULTIMATES) + [s for s, v in [*FORBIDDEN.items(), *HALLOWED.items()] if v[4]] + ["salt_burn", "slam", "backlash", "strike"] + list(DARK) + list(DUKE)
+DAMAGING = [s for s, v in SPELLS.items() if v[5]] + list(MYTHICS) + list(ULTIMATES) + [s for s, v in [*FORBIDDEN.items(), *HALLOWED.items()] if v[4]] + ["salt_burn", "slam", "backlash", "strike"] + list(DARK) + list(DUKE) + list(LIGHT)
 save("assets/projectmagus/lang/en_us.json", lang)
 save("assets/projectmagus/lang/en_gb.json", lang)
 

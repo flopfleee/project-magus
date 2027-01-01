@@ -163,6 +163,12 @@ public class DawnCircleEntity extends MagicEntity {
 		}
 		String action = rite.action(player);
 		rite.take(player);
+		if (rite == DawnRite.ASCEND) {
+			if (!flopfleee.projectmagus.heaven.Heaven.ascend(player)) {
+				player.sendSystemMessage(Component.translatable("message.projectmagus.dawn.no.busy").withStyle(ChatFormatting.GRAY));
+			}
+			return;
+		}
 		if (rite == DawnRite.RENOUNCE) {
 			Damnation.cleanse(player);
 		} else if (action.equals("release")) {

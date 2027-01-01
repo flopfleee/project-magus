@@ -158,7 +158,7 @@ public class ArenaTests {
 		Spellbook.set(one, Spellbook.of(one).learn(Spell.EMBER_LASH));
 		Match2D[] match = {null};
 		int[] stage = {0};
-		helper.runAtTickTime(2, () -> match[0] = Match2D.versus(one, two, Stage.Theme.FORGE, true));
+		helper.runAtTickTime(2, () -> match[0] = Match2D.versus(one, two, Stage.Theme.FORGE, false));
 		helper.onEachTick(() -> {
 			Match2D m = match[0];
 			if (m == null) {

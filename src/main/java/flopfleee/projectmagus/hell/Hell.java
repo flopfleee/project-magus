@@ -97,7 +97,7 @@ public final class Hell {
 	private Hell(MinecraftServer server, UUID whose) {
 		this.server = server;
 		this.whose = whose;
-		this.place = PrivateLevel.open(server);
+		this.place = PrivateLevel.open(server, PrivateLevel.Kind.HELL);
 		this.arena = new HellArena(place.level());
 	}
 

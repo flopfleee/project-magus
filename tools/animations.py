@@ -1248,6 +1248,13 @@ anim("dragged", 40, [
     (34, "outback", _thrash(1, -0.5)),
     (40, "inoutquad", _thrash(1, 1)),
 ], loop=10)
+# Up, by nothing in particular, with the arms coming away from the sides by themselves.
+anim("ascend", 90, [
+    (0, "linear", REST),
+    (14, "inoutsine", dict(b=dict(r=[-4, 0, 0], p=[0, 0, 0]), h=[-30, 0, 0], ra=dict(r=[-10, 0, 26], b=-10), la=dict(r=[-10, 0, -26], b=-10))),
+    (44, "inoutsine", dict(b=dict(r=[-12, 0, 0], p=[0, 0, 0]), h=[-44, 0, 0], ra=dict(r=[-14, 0, 64], b=-16), la=dict(r=[-14, 0, -64], b=-16), rl=dict(r=[6, 0, 3], b=14), ll=dict(r=[14, 0, -3], b=34))),
+    (90, "inoutsine", dict(b=dict(r=[-16, 0, 0], p=[0, 0, 0]), h=[-52, 0, 0], ra=dict(r=[-18, 0, 82], b=-14), la=dict(r=[-18, 0, -82], b=-14), rl=dict(r=[10, 0, 3], b=18), ll=dict(r=[18, 0, -3], b=44))),
+], hold=True)
 # One arm is the last of them to go.
 anim("dragged_under", 50, [
     (0, "linear", _thrash(1, 1)),

@@ -157,7 +157,24 @@ Keeping vows earns Grace, from 0 to 100: slowly all the time, and faster by kill
 
 **You can't have both.** Swearing a pact puts out every vow you have. To come back, *Renounce* in a circle of chalk: that gives up every pact, every shard you have spent, every forbidden spell, and mastery if you had it.
 
-For trying it out: `/magus light vow <vow>`, `break <vow>`, `grace <0-100>` and `forsake`.
+For trying it out: `/magus light vow <vow>`, `break <vow>`, `grace <0-100>` and `forsake`. `/magus light heaven` takes you straight to the Silver City, `/magus light heaven leave` lets you out with nothing won or lost, and `/magus light bless` skips to the end.
+
+## The Silver City
+
+At a hundred Grace they ask for you by name. Nobody drags you anywhere: draw a dawn circle whenever you're ready and choose **Ascend**. It is a city of white towers standing on light, with no sun in it, made for you when you go up and gone when you leave.
+
+**Michael Demiurgos** is waiting at the gate. He isn't your enemy, and he shows you every blow before he throws it: his sword catches the light, a bell rings, and that is when to parry, block or move.
+
+1. **The gate.** Sword and shield, close up. His shield halves anything that hits him from the front. When he sets himself behind it he *wants* you to hit it, and he'll answer if you do. Parry enough of his blows and he goes down on one knee, where everything hurts him half as much again.
+2. **Yourself.** He steps up onto the gate and your own reflection comes out of the light, with your skin, your spells and your vows. Beat it, or if you have sworn Mercy, leave it alone once it kneels.
+3. **The wings.** Six of them. He dives (run from the circle, then jump the wave), crosses the whole city with his sword out, throws feathers along the lines he draws on the floor, and swings a blade of light as long as the court, which you have to jump. The edge of the court falls away as he weakens.
+4. **The verdict.** Everywhere burns except for one circle for each vow you have kept.
+
+He can't be killed. When he has seen enough he kneels and holds out his sword: go to him and crouch.
+
+- **Win** and you are blessed: two more hearts, a halo, light spells that hit 25% harder for half the mana, Grace that breaking a vow can't take below fifty, and **The Archangel's Sword**.
+- **Lose, or leave half way through,** and your Grace drops to fifty. You can't try again until you have a hundred.
+- **Break a vow in front of him** and he heals.
 
 ## Object spells
 Eight spells need something to work with, the way a street magician does. Learn them from scrolls like any other. The number on the slot is how many casts you're carrying, and a grey slot means you're out. You use up nothing in creative mode or in 2D matches.
