@@ -21,6 +21,9 @@ import static flopfleee.projectmagus.client.fx.FxWorld.onRing;
 /** What hell looks like, apart from the blocks: a burning sky, chains going up into it, and everybody who is already there. */
 public final class HellScene {
 	private static final int WATCHING = 34;
+	private static final int HAZE = 0x5E1808;
+	/** How far each chain has come loose, because what was holding it down has gone. */
+	private static final float[] LOOSE = new float[HellArena.CHAINS];
 
 	private HellScene() {
 	}
@@ -38,7 +41,14 @@ public final class HellScene {
 
 	static void tick() {
 		if (!here()) {
+			java.util.Arrays.fill(LOOSE, 0);
 			return;
+		}
+		ClientLevel level = Minecraft.getInstance().level;
+		for (int i = 0; i < LOOSE.length; i++) {
+			var foot = HellArena.foot(i);
+			boolean held = !level.isLoaded(foot) || !level.getBlockState(foot).isAir();
+			LOOSE[i] = held ? 0 : Math.min(1, LOOSE[i] + 0.022F);
 		}
 		Vec3 eye = Minecraft.getInstance().gameRenderer.mainCamera().position();
 		for (int i = 0; i < 7; i++) {
@@ -67,10 +77,30 @@ public final class HellScene {
 
 		// The sky stays as far away as it always was.
 		poses.pushPose();
-		poses.translate(0, -30, 0);
-		Draw.tube(poses, out, MagusRenderTypes.haze("solid"), 82, 82, 26, 0, 1, Draw.alpha(0x5E1808, 0), Draw.alpha(0x5E1808, 1));
-		poses.translate(0, 26, 0);
-		Draw.dome(poses, out, MagusRenderTypes.haze("solid"), 82, 0, 1, Draw.alpha(0x5E1808, 1), Draw.alpha(0x080102, 1));
+		float sea = (float) (PrivateLevel.SEA + 0.05 - camera.y);
+		if (sea < -6) {
+			// The sea goes into the haze a long way before it runs out.
+			Draw.geometry(poses, out, MagusRenderTypes.haze("solid"), (pose, vc) -> {
+				int sides = 40;
+				for (int i = 0; i < sides; i++) {
+					float a = i * Mth.TWO_PI / sides;
+					float b = (i + 1) * Mth.TWO_PI / sides;
+					int clear = Draw.alpha(HAZE, 0);
+					int thick = Draw.alpha(HAZE, 1);
+					Draw.vertex(pose, vc, Mth.cos(a) * 34, sea, Mth.sin(a) * 34, 0, 0, clear);
+					Draw.vertex(pose, vc, Mth.cos(b) * 34, sea, Mth.sin(b) * 34, 1, 0, clear);
+					Draw.vertex(pose, vc, Mth.cos(b) * 82, sea, Mth.sin(b) * 82, 1, 1, thick);
+					Draw.vertex(pose, vc, Mth.cos(a) * 82, sea, Mth.sin(a) * 82, 0, 1, thick);
+				}
+			});
+			poses.pushPose();
+			poses.translate(0, sea, 0);
+			Draw.tube(poses, out, MagusRenderTypes.haze("solid"), 82, 82, -4 - sea, 0, 1, Draw.alpha(HAZE, 1), Draw.alpha(HAZE, 1));
+			Draw.tube(poses, out, MagusRenderTypes.glow("curtain"), 81, 81, -4 - sea, t * 0.0009F, 5, Draw.alpha(0xD04010, 0), Draw.alpha(0xD04010, 0.3F));
+			poses.popPose();
+		}
+		poses.translate(0, -4, 0);
+		Draw.dome(poses, out, MagusRenderTypes.haze("solid"), 82, 0, 1, Draw.alpha(HAZE, 1), Draw.alpha(0x080102, 1));
 		Draw.dome(poses, out, MagusRenderTypes.glow("curtain"), 81, t * 0.0009F, 5, Draw.alpha(0xD04010, 0.3F), Draw.alpha(0x501008, 0.12F));
 		Draw.dome(poses, out, MagusRenderTypes.haze("shade"), 80, -t * 0.0016F, 9, Draw.alpha(0x160503, 0.25F), Draw.alpha(0x0A0102, 0.9F));
 		poses.popPose();
@@ -85,14 +115,17 @@ public final class HellScene {
 		poses.translate(0, -3, 0);
 		Draw.tube(poses, out, MagusRenderTypes.glow("fade_up"), 28.5F, 30, 7 + Mth.sin(t * 0.05F), t * 0.004F, 11, Draw.alpha(DukeFx.FIRE, 0.35F), Draw.alpha(0xA01808, 0));
 		poses.popPose();
-		for (int i = 0; i < 8; i++) {
-			double a = Math.PI / 8 + i * Math.PI / 4;
-			Vec3 foot = onRing(a, 25.5, 13);
-			if (foot.z < -20 && Math.abs(foot.x) < 12) {
-				foot = onRing(a, 33, -6);
+		for (int i = 0; i < HellArena.CHAINS; i++) {
+			Vec3 top = HellArena.anchor(i).subtract(HellArena.CENTRE);
+			Vec3 foot = Vec3.atLowerCornerOf(HellArena.foot(i)).add(1, 0.9, 1).subtract(HellArena.CENTRE);
+			float loose = LOOSE[i];
+			if (loose > 0) {
+				// Nothing on the end of it any more, so it swings.
+				float swing = 9 * (1 - loose) + 2;
+				Vec3 hanging = top.add(swing * Mth.sin(t * 0.05F + i * 1.9F), -27, swing * Mth.cos(t * 0.043F + i));
+				foot = foot.lerp(hanging, Draw.easeOut(loose));
 			}
-			Vec3 top = onRing(a + 0.25, 9, 62);
-			DukeFx.chain(poses, out, foot, top, 0.5 + 0.1 * Mth.sin(t * 0.02F + i), t * 0.3F, 1, 2.6F, 0xB02808, from);
+			DukeFx.chain(poses, out, foot, top, (0.35 + 0.08 * Mth.sin(t * 0.02F + i)) * (1 - loose), t * 0.3F, 1, 2.6F, 0xB02808, from);
 		}
 		RandomSource random = RandomSource.create(4);
 		for (int i = 0; i < WATCHING; i++) {

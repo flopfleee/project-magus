@@ -11,6 +11,7 @@ import flopfleee.projectmagus.ritual.BloodCircleEntity;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -32,82 +33,266 @@ public final class HellFx {
 	public static final int BLOOD = 0xC01020;
 	private static final int CLOT = 0x4A0810;
 
-	/** Everybody who is being pulled through the floor at the moment, and how far along it is. */
-	private static final Map<Integer, Integer> SINKING = new HashMap<>();
-	private static final Identifier HAND = ProjectMagus.id("textures/entity/grave_hand.png");
+	private static final Identifier DAMNED = ProjectMagus.id("textures/entity/damned.png");
+	private static final Identifier DAMNED_GLOW = ProjectMagus.id("textures/entity/damned_glow.png");
+
+	/** Somebody being taken, and how it is going. */
+	private static final class Taken {
+		final Entity who;
+		final Vec3 pos;
+		final float yaw;
+		float pulled;
+		float shown;
+		float before;
+		float kick;
+		float kickBefore;
+		int kicks;
+		int age;
+
+		Taken(Entity who, Vec3 pos) {
+			this.who = who;
+			this.pos = pos;
+			this.yaw = who.getYRot();
+		}
+
+		float down(float partial) {
+			return Mth.lerp(partial, before, shown);
+		}
+
+		float sunk(float partial) {
+			float at = down(partial);
+			for (int i = 1; i < DEPTHS.length; i++) {
+				if (at < DEPTHS[i][0]) {
+					return Mth.lerp(Math.max(0, (at - DEPTHS[i - 1][0]) / (DEPTHS[i][0] - DEPTHS[i - 1][0])), DEPTHS[i - 1][1], DEPTHS[i][1]);
+				}
+			}
+			return 3;
+		}
+	}
+
+	/** How deep they are by when. It slows down when there is only an arm left, because that is the part people remember. */
+	private static final float[][] DEPTHS = {{22, 0}, {42, 0.5F}, {56, 0.95F}, {68, 1.7F}, {88, 1.86F}, {96, 2.5F}, {101, 3}};
+
+	private static final Map<Integer, Taken> TAKEN = new HashMap<>();
+
+	/** One of the ones doing the taking: when it arrives, from which side, and whether it jumps or climbs. What it holds on to is a height and a distance. */
+	private record Grip(int from, float side, boolean leaps, double out, double high) {
+	}
+
+	/** Nobody on the side the camera is on, or there would be nothing to see but their backs. */
+	private static final Grip[] GRIPS = {
+			new Grip(5, -28, false, 0.66, -0.95), new Grip(9, 196, true, 0.52, 0.42), new Grip(13, 128, false, 0.7, -0.9), new Grip(18, -98, true, 0.6, 0.08), new Grip(25, 118, true, 0.62, 0.02),
+			new Grip(34, -148, false, 0.8, -0.65)};
+	/** And the ones that can't get near, and want to. */
+	private static final int CROWD = 6;
 
 	private HellFx() {
 	}
 
 	static void tick() {
-		if (Minecraft.getInstance().level == null) {
-			SINKING.clear();
+		if (Minecraft.getInstance().level == null || HellScene.here()) {
+			TAKEN.clear();
 			return;
 		}
-		SINKING.replaceAll((who, ticks) -> ticks + 1);
-		SINKING.values().removeIf(ticks -> ticks > Hell.DRAG + 2);
+		TAKEN.values().removeIf(taken -> !taken.who.isAlive() || taken.who.isRemoved() || taken.pulled > Hell.DRAG + 60);
+		for (Taken taken : TAKEN.values()) {
+			taken.age++;
+			taken.pulled++;
+			taken.before = taken.shown;
+			taken.shown += (taken.pulled - taken.shown) * 0.4F;
+			taken.kickBefore = taken.kick;
+			taken.kick *= 0.8F;
+			churn(taken);
+		}
+	}
+
+	/** Fire, spitting. */
+	private static void churn(Taken taken) {
+		float open = Draw.easeOut(taken.age / 14F);
+		for (int i = 0; i < 5; i++) {
+			Vec3 at = taken.pos.add(onRing(RANDOM.nextFloat() * Mth.TWO_PI, 3.1 * open * Math.sqrt(0.5 + 0.5 * RANDOM.nextFloat()), 0.1));
+			MagusParticle.of(i == 0 ? MagusParticles.SPARK : MagusParticles.WISP, at).speed(new Vec3(RANDOM.triangle(0, 0.03), 0.06 + RANDOM.nextFloat() * 0.13, RANDOM.triangle(0, 0.03))).tint(0xFFD080, 0xD02808).size(i == 0 ? 0.16F : 0.55F, 0).life(12 + RANDOM.nextInt(14)).spawn();
+		}
+		if (taken.age % 5 == 0) {
+			ScreenFx.shake(taken.pos, 2, 18);
+		}
+		float left = Hell.DRAG - taken.pulled;
+		if (left < 9) {
+			ScreenFx.flash(taken.pos, left < 4 ? 0x000000 : 0xD02A08, left < 4 ? 1 : 0.6F, 9);
+		}
 	}
 
 	/** How far into the ground somebody has been pulled. */
 	public static float sunk(int entity, float partial) {
-		Integer ticks = SINKING.get(entity);
-		return ticks == null || HellScene.here() ? 0 : 1.9F * Mth.square(Mth.clamp((ticks + partial - 14) / (Hell.DRAG - 18), 0, 1));
+		Taken taken = TAKEN.get(entity);
+		return taken == null ? 0 : taken.sunk(partial);
 	}
 
-	/** One of a crowd of them, reaching for somebody. */
-	private static void hand(PoseStack poses, SubmitNodeCollector out, Vec3 root, Vec3 towards, float up, float lean, float size, float age) {
+	/** They can't do anything but kick, so they may as well see who they are kicking. Steps back out of their eyes and slowly round. */
+	public static DuelCamera.View camera(Entity me, Vec3 eye, float yaw, float pitch, float partial) {
+		Taken taken = TAKEN.get(me.getId());
+		if (taken == null) {
+			return null;
+		}
+		float t = taken.age + partial;
+		float in = Mth.clamp((t - 3) / 14, 0, 1);
+		in = in * in * (3 - 2 * in);
+		Vec3 look = me.getPosition(partial).add(0, 1.15 - 0.3 * taken.sunk(partial), 0);
+		double a = (taken.yaw + 90 + 38 + t * 0.35) * Mth.DEG_TO_RAD;
+		Vec3 out = onRing(a, 4.9 - 0.011 * taken.down(partial), 0.75);
+		var hit = me.level().clip(new net.minecraft.world.level.ClipContext(look, look.add(out), net.minecraft.world.level.ClipContext.Block.VISUAL, net.minecraft.world.level.ClipContext.Fluid.NONE, me));
+		Vec3 wanted = hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS ? look.add(out) : look.add(out.scale(Math.max(0.2, hit.getLocation().distanceTo(look) / out.length() - 0.06)));
+		Vec3 at = eye.lerp(wanted, in);
+		Vec3 to = look.subtract(wanted);
+		float toYaw = (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90;
+		float toPitch = (float) -(Mth.atan2(to.y, to.horizontalDistance()) * Mth.RAD_TO_DEG);
+		return new DuelCamera.View(at, yaw + Mth.wrapDegrees(toYaw - yaw) * in, Mth.lerp(in, pitch, toPitch));
+	}
+
+	/** @param leap how stretched out it is, as it jumps. @param cling how tightly it has hold of something. Neither, and it is clawing at the air */
+	private static void damned(PoseStack poses, SubmitNodeCollector out, Vec3 at, Vec3 towards, float lean, float leap, float cling, float age, float size) {
 		poses.pushPose();
-		poses.translate(root.x, root.y - 1.1 * size * (1 - up), root.z);
-		poses.rotateDegrees(Axis.YP, (float) -(Mth.atan2(towards.z, towards.x) * Mth.RAD_TO_DEG) + 90);
-		poses.rotateDegrees(Axis.XP, lean + 7 * Mth.sin(age * 0.4F + (float) root.x * 5));
+		poses.translate(at.x, at.y, at.z);
+		poses.rotateDegrees(Axis.YP, 180 - ((float) (Mth.atan2(towards.z, towards.x) * Mth.RAD_TO_DEG) - 90));
+		poses.rotateDegrees(Axis.XP, -lean);
 		poses.scale(-size, -size, size);
-		Draw.model(poses, out, "grave_hand", RenderTypes.entityCutout(HAND), Draw.FULL_BRIGHT, 0xFF8A2A22, m -> {
-		});
+		float claw = Mth.sin(age * 0.45F);
+		float shake = Mth.sin(age * 0.9F) * 0.12F;
+		Consumer<GeoModel> pose = m -> {
+			m.bone("body").xRot = 0.15F + 0.2F * cling + 0.06F * claw;
+			m.bone("body").zRot = 0.12F * Mth.sin(age * 0.31F);
+			m.bone("head").xRot = -0.35F - 0.3F * leap + 0.35F * cling + shake;
+			m.bone("head").yRot = 0.35F * Mth.sin(age * 0.37F);
+			m.bone("head").zRot = 0.3F * Mth.sin(age * 0.23F);
+			m.bone("jaw").xRot = 0.35F + 0.3F * Mth.abs(Mth.sin(age * 0.3F));
+			for (int side = -1; side <= 1; side += 2) {
+				String name = side < 0 ? "right" : "left";
+				float free = -2.35F + 0.5F * claw * side;
+				m.bone("arm_" + name).xRot = Mth.lerp(cling, Mth.lerp(leap, free, -2.2F), -1.5F + shake);
+				m.bone("arm_" + name).zRot = side * Mth.lerp(cling, -0.25F, 0.12F);
+				m.bone("arm_" + name).yRot = side * 0.45F * cling;
+				m.bone("fore_" + name).xRot = Mth.lerp(cling, -0.5F - 0.4F * claw * side, -0.75F);
+				m.bone("leg_" + name).xRot = Mth.lerp(cling, 0.7F * leap + 0.35F * claw * side, -1.0F + 0.1F * claw * side);
+				m.bone("leg_" + name).zRot = -side * 0.2F * cling;
+				m.bone("shin_" + name).xRot = Mth.lerp(cling, 0.5F, 1.35F);
+			}
+		};
+		Draw.model(poses, out, "damned", RenderTypes.entityCutout(DAMNED), Draw.FULL_BRIGHT, 0xFFE8B8A0, pose);
+		Draw.model(poses, out, "damned", RenderTypes.eyes(DAMNED_GLOW), Draw.FULL_BRIGHT, -1, pose);
 		poses.popPose();
 	}
 
-	/** They come up round somebody, take hold, and go back down with them. */
-	private static void drag(Vec3 pos, Entity entity, int life) {
-		if (entity != null) {
-			SINKING.put(entity.getId(), 0);
+	/** They come up out of the fire, get hold of somebody wherever they can, and go back down with them. */
+	private static void drag(Vec3 pos, Entity entity) {
+		if (entity == null) {
+			return;
 		}
-		ScreenFx.shake(pos, 5, 30);
+		Taken taken = new Taken(entity, pos);
+		TAKEN.put(entity.getId(), taken);
+		ScreenFx.shake(pos, 6, 30);
 		ScreenFx.flash(pos, BLOOD, 0.5F, 24);
-		add(pos, life, (poses, out, t, age, camera, facing) -> {
-			if (entity != null && !entity.isAlive()) {
+		shockwave(pos, 14, 6, 2, 0xFF5A20);
+		add(pos, 400, (poses, out, t, age, camera, facing) -> {
+			if (TAKEN.get(entity.getId()) != taken) {
 				return;
 			}
-			float open = Draw.easeOut(age / 16);
-			poses.pushPose();
-			poses.translate(0, 0.05, 0);
-			Draw.disc(poses, out, MagusRenderTypes.haze("orb"), 3.4F * open, 0, Draw.alpha(0x0A0103, 0.97F));
-			Draw.disc(poses, out, MagusRenderTypes.haze("orb"), 2.6F * open, 0, Draw.alpha(0x0A0103, 0.97F));
-			Draw.disc(poses, out, MagusRenderTypes.glow("mandala_infernal"), 3 * open, age * 3, Draw.alpha(0xFF5A20, 0.85F));
-			Draw.disc(poses, out, MagusRenderTypes.glow("glow"), 2.6F * open, 0, Draw.alpha(BLOOD, 0.4F + 0.5F * t));
-			poses.popPose();
-			Draw.tube(poses, out, MagusRenderTypes.glow("fade_up"), 3 * open, 3.3F * open, 2 + 3 * t, age * 0.03F, 6, Draw.alpha(0xFF5A20, 0.5F), Draw.alpha(BLOOD, 0));
-			for (int i = 0; i < 14; i++) {
-				double a = i * 2.39996;
-				boolean near = i < 7;
-				float up = Mth.clamp((age - 4 - i) / 9, 0, 1);
-				float down = Mth.clamp((age - (life - 16)) / 16, 0, 1);
-				Vec3 root = onRing(a, near ? 1.05 : 1.6 + 0.08 * i, -2.2 * down);
-				hand(poses, out, root, root.scale(-1), Draw.easeOutBack(up), near ? 16 + 10 * t : 34, near ? 1.3F : 1.9F, age + i * 9);
+			float partial = age - Mth.floor(age);
+			float down = taken.down(partial);
+			float sunk = taken.sunk(partial);
+			float kick = Mth.lerp(partial, taken.kickBefore, taken.kick);
+			float below = 1.5F * Mth.clamp((down - Hell.UNDER + 4) / 15, 0, 1); // they go first, and keep hold
+			pool(poses, out, age, down);
+
+			for (int i = 0; i < GRIPS.length; i++) {
+				Grip grip = GRIPS[i];
+				float since = down - grip.from;
+				if (since <= 0) {
+					continue;
+				}
+				double a = (taken.yaw + 90 + grip.side) * Mth.DEG_TO_RAD;
+				float there = Mth.clamp(since / (grip.leaps ? 11 : 14), 0, 1);
+				// Whoever was kicked lets go, and comes straight back.
+				boolean kicked = taken.kicks > 0 && i == (taken.kicks * 3) % GRIPS.length;
+				float off = kick * (kicked ? 1.25F : 0.16F);
+				Vec3 hold = onRing(a + 0.05 * Mth.sin(age * 0.21F + i), grip.out + off, grip.high - sunk - below + 0.4 * off * (kicked ? 1 : 0) + 0.05 * Mth.sin(age * 0.5F + i * 2));
+				Vec3 start = onRing(a, grip.leaps ? 2.5 : 1.5, -2.1);
+				double k = grip.leaps ? there : Draw.easeOut(there);
+				Vec3 at = start.lerp(hold, k).add(0, grip.leaps ? 2.3 * Mth.sin(there * Mth.PI) : 0, 0);
+				float cling = Mth.clamp((there - 0.75F) * 4, 0, 1) * (kicked ? 1 - Math.min(1, kick * 1.2F) : 1);
+				damned(poses, out, at, onRing(a, -1, 0), grip.leaps ? Mth.lerp(there, 50, 12) - 30 * off : 14, grip.leaps ? 1 - cling : 0, cling, age + i * 13, 0.94F);
 			}
-			if (age > life - 12) {
-				float over = (age - life + 12) / 12;
-				Draw.sprite(poses, out, MagusRenderTypes.haze("orb"), facing, new Vec3(0, 1, 0), 3.4F * over, 0, Draw.alpha(0x050001, over));
+			for (int i = 0; i < CROWD; i++) {
+				float since = down - 6 - i * 5;
+				if (since > 0) {
+					double a = (taken.yaw + 90 + 132 + i * 36 + 9 * (i % 2)) * Mth.DEG_TO_RAD;
+					double far = 2.35 + 0.16 * (i % 3) - 0.006 * down;
+					double high = Mth.lerp(Draw.easeOut(since / 16), -2, -0.95 - 0.1 * (i % 3)) - 1.5 * Mth.clamp((down - Hell.UNDER - 2 - i) / 13, 0, 1);
+					damned(poses, out, onRing(a, far, high + 0.08 * Mth.sin(age * 0.2F + i)), onRing(a, -1, 0), 20, 0, 0, age * 0.9F + i * 17, 1.05F);
+				}
 			}
 		});
-		for (int i = 4; i < life; i += 4) {
-			later(i, () -> {
-				ScreenFx.shake(pos, 2.4F, 18);
-				embers(pos.add(onRing(RANDOM.nextFloat() * Mth.TWO_PI, 1.6, 0.1)), 9, 0.1);
-				smoke(pos.add(0, 0.1, 0), 4, 1.1, 0.6F, 18);
-			});
+		for (Grip grip : GRIPS) {
+			later(grip.from + 1, () -> splash(pos.add(onRing((taken.yaw + 90 + grip.side) * Mth.DEG_TO_RAD, grip.leaps ? 2.5 : 1.2, 0.1)), 14));
 		}
-		later(life - 6, () -> ScreenFx.flash(pos, 0x000000, 1, 6));
-		later(life - 3, () -> ScreenFx.flash(pos, 0x000000, 1, 6));
+	}
+
+	private static void splash(Vec3 at, int count) {
+		for (int i = 0; i < count; i++) {
+			MagusParticle.of(MagusParticles.WISP, at.add(scatter(0.15))).speed(scatter(0.07).add(0, 0.24 + RANDOM.nextFloat() * 0.12, 0)).tint(0xFFC060, 0xC02008).size(0.34F, 0.05F).life(16 + RANDOM.nextInt(10)).gravity(0.7F).spawn();
+		}
+	}
+
+	private static final int RINGS = 22;
+	private static final int SIDES = 56;
+
+	/** One corner of it: bright veins moving about in something redder, going to black and then to nothing at the edge. */
+	private static void molten(PoseStack.Pose pose, com.mojang.blaze3d.vertex.VertexConsumer vc, float wide, int ring, int side, float age) {
+		float r = (float) ring / RINGS;
+		float a = (side % SIDES) * Mth.TWO_PI / SIDES;
+		float x = Mth.cos(a) * r;
+		float z = Mth.sin(a) * r;
+		float flow = Mth.sin(x * 9 + age * 0.05F + 2 * Mth.sin(z * 6 - age * 0.04F)) + Mth.sin(z * 11 - age * 0.06F + 2 * Mth.sin(x * 7 + age * 0.03F));
+		float vein = Mth.clamp(1 - Math.abs(flow) * 1.5F, 0, 1);
+		float heat = Mth.clamp(0.25F + 0.75F * vein + 0.35F * (1 - r), 0, 1);
+		int colour = heat < 0.5F ? Draw.mix(0x8A1204, 0xE83A0A, heat * 2) : Draw.mix(0xE83A0A, 0xFFD060, heat * 2 - 1);
+		colour = Draw.mix(colour, 0x120204, Mth.clamp((r - 0.78F) / 0.12F, 0, 1));
+		Draw.vertex(pose, vc, x * wide, 0, z * wide, r, 0.5F, Draw.alpha(colour, Mth.clamp((1 - r) / 0.09F, 0, 1)));
+	}
+
+	/** Where the ground was. */
+	private static void pool(PoseStack poses, SubmitNodeCollector out, float age, float down) {
+		float open = Draw.easeOutBack(age / 15);
+		poses.pushPose();
+		poses.translate(0, 0.05, 0);
+		float wide = 4.3F * Math.max(0, open);
+		// All one surface: several on top of each other can come out in any order, and flicker.
+		Draw.geometry(poses, out, MagusRenderTypes.haze("solid"), (pose, vc) -> {
+			for (int j = 0; j < RINGS; j++) {
+				for (int i = 0; i < SIDES; i++) {
+					molten(pose, vc, wide, j, i, age);
+					molten(pose, vc, wide, j, i + 1, age);
+					molten(pose, vc, wide, j + 1, i + 1, age);
+					molten(pose, vc, wide, j + 1, i, age);
+				}
+			}
+		});
+		poses.popPose();
+		float flame = open * (1 + 0.5F * down / Hell.DRAG);
+		Draw.tube(poses, out, MagusRenderTypes.glow("curtain"), 3.5F * open, 3.7F * open, 1.1F * flame, age * 0.05F, 7, Draw.alpha(0xFF8A30, 0.6F), Draw.alpha(0xC01808, 0));
+		Draw.tube(poses, out, MagusRenderTypes.glow("fade_up"), 3.5F * open, 3.9F * open, 2.1F * flame, -age * 0.03F, 6, Draw.alpha(0xFF5A18, 0.3F), Draw.alpha(0xA01008, 0));
+	}
+
+	/** One of them has been kicked. */
+	private static void kicked(Entity entity, float pulled) {
+		Taken taken = entity == null ? null : TAKEN.get(entity.getId());
+		if (taken == null) {
+			return;
+		}
+		taken.pulled = pulled;
+		taken.kick = 1;
+		taken.kicks++;
+		ScreenFx.shake(taken.pos, 3.2F, 16);
+		splash(taken.pos.add(scatter(0.4).multiply(1, 0, 1)).add(0, 0.3, 0), 9);
 	}
 
 	private static void smoke(Vec3 at, int count, double spread, float size, int life) {
@@ -196,13 +381,14 @@ public final class HellFx {
 					float up = Mth.sin(Math.min(1, t * 1.05F) * Mth.PI);
 					poses.pushPose();
 					poses.translate(0, 0.04, 0);
-					Draw.disc(poses, out, MagusRenderTypes.haze("orb"), 0.9F * up, 0, Draw.alpha(0x0A0103, 0.95F));
+					Draw.disc(poses, out, MagusRenderTypes.haze("orb"), 1.7F * up, 0, Draw.alpha(0x0A0103, 0.95F));
 					poses.popPose();
-					hand(poses, out, Vec3.ZERO, dir, up, 24, 1.1F, age);
+					damned(poses, out, new Vec3(0, -2 + 1.15 * up, 0), dir, 3, 0, 0, age, 1);
 				});
 				smoke(pos, 4, 0.3, 0.3F, 12);
 			}
-			case 11 -> drag(pos, entity, (int) dir.x);
+			case 11 -> drag(pos, entity);
+			case 14 -> kicked(entity, (float) dir.x);
 			case 12 -> { // home, and not the same
 				ScreenFx.flash(middle, 0xFF7A30, 0.75F, 40);
 				ScreenFx.shake(pos, 7, 50);

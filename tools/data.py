@@ -141,9 +141,9 @@ for spell, words in MYTHICS.items():
     SUBTITLES[spell], SUBTITLES[spell + "_hit"] = words[7:9]
 SUBTITLES.update(god_rise="Something climbs out of the dark", god_roar="A god roars", god_whisper="Something whispers", god_limb="A limb bursts from the ground", god_gaze="A god stares", god_inhale="A god breathes in", god_snap="A god bites", god_devour="The light goes out", god_hurt="A god is hurt", god_death="A god dies")
 SUBTITLES.update(dark_cast="Darkness gathers", dark_rend="The world tears", dark_stitch="A shadow is pinned", dark_shut="The night closes", dark_stars="Dead stars ring", dark_shade="A shadow stands up", dark_bolt="Darkness flies", dark_sink="Something goes under", dark_veil="A veil is drawn", dark_eye="An eye stirs", dark_eye_open="An eye opens", dark_sun="The black sun moves", dark_sun_land="The black sun falls")
-SUBTITLES.update(hell_chant="Something answers from below", hell_whisper="Something whispers a price", hell_claim="Something is claimed", blood_draw="Blood hits the floor", hell_drag="Something takes hold", souls_free="Souls are let go", totem_laugh="A totem laughs", totem_break="A totem breaks", duke_roar="The Duke roars",
-                 duke_laugh="The Duke laughs", duke_hurt="The Duke falls to one knee", duke_death="The Duke comes apart", duke_heart="A heart beats", duke_step="Heavy footsteps", duke_sword="A greatsword swings", duke_split="Stone splits",
-                 duke_chain="Chains rattle", duke_fire="Fire rushes past", duke_rock="Burning rock lands", duke_floor="The floor gives way", soul_tear="A soul is torn loose")
+SUBTITLES.update(hell_chant="Something answers from below", hell_whisper="Something whispers a price", hell_claim="Something is claimed", blood_draw="Blood hits the floor", hell_drag="Something takes hold", souls_free="Souls are let go", totem_laugh="A totem laughs", totem_break="A totem breaks", duke_roar="Azberith roars",
+                 duke_laugh="Azberith laughs", duke_hurt="Azberith falls to one knee", duke_death="Azberith comes apart", duke_heart="A heart beats", duke_step="Heavy footsteps", duke_sword="A greatsword swings", duke_split="Stone splits",
+                 duke_chain="Chains rattle", duke_fire="Fire rushes past", duke_rock="Burning rock lands", duke_floor="The floor gives way", soul_tear="A soul is torn loose", demon_shriek="Something starved screams")
 SUBTITLES.update(ritual_chant="A ritual begins", ritual_offering="An offering is taken", ritual_warning="The spell strains", ritual_binding="The spell is forced down", ritual_done="A relic is made", ritual_fail="A ritual breaks", strike_swing="Fist swings", strike_hit="Blow lands", strike_heavy="Heavy blow lands", strike_guard="Blow is blocked", breaker="Someone breaks free", clash="Two spells lock together", clash_win="A clash breaks")
 
 lang = {
@@ -502,9 +502,9 @@ lang.update({
     "message.projectmagus.blood.no.candles": "All five candles have to be lit",
     "message.projectmagus.blood.no.price": "You can't pay for that",
     "message.projectmagus.reckoning": "You went too far. Something took its share",
-    "entity.projectmagus.arch_duke": "The Arch Duke of Hell",
+    "entity.projectmagus.arch_duke": "Azberith, Arch Duke of Hell",
     "entity.projectmagus.soul_totem": "Totem of Souls",
-    "message.projectmagus.hell.dragged": "You went too far. Something has hold of you",
+    "message.projectmagus.hell.dragged": "You went too far. Mash any movement key to fight them",
     "message.projectmagus.hell.dying": "The souls you let go of have hold of you",
     "message.projectmagus.hell.lost": "They carried you back up. Your pacts, your shards and everything the dark taught you stayed down there, and so did a heart. Promise something new to get that back.",
     "message.projectmagus.hell.won": "What he had is yours now. The dark costs you half what it did, casting it no longer corrupts you, and nothing will ever come for you again.",
@@ -514,17 +514,18 @@ lang.update({
     "message.projectmagus.omen.3": "Something is counting",
     "message.projectmagus.omen.4": "The floor sounds hollow",
     "message.projectmagus.omen.5": "You owe more than you have",
-    "message.projectmagus.duke.totem1": "Arch Duke: Do you know how long it took me to collect those?",
-    "message.projectmagus.duke.totem2": "Arch Duke: They won't thank you. Nobody down here ever does.",
-    "message.projectmagus.duke.totem3": "Arch Duke: Leave that one. That one I like.",
-    "message.projectmagus.duke.rises": "Arch Duke: I haven't had to stand up in nine hundred years.",
-    "message.projectmagus.duke.pacts": "Arch Duke: You shook hands on those. Who did you think was on the other end?",
-    "message.projectmagus.duke.hollow": "Arch Duke: Where did you suppose yours went?",
-    "message.projectmagus.duke.breaks": "Arch Duke: Then nobody gets the floor.",
-    "message.projectmagus.duke.tears": "Arch Duke: Hold this for me.",
-    "message.projectmagus.duke.held": "Arch Duke: Let go of me. LET GO. I own every one of you.",
-    "message.projectmagus.duke.dies": "Arch Duke: ...it was supposed to be you that...",
-    "message.projectmagus.duke.wins": "Arch Duke: Leave it all on the step on your way out.",
+    "message.projectmagus.duke.greets": "Azberith: I am Azberith, and every promise you made, you made to me. Kneel. It saves time.",
+    "message.projectmagus.duke.totem1": "Azberith: Do you know how long it took me to collect those?",
+    "message.projectmagus.duke.totem2": "Azberith: They won't thank you. Nobody down here ever does.",
+    "message.projectmagus.duke.totem3": "Azberith: Leave that one. That one I like.",
+    "message.projectmagus.duke.rises": "Azberith: I haven't had to stand up in nine hundred years.",
+    "message.projectmagus.duke.pacts": "Azberith: You shook hands on those. Who did you think was on the other end?",
+    "message.projectmagus.duke.hollow": "Azberith: Where did you suppose yours went?",
+    "message.projectmagus.duke.breaks": "Azberith: Then nobody gets the floor.",
+    "message.projectmagus.duke.tears": "Azberith: Hold this for me.",
+    "message.projectmagus.duke.held": "Azberith: Let go of me. LET GO. I own every one of you.",
+    "message.projectmagus.duke.dies": "Azberith: ...it was supposed to be you that...",
+    "message.projectmagus.duke.wins": "Azberith: Leave it all on the step on your way out.",
     "message.projectmagus.duke.borrowed": "%s, in your name",
     "hint.projectmagus.duke.totems": "Nothing touches him while the totems stand",
     "hint.projectmagus.duke.cut": "He is feeding! Cut the chain at the totem",
@@ -635,7 +636,7 @@ for name, words in DARK.items():
     save(f"data/projectmagus/damage_type/{name}.json", {"message_id": f"projectmagus.{name}", "exhaustion": 0.1, "scaling": "never"})
     for end in ("", ".player", ".item"):
         lang[f"death.attack.projectmagus.{name}{end}"] = "%1$s " + words
-DUKE = dict(dukes_sword="was cut down by the Arch Duke", dukes_chain="was dragged in by the Arch Duke", pyre="was in the way of the pyre", brimstone="was under the brimstone", body_and_soul="wasn't there when their body needed them", overfed="let Gluttony be sick on them", sea_of_fire="fell into the sea of fire", freed_souls="was pulled apart by everybody he ever bought")
+DUKE = dict(dukes_sword="was cut down by Azberith", dukes_chain="was dragged in by Azberith", pyre="was in the way of the pyre", brimstone="was under the brimstone", body_and_soul="wasn't there when their body needed them", overfed="let Gluttony be sick on them", sea_of_fire="fell into the sea of fire", freed_souls="was pulled apart by everybody he ever bought")
 for name, words in DUKE.items():
     save(f"data/projectmagus/damage_type/{name}.json", {"message_id": f"projectmagus.{name}", "exhaustion": 0.1, "scaling": "never"})
     for end in ("", ".player", ".item"):

@@ -846,8 +846,9 @@ public class ShowcaseTest implements FabricClientGameTest {
 		for (String when : System.getProperty("magus.when", "omen,drag,arrive,hooks,pyre,brimstone,hurl,totems,rise,cleave,guillotine,reel,whirl,feed,break,tear,held,ripped,home").split(",")) {
 			String view = !around.isEmpty() ? around : switch (when) {
 				case "omen" -> "-3.4 -57.9 11.5|-140 16";
-				case "drag" -> "-4.6 -57.6 11.6|-128 12";
+				case "drag", "fought" -> "-4.6 -57.6 11.6|-128 12";
 				case "arrive" -> "3.6 66.6 22|172 -4";
+				case "sky" -> "14 66 20|150 -48";
 				case "throne" -> "-4.5 72 -14|-156 8";
 				case "hooks", "brimstone", "hurl" -> "-9 69 20|-152 12";
 				case "pyre" -> "-13 73 17|-146 20";
@@ -861,7 +862,9 @@ public class ShowcaseTest implements FabricClientGameTest {
 				default -> "-9 67.6 5.6|-106 9";
 			};
 			int length = switch (when) {
-				case "drag" -> 80;
+				case "drag" -> 104;
+				case "fought" -> 124;
+				case "sky" -> 30;
 				case "arrive" -> 70;
 				case "throne" -> 20;
 				case "pyre", "rise" -> 84;
@@ -887,14 +890,14 @@ public class ShowcaseTest implements FabricClientGameTest {
 				var hell = flopfleee.projectmagus.hell.Hell.of(player);
 				var duke = hell == null ? null : hell.duke();
 				Vec3 c = flopfleee.projectmagus.hell.HellArena.CENTRE;
-				if (when.equals("drag")) {
+				if (when.equals("drag") || when.equals("fought")) {
 					flopfleee.projectmagus.hell.Hell.claim(player);
 				}
 				if (duke == null || when.equals("arrive")) {
 					return;
 				}
 				SpellEngine.renew(player);
-				if (duke.phase() == 1 && !List.of("throne", "hooks", "pyre", "brimstone", "hurl", "totems").contains(when)) {
+				if (duke.phase() == 1 && !List.of("throne", "sky", "hooks", "pyre", "brimstone", "hurl", "totems").contains(when)) {
 					duke.totems().forEach(totem -> totem.hurtServer(hell.level(), hell.level().damageSources().genericKill(), 1));
 					if (!when.equals("rise")) {
 						duke.setPos(c.add(0, 0, -6));
@@ -917,7 +920,7 @@ public class ShowcaseTest implements FabricClientGameTest {
 					duke.setPos(c.add(0, 0, -6));
 				}
 				switch (when) {
-					case "arrive", "throne", "rise", "totems", "break", "home", "omen" -> {
+					case "arrive", "sky", "throne", "rise", "totems", "break", "home", "omen" -> {
 					}
 					default -> duke.begin(flopfleee.projectmagus.entity.ArchDukeEntity.Act.valueOf(when.toUpperCase(Locale.ROOT)));
 				}
@@ -941,6 +944,9 @@ public class ShowcaseTest implements FabricClientGameTest {
 						double a = now * 0.3;
 						Vec3 at = player.position().add(Math.cos(a) * 1.8, 0, Math.sin(a) * 1.8);
 						MagusNetworking.effect(player.level(), flopfleee.projectmagus.net.FxKind.HELL, player, at, player.position().subtract(at), 10);
+					}
+					if (when.equals("fought") && hell != null && now > 34 && now < 80 && now % 5 == 0) {
+						hell.kick(player);
 					}
 					if (duke == null) {
 						return;

@@ -1231,6 +1231,38 @@ anim("clash_win", 20, [
     (20, "inoutquad", REST),
 ])
 
+# Held by everything below the neck, and not going quietly.
+def _thrash(side, up):
+    s = side
+    return dict(b=dict(r=[10 * up, 16 * s, 9 * s], p=[1.2 * s, 1.5 * up, 0]), h=[-26, 30 * s, 12 * s], ra=dict(r=[-150 if s > 0 else -40, 10, 46 if s > 0 else 78], b=-20 if s > 0 else -74), la=dict(r=[-40 if s > 0 else -150, -10, -78 if s > 0 else -46], b=-74 if s > 0 else -20),
+                rl=dict(r=[-52 if s > 0 else 24, 0, 8], b=70 if s > 0 else 20), ll=dict(r=[24 if s > 0 else -52, 0, -8], b=20 if s > 0 else 70))
+
+
+anim("dragged", 40, [
+    (0, "linear", REST),
+    (4, "outexpo", dict(b=dict(r=[-14, 0, 0], p=[0, -1, 2]), h=[-20, 0, 0], ra=dict(r=[-70, 20, 60], b=-40), la=dict(r=[-70, -20, -60], b=-40), rl=dict(r=[-16, 0, 12], b=30), ll=dict(r=[-16, 0, -12], b=30))),
+    (10, "outback", _thrash(1, 1)),
+    (16, "inoutquad", _thrash(-1, -0.4)),
+    (21, "outback", _thrash(1, 0.6)),
+    (28, "inoutquad", _thrash(-1, 1)),
+    (34, "outback", _thrash(1, -0.5)),
+    (40, "inoutquad", _thrash(1, 1)),
+], loop=10)
+# One arm is the last of them to go.
+anim("dragged_under", 50, [
+    (0, "linear", _thrash(1, 1)),
+    (7, "outexpo", dict(b=dict(r=[-6, -8, 0], p=[0, 0, 0]), h=[-54, 0, 0], ra=dict(r=[-182, 0, 8], b=0), la=dict(r=[-30, -10, -20], b=-60), rl=dict(r=[14, 0, 4], b=20), ll=dict(r=[24, 0, -4], b=34))),
+    (13, "inoutsine", dict(b=dict(r=[-6, 6, 5], p=[0, 0, 0]), ra=dict(r=[-172, 0, 20], b=-16), la=dict(r=[-24, -10, -20], b=-60))),
+    (19, "inoutsine", dict(b=dict(r=[-4, -6, -5], p=[0, 0, 0]), ra=dict(r=[-190, 0, 2], b=-4), la=dict(r=[-24, 0, -14], b=-20))),
+    (26, "inoutsine", dict(ra=dict(r=[-176, 0, 14], b=-10))),
+    (34, "inoutsine", dict(ra=dict(r=[-184, 0, 6], b=0))),
+], hold=True)
+
+# The shoulder is under by then, so nobody can see that it has come up further than a shoulder does.
+for _time, _key in ANIMS["dragged_under"]["bones"]["right_arm"]["position"].items():
+    if float(_time) > 0.5:
+        _key["vector"][1] += 5.5
+
 
 if __name__ == "__main__":
     os.makedirs(os.path.dirname(OUT), exist_ok=True)

@@ -131,6 +131,7 @@ public final class MagusSounds {
 	public static final SoundEvent DUKE_FIRE = register("duke_fire");
 	public static final SoundEvent DUKE_ROCK = register("duke_rock");
 	public static final SoundEvent DUKE_FLOOR = register("duke_floor");
+	public static final SoundEvent DEMON_SHRIEK = register("demon_shriek");
 	public static final SoundEvent SOUL_TEAR = register("soul_tear");
 
 	private static final Map<String, SoundEvent> BY_SPELL = new HashMap<>();

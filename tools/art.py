@@ -1182,6 +1182,65 @@ def arch_duke():
     m.save()
 
 
+def damned():
+    """Somebody who has been down there a very long time. Skin, sinew, and not much else."""
+    m = Model("damned", 64, 64)
+    light = {"up": 1.2, "front": 1.05, "left": 0.86, "right": 0.86, "back": 0.8, "down": 0.55}
+    A, B, GAP = (186, 122, 92), (92, 46, 36), (34, 12, 12)
+
+    def sinew(face, x, y, w, h, rng):
+        c = lerp(A, B, min(1, 0.25 + 0.4 * abs(math.sin(y * 0.9 + x * 1.3)) + 0.4 * rng.random()))
+        return {"base": shade(c, light[face])}
+
+    def ribs(face, x, y, w, h, rng):
+        if face in ("front", "back", "left", "right") and y % 2 == 1 and not (face in ("front", "back") and abs(x + 0.5 - w / 2) < 0.7):
+            return {"base": GAP}
+        return sinew(face, x, y, w, h, rng)
+
+    def skull(face, x, y, w, h, rng):
+        if face == "front":
+            if y in (2, 3) and x in (0, 1, 3, 4):
+                hot = y == 2 and x in (1, 3)
+                return {"base": (255, 170, 70), "glow": (255, 130, 40)} if hot else {"base": GAP}
+            if y == 4 and x == 2:
+                return {"base": GAP}
+            if y == h - 1:
+                return {"base": (226, 204, 168) if x % 2 else GAP}
+        return sinew(face, x, y, w, h, rng)
+
+    def teeth(face, x, y, w, h, rng):
+        return {"base": (226, 204, 168) if x % 2 else GAP} if face == "front" and y == 0 else sinew(face, x, y, w, h, rng)
+
+    def claw(face, x, y, w, h, rng):
+        return {"base": shade((70, 40, 34), light[face])}
+
+    m.bone("hips", (0, 14, 0))
+    m.cube("hips", (-2.5, 13, -1.5), (5, 2, 3), sinew)
+    m.bone("body", (0, 15, 0), "hips")
+    m.cube("body", (-1.5, 15, -1), (3, 4, 2), sinew)
+    m.cube("body", (-3.5, 18, -2), (7, 7, 4), ribs)
+    m.bone("head", (0, 25, -0.5), "body")
+    m.cube("head", (-1, 24, -1), (2, 3, 2), sinew)
+    m.cube("head", (-2.5, 27, -3.5), (5, 6, 6), skull)
+    m.bone("jaw", (0, 27.5, -0.5), "head")
+    m.cube("jaw", (-2, 25.5, -3.5), (4, 2, 4), teeth)
+    uv = {}
+    for name, s in (("right", -1), ("left", 1)):
+        x = s * 4.5
+        m.bone("arm_" + name, (s * 4, 24, 0), "body")
+        uv["arm"] = m.cube("arm_" + name, (x - 1, 15, -1), (2, 10, 2), sinew, same_uv=uv.get("arm"))
+        m.bone("fore_" + name, (x, 15.5, 0), "arm_" + name)
+        uv["fore"] = m.cube("fore_" + name, (x - 1, 6, -1), (2, 10, 2), sinew, same_uv=uv.get("fore"))
+        for f in range(3):
+            uv["claw"] = m.cube("fore_" + name, (x - 1.5 + f, 3, -1 + 0.5 * (f % 2)), (1, 3, 1), claw, same_uv=uv.get("claw"))
+        x = s * 1.7
+        m.bone("leg_" + name, (x, 14, 0), "hips")
+        uv["thigh"] = m.cube("leg_" + name, (x - 1, 7, -1), (2, 7, 2), sinew, same_uv=uv.get("thigh"))
+        m.bone("shin_" + name, (x, 7.3, 0), "leg_" + name)
+        uv["shin"] = m.cube("shin_" + name, (x - 1, 0, -1), (2, 8, 2), sinew, same_uv=uv.get("shin"))
+    m.save()
+
+
 def soul_totems():
     """Three faces, one on top of another, and no two totems have the same three. Somebody is in there."""
     light = {"up": 1.3, "front": 1.05, "left": 0.9, "right": 0.9, "back": 0.8, "down": 0.55}
@@ -1254,7 +1313,7 @@ def soul_totems():
             for s in (-1, 1):
                 m.bone(f"ring{s}", (s * 6, 22, 0), "middle")
                 m.cube(f"ring{s}", (s * 7.5 - 1.5, 16, -2.5), (3, 5, 5), metal)
-            m.cube("top", (-6, 34, -6), (12, 2, 12), metal)
+            m.cube("top", (-6, 35, -6), (12, 2, 12), metal)  # sticking up past the head, or the two tops fight over the same pixels
         else:
             m.bone("crown", (0, 36, 0), "top")
             for i, (x, z) in enumerate([(-5, -5), (0, -5), (4, -5), (-5, 4), (0, 4), (4, 4), (-5, 0), (4, 0)]):
@@ -2819,6 +2878,6 @@ def straw_dummy():
 
 if __name__ == "__main__":
     os.makedirs(BB, exist_ok=True)
-    for build in (skull, soul, aegis, ice_fang, chain, light_fist, titan_fist, blade, dragon, grave_hand, raven, hound, statue, huntsman, great_bell, hourglass, training_dummy, colossus, noctharoth, arch_duke, soul_totems, great_eye, corona, black_effigy, sky_shards, relics, stones, effects, particles, icons, skins, dark_arts, straw_dummy):
+    for build in (skull, soul, aegis, ice_fang, chain, light_fist, titan_fist, blade, dragon, grave_hand, raven, hound, statue, huntsman, great_bell, hourglass, training_dummy, colossus, noctharoth, arch_duke, damned, soul_totems, great_eye, corona, black_effigy, sky_shards, relics, stones, effects, particles, icons, skins, dark_arts, straw_dummy):
         build()
     print("art done")

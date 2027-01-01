@@ -1771,5 +1771,14 @@
 				"attenuation_distance": 64
 			}
 		]
+	},
+	"demon_shriek": {
+		"subtitle": "subtitles.projectmagus.demon_shriek",
+		"sounds": [
+			{
+				"name": "projectmagus:demon_shriek",
+				"attenuation_distance": 40
+			}
+		]
 	}
 }

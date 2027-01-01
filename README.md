@@ -84,12 +84,12 @@ You can hold three pacts. They last through death, until a Cleansing. The first 
 | Devour | Eats the next spell from the front, heals you, and lets you cast it once | Make them miss. Astral Palm and Fire Eater can't be eaten |
 | Last Rites | You both lose half the health you have left | Counterspell, or Mirror Ward so that only they pay |
 
-**Corruption** goes up with every pact and shard, and only a Cleansing lowers that part. Each dark spell adds 6 more, which wears off. It makes your dark spells up to half as strong again, but it shows: veins from 25, eyes from 50, horns from 75. Dawnflare hurts you more the higher it is, enemy Salt Circles burn you from 25, and you heal a quarter less from 75. All three pacts and the whole Damned page come to exactly 100. From 80 you hear whispers, and from 90 hands come up out of the ground near you. At 100, something comes for you.
+**Corruption** goes up with every pact and shard, and only a Cleansing lowers that part. Each dark spell adds 6 more, which wears off. It makes your dark spells up to half as strong again, but it shows: veins from 25, eyes from 50, horns from 75. Dawnflare hurts you more the higher it is, enemy Salt Circles burn you from 25, and you heal a quarter less from 75. All three pacts and the whole Damned page come to exactly 100. From 80 you hear whispers, and from 90 the damned start reaching up out of the ground near you. At 100, something comes for you.
 
 None of it works in 2D matches.
 
-### The Arch Duke of Hell
-At 100 corruption, hands drag you through the floor. It takes four seconds, you can't move or cast, and you can still be killed while it happens, so it won't get you out of a fight. Then you're in hell, with full health and mana, in front of the Arch Duke.
+### Azberith, Arch Duke of Hell
+At 100 corruption the ground opens and the damned climb out, leap on you and drag you under. It takes five seconds. Mash any movement key to kick them off and you can hold out for a few more, but they always win. You can't walk or cast, and you can still be killed while it happens, so it won't get you out of a fight. Then you're in hell, with full health and mana, in front of Azberith. He's the one you made every pact with.
 
 **Each hell belongs to one player.** It's a dimension made for that descent and deleted afterwards, so two people going down at once never meet. You can't dig there, build there or die there. Falling in the fire costs you 2½ hearts and puts you back on the floor. If you leave the game, they come for you again when you're back, and the fight starts over.
 

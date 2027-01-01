@@ -30,6 +30,36 @@ public final class HellArena {
 
 	/** x, z and radius of what the last of the fight is fought on. */
 	public static final double[][] ISLANDS = new double[9][];
+	/** How many chains go up into the sky, each from the top of a pillar. */
+	public static final int CHAINS = 8;
+	/** The underside of the wheel they all go up to, and how wide it is. */
+	private static final int WHEEL = 119;
+	private static final double WHEEL_RADIUS = 12;
+	/** The rock the wheel is bolted to. */
+	private static final double ROCK_RADIUS = 23;
+
+	private static double chainAngle(int i) {
+		return Math.PI / 8 + i * Math.PI / 4;
+	}
+
+	private static int pillarX(int i) {
+		return (int) Math.round(Math.cos(chainAngle(i)) * 25.5);
+	}
+
+	private static int pillarZ(int i) {
+		return (int) Math.round(Math.sin(chainAngle(i)) * 25.5);
+	}
+
+	/** The block a chain is fixed to at the bottom, for as long as it is there. */
+	public static BlockPos foot(int i) {
+		return new BlockPos(pillarX(i), FLOOR + 12, pillarZ(i));
+	}
+
+	/** Where a chain is fixed at the top. */
+	public static Vec3 anchor(int i) {
+		return new Vec3(0.5 + Math.cos(chainAngle(i)) * WHEEL_RADIUS, WHEEL + 0.4, 0.5 + Math.sin(chainAngle(i)) * WHEEL_RADIUS);
+	}
+
 	/** Where each totem stands. */
 	public static final Vec3[] TOTEMS = new Vec3[4];
 
@@ -179,8 +209,34 @@ public final class HellArena {
 		return (luck < 0.12F ? Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS : luck < 0.22F ? Blocks.BLACKSTONE : luck < 0.28F ? Blocks.BASALT : Blocks.POLISHED_BLACKSTONE_BRICKS).defaultBlockState();
 	}
 
+	/** A mountain hanging upside down over everything, with a wheel bolted to it for the chains. */
+	private void sky(int x, int z, double r) {
+		double angle = Math.atan2(z, x);
+		double edge = ROCK_RADIUS + 1.6 * Math.sin(angle * 5 + 1) + 0.9 * Math.sin(angle * 11);
+		if (r > edge) {
+			return;
+		}
+		double spikes = Math.max(0, Math.sin(x * 0.55 + Math.sin(z * 0.4) * 1.7) * Math.cos(z * 0.5 + Math.sin(x * 0.3)) - 0.35) * 9;
+		int low = (int) Math.round(WHEEL + 3 + Math.max(0, r - 14) * 0.7 - (r < 8 ? (8 - r) * 2.4 : 0) - (Math.abs(r - WHEEL_RADIUS) < 2.6 ? 0 : spikes));
+		int high = (int) Math.round(WHEEL + 22 - r * r / (edge * edge) * 9);
+		for (int y = low; y <= high; y++) {
+			if (y > low + 3 && y < high && r < edge - 2) {
+				continue; // nobody is ever going to know that it is hollow
+			}
+			float luck = random.nextFloat();
+			set(x, y, z, (y == low && luck < 0.07F ? Blocks.SHROOMLIGHT : luck < 0.095F ? Blocks.MAGMA_BLOCK : luck < 0.5F ? Blocks.BASALT : Blocks.BLACKSTONE).defaultBlockState());
+		}
+		if (Math.abs(r - WHEEL_RADIUS) < 1.7) {
+			boolean bolt = Math.abs(Mth.positiveModulo(angle, Math.PI / 4) - Math.PI / 8) * r < 1.3;
+			for (int y = WHEEL; y < low; y++) {
+				set(x, y, z, (bolt ? Blocks.GILDED_BLACKSTONE : y == WHEEL ? Blocks.CHISELED_POLISHED_BLACKSTONE : Blocks.POLISHED_BLACKSTONE_BRICKS).defaultBlockState());
+			}
+		}
+	}
+
 	private void column(int x, int z) {
 		double r = Math.sqrt(x * x + z * z);
+		sky(x, z, r);
 		double edge = RADIUS + 0.6 * Math.sin(Math.atan2(z, x) * 9) + 0.5 * Math.sin(Math.atan2(z, x) * 17 + 1);
 		if (r > edge) {
 			return;
@@ -240,13 +296,9 @@ public final class HellArena {
 	}
 
 	private void pillars() {
-		for (int i = 0; i < 8; i++) {
-			double a = Math.PI / 8 + i * Math.PI / 4;
-			int x = (int) Math.round(Math.cos(a) * 25.5);
-			int z = (int) Math.round(Math.sin(a) * 25.5);
-			if (z < -20 && Math.abs(x) < 12) {
-				continue; // the throne is in the way
-			}
+		for (int i = 0; i < CHAINS; i++) {
+			int x = pillarX(i);
+			int z = pillarZ(i);
 			for (int y = 0; y < 13; y++) {
 				for (int k = 0; k < 4; k++) {
 					set(x + k % 2, FLOOR + y, z + k / 2, (y == 12 ? Blocks.SHROOMLIGHT : y == 0 || y == 11 ? Blocks.CHISELED_POLISHED_BLACKSTONE : y % 5 == 3 ? Blocks.GILDED_BLACKSTONE : Blocks.POLISHED_BASALT).defaultBlockState());
@@ -263,7 +315,7 @@ public final class HellArena {
 		for (int x = -EACH_SIDE; x <= EACH_SIDE; x++) {
 			for (int z = -EACH_SIDE; z <= EACH_SIDE; z++) {
 				double r = Math.sqrt(x * x + z * z) / reach;
-				if (r < from || r >= fallen && fallen < 1 || onIsland(x + 0.5, z + 0.5, 0) || z <= -17 && Math.abs(x) <= 8) {
+				if (r < from || r >= fallen && fallen < 1 || onIsland(x + 0.5, z + 0.5, 0) || z <= -17 && Math.abs(x) <= 11) {
 					continue;
 				}
 				for (int y = FLOOR + 13; y > PrivateLevel.SEA; y--) {

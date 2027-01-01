@@ -36,6 +36,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.level.portal.TeleportTransition;
@@ -46,8 +47,13 @@ import net.minecraft.world.phys.Vec3;
  * with the Arch Duke in it. Whoever wins, they end up back where they were taken from, and that hell is thrown away.
  */
 public final class Hell {
-	/** How long they are dragged for. They can still be killed during it, so it is no way out of a fight. */
-	public static final int DRAG = 80;
+	/** How long they are dragged for if they don't resist. They can still be killed during it, so it is no way out of a fight. */
+	public static final int DRAG = 100;
+	/** Past this, there is only an arm left above the ground. */
+	public static final int UNDER = 58;
+	/** What one kick wins back, and how much anybody can win back altogether. Nobody has ever won. */
+	private static final float KICK = 3.5F;
+	private static final float FIGHT = 70;
 	/** How long it takes to come back up, having lost. */
 	public static final int SINKING = 64;
 	private static final int RISING = 50;
@@ -83,6 +89,10 @@ public final class Hell {
 	private ArchDukeEntity duke;
 	private Stage stage = Stage.DRAGGED;
 	private int ticks;
+	/** How far down they are, out of {@link #DRAG}. */
+	private float pulled;
+	private float fight = FIGHT;
+	private Input pressed = Input.EMPTY;
 
 	private Hell(MinecraftServer server, UUID whose) {
 		this.server = server;
@@ -183,6 +193,8 @@ public final class Hell {
 		player.stopRiding();
 		MagusNetworking.effect(player.level(), FxKind.HELL, player, player.position(), new Vec3(DRAG, 0, 0), 11);
 		MagusSounds.play(player.level(), player.position(), MagusSounds.HELL_DRAG, 2.4F, 1);
+		MagusSounds.play(player.level(), player.position(), MagusSounds.DEMON_SHRIEK, 1.8F, 1);
+		MagusNetworking.animate(player, "dragged");
 		say(player, "dragged");
 		return true;
 	}
@@ -246,7 +258,8 @@ public final class Hell {
 					SpellEngine.interrupt(state, 0);
 				}
 				SpellEngine.setRooted(player, 4);
-				if (ticks >= DRAG && (built || ticks >= DRAG + PATIENCE)) {
+				struggle(player);
+				if (pulled >= DRAG && (built || ticks >= DRAG + PATIENCE)) {
 					arrive(player, state);
 				}
 			}
@@ -281,6 +294,36 @@ public final class Hell {
 				}
 			}
 		}
+	}
+
+	/** Every key they press to get away is a kick at whoever has hold of them. It only ever buys time. */
+	private void struggle(ServerPlayer player) {
+		float before = pulled;
+		pulled++;
+		Input now = player.getLastClientInput();
+		boolean kicked = now.forward() && !pressed.forward() || now.backward() && !pressed.backward() || now.left() && !pressed.left() || now.right() && !pressed.right() || now.jump() && !pressed.jump() || now.shift() && !pressed.shift();
+		pressed = now;
+		if (kicked) {
+			kick(player);
+		}
+		if (before < UNDER && pulled >= UNDER) {
+			MagusNetworking.animate(player, "dragged_under");
+		}
+	}
+
+	/** One kick. @return whether it got them anywhere */
+	public boolean kick(ServerPlayer player) {
+		if (stage != Stage.DRAGGED || fight <= 0 || pulled < 16 || pulled >= UNDER) {
+			return false;
+		}
+		float won = Math.min(KICK, Math.min(fight, pulled - 14));
+		fight -= won;
+		pulled -= won;
+		MagusNetworking.effect(player.level(), FxKind.HELL, player, player.position(), new Vec3(pulled, 0, 0), 14);
+		if (player.getRandom().nextInt(3) == 0) {
+			MagusSounds.play(player.level(), player.position(), MagusSounds.DEMON_SHRIEK, 1.1F, 0.85F + player.getRandom().nextFloat() * 0.4F);
+		}
+		return true;
 	}
 
 	private void arrive(ServerPlayer player, CasterState state) {

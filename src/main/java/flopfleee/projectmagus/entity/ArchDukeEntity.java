@@ -171,6 +171,7 @@ public class ArchDukeEntity extends Monster implements Titan {
 	private SoulTotemEntity source;
 	private Mannequin body;
 	private boolean leapt;
+	private boolean greeted;
 	/** Set by tests and for films: he only does what he is told. */
 	public boolean obedient;
 
@@ -513,6 +514,10 @@ public class ArchDukeEntity extends Monster implements Titan {
 		if (prey == null) {
 			hold();
 			return;
+		}
+		if (!greeted && tickCount > 30) {
+			greeted = true;
+			whisper("greets");
 		}
 		if (phase() > 1 && act() != Act.HELD && act() != Act.RIPPED) {
 			haunt(level);

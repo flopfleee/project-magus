@@ -223,6 +223,32 @@ public class HellTests {
 		d.run(600);
 	}
 
+	/** Fighting them buys time, and only time. And every chain down there has something on both ends of it. */
+	@GameTest(maxTicks = 1300, structure = ARENA, skyAccess = true)
+	public void kickingHoldsThemOffForAWhile(GameTestHelper helper) {
+		Descent d = new Descent(helper, Pact.SECOND_SHADOW);
+		int[] kicks = new int[1];
+		d.then("the start", () -> true, d::fall);
+		d.then("longer than it would have taken", () -> {
+			kicks[0] += d.hell() != null && d.hell().kick(d.player) ? 1 : 0;
+			return d.since > Hell.DRAG + 20;
+		}, () -> {
+			check(helper, kicks[0] > 10 && d.hell().stage() == Hell.Stage.DRAGGED, "kicking should have held them off: " + kicks[0]);
+			check(helper, !d.hell().kick(d.player) || kicks[0] < 40, "but nobody can do it for ever");
+		});
+		d.then("them to win anyway", () -> {
+			d.hell().kick(d.player);
+			return d.hell().stage() == Hell.Stage.FIGHTING;
+		}, () -> {
+			for (int i = 0; i < HellArena.CHAINS; i++) {
+				check(helper, !d.hell().level().getBlockState(HellArena.foot(i)).isAir(), "chain " + i + " should be fixed to a pillar");
+				check(helper, !d.hell().level().getBlockState(net.minecraft.core.BlockPos.containing(HellArena.anchor(i))).isAir(), "and to the sky");
+			}
+			Hell.release(d.player);
+		});
+		d.run(600);
+	}
+
 	@GameTest(maxTicks = 200, structure = ARENA, skyAccess = true)
 	public void beingKilledOnTheWayDownIsJustDying(GameTestHelper helper) {
 		Descent d = new Descent(helper, Pact.SECOND_SHADOW);

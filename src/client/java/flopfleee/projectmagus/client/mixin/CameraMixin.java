@@ -40,9 +40,11 @@ public abstract class CameraMixin {
 			this.detached = true;
 		}
 		if (view == null && Minecraft.getInstance().player != null) {
-			float sunk = HellFx.sunk(Minecraft.getInstance().player.getId(), partialTicks);
-			if (sunk > 0) {
-				setPosition(this.position.subtract(0, Math.min(sunk, 1.45), 0)); // never quite under, or there would be nothing to see
+			DuelCamera.View taken = HellFx.camera(Minecraft.getInstance().player, this.position, this.yRot, this.xRot, partialTicks);
+			if (taken != null) {
+				this.detached |= taken.position().distanceToSqr(this.position) > 1.2;
+				setPosition(taken.position());
+				setRotation(taken.yaw(), taken.pitch());
 			}
 		}
 		float[] shake = ScreenFx.shakeOffset(partialTicks);
