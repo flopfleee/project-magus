@@ -84,7 +84,7 @@ You can hold three pacts. They last through death, until a Cleansing. The first 
 | Devour | Eats the next spell from the front, heals you, and lets you cast it once | Make them miss. Astral Palm and Fire Eater can't be eaten |
 | Last Rites | You both lose half the health you have left | Counterspell, or Mirror Ward so that only they pay |
 
-**Corruption** goes up with every pact and shard, and only a Cleansing lowers that part. Each dark spell adds 6 more, which wears off. It makes your dark spells up to half as strong again, but it shows: veins from 25, eyes from 50, horns from 75. Dawnflare hurts you more the higher it is, enemy Salt Circles burn you from 25, and you heal a quarter less from 75. If a spell takes you to 100, you lose half your health and all your mana on the spot.
+**Corruption** goes up with every pact and shard, and only a Cleansing lowers that part. Each dark spell adds 6 more, which wears off. It makes your dark spells up to half as strong again, but it shows: veins from 25, eyes from 50, horns from 75. Dawnflare hurts you more the higher it is, enemy Salt Circles burn you from 25, and you heal a quarter less from 75. All three pacts and the whole Damned page come to exactly 100. When you reach 100, you lose half your health and all your mana on the spot. It can happen again when you cast a dark spell at 100, but not within 2 minutes of the last time.
 
 None of it works in 2D matches.
 
@@ -430,7 +430,7 @@ Wards stop things that aren't spells too, and stop explosions throwing you.
 - `/magus duel players <player1> <player2>` walks two real players through it (stand 7 to 18 blocks apart).
 - `/magus learn <spell|all> [players]`, `/magus reload`. For a Mythic spell, `learn` hands over its relic
 - `/magus school <cinder|shadow|time|street|none> [players]` puts people in a school (`time` is Hours). `/magus school charge` fills your ultimate *(dev feature)*
-- `/magus dark pact <name>`, `/magus dark shards <amount>`, `/magus dark corruption <0-95>` and `/magus dark cleanse` *(dev features)* try out the dark arts without the rituals
+- `/magus dark pact <name>`, `/magus dark shards <amount>`, `/magus dark corruption <0-100>` and `/magus dark cleanse` *(dev features)* try out the dark arts without the rituals
 - `/magus points <amount> [players]` hands out skill points, `/magus respec [players]` gives them all back
 - `/magus dev nocooldowns`, `/magus dev unlockall` *(dev features)*. `unlockall` gives you all six relics too
 

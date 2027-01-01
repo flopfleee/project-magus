@@ -227,7 +227,7 @@
 	"commands.projectmagus.unlockall": "[Dev] Every spell and skill unlocked",
 	"hud.projectmagus.level_up": "Magus level %s! %s point(s) to spend: press K",
 	"screen.projectmagus.tab.spells": "Spells",
-	"screen.projectmagus.tab.frames": "Frame data",
+	"screen.projectmagus.tab.frames": "Frames",
 	"screen.projectmagus.tab.skills": "Skill tree",
 	"screen.projectmagus.points": "%s points",
 	"screen.projectmagus.level": "Level %s",

@@ -289,7 +289,7 @@ public class MythicTests {
 			t.b.setHealth(20);
 			t.b.clearFire();
 			// The smaller ones will have knocked them about, so stand them under it.
-			var last = helper.getEntities(MagusEntities.MYTHIC).stream().filter(m -> m.spell() == Spell.HEAVENFALL && m.place() > MythicEntity.PIECE).findFirst().orElseThrow();
+			var last = helper.getLevel().getEntities(MagusEntities.MYTHIC, m -> m.getOwner() == t.a && m.spell() == Spell.HEAVENFALL && m.place() > MythicEntity.PIECE).stream().findFirst().orElseThrow();
 			t.b.setPos(last.position());
 			t.b.setDeltaMovement(Vec3.ZERO);
 		});
@@ -333,7 +333,7 @@ public class MythicTests {
 		});
 		t.cast(t.a, 0, Spell.HEAVENFALL);
 		t.end(thrown + 8, () -> {
-			var last = helper.getEntities(MagusEntities.MYTHIC).stream().filter(m -> m.spell() == Spell.HEAVENFALL && m.place() > MythicEntity.PIECE).findFirst().orElseThrow();
+			var last = helper.getLevel().getEntities(MagusEntities.MYTHIC, m -> m.getOwner() == t.a && m.spell() == Spell.HEAVENFALL && m.place() > MythicEntity.PIECE).stream().findFirst().orElseThrow();
 			check(helper, last.getY() < t.startB.y + 2, "the big one should come straight through one block, not stop at " + (last.getY() - t.startB.y));
 		});
 	}

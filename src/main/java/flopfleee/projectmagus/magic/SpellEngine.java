@@ -196,6 +196,7 @@ public final class SpellEngine {
 				System.arraycopy(state.cooldowns, 0, fresh.cooldowns, 0, fresh.cooldowns.length);
 				fresh.lastBreath = state.lastBreath;
 				fresh.hollow = state.hollow;
+				fresh.sated = state.sated;
 				fresh.fervour = Damnation.has(entity, Sin.UNBOWED) ? state.fervour : 0;
 			}
 			state = fresh;
@@ -240,6 +241,7 @@ public final class SpellEngine {
 		fresh.blocking = old.blocking;
 		fresh.lastBreath = old.lastBreath;
 		fresh.hollow = old.hollow;
+		fresh.sated = old.sated;
 		fresh.lastCast = old.lastCast;
 		fresh.unbankedXp = old.unbankedXp;
 		fresh.freeCasting = old.freeCasting;

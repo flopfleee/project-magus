@@ -41,8 +41,8 @@ import net.minecraft.world.phys.Vec3;
 public record Damnation(float stain, int heat, List<String> pacts, List<String> sins) {
 	public static final Damnation NONE = new Damnation(0, 0, List.of(), List.of());
 	public static final int FULL = 100;
-	/** However much is bought, there is always a little room left to fall. */
-	private static final float DEEPEST = 95;
+	/** How long after collecting before it will collect again. */
+	private static final int SATED = 20 * 120;
 	/** How much each pact, and each dark spell cast, adds. */
 	public static final float PACT_STAIN = 12;
 	public static final int CAST_HEAT = 6;
@@ -107,7 +107,7 @@ public record Damnation(float stain, int heat, List<String> pacts, List<String> 
 		}
 		List<String> more = new ArrayList<>(pacts);
 		more.add(pact.id());
-		return new Damnation(Math.min(DEEPEST, stain + PACT_STAIN), heat, List.copyOf(more), sins);
+		return new Damnation(Math.min(FULL, stain + PACT_STAIN), heat, List.copyOf(more), sins);
 	}
 
 	public Damnation commit(Sin sin) {
@@ -116,15 +116,15 @@ public record Damnation(float stain, int heat, List<String> pacts, List<String> 
 		}
 		List<String> more = new ArrayList<>(sins);
 		more.add(sin.id());
-		return new Damnation(Math.min(DEEPEST, stain + sin.cost() * Sin.STAIN), heat, pacts, List.copyOf(more));
+		return new Damnation(Math.min(FULL, stain + sin.cost() * Sin.STAIN), heat, pacts, List.copyOf(more));
 	}
 
 	public Damnation heated(int heat) {
-		return new Damnation(stain, Mth.clamp(heat, 0, FULL), pacts, sins);
+		return new Damnation(stain, Mth.clamp(heat, 0, FULL - (int) stain), pacts, sins);
 	}
 
 	public Damnation stained(float stain) {
-		return new Damnation(Mth.clamp(stain, 0, DEEPEST), heat, pacts, sins);
+		return new Damnation(Mth.clamp(stain, 0, FULL), heat, pacts, sins);
 	}
 
 	public static void init() {
@@ -249,15 +249,23 @@ public record Damnation(float stain, int heat, List<String> pacts, List<String> 
 		if (state.casting.isDark() && !state.freeCasting && state.caster instanceof ServerPlayer player) {
 			Damnation now = of(player);
 			set(player, now.heated(now.heat + CAST_HEAT));
-			if (now.stain + now.heat + CAST_HEAT >= FULL) {
+			if (of(player).corruption() >= FULL && state.sated <= 0) {
 				reckoning(state);
 			}
 		}
 	}
 
-	/** They went too far, too fast. */
+	/** Call after anything that adds to the part that stays: going over the edge that way counts too. */
+	public static void tip(ServerPlayer player, Damnation before) {
+		if (before.corruption() < FULL && of(player).corruption() >= FULL) {
+			reckoning(SpellEngine.state(player));
+		}
+	}
+
+	/** They are all the way gone, and something comes to collect. Then it leaves them alone for a while, however many more they cast. */
 	private static void reckoning(CasterState state) {
 		LivingEntity mage = state.caster;
+		state.sated = SATED;
 		set(mage, of(mage).heated(0));
 		state.mana = 0;
 		state.dirty = true;
@@ -330,6 +338,9 @@ public record Damnation(float stain, int heat, List<String> pacts, List<String> 
 	static void tick(CasterState state) {
 		if (state.hollow > 0) {
 			state.hollow--;
+		}
+		if (state.sated > 0) {
+			state.sated--;
 		}
 		LivingEntity mage = state.caster;
 		if (mage.tickCount % 20 == 0 && mage instanceof Player) {
@@ -410,6 +421,7 @@ public record Damnation(float stain, int heat, List<String> pacts, List<String> 
 		if (before.pacts.isEmpty()) {
 			Spellbook.set(player, Spellbook.of(player).corrupt(Spell.BLOOD_PUPPET)); // the first one comes with a gift
 		}
+		tip(player, before);
 		return true;
 	}
 
@@ -430,6 +442,7 @@ public record Damnation(float stain, int heat, List<String> pacts, List<String> 
 		if (sin.spell != null) {
 			Spellbook.set(player, Spellbook.of(player).corrupt(sin.spell));
 		}
+		tip(player, before);
 		MagusSounds.play(player.level(), player.position(), MagusSounds.HELL_WHISPER, 1.2F, 1);
 		return true;
 	}

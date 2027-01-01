@@ -485,4 +485,28 @@ public class DarkTests {
 			s.mine().inArena = false;
 		});
 	}
+
+	@GameTest(maxTicks = 40, structure = ARENA, skyAccess = true)
+	public void everythingComesToAHundredAndIsCollectedOnce(GameTestHelper helper) {
+		Scene s = new Scene(helper, 5);
+		s.end(5, () -> {
+			s.player.getInventory().add(new ItemStack(MagusItems.HELL_SHARD, 40));
+			Damnation.promise(s.player, Pact.BLOOD);
+			Damnation.promise(s.player, Pact.SECOND_SHADOW);
+			Damnation.promise(s.player, Pact.BORROWED_NAME);
+			s.player.setHealth(14);
+			for (Sin sin : Sin.ALL) {
+				check(helper, s.player.getHealth() == 14, "nothing should come before the last of it");
+				check(helper, Damnation.spend(s.player, sin), "forty shards should buy all of it, " + sin + " included");
+			}
+			check(helper, Damnation.of(s.player).corruption() == 100, "all of it should come to a hundred, not " + Damnation.of(s.player).corruption());
+			check(helper, s.player.getHealth() == 7, "and be collected on, leaving seven, not " + s.player.getHealth());
+			check(helper, s.cast(Spell.DEVOUR) && s.player.getHealth() == 7, "but the next spell should be free");
+			SpellEngine.interrupt(s.mine(), 0);
+			s.mine().stagger = 0;
+			s.mine().sated = 0;
+			check(helper, s.cast(Spell.DEVOUR) && s.player.getHealth() == 3.5F, "until it gets hungry again: " + s.player.getHealth());
+			check(helper, Damnation.of(s.player).corruption() == 100, "and it shouldn't bring them back from it");
+		});
+	}
 }

@@ -279,9 +279,11 @@ public final class MagusCommand {
 					}
 					return 1;
 				})))
-				.then(Commands.literal("corruption").then(Commands.argument("amount", IntegerArgumentType.integer(0, 95)).executes(c -> {
+				.then(Commands.literal("corruption").then(Commands.argument("amount", IntegerArgumentType.integer(0, 100)).executes(c -> {
 					ServerPlayer player = c.getSource().getPlayerOrException();
-					flopfleee.projectmagus.magic.Damnation.set(player, flopfleee.projectmagus.magic.Damnation.of(player).heated(0).stained(IntegerArgumentType.getInteger(c, "amount")));
+					var before = flopfleee.projectmagus.magic.Damnation.of(player);
+					flopfleee.projectmagus.magic.Damnation.set(player, before.heated(0).stained(IntegerArgumentType.getInteger(c, "amount")));
+					flopfleee.projectmagus.magic.Damnation.tip(player, before);
 					return 1;
 				})))
 				.then(Commands.literal("cleanse").executes(c -> {

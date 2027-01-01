@@ -52,8 +52,8 @@ public enum Sin {
 	}
 
 	public static final List<Sin> ALL = List.of(values());
-	/** Corruption left behind by each shard spent. */
-	public static final float STAIN = 1.5F;
+	/** Corruption left behind by each shard spent. With all three pacts as well, buying everything comes to exactly 100. */
+	public static final float STAIN = 1.6F;
 
 	public final Branch branch;
 	/** The spell it teaches, or null. */

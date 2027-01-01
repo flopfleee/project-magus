@@ -57,6 +57,8 @@ public class CasterState {
 	public Spell devoured;
 	/** Ticks until a hollow heart can refuse again. */
 	public int hollow;
+	/** Ticks until whatever comes for them at 100 corruption will come again. */
+	public int sated;
 	/** What the spell being cast used up, and for True Name, whether it had the right name on it. */
 	public net.minecraft.world.item.ItemStack prop = net.minecraft.world.item.ItemStack.EMPTY;
 	public boolean named;
