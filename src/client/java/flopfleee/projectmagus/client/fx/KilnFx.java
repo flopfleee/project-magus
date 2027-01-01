@@ -308,7 +308,7 @@ public final class KilnFx {
 			poses.rotate(new Quaternionf().rotationZ(0.13F * tip));
 			Draw.panel(poses, out, MagusRenderTypes.sky("sky_ladle", false), size * 0.5F, size * 2, 0, 0xFFFFFFFF);
 			poses.translate(0, 0, -0.5F);
-			Draw.panel(poses, out, MagusRenderTypes.sky("sky_ladle_fire", true), size * 0.5F, size * 2, 0, Draw.alpha(0xFFFFFF, 0.8F + 0.2F * tip));
+			Draw.panel(poses, out, MagusRenderTypes.sky("sky_ladle_fire", true), size * 0.5F, size * 2, 0, Draw.alpha(0xFFFFFF, 0.5F + 0.4F * tip));
 			poses.translate(0, -size * 1.02F, 0);
 			Draw.panel(poses, out, MagusRenderTypes.sky("glow", true), size * 0.7F, size * 0.4F, 0, Draw.alpha(0xFF8A30, 0.4F + 0.5F * tip));
 			if (tip > 0.3F) {

@@ -516,13 +516,16 @@ public class KilnTests {
 						var chunk = kiln.getChunk(cx, cz);
 						for (BlockPos each : BlockPos.betweenClosed(chunk.getPos().getMinBlockX(), 36, chunk.getPos().getMinBlockZ(), chunk.getPos().getMaxBlockX(), 110, chunk.getPos().getMaxBlockZ())) {
 							BlockState state = chunk.getBlockState(each);
-							ore += state.is(MagusBlocks.KILNSTEEL_ORE) ? 1 : 0;
+							if (state.is(MagusBlocks.KILNSTEEL_ORE)) {
+								ore++;
+								check(helper, chunk.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, each.getX() & 15, each.getZ() & 15) > each.getY() + 1, "ore should be underground, but there is some at " + each.toShortString());
+							}
 							sand += state.is(MagusBlocks.SAND_BED) ? 1 : 0;
 						}
 					}
 				}
 				System.out.println("[kiln] in 36 chunks: " + ore + " ore, " + sand + " sand");
-				check(helper, ore > 200 && ore < 4000 && sand > 20, "there should be enough to make things out of: " + ore + " ore and " + sand + " sand");
+				check(helper, ore > 100 && ore < 700 && sand > 20, "there should be enough to make things out of: " + ore + " ore and " + sand + " sand");
 				player.setPos(KilnForge.doorstep());
 				stage[0] = 2;
 				since[0] = 0;

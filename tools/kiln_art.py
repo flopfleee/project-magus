@@ -129,11 +129,24 @@ def stations():
         m.cube("pot", o, t, riveted)
     for o, t in (((-20, 15, -20), (40, 23, 5)), ((-20, 15, 15), (40, 23, 5)), ((-20, 15, -15), (5, 23, 30)), ((15, 15, -15), (5, 23, 30))):
         m.cube("pot", o, t, riveted)
-    for x in (-32, 20):
-        m.cube("pot", (x, 25, -4), (12, 8, 8), iron())
+    for x in (-36, 20):
+        m.cube("pot", (x, 26, -3), (16, 6, 6), iron())
     m.cube("pot", (-7, 31, -26), (14, 5, 7), black)
     for x in (-9, 7):
         m.cube("pot", (x, 33, -26), (2, 6, 7), black)
+    m.save()
+
+    # What it hangs by. These stay upright while the pot turns in them, and the chains come down to the tops of them.
+    m = Model("forge_hanger", 128, 64)
+    m.bone("hanger", (0, 0, 0))
+    strap = iron((104, 100, 110), (58, 54, 64), (150, 146, 156))
+    for x in (-34, 30):
+        m.cube("hanger", (x, 22, -5), (4, 4, 10), strap)
+        m.cube("hanger", (x, 32, -5), (4, 3, 10), strap)
+        m.cube("hanger", (x, 26, -5), (4, 6, 2), strap)
+        m.cube("hanger", (x, 26, 3), (4, 6, 2), strap)
+        m.cube("hanger", (x + 0.5, 35, -1.5), (3, 5, 3), strap)
+        m.cube("hanger", (x - 0.5, 39, -2.5), (5, 3, 5), strap)
     m.save()
 
     m = Model("forge_wheel", 128, 64)
@@ -141,10 +154,11 @@ def stations():
     m.cube("post", (-6, 0, -4), (12, 3, 10), brick)
     m.cube("post", (-3, 3, -1), (6, 22, 5), iron())
     m.cube("post", (-2, 19, -4), (4, 4, 4), iron())
+    m.cube("post", (-2.5, 18.5, -6.4), (5, 5, 3), iron())  # over where they all meet
     for i in range(8):
         m.bone(f"spoke_{i}", (0, 21, -4))
         m.cube(f"spoke_{i}", (-1, 22, -5), (2, 9, 2), wood)
-        m.cube(f"spoke_{i}", (-4.6, 31, -5.5), (9.2, 3, 3), band(wood, (0,)))
+        m.cube(f"spoke_{i}", (-5.2, 31, -5.5), (10.4, 3, 3), band(wood, (0,)))
         if i % 2 == 0:
             m.cube(f"spoke_{i}", (-1, 34, -5), (2, 4, 2), wood)
     m.save()
@@ -165,7 +179,11 @@ def stations():
         m.cube("stand", (x, 0, -4), (2, 9, 2), wood)
         m.cube("stand", (x, 0, 6), (2, 9, 2), wood)
     m.cube("stand", (-8, 8, -8), (16, 2, 18), band(wood, (0,)))
-    m.cube("stand", (-2, 9, 9), (4, 4, 8), iron())
+    # All the way into the wall of the keep, where there is a collar for it.
+    m.cube("stand", (-2.5, 8.5, 9), (5, 5, 4), iron())
+    m.cube("stand", (-2, 9, 13), (4, 4, 15), iron())
+    m.cube("stand", (-3, 8, 18), (6, 6, 2), iron((70, 66, 74), (40, 38, 46), (120, 116, 126)))
+    m.cube("stand", (-4.5, 6.5, 25), (9, 9, 2.5), iron((70, 66, 74), (40, 38, 46), (120, 116, 126)))
     m.bone("bag", (0, 10, 9), "stand")
     m.cube("bag", (-7, 10, -7), (14, 7, 15), leather)
     m.bone("top", (0, 17, 9), "stand")
@@ -651,7 +669,7 @@ def heavens():
     dark = Image.new("RGBA", (w, h))
     lit = Image.new("RGBA", (w, h))
     d, e = ImageDraw.Draw(dark), ImageDraw.Draw(lit)
-    iron_, edge = (34, 24, 28, 255), (150, 66, 30, 255)
+    iron_, edge = (96, 50, 36, 255), (226, 112, 48, 255)  # they are miles off, and there is a lot of smoke in between
     for j in range(0, 176, 11):
         if j // 11 % 2:
             d.ellipse((27, j, 37, j + 13), outline=iron_, width=3)
@@ -660,10 +678,13 @@ def heavens():
     d.line((32, 172, 12, 196), fill=iron_, width=3)
     d.line((32, 172, 52, 196), fill=iron_, width=3)
     d.polygon([(8, 196), (56, 196), (50, 244), (14, 244)], fill=iron_)
-    d.rectangle((5, 194, 58, 201), fill=(48, 34, 36, 255))
+    d.rectangle((5, 194, 58, 201), fill=(122, 66, 46, 255))
     for j in (212, 228):
-        d.rectangle((9 + (j - 196) // 9, j, 54 - (j - 196) // 9, j + 2), fill=(56, 40, 40, 255))
-    e.rectangle((8, 192, 55, 195), fill=(255, 190, 90, 255))
+        d.rectangle((9 + (j - 196) // 9, j, 54 - (j - 196) // 9, j + 2), fill=(130, 70, 48, 255))
+    e.ellipse((8, 189, 55, 198), fill=(255, 196, 96, 255))
+    e.ellipse((16, 191, 44, 195), fill=(255, 244, 196, 255))
+    for j, k in ((18, 214), (41, 206), (47, 221)):  # dribbles
+        e.line((j, 198, j, k), fill=(255, 150, 60, 255), width=2)
     e.line((6, 201, 13, 244), fill=edge, width=1)
     e.line((14, 244, 50, 244), fill=edge, width=2)
     px = dark.load()

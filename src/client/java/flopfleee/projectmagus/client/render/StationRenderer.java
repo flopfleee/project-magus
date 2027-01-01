@@ -156,6 +156,7 @@ class StationRenderer implements BlockEntityRenderer<StationBlockEntity, Station
 			case CRUCIBLE -> {
 				// The rim comes up to somebody's waist. The rest of it is down in the pit, over the fire.
 				poses.translate(0, SUNK, 0);
+				solid(poses, out, "forge_hanger", light, false, STILL);
 				tip(poses, s.tilt);
 				solid(poses, out, "forge_kettle", light, false, STILL);
 				if (at.metal > 0 && at.melted < 1) {
@@ -177,6 +178,8 @@ class StationRenderer implements BlockEntityRenderer<StationBlockEntity, Station
 			case WHEEL -> solid(poses, out, "forge_wheel", light, false, m -> {
 				for (int i = 0; i < 8; i++) {
 					m.bone("spoke_" + i).zRot = i * Mth.PI / 4 + s.tilt * 4.4F;
+					// Where two of them cross, one has to be in front, or neither of them is.
+					m.bone("spoke_" + i).z += 0.07F * i;
 				}
 			});
 			case BELLOWS -> {

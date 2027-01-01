@@ -57,7 +57,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** Solenne's realm, which everybody shares. Nothing in it has ever been allowed to go cold, and that includes whoever is visiting. */
 public final class Kiln {
-	public static final ResourceKey<Level> LEVEL = ResourceKey.create(Registries.DIMENSION, ProjectMagus.id("the_kiln"));
+	public static final ResourceKey<Level> LEVEL = ResourceKey.create(Registries.DIMENSION, ProjectMagus.id("solennes_kiln"));
 	/** How long a furnace takes to open. */
 	public static final int OPENING = 50;
 	public static final float WARM = 100;

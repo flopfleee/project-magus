@@ -308,18 +308,18 @@ public class KilnGenerator extends ChunkGenerator {
 		if (y <= 4) {
 			return Blocks.BEDROCK.defaultBlockState();
 		}
-		if (deep < 16 && y > FIRE - 4) {
-			double vein = veins.get(x * 0.11, y * 0.16, z * 0.11);
-			if (vein > (ground.land == Land.SPIRES ? 0.78 : 0.83)) {
-				return MagusBlocks.KILNSTEEL_ORE.defaultBlockState();
-			}
+		if (y > FIRE + 2 && cave(x, y, z, ground)) {
+			return Blocks.AIR.defaultBlockState();
+		}
+		if (deep >= BURIED && y > FIRE - 14 && veins.get(x * 0.16, y * 0.2, z * 0.16) > (ground.land == Land.SPIRES ? 0.9 : 0.925) && buried(x, y, z) && !mouth(x, y, z, ground)) {
+			return MagusBlocks.KILNSTEEL_ORE.defaultBlockState();
 		}
 		if (ground.land == Land.DUNES && deep < 5) {
 			double drift = noise.get(x * 0.03 + 7, z * 0.05);
 			return deep > 2 || drift < -0.1 ? Blocks.DRIPSTONE_BLOCK.defaultBlockState() : drift < 0.25 ? Blocks.PACKED_MUD.defaultBlockState() : MagusBlocks.SAND_BED.defaultBlockState();
 		}
 		if (ground.land == Land.SPIRES) {
-			return (deep == 0 ? (hash(x / 2, z / 2, 8) & 7) == 0 ? Blocks.MAGMA_BLOCK : Blocks.SMOOTH_BASALT : deep < 30 ? Blocks.BASALT : Blocks.BLACKSTONE).defaultBlockState();
+			return (deep == 0 ? (hash(x / 2, z / 2, 8) & 31) == 0 ? Blocks.MAGMA_BLOCK : Blocks.SMOOTH_BASALT : deep < 30 ? Blocks.BASALT : Blocks.BLACKSTONE).defaultBlockState();
 		}
 		if (deep == 0 && noise.get(x * 0.045 + 90, z * 0.045) > 0.62) {
 			return MagusBlocks.SAND_BED.defaultBlockState();
@@ -336,6 +336,46 @@ public class KilnGenerator extends ChunkGenerator {
 		}
 		double skin = noise.get(x * 0.09, z * 0.09);
 		return (skin > 0.35 ? Blocks.SMOOTH_BASALT : skin < -0.45 ? Blocks.BASALT : Blocks.BLACKSTONE).defaultBlockState();
+	}
+
+	/** How far down the ore starts. */
+	public static final int BURIED = 5;
+
+	/** Whether there is rock over it and on every side of it. Looking up isn't enough, with this many cliffs. */
+	private boolean buried(int x, int y, int z) {
+		for (int i = 0; i < 4; i++) {
+			int dx = i == 0 ? 4 : i == 1 ? -4 : 0, dz = i == 2 ? 4 : i == 3 ? -4 : 0;
+			double[] raw = raw(x + dx, z + dz);
+			if (raw[1] < 3.1 || raw[0] - y < 2) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/** Whether somebody could look down a hole and see it. */
+	private boolean mouth(int x, int y, int z, Ground ground) {
+		for (int top = ground.height; top > Math.max(y, ground.height - 12); top--) {
+			if (!cave(x, top, z, ground)) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/** Where the gas got out while it was setting: long winding holes, which are the way in to whatever is down there. */
+	private boolean cave(int x, int y, int z, Ground ground) {
+		if (ground.place != null || ground.edge < 7 || !clear(x, z, 6)) {
+			return false;
+		}
+		double a = veins.get(x * 0.021 + 300, y * 0.034, z * 0.021);
+		if (Math.abs(a) > 0.085) {
+			return false;
+		}
+		double b = noise.get(x * 0.021, y * 0.034 + 500, z * 0.021);
+		// Narrower near the top, so that they are mouths and not trenches.
+		double room = ground.height - y < 4 ? 0.05 : 0.085;
+		return a * a + b * b < room * room;
 	}
 
 	/** How high the metal used to run, and how far. */
@@ -442,6 +482,7 @@ public class KilnGenerator extends ChunkGenerator {
 
 	/** An ingot the size of a house, or of a cart, dropped on its corner. */
 	private static BlockState ingot(int dx, int h, int dz, double size) {
+		h = Math.max(h, (int) (-4 * size)); // it goes down as far as there is ground to stand it on
 		double u = (dx * 0.8 + h * 0.6) / size;
 		double v = (-dx * 0.6 + h * 0.8) / size;
 		if (Math.abs(u - 2) < 9 && Math.abs(v - 3) < 4 && Math.abs(dz) / size < 5 - Math.max(0, v - 3) * 0.3) {

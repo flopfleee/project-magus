@@ -940,6 +940,53 @@ public class ShowcaseTest implements FabricClientGameTest {
 						from = f.add(7.5, 4.4, 17);
 						to = f.add(0, 1, 8.5);
 					}
+					case "bellows" -> {
+						from = f.add(-11.5, 4.2, 12.5);
+						to = f.add(-5.5, 0.9, 7.5);
+					}
+					case "wheel0", "wheel1", "wheel2" -> {
+						double a = act.equals("wheel0") ? 0 : act.equals("wheel1") ? 0.5 : -0.6;
+						from = f.add(-4 + 2.6 * Math.sin(a), 1.6, 12 + 2.6 * Math.cos(a));
+						to = f.add(-4, 1.3, 12);
+					}
+					case "cave" -> {
+						search:
+						for (int r = 60; r < 700; r += 3) {
+							for (int k = 0; k < 40; k++) {
+								int x = (int) (Math.cos(k * 0.157) * r), z = (int) (Math.sin(k * 0.157) * r);
+								var column = ground.getBaseColumn(x, z, level, level.getChunkSource().randomState());
+								for (int y = 48; y < 80; y++) {
+									boolean open = true;
+									for (int i = 0; i < 5; i++) {
+										open &= column.getBlock(y + i).isAir();
+									}
+									if (open && !column.getBlock(y - 1).isAir() && !column.getBlock(y + 9).isAir() && !column.getBlock(y + 12).isAir()) {
+										stand = new double[]{x + 0.5, y, z + 0.5, 0, 0};
+										break search;
+									}
+								}
+							}
+						}
+						System.out.println("[kiln] a cave at " + java.util.Arrays.toString(stand));
+						int best = -1;
+						for (int k = 0; k < 24; k++) {
+							double a = k * Math.PI / 12;
+							int n = 0;
+							while (n < 40) {
+								BlockPos each = BlockPos.containing(stand[0] - Math.sin(a) * n, stand[1] + 1.6, stand[2] + Math.cos(a) * n);
+								level.getChunk(each);
+								if (!level.getBlockState(each).isAir()) {
+									break;
+								}
+								n++;
+							}
+							if (n > best) {
+								best = n;
+								stand[3] = Math.toDegrees(a);
+							}
+						}
+						System.out.println("[kiln] open for " + best);
+					}
 					case "mobs" -> {
 						var place = ground.around(0, 0, 900).stream().filter(p -> p.kind() == flopfleee.projectmagus.kiln.KilnPlace.Kind.YARD).findFirst().orElseThrow();
 						Vec3 mid = new Vec3(place.x() + 0.5, place.floor(), place.z() + 0.5);

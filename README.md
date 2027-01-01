@@ -190,11 +190,13 @@ Once you have been inside, furnaces open on its doorstep instead.
 
 **Out on the plates** it is cold. A bar at the top shows how warm you are, and standing still in the open empties it in about a minute and a half. Lava, magma, fire and the Forge warm you up, and so does walking next to a kilnback. So does casting, and fire spells most of all.
 
+**Kilnsteel ore is underground**, never on the surface. Look in the caves, which are long winding holes where the gas got out, or dig. You need an iron pickaxe or better.
+
 | Land | What it is like |
 | --- | --- |
 | Plates | Slabs of crust with the fire showing between them, chimneys, and giant hands |
 | Dunes | Casting sand as far as you can see |
-| Spires | Basalt columns, with the most kilnsteel ore in them |
+| Spires | Basalt columns, with the most kilnsteel ore under them |
 | Scrap | Cogs, chain and ingots the size of carts |
 
 | Place | What is there |
