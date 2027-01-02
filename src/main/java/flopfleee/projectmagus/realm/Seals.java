@@ -85,6 +85,12 @@ public final class Seals {
 		return slot;
 	}
 
+	/** Every last one of them. */
+	public static void all(ServerPlayer player, int ticks) {
+		java.util.Arrays.fill(LEFT.computeIfAbsent(player.getUUID(), id -> new int[SLOTS]), ticks);
+		player.setAttached(SHUT, (1 << SLOTS) - 1);
+	}
+
 	/** Everything back. */
 	public static boolean free(ServerPlayer player) {
 		LEFT.remove(player.getUUID());

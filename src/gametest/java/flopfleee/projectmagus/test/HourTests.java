@@ -170,6 +170,7 @@ public class HourTests {
 		}, player -> {
 			ServerLevel level = player.level();
 			Vec3 at = Palace.middle(0, 0).add(0, 0, 8);
+			player.setHealth(20);
 			switch (t[0]++) {
 				case 0 -> {
 					Hour.set(level, 0);
@@ -211,7 +212,7 @@ public class HourTests {
 					player.teleportTo(level, guard[0].getX() + 3, at.y, guard[0].getZ(), Set.of(), 0, 0, true);
 				}
 				case 138 -> {
-					check(helper, guard[0].awake(), "it should have noticed somebody that close");
+					check(helper, guard[0].awake(), "it should have noticed somebody that close: " + player.position() + " " + player.isAlive() + " " + guard[0].position() + " " + guard[0].isRemoved());
 					guard[0].discard();
 					lady[0].discard();
 					return true;
@@ -405,6 +406,7 @@ public class HourTests {
 		him.snapTo(helper.absoluteVec(new Vec3(10.5, 1, 7.5)));
 		him.obedient = true;
 		him.chase(player);
+		SpellEngine.state(him).onlyHarms = player;
 		helper.getLevel().addFreshEntity(him);
 		return him;
 	}

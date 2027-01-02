@@ -51,6 +51,73 @@ final class RealmScenes {
 		});
 	}
 
+	/** And the end of it. */
+	static Scene stair(ServerPlayer player, String act) {
+		var stair = flopfleee.projectmagus.stair.Stair.of(player);
+		var him = stair.him();
+		him.obedient = true;
+		him.awake();
+		Vec3 mid = flopfleee.projectmagus.stair.Stair.CENTRE;
+		if (act.equals("PLACE")) {
+			return still(mid.add(0, 1, 17), mid.add(30, 24, 48), mid.add(-4, 0, -8));
+		}
+		if (act.equals("PLACE2")) {
+			return still(mid.add(0, 1, 17), mid.add(-44, 8, 20), mid.add(20, 8, -14));
+		}
+		if (act.equals("SKY") || act.equals("GATE")) {
+			boolean gate = act.equals("GATE");
+			return new Scene(mid.add(0, 0, 10), mid.add(0, 4, -8), mid.add(gate ? 4 : -24, gate ? 2 : 12, gate ? 40 : 16), GameType.SURVIVAL, 300, (one, tick) -> {
+				him.snapTo(mid.x + 11, mid.y, mid.z + 6, 0, 0);
+				if (tick == 0) {
+					him.begin(flopfleee.projectmagus.entity.RisenEntity.Act.LIGHTS);
+				}
+			});
+		}
+		if (act.equals("WAYUP")) {
+			return new Scene(mid.add(0, 0, 10), mid.add(12, 9, 16), mid, GameType.SURVIVAL, 150, (one, tick) -> {
+				him.snapTo(mid.x, mid.y, mid.z - 24, 0, 0);
+				if (tick == 0) {
+					flopfleee.projectmagus.net.MagusNetworking.effect(one.level(), flopfleee.projectmagus.net.FxKind.STAIR, null, mid, new Vec3(140, 0, 0), 22);
+				}
+			});
+		}
+		if (act.equals("DOWN")) {
+			return new Scene(mid.add(0, 0, 3), mid.add(0, 4.5, 3), mid.add(0, 1, -13), GameType.SURVIVAL, 90, (one, tick) -> {
+				if (tick == 0) {
+					him.chase(one);
+					him.skipTo(2, 0.5F);
+					him.begin(flopfleee.projectmagus.entity.RisenEntity.Act.SPLIT);
+				}
+			});
+		}
+		if (act.startsWith("HELP")) {
+			var who = flopfleee.projectmagus.entity.RisenEntity.Help.values()[act.charAt(4) - '0'];
+			return new Scene(mid.add(0, 0, 10), mid.add(17, 9, 19), mid.add(0, 4.5, -2), GameType.SURVIVAL, 60, (one, tick) -> {
+				if (tick == 0) {
+					him.snapTo(mid.x, mid.y, mid.z - 4, 0, 0);
+					him.chase(one);
+					him.begin(flopfleee.projectmagus.entity.RisenEntity.Act.NONE);
+				}
+				if (tick == 4) {
+					him.help(one.level(), who);
+				}
+			});
+		}
+		var doing = flopfleee.projectmagus.entity.RisenEntity.Act.valueOf(act.replaceAll("\\d", ""));
+		boolean near = doing == flopfleee.projectmagus.entity.RisenEntity.Act.NONE, split = doing == flopfleee.projectmagus.entity.RisenEntity.Act.SPLIT;
+		return new Scene(mid.add(0, 0, 10), near ? mid.add(4, 5, 13) : split ? mid.add(9, 16, 27) : mid.add(19, 10, 23), near ? mid.add(0, 7, -4) : mid.add(0, split ? 1 : 4, -2), GameType.SURVIVAL, 200, (one, tick) -> {
+			one.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, 40, 3, false, false));
+			if (tick == 0) {
+				him.snapTo(mid.x, mid.y, mid.z - 5, 0, 0);
+				him.chase(one);
+				if (act.endsWith("2") || act.endsWith("3")) {
+					him.skipTo(act.endsWith("2") ? 2 : 3, 0.5F);
+				}
+				him.begin(doing);
+			}
+		});
+	}
+
 	static Scene of(ServerPlayer player, String act) {
 		ServerLevel level = player.level();
 		Vec3 mid = Palace.middle(0, 0);

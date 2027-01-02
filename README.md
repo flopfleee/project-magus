@@ -571,6 +571,28 @@ In its last third it also throws back spells that have been used against it, so 
 - It wrecks the ground like you would, and all of it is put back when it dies or leaves. It breaks nothing if `spellsBreakBlocks` or the `mob_griefing` game rule is off.
 - It drops a random Mythic relic and two nether stars, and everyone who hit it earns levels.
 
+### The second half
+If you've beaten the **Still King**, that isn't the end of it. It dies, looks up, and sees them. About seven seconds later a hole opens where it was lying. **Stand inside the outer ring (14 blocks)** to go after it, or walk away and it's over, as before. Everyone who fought it and has beaten the Still King can go.
+
+You come out on a broken silver stair a long way from anywhere, with your health and mana back. It has twice the health, and it's angry. Nobody dies up there: if you lose you wake up where you left, and you can call it again. If you fall off you're put back, which costs you 5 damage. The floor gets smaller as the fight goes on.
+
+| What it does | What happens | The answer |
+|---|---|---|
+| Three times three | Three claw marks at a time, three times, each time aimed at where you are | Stand between them |
+| Dead stars | They come down all over, and every other one is aimed ahead of you | Keep changing direction |
+| Two fingers | It reaches out and closes its fingers on one of your spells. That slot goes out for 26 seconds | Parry as it closes, or be 40 blocks away. It always leaves you two |
+| Upside down | Down turns into up for two and a half seconds, and then the dark comes across the floor | Let yourself go up, and dodge the stars it throws while you're there |
+| It stops time | You can't move and it can. You'll hear it go round behind you | The ring lands a moment after you can move. Get out of it, and then mind the claws |
+| **Seven of it** | At two thirds and one third it splits up. Six of them are copies, and each fights like one of the Aeons that it put out: Solenne's fire, the dark that Vayle was lost in, Morrowen's bell (jump the ring), Gorrim's stone, Astrien's stars and Ansur's hands | **The real one is the only one without a shadow.** Hit it and it reels, and takes 60% more for five seconds. Hitting a copy enough lets that Aeon go, and heals you a bit. They all swap places every nine and a half seconds |
+
+**You aren't on your own.** As its health goes down, each of these turns up once, if they owe you one: the **First Try**, the **Kind Vayle**, the **Collector** (after him it can't take your spells any more), the **Still King**, **Michael** (if you've kept vows) and **Azberith** (if you have pacts).
+
+**When it's nearly dead** it puts everything out: every light, every spell you have, and most of your health. It can't be hurt then and neither can you do much about it. Hold on for five seconds.
+
+**What you get:** three nether stars, a Mythic relic, the last two pages, and the first time, **The Last Light**: right-click and for twelve seconds your spells cost nothing and hit 25% harder. Every two and a half minutes.
+
+Operators can go straight there with `/magus stair`, or use its spawn egg.
+
 ## Mythic relics
 Mythic spells are too much for human hands. No scroll teaches them and they don't go in a slot. Each one lives in a relic: hold it and right-click. Cast one bare-handed, or let go halfway through, and it burns you instead.
 
@@ -600,13 +622,13 @@ Heavenfall needs a sky, so it does nothing in the Nether or the End. The sun or 
 If you die, leave or lose a pedestal, it fails too. You keep the vessel, but offerings already taken are gone. Other people can see and hear it from a long way off, so expect company.
 
 ## The torn pages
-Somebody tore fifty-nine pages out of the Grimoire, or left them lying about. They tell the story of what happened to the people who made magic, and nobody in the game will explain it to you. Using one puts it on the **Pages** tab of your grimoire (**K**), and you never find the same one twice.
+Somebody tore sixty-one pages out of the Grimoire, or left them lying about. They tell the story of what happened to the people who made magic, and nobody in the game will explain it to you. Using one puts it on the **Pages** tab of your grimoire (**K**), and you never find the same one twice.
 - **Torn Pages** turn up in old chests all over the world: dungeons, mineshafts, temples, strongholds, ancient cities, bastions and End cities.
 - **Sooty Pages** are in the Kiln, in every shrine and sometimes in other chests and on the Cinderkin.
 - **Pressed Pages** are in the Gloaming, in every shrine and sometimes in other chests, on the Hushed, or from a seer you have done something for.
 - **Folded Pages** are in the Crossing, in chests, at the bookseller's, and in the post.
 - **Unfinished Pages** are in the Long Hour, in chests, on Echoes, and from the court.
-- **The rest** each belong to somebody or something: Azberith, Michael, Noctharoth, the Kind Vayle, the Collector, the Still King, the stall that's always shut and the Great Clock.
+- **The rest** each belong to somebody or something: Azberith, Michael, Noctharoth, the Kind Vayle, the Collector, the Still King, whoever is left on the broken stair, the stall that's always shut and the Great Clock.
 
 ## Skill tree
 Landing hits, parrying, blocking and killing with magic earns magus levels, and each level is a point. Spend them on the **Skills** page of the grimoire (**K**). Right-click a skill you own to switch it off.
@@ -938,6 +960,7 @@ Wards stop things that aren't spells too, and stop explosions throwing you.
 - `/magus god [easy|medium|hard]` calls up Noctharoth. `/magus god watch` has three mages fight it, and `/magus god banish` sends it away and mends the ground.
 - `/magus kiln` takes you to the Kiln without a furnace, and `/magus kiln leave` brings you back. In the Kiln, `/magus kiln volcano` takes you to the nearest volcano `/magus kiln erupt` sets it off, and `/magus kiln boss` takes you to the First Try
 - `/magus crossing` takes you to the Crossing, `/magus crossing leave` brings you back, `market` takes you to the Night Market and `boss` to the Collector
+- `/magus stair` takes you to the second half of Noctharoth, and `/magus stair leave` brings you back
 - `/magus hour` takes you to the Long Hour, `/magus hour leave` brings you back, `clock` takes you to the Great Clock, `colossus` to the yard and `boss` to the Still King
 - `/magus gloaming` takes you to the Gloaming without a tree, and `/magus gloaming leave` brings you back. `/magus gloaming lodge` takes you to Vayle's Lodge, `boss` to the Kind Vayle, `hunt` calls the Wild Hunt and `tracks` puts some hoofprints down
 - Every mob has a spawn egg in the creative tab. The ones for Azberith and Michael take you to them

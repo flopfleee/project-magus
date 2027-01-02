@@ -110,6 +110,11 @@ public final class MagusEntities {
 			EntityType.Builder.of(Courtier::new, MobCategory.MISC).sized(0.6F, 1.95F).eyeHeight(1.65F).noLootTable().clientTrackingRange(8).updateInterval(2).build(key("courtier")));
 	public static final EntityType<Mayfly> MAYFLY = Registry.register(BuiltInRegistries.ENTITY_TYPE, key("mayfly"),
 			EntityType.Builder.of(Mayfly::new, MobCategory.AMBIENT).sized(0.6F, 0.5F).eyeHeight(0.25F).noLootTable().clientTrackingRange(6).updateInterval(2).build(key("mayfly")));
+	/** What gets up again. It's only ever on the stair. */
+	public static final EntityType<RisenEntity> RISEN = Registry.register(BuiltInRegistries.ENTITY_TYPE, key("noctharoth_risen"),
+			EntityType.Builder.of(RisenEntity::new, MobCategory.MONSTER).sized(3.6F, 11F).eyeHeight(9.5F).noSave().noSummon().noLootTable().fireImmune().clientTrackingRange(14).updateInterval(1).build(key("noctharoth_risen")));
+	public static final EntityType<AeonCopyEntity> AEON_COPY = Registry.register(BuiltInRegistries.ENTITY_TYPE, key("aeon_copy"),
+			EntityType.Builder.of(AeonCopyEntity::new, MobCategory.MONSTER).sized(1.9F, 5.2F).eyeHeight(4.4F).noSave().noSummon().noLootTable().fireImmune().clientTrackingRange(14).updateInterval(1).build(key("aeon_copy")));
 	/** Only ever where he has always been. */
 	public static final EntityType<StillKingEntity> STILL_KING = Registry.register(BuiltInRegistries.ENTITY_TYPE, key("still_king"),
 			EntityType.Builder.of(StillKingEntity::new, MobCategory.MONSTER).sized(1.6F, 4.6F).eyeHeight(4).noSave().noSummon().noLootTable().fireImmune().clientTrackingRange(12).updateInterval(1).build(key("still_king")));
@@ -199,6 +204,8 @@ public final class MagusEntities {
 		FabricDefaultAttributeRegistry.register(PALACE_COLOSSUS, HourMob.attributes(HourMob.Kind.COLOSSUS));
 		FabricDefaultAttributeRegistry.register(COURTIER, Courtier.attributes());
 		FabricDefaultAttributeRegistry.register(MAYFLY, Mayfly.attributes());
+		FabricDefaultAttributeRegistry.register(RISEN, RisenEntity.attributes());
+		FabricDefaultAttributeRegistry.register(AEON_COPY, AeonCopyEntity.attributes());
 		FabricDefaultAttributeRegistry.register(STILL_KING, StillKingEntity.attributes());
 		FabricDefaultAttributeRegistry.register(KIND_VAYLE, KindVayleEntity.attributes());
 		FabricDefaultAttributeRegistry.register(VAYLE_DREAM, KindVayleEntity.attributes());

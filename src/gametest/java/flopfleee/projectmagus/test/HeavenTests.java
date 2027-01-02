@@ -266,9 +266,10 @@ public class HeavenTests {
 		});
 		v.then("the light", () -> v.since > MichaelEntity.VERDICT_AT - 30 + 4, () -> {
 			check(helper, v.player.getHealth() == v.player.getMaxHealth(), "nothing should touch them there: " + v.player.getHealth());
+			v.player.setPos(SilverCity.CENTRE);
 			v.michael().begin(Act.VERDICT);
 		});
-		v.then("the circles again", () -> v.michael().refuge(v.player) != null, () -> {
+		v.then("the circles again", () -> v.since > 32 && v.michael().refuge(v.player) != null, () -> {
 			v.player.setPos(SilverCity.CENTRE);
 			v.hurtable();
 		});

@@ -51,7 +51,7 @@ class NoctharothRenderer extends EntityRenderer<NoctharothEntity, NoctharothRend
 	private static final Set<Spell> SLAMMED = EnumSet.of(Spell.OSSUARY_WALL, Spell.FROST_FANGS, Spell.TITANS_RISE, Spell.GRAVE_HANDS, Spell.TIDEBREAKER, Spell.THORN_CIRCLE, Spell.METEOR_DIVE, Spell.COLOSSUS, Spell.SHADOW_HOUNDS, Spell.EMBER_LASH, Spell.PHOENIX_RISE);
 
 	// What is being eased from one pose to the next.
-	private static final int R_X = 0, R_Z = 1, R_F = 2, L_X = 3, L_Z = 4, L_F = 5, JAW = 6, LEAN = 7, HEAD = 8, WING = 9, PRAY = 10, SINK = 11, CHANNELS = 12;
+	static final int R_X = 0, R_Z = 1, R_F = 2, L_X = 3, L_Z = 4, L_F = 5, JAW = 6, LEAN = 7, HEAD = 8, WING = 9, PRAY = 10, SINK = 11, CHANNELS = 12;
 
 	private static final class Body {
 		final float[] now = {-0.3F, 0.35F, -0.6F, -0.3F, -0.35F, -0.6F, 0, 0.1F, 0, 0, 0, 0};
@@ -353,7 +353,7 @@ class NoctharothRenderer extends EntityRenderer<NoctharothEntity, NoctharothRend
 		poses.popPose();
 	}
 
-	private static void mould(GeoModel m, float[] p, float t, float phase, float pitch, float dying, boolean breathing) {
+	static void mould(GeoModel m, float[] p, float t, float phase, float pitch, float dying, boolean breathing) {
 		float breath = Mth.sin(t * 0.06F);
 		m.bone("body").xRot = p[LEAN] * 0.45F;
 		m.bone("body").zRot = 0.03F * Mth.sin(t * 0.041F);

@@ -194,6 +194,8 @@ public class NoctharothEntity extends Monster implements Titan {
 	private int wardRest = 60;
 	private Vec3 gaze;
 	private int heldFor;
+	/** There's a second half to it. */
+	private boolean risen;
 	/** Set by tests and for films: it only does what it is told. */
 	public boolean obedient;
 
@@ -1191,6 +1193,7 @@ public class NoctharothEntity extends Monster implements Titan {
 			MagusSounds.play(level, position(), MagusSounds.GOD_DEATH, 7, 1);
 			show(FX_DEATH, position(), Vec3.ZERO);
 			whisper("dies");
+			risen = flopfleee.projectmagus.stair.Stair.follow(level, position(), fought, strength < 0.7F ? 0.7F : strength > 1 ? 1.35F : 1, strength / 0.8F);
 			for (UUID id : fought) {
 				if (level.getPlayerByUUID(id) instanceof ServerPlayer player) {
 					Mastery.earn(player, 200);
@@ -1202,6 +1205,11 @@ public class NoctharothEntity extends Monster implements Titan {
 
 	@Override
 	protected void tickDeath() {
+		if (risen && deathTime == DYING - 6 && level() instanceof ServerLevel server) {
+			whisper("opens");
+			MagusNetworking.effect(server, FxKind.STAIR, null, position(), new Vec3(flopfleee.projectmagus.stair.Stair.WAITS - DYING + 6, 0, 0), 22);
+			MagusSounds.play(server, position(), MagusSounds.GATE_OPENS, 6, 1);
+		}
 		if (++this.deathTime >= DYING && level() instanceof ServerLevel) {
 			remove(RemovalReason.KILLED);
 		}

@@ -629,6 +629,7 @@ public class CounterTests {
 		SpellEngine.state(player).freeCasting = true;
 		SparringBout.begin(player, Difficulty.HARD);
 		Set<Spell> seen = EnumSet.noneOf(Spell.class);
+		Spell[] caught = new Spell[1];
 		for (int tick = 1; tick < 1300; tick++) {
 			int now = tick;
 			helper.runAtTickTime(tick, () -> {
@@ -644,8 +645,10 @@ public class CounterTests {
 					if (now % 60 == 0) {
 						rival.setPos(home.add(9, 0, 0));
 					}
+					// Something of the player's, in a bottle, isn't one of its own.
+					caught[0] = SpellEngine.state(rival).bottled == null ? caught[0] : SpellEngine.state(rival).bottled;
 					if (SpellEngine.state(rival).casting != null) {
-						if (!SpellEngine.state(rival).casting.isUltimate()) {
+						if (!SpellEngine.state(rival).casting.isUltimate() && SpellEngine.state(rival).casting != caught[0]) {
 							seen.add(SpellEngine.state(rival).casting);
 						}
 					}

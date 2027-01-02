@@ -92,6 +92,8 @@ public final class MagusCommand {
 									ServerPlayer tracker = c.getSource().getPlayerOrException();
 									return flopfleee.projectmagus.gloam.Gloam.here(tracker.level()) && flopfleee.projectmagus.gloam.Tracks.begin(tracker.level(), tracker) ? 1 : 0;
 								})))
+						.then(op("stair").executes(c -> flopfleee.projectmagus.stair.Stair.visit(c.getSource().getPlayerOrException()) ? 1 : 0)
+								.then(Commands.literal("leave").executes(c -> flopfleee.projectmagus.stair.Stair.leave(c.getSource().getPlayerOrException()) ? 1 : 0)))
 						.then(op("hour").executes(c -> flopfleee.projectmagus.hour.Hour.enter(c.getSource().getPlayerOrException()) ? 1 : 0)
 								.then(Commands.literal("leave").executes(c -> flopfleee.projectmagus.hour.Hour.leave(c.getSource().getPlayerOrException()) ? 1 : 0))
 								.then(Commands.literal("clock").executes(c -> flopfleee.projectmagus.hour.Hour.clock(c.getSource().getPlayerOrException()) ? 1 : 0))

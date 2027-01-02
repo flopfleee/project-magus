@@ -147,6 +147,8 @@ public final class MagusRenderers {
 		EntityRendererRegistry.register(MagusEntities.COURTIER, HourRenderer.Court::new);
 		EntityRendererRegistry.register(MagusEntities.MAYFLY, HourRenderer.Fly::new);
 		EntityRendererRegistry.register(MagusEntities.STILL_KING, StillKingRenderer::new);
+		EntityRendererRegistry.register(MagusEntities.RISEN, RisenRenderer::new);
+		EntityRendererRegistry.register(MagusEntities.AEON_COPY, RisenRenderer.Copy::new);
 		net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(flopfleee.projectmagus.ritual.MagusBlocks.HELD_ENTITY, HourRenderer.Held::new);
 		net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(flopfleee.projectmagus.ritual.MagusBlocks.DOORWAY_ENTITY, DoorwayRenderer::new);
 		EntityRendererRegistry.register(MagusEntities.KIND_VAYLE, c -> new VayleRenderer<>(c, true));

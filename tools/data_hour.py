@@ -119,3 +119,62 @@ save("data/projectmagus/dimension_type/long_hour.json", {"ambient_light": 0.42, 
 save("data/projectmagus/worldgen/biome/long_hour.json", {"attributes": {"minecraft:visual/fog_color": "#b8a890", "minecraft:audio/ambient_sounds": {"loop": "projectmagus:hour_air"}}, "carvers": [], "downfall": 0.5,
     "effects": {"water_color": "#86a8c0", "grass_color": "#93a86a", "foliage_color": "#7f9a5c", "dry_foliage_color": "#a89a60"}, "features": [], "has_precipitation": False, "temperature": 0.6})
 save("data/projectmagus/dimension/the_long_hour.json", {"type": "projectmagus:long_hour", "generator": {"type": "projectmagus:long_hour", "biome": "projectmagus:long_hour"}})
+
+# And the end of it.
+for k, v in dict(risen_wake="Something looks up", risen_claw="The dark is torn", risen_split="There are seven of it", star_land="A dead star lands", world_turn="Down changes its mind", lights_off="Everything goes out", lights_on="A light comes on", risen_gone="Somebody goes round by the other side").items():
+    lang["subtitles.projectmagus." + k] = v
+N = "Noctharoth: "
+P_ = "message.projectmagus.noctharoth_risen."
+lang.update({
+    "entity.projectmagus.noctharoth_risen": "Noctharoth, Who Has Seen Them", "entity.projectmagus.aeon_copy": "Noctharoth, Who Has Seen Them",
+    "message.projectmagus.god.opens": "It isn't dead. A long way under your feet a gate comes open, and it goes out through it to have a proper look. The way is still open. Stay near it if you're going after it.",
+    "message.projectmagus.stair.stayed": "You let it go. The gate doesn't shut, but it gets harder to see.",
+    "message.projectmagus.stair.lost": "You fall for a long time, past a lot of white towers. Then you're lying down, and it's only night. You can call it again.",
+    "message.projectmagus.stair.home": "There's a way down after all. Somebody has left all of the lights on.",
+    P_ + "arrive1": N + "There are so many of them.",
+    P_ + "arrive2": N + "I put six out myself, and I never once thought to look at one.",
+    P_ + "arrive3": N + "I don't know how to have seen this. Make it stop. Or I will.",
+    P_ + "snuff": N + "That one. Between two fingers. They used to go out so quietly.",
+    P_ + "turn": N + "Which way did they fall? I never could tell.",
+    P_ + "still": N + "He held a door with this. I only want to hold you.",
+    P_ + "phase2": N + "I remember them. I remember every one of them. Look.",
+    P_ + "phase3": N + "Look at them. Look at what I did. Look at them!",
+    P_ + "found": "It looks down. So do you. There's nothing under its feet.",
+    P_ + "unfound": N + "You didn't know me either.",
+    P_ + "alone": "There's nobody left to hide behind.",
+    P_ + "freed.solenne": "Solenne's. It gets warm, and then it gets lighter, and then it goes up.",
+    P_ + "freed.vayle": "Vayle's. Somebody tucks the dark in round it, and it goes.",
+    P_ + "freed.morrowen": "Morrowen's. Somewhere a bell finishes ringing.",
+    P_ + "freed.gorrim": "Gorrim's. It says thank you, and it seems surprised to have been asked.",
+    P_ + "freed.astrien": "Astrien's. One, it says. That's one.",
+    P_ + "freed.ansur": "Ansur's. It doesn't stop to think about it.",
+    P_ + "out1": N + "No. No more. I liked it better when I couldn't see what I was doing.",
+    P_ + "out2": N + "There. There. Nobody's here. It's only me.",
+    P_ + "lit1": "A very long way up, somebody lights a lamp. Then the one next to it.",
+    P_ + "lit2": N + "...who's that? Who's doing that?",
+    P_ + "lit3": "Three hundred and ten of them. They've all come out to the windows. And then, a good deal later, one more, low down and a long way off, as if somebody had stopped on a road and held up a lantern.",
+    P_ + "lit4": "Everything that you've ever learnt comes back to you at once, and there's somebody's hand on your shoulder, and there are a great many hands. Finish it.",
+    P_ + "end1": N + "You've put the lights on.",
+    P_ + "end2": N + "I didn't mind the light, you know. It was only that it was so sudden. And nobody ever came and told me what it was for.",
+    P_ + "end3": N + "Is it like this for you? Every night? And you just go to bed?",
+    P_ + "end4": N + "Leave them on. I'll go round by the other side, where it's mine. I won't touch them. I'd only like to know that they're there.",
+    P_ + "reward": "It goes. It doesn't shut the gate behind it, and it doesn't seem to want to come in. On the bottom step there's a lantern that wasn't there before, and it's still warm.",
+    "message.projectmagus.help.first": "The ground goes red, and something very big and not very well made puts its hand through it. It remembers you. It has been practising.",
+    "message.projectmagus.help.vayle": "Somebody hums something, and puts a blanket round you. It's only the dark, she says. It isn't all like him.",
+    "message.projectmagus.help.collector": "\"Good evening,\" says somebody in a tall hat. \"I represent a great many parties. I'm told that you have taken some things that were never given to you.\"",
+    "message.projectmagus.help.king": "\"I've only got one hand,\" says Ansur, \"but I've had some practice.\" Everything stops. It has to.",
+    "message.projectmagus.help.michael": "Something white comes down the stair from the top, very fast. He doesn't say anything. He was there the first time.",
+    "message.projectmagus.help.azberith": "\"You owe me,\" says Azberith. \"I'm not having you die owing me.\" It comes up through the floor on chains.",
+    "hint.projectmagus.noctharoth_risen.split": "Only one of them is real, and it doesn't cast a shadow",
+    "hint.projectmagus.noctharoth_risen.stay": "There isn't any more of it that way",
+    "item.projectmagus.last_light": "The Last Light", "item.projectmagus.last_light.tooltip": "The bell rang three hundred and ten times. This is the other one. Right-click, and for twelve seconds your spells cost nothing and hit 25% harder. Every two and a half minutes.",
+    "item.projectmagus.noctharoth_risen_spawn_egg": "Risen Noctharoth Spawn Egg", "item.projectmagus.noctharoth_risen_spawn_egg.tooltip": "Opens the gate under you, and takes you to the broken stair for the second half of it.",
+    "screen.projectmagus.pages.stair": "On the broken stair, a long way out, for whoever goes after it.",
+})
+hurts(dict(aeon_star="was hit by a star that had gone out", aeon_fire="was in the way of the oldest fire there is", aeon_dusk="didn't see it get dark", aeon_bell="was counted", aeon_stone="was under a mountain", risen_claw="was torn off the stair", dead_star="was under a dead star", snuffed="went out",
+           turned_over="stayed down when down wasn't there", risen_still="didn't turn round", off_the_stair="missed a step"))
+save("data/projectmagus/dimension_type/broken_stair.json", {"ambient_light": 0.62, "attributes": {"minecraft:gameplay/bed_rule": {"can_set_spawn": "never", "can_sleep": "never"}, "minecraft:gameplay/can_start_raid": False, "minecraft:gameplay/respawn_anchor_works": False,
+    "minecraft:visual/ambient_light_color": "#a8b0dc", "minecraft:visual/fog_color": "#05050f", "minecraft:visual/fog_start_distance": 80.0, "minecraft:visual/fog_end_distance": 260.0, "minecraft:visual/sky_light_factor": 0.0},
+    "cardinal_light": "default", "coordinate_scale": 1.0, "has_ceiling": False, "has_ender_dragon_fight": False, "has_fixed_time": True, "has_skylight": False, "height": 256, "infiniburn": "#minecraft:infiniburn_overworld", "logical_height": 256, "min_y": 0,
+    "monster_spawn_block_light_limit": 0, "monster_spawn_light_level": 0, "skybox": "none", "timelines": []})
+save("data/projectmagus/worldgen/biome/broken_stair.json", {"attributes": {"minecraft:visual/fog_color": "#05050f"}, "carvers": [], "downfall": 0.0, "effects": {"water_color": "#3f76e4"}, "features": [], "has_precipitation": False, "temperature": 0.5})

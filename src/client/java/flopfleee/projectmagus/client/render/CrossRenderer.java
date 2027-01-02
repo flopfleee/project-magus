@@ -288,6 +288,11 @@ final class CrossRenderer {
 					Draw.panel(poses, out, MagusRenderTypes.haze(dart.seed() % 2 == 0 ? "card" : "card_back"), 0.17F * size, 0.24F * size, s.age * 46, 0xFFFFFFFF);
 					poses.popPose();
 				}
+				case STAR -> {
+					Draw.sprite(poses, out, MagusRenderTypes.haze("orb"), facing, Vec3.ZERO, 0.34F * size, 0, 0xFF0A0C20);
+					Draw.sprite(poses, out, MagusRenderTypes.glow("ring"), facing, Vec3.ZERO, 0.4F * size, 0, Draw.alpha(colour, 0.9F));
+					Draw.sprite(poses, out, MagusRenderTypes.glow("star"), facing, Vec3.ZERO, 0.85F * size, s.age * 11, Draw.alpha(colour, 0.95F));
+				}
 				case HAND -> {
 					Draw.ribbon(poses, out, MagusRenderTypes.haze("solid"), List.of(way.scale(0.9 * size), way.scale(0.1 * size), way.scale(-0.9 * size)), camera, 0.01F, 0.06F * size, 0xFFFFF4D0, 0xFFB88A3C);
 					Draw.ribbon(poses, out, MagusRenderTypes.haze("solid"), List.of(way.scale(0.45 * size), way.scale(0.2 * size), way.scale(-0.05 * size)), camera, 0.14F * size, 0.14F * size, 0x00E8C060, 0xFFE8C060);

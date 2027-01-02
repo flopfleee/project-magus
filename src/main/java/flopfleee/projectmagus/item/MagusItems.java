@@ -80,6 +80,8 @@ public final class MagusItems {
 	/** The fourth of the seven. */
 	public static final Item HOUR_SEAL = register("hour_seal", LoreItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant());
 	public static final Item STILL_HOURGLASS = register("still_hourglass", flopfleee.projectmagus.hour.HourglassItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant());
+	/** There was always one more than anybody counted. */
+	public static final Item LAST_LIGHT = register("last_light", flopfleee.projectmagus.stair.LastLightItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant());
 	public static final Map<Arm, Item> ARMS = arms();
 	public static final Item FIRST_HAND = register("first_hand", p -> new flopfleee.projectmagus.gear.GearItem(flopfleee.projectmagus.gear.Piece.GAUNTLET, p), new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()
 			.component(flopfleee.projectmagus.gear.Made.TYPE, new flopfleee.projectmagus.gear.Made(flopfleee.projectmagus.gear.Piece.GAUNTLET, 5, 100)).equippable(net.minecraft.world.entity.EquipmentSlot.OFFHAND));
@@ -117,6 +119,7 @@ public final class MagusItems {
 				flopfleee.projectmagus.duel.GodBout.summon(player.level(), net.minecraft.world.phys.Vec3.atBottomCenterOf(on.getClickedPos().above()), player.getYRot() + 180, flopfleee.projectmagus.duel.Difficulty.MEDIUM);
 				return true;
 			}, p), new Item.Properties().rarity(Rarity.EPIC)),
+			register("noctharoth_risen_spawn_egg", p -> new BossEggItem((player, on) -> flopfleee.projectmagus.stair.Stair.visit(player), p), new Item.Properties().rarity(Rarity.EPIC)),
 			register("arch_duke_spawn_egg", p -> new BossEggItem((player, on) -> flopfleee.projectmagus.hell.Hell.claim(player), p), new Item.Properties().rarity(Rarity.EPIC)),
 			register("michael_spawn_egg", p -> new BossEggItem((player, on) -> flopfleee.projectmagus.heaven.Heaven.ascend(player), p), new Item.Properties().rarity(Rarity.EPIC)),
 			register("first_try_spawn_egg", p -> new BossEggItem((player, on) -> flopfleee.projectmagus.kiln.Kiln.visit(player), p), new Item.Properties().rarity(Rarity.EPIC)));
@@ -298,7 +301,7 @@ public final class MagusItems {
 					output.accept(PRESSED_PAGE);
 					flopfleee.projectmagus.ritual.MagusBlocks.GLOAM_PLANTS.forEach(output::accept);
 					java.util.List.of(PENNY, SALT, PARCEL, POCKET_DOOR, LUCKY_PENNY, BLANK_CARD, FIRST_STAMP, CROSSING_SEAL, WRENS_COIN, ROAD_PAGE).forEach(output::accept);
-					java.util.List.of(STOPPED_WATCH, SPARE_SECOND, BRASS_COG, SILVER_COG, GREAT_COG, HOUR_SEAL, STILL_HOURGLASS, STILL_PAGE).forEach(output::accept);
+					java.util.List.of(STOPPED_WATCH, SPARE_SECOND, BRASS_COG, SILVER_COG, GREAT_COG, HOUR_SEAL, STILL_HOURGLASS, STILL_PAGE, LAST_LIGHT).forEach(output::accept);
 					ARMS.values().forEach(output::accept);
 					flopfleee.projectmagus.ritual.MagusBlocks.HOUR_ITEMS.forEach(output::accept);
 					flopfleee.projectmagus.ritual.MagusBlocks.CROSSING_ITEMS.forEach(output::accept);

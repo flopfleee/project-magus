@@ -94,6 +94,14 @@ public final class MagusSounds {
 	public static final SoundEvent COLLECTOR_HURT = register("collector_hurt");
 	public static final SoundEvent COLLECTOR_GONE = register("collector_gone");
 	public static final SoundEvent CLOCK_TICK = register("clock_tick");
+	public static final SoundEvent RISEN_WAKE = register("risen_wake");
+	public static final SoundEvent RISEN_CLAW = register("risen_claw");
+	public static final SoundEvent RISEN_SPLIT = register("risen_split");
+	public static final SoundEvent STAR_LAND = register("star_land");
+	public static final SoundEvent WORLD_TURN = register("world_turn");
+	public static final SoundEvent LIGHTS_OFF = register("lights_off");
+	public static final SoundEvent LIGHTS_ON = register("lights_on");
+	public static final SoundEvent RISEN_GONE = register("risen_gone");
 	public static final SoundEvent HOUR_OPEN = register("hour_open");
 	public static final SoundEvent HOUR_AIR = register("hour_air");
 	public static final SoundEvent HOUR_START = register("hour_start");

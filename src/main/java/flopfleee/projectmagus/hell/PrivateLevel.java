@@ -41,7 +41,7 @@ import net.minecraft.world.level.storage.DerivedLevelData;
 public final class PrivateLevel {
 	public static final Identifier TYPE = ProjectMagus.id("hell");
 	public enum Kind {
-		HELL("hell"), HEAVEN("silver_city");
+		HELL("hell"), HEAVEN("silver_city"), STAIR("broken_stair");
 
 		final Identifier id;
 		final String folder;
@@ -81,7 +81,7 @@ public final class PrivateLevel {
 
 	/** Whether a level is one of these, on either side. */
 	public static boolean is(Level level) {
-		return is(level, Kind.HELL) || is(level, Kind.HEAVEN);
+		return is(level, Kind.HELL) || is(level, Kind.HEAVEN) || is(level, Kind.STAIR);
 	}
 
 	public static boolean is(Level level, Kind kind) {
@@ -96,7 +96,7 @@ public final class PrivateLevel {
 		var biome = registries.lookupOrThrow(Registries.BIOME).getOrThrow(ResourceKey.create(Registries.BIOME, kind.id));
 		var type = registries.lookupOrThrow(Registries.DIMENSION_TYPE).getOrThrow(ResourceKey.create(Registries.DIMENSION_TYPE, kind.id));
 		FlatLevelGeneratorSettings ground = new FlatLevelGeneratorSettings(Optional.of(HolderSet.empty()), biome, List.of())
-				.withBiomeAndLayers(kind == Kind.HEAVEN ? List.of(new FlatLayerInfo(1, Blocks.AIR)) : List.of(new FlatLayerInfo(1, Blocks.BEDROCK), new FlatLayerInfo(SEA - 4, Blocks.BLACKSTONE), new FlatLayerInfo(3, Blocks.LAVA)), Optional.of(HolderSet.empty()), biome);
+				.withBiomeAndLayers(kind != Kind.HELL ? List.of(new FlatLayerInfo(1, Blocks.AIR)) : List.of(new FlatLayerInfo(1, Blocks.BEDROCK), new FlatLayerInfo(SEA - 4, Blocks.BLACKSTONE), new FlatLayerInfo(3, Blocks.LAVA)), Optional.of(HolderSet.empty()), biome);
 		// Never the same name twice, so nothing can be left over from the last one.
 		ResourceKey<Level> key = ResourceKey.create(Registries.DIMENSION, ProjectMagus.id(kind.folder + Long.toString(System.currentTimeMillis(), 36) + "_" + made++));
 		ServerLevel level = new ServerLevel(server, access.projectmagus$executor(), access.projectmagus$storage(), new DerivedLevelData(server.getWorldData(), server.getWorldData().overworldData()),

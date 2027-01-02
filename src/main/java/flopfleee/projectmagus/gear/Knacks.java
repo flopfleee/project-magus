@@ -87,6 +87,8 @@ public final class Knacks {
 		int still;
 		int landed = -1000, patient = -1;
 		int saved = -SAVED;
+		/** Until when the last light is lit. */
+		int lit;
 		int thirds;
 	}
 
@@ -162,6 +164,9 @@ public final class Knacks {
 		}
 		int now = caster.tickCount;
 		float more = 0;
+		if (fit.lit > now) {
+			more += flopfleee.projectmagus.stair.LastLightItem.MORE;
+		}
 		if (fit.on.contains(Wear.HOURGUARD_HELM) && (now - fit.landed > 100 || fit.patient == now)) {
 			fit.patient = now;
 			more += 0.25F;
@@ -234,7 +239,7 @@ public final class Knacks {
 	/** What a spell costs them, next to what it would. */
 	public static float price(LivingEntity caster) {
 		Fit fit = fit(caster);
-		if (fit.tails > 0 || fit.on.contains(Wear.SLEIGHT_GLOVE) && fit.casts >= 5) {
+		if (fit.lit > caster.tickCount || fit.tails > 0 || fit.on.contains(Wear.SLEIGHT_GLOVE) && fit.casts >= 5) {
 			return 0;
 		}
 		return (fit.on.contains(Wear.HOLLOW_CROWN) ? 0.75F : 1) * (fit.on.contains(Wear.HOURGUARD_SABATONS) && fit.still >= STILL ? 0.8F : 1) * (fit.on.contains(Wear.STARHIDE_MANTLE) && !caster.onGround() ? 0.7F : 1);
@@ -397,6 +402,16 @@ public final class Knacks {
 		}
 		fit.heads = heads ? 1 : 0;
 		fit.tails = heads ? 0 : 1;
+		return true;
+	}
+
+	/** @return whether it counts here */
+	public static boolean light(ServerPlayer player, int ticks) {
+		Fit fit = fit(player);
+		if (fit == NOBODY) {
+			return false;
+		}
+		fit.lit = player.tickCount + ticks;
 		return true;
 	}
 

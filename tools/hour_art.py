@@ -646,10 +646,37 @@ def pictures():
 
 
 kiln_art.EGGS.update({"hourguard": ((236, 226, 204), (66, 88, 150)), "hour_archer": ((236, 226, 204), (196, 62, 58)), "tock": ((222, 180, 92), (110, 76, 50)), "hour_echo": ((206, 222, 236), (110, 130, 170)), "palace_colossus": ((54, 60, 92), (255, 168, 62)),
-                      "courtier": ((206, 196, 226), (240, 206, 130)), "mayfly": ((255, 232, 160), (190, 222, 236)), "still_king": ((240, 232, 212), (62, 74, 128))})
+                      "courtier": ((206, 196, 226), (240, 206, 130)), "mayfly": ((255, 232, 160), (190, 222, 236)), "still_king": ((240, 232, 212), (62, 74, 128)), "noctharoth_risen": ((10, 8, 26), (240, 240, 255))})
+
+
+def risen():
+    """The same thing, with all of them still in its eyes."""
+    rng = random.Random(311)
+    skin, glow = Image.open(out("textures/entity", "noctharoth.png")).convert("RGBA"), Image.open(out("textures/entity", "noctharoth_glow.png")).convert("RGBA")
+    new, lit_ = Image.new("RGBA", skin.size), Image.new("RGBA", skin.size)
+    for x in range(skin.width):
+        for y in range(skin.height):
+            r, g, b, a = skin.getpixel((x, y))
+            if not a:
+                continue
+            k = (r + g + b) / 765
+            c = lerp((8, 8, 24), (120, 126, 190), min(1, k * 1.7))
+            new.putpixel((x, y), (*[int(v) for v in c], a))
+            gr, gg, gb, ga = glow.getpixel((x, y))
+            if ga and gr + gg + gb > 40:
+                m = min(1, (gr + gg + gb) / 420)
+                lit_.putpixel((x, y), (*[int(v) for v in lerp((90, 100, 190), (255, 248, 226), m)], ga))
+            elif rng.random() < 0.05:
+                s = rng.random()
+                lit_.putpixel((x, y), (*[int(v) for v in shade(((255, 240, 210), (200, 214, 255), (255, 214, 160))[rng.randrange(3)], 0.35 + 0.65 * s)], 255))
+    new.save(out("textures/entity", "noctharoth_risen.png"))
+    lit_.save(out("textures/entity", "noctharoth_risen_glow.png"))
+    pixel("last_light", ["................", ".......w........", ".......w........", "..y...www...y...", "...y..www..y....", "....yywwwyy.....", "....ywwwwwy.....", ".wwwwwwwwwwwww..", "....ywwwwwy.....", "....yywwwyy.....", "...y..www..y....", "..y...www...y...", ".......w........", ".......w........", "................", "................"], {"w": (255, 252, 240), "y": (255, 222, 150)})
+    flat("last_light")
 
 
 def build():
+    risen()
     for name, c in (("", (66, 88, 150)), ("_red", (186, 58, 54))):
         soldier("hourguard" + name, c, False)
         soldier("hour_archer" + name, c, True)

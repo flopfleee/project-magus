@@ -92,6 +92,7 @@ public final class FxWorld {
 				GloamFx.tick();
 				CrossFx.tick();
 				HourFx.tick();
+				StairFx.tick();
 				HellFx.tick();
 				List<Delayed> due = DELAYED.stream().filter(delayed -> --delayed.ticks <= 0).toList();
 				DELAYED.removeAll(due);
@@ -110,6 +111,7 @@ public final class FxWorld {
 			GloamFx.draw(poses, context.submitNodeCollector(), camera, facing, partial);
 			CrossFx.draw(poses, context.submitNodeCollector(), camera, facing, partial);
 			HourFx.draw(poses, context.submitNodeCollector(), camera, facing, partial);
+			StairFx.draw(poses, context.submitNodeCollector(), camera, facing, partial);
 			for (Effect effect : EFFECTS) {
 				float age = effect.age + partial;
 				Draw.begin(effect.pos.add(0, 0.2, 0), camera);
@@ -208,6 +210,7 @@ public final class FxWorld {
 			case GLOAM -> GloamFx.play((int) fx.power(), pos, dir, entity);
 			case CROSSING -> CrossFx.play((int) fx.power(), pos, dir, entity);
 			case HOUR -> HourFx.play((int) fx.power(), pos, dir, entity);
+			case STAIR -> StairFx.play((int) fx.power(), pos, dir, entity);
 			case KILN -> KilnFx.play((int) fx.power(), pos, dir, entity);
 			case MICHAEL -> MichaelFx.play((int) fx.power(), pos, dir, entity);
 			case DUKE -> DukeFx.play((int) fx.power(), pos, dir, entity);

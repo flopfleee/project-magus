@@ -7,6 +7,9 @@ import flopfleee.projectmagus.client.fx.ScreenFx;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -24,6 +27,15 @@ public abstract class CameraMixin {
 	private boolean detached;
 	@Shadow
 	private Vec3 position;
+	@Shadow
+	@Final
+	private Quaternionf rotation;
+	@Shadow
+	@Final
+	private Vector3f up;
+	@Shadow
+	@Final
+	private Vector3f left;
 
 	@Shadow
 	protected abstract void setRotation(float yRot, float xRot);
@@ -50,6 +62,17 @@ public abstract class CameraMixin {
 		float[] shake = ScreenFx.shakeOffset(partialTicks);
 		if (shake != null) {
 			setRotation(this.yRot + shake[0], this.xRot + shake[1]);
+		}
+	}
+
+	/** Which way up everything is. Only ever wrong for a few seconds at a time. */
+	@Inject(method = "setRotation", at = @At("TAIL"))
+	private void projectmagus$turnOver(float yRot, float xRot, CallbackInfo ci) {
+		float roll = flopfleee.projectmagus.client.fx.StairFx.roll();
+		if (roll != 0) {
+			this.rotation.rotateZ(roll);
+			this.up.set(0, 1, 0).rotate(this.rotation);
+			this.left.set(-1, 0, 0).rotate(this.rotation);
 		}
 	}
 

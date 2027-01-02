@@ -84,13 +84,15 @@ final class RealmFilm {
 			boolean crossing = when.startsWith("C_");
 			on(player -> {
 				player.setGameMode(GameType.CREATIVE);
-				if (crossing) {
+				if (when.startsWith("S_")) {
+					flopfleee.projectmagus.stair.Stair.visit(player);
+				} else if (crossing) {
 					Crossing.enter(player);
 				} else {
 					RealmScenes.enter(player);
 				}
 			});
-			for (int i = 0; i < 300 && context.computeOnClient(m -> m.player == null || m.level == null || (crossing ? !Crossing.here(m.level) : !flopfleee.projectmagus.hour.Hour.here(m.level))); i++) {
+			for (int i = 0; i < 300 && context.computeOnClient(m -> m.player == null || m.level == null || (when.startsWith("S_") ? !flopfleee.projectmagus.hell.PrivateLevel.is(m.level) : crossing ? !Crossing.here(m.level) : !flopfleee.projectmagus.hour.Hour.here(m.level))); i++) {
 				context.waitTick();
 			}
 			Scene[] got = new Scene[1];
@@ -100,7 +102,7 @@ final class RealmFilm {
 				player.getAbilities().flying = false;
 				Scene scene = crossing ? crossing(player, when.substring(2)) : null;
 				if (!crossing) {
-					var other = RealmScenes.of(player, when.substring(2));
+					var other = when.startsWith("S_") ? RealmScenes.stair(player, when.substring(2)) : RealmScenes.of(player, when.substring(2));
 					scene = new Scene(other.stand(), other.from(), other.to());
 					scene.mode = other.mode();
 					scene.length = other.length();

@@ -70,6 +70,8 @@ public enum FxKind {
 	CROSSING,
 	/** And in the Long Hour: see HourFx. */
 	HOUR,
+	/** On the broken stair, at the end of everything: see StairFx. */
+	STAIR,
 	/** Something the Arch Duke or one of his totems does. The power says which: see ArchDukeEntity. */
 	DUKE
 }

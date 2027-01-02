@@ -367,7 +367,7 @@ public class CrossTests {
 		return him;
 	}
 
-	private static void book(ServerPlayer player) {
+	static void book(ServerPlayer player) {
 		Spellbook book = Spellbook.EMPTY;
 		for (Spell spell : List.of(Spell.BLINK, Spell.MIRROR_WARD, Spell.EMBER_LASH, Spell.ASTRAL_PALM, Spell.FROST_FANGS, Spell.METEOR_DIVE)) {
 			book = book.learn(spell);

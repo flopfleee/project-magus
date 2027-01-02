@@ -26,7 +26,9 @@ public class DartEntity extends MagicEntity {
 		QUILL(0xD0403C, "quill"),
 		/** Goes out, turns round, and comes home. */
 		CARD(0xF4E8D0, "card"),
-		HAND(0xF0D890, "clock_hand");
+		HAND(0xF0D890, "clock_hand"),
+		/** One that somebody put out. */
+		STAR(0x9CC4FF, "aeon_star");
 
 		public final int colour;
 		public final String type;
@@ -167,6 +169,12 @@ public class DartEntity extends MagicEntity {
 	}
 
 	private void burst(ServerLevel level, Vec3 at) {
+		if (look() == Look.STAR) {
+			MagusNetworking.effect(level, FxKind.STAIR, null, at, direction, 23);
+			MagusSounds.play(level, at, MagusSounds.QUILL_HIT, 0.8F, 1.6F);
+			discard();
+			return;
+		}
 		MagusNetworking.effect(level, FxKind.CROSSING, null, at, direction, 1 + look().ordinal());
 		MagusSounds.play(level, at, look() == Look.HAND ? MagusSounds.CLOCK_TICK : MagusSounds.QUILL_HIT, 1, 0.9F + random.nextFloat() * 0.2F);
 		discard();

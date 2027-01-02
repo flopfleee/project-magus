@@ -149,6 +149,17 @@
 		"projectmagus:kings_hour",
 		"projectmagus:kings_hand",
 		"projectmagus:kings_sweep",
-		"projectmagus:kings_recall"
+		"projectmagus:kings_recall",
+		"projectmagus:aeon_star",
+		"projectmagus:aeon_fire",
+		"projectmagus:aeon_dusk",
+		"projectmagus:aeon_bell",
+		"projectmagus:aeon_stone",
+		"projectmagus:risen_claw",
+		"projectmagus:dead_star",
+		"projectmagus:snuffed",
+		"projectmagus:turned_over",
+		"projectmagus:risen_still",
+		"projectmagus:off_the_stair"
 	]
 }

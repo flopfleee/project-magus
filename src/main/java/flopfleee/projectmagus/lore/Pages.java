@@ -43,7 +43,9 @@ public final class Pages {
 		/** Inside the great clock. */
 		CLOCK,
 		/** What he was holding on to. */
-		KING
+		KING,
+		/** On the stair. */
+		STAIR
 	}
 
 	/** In the order that they go in the book. The names and the words are in the language file, by number. */
@@ -53,7 +55,7 @@ public final class Pages {
 			From.KILN, From.KILN, From.KILN, From.KILN, From.KILN, From.KILN, From.KILN, From.KILN,
 			From.GLOAM, From.GLOAM, From.GLOAM, From.GLOAM, From.GLOAM, From.GLOAM, From.GLOAM, From.GLOAM, From.GLOAM, From.DREAM,
 			From.ROAD, From.ROAD, From.ROAD, From.ROAD, From.ROAD, From.ROAD, From.ROAD, From.ROAD, From.ROAD, From.STALL, From.LEDGER,
-			From.STILL, From.STILL, From.STILL, From.STILL, From.STILL, From.STILL, From.STILL, From.STILL, From.CLOCK, From.KING};
+			From.STILL, From.STILL, From.STILL, From.STILL, From.STILL, From.STILL, From.STILL, From.STILL, From.CLOCK, From.KING, From.STAIR, From.STAIR};
 	public static final int COUNT = ALL.length;
 	private static final AttachmentType<List<Integer>> FOUND = AttachmentRegistry.<List<Integer>>builder().persistent(Codec.INT.listOf()).copyOnDeath()
 			.syncWith(ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()).cast(), AttachmentSyncPredicate.targetOnly()).buildAndRegister(ProjectMagus.id("pages"));
