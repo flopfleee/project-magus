@@ -379,6 +379,39 @@ Most of what she does makes you **drowsy**. At the top of the bar you fall aslee
 
 **What you get:** **Dream Silk**, which takes a +5 ring or amulet to +6, and a lot of moonflax and parts. The first time, the **Seal of the Gloaming** and an amulet called **The Kind Dream**: every ten minutes, something that should have killed you doesn't, unless it was a person. It has a one in four chance of turning up after that. The Hushed don't mind what you do from then on. She is back after twenty minutes.
 
+## The Crossing
+
+Wren's realm: every crossroads there has ever been, all at once, each on its own bit of the country that it came from, and all of them joined up by bridges. There's a market in the middle that has never shut.
+
+**Getting in.** You need the Seal of the Gloaming. Make a crossroads out of path blocks, with at least three going away from the middle on each side. Carry what people have always left at one: **a gold nugget, a sheet of paper and a pinch of salt** (four from quartz and a bucket of water). Hold your grimoire to the middle, and stand still.
+
+**Getting about.** A mark at the top of the screen points to the Night Market. Every crossroads has a **signpost**, which tells you where you are, and most have a **door**. Doors come in pairs, so going back through one always takes you back. If you fall off, you land on a crossroads further along. To go home, use the way home where you came in, or `/magus crossing leave`.
+
+**The Night Market.** Nobody can hurt you in there. Ten stalls round a very large signpost, and everything is paid for in **crossing pennies**, which come from chests, from monsters, from the moneychanger, and from doing things for people:
+
+- **Bets.** The gambler plays Higher or Lower. Each card that you get right is worth half as much again, and you can take it or carry on. Five in a row and he gives up.
+- **The post.** The postmistress gives you a parcel for a signpost a few crossroads away. Some are fragile, and some have footpads after them. You're paid more for being quick.
+- **Trades.** A cook, an alchemist, a clothier, a bookseller, a cartographer, a moneychanger and a seller of curios. What they have changes every twenty minutes.
+- **The stall that's shut** is Wren's. People leave things on her counter: a lucky penny (off the gambler, for three right in a row), a blank card (off the curio seller) and a stamp that nobody has posted (off the postmistress). Leave all three, and somebody a long way down notices.
+
+**On the road.**
+
+- **Footpads** take your pennies and run. Catch one and you get them all back.
+- **Bailiffs** drag you in with a chain, and then stamp you. The stamp can be parried.
+- **Toll trolls** mind some of the bridges, and want one penny. They only get cross if you go past without paying.
+- **Pack snails** carry the post. Feed one an apple, a carrot, wheat or some grass, and it'll give you something.
+- **Travellers** have seen things, and will tell you about them.
+
+### The Collector
+
+Azberith has worked out that there's magic left over from somewhere, and that he's owed it. He has sent a man. Once you've left all three things on Wren's counter, he's waiting at the **Court**.
+
+- He fights with pens, a very large stamp, chains across the floor, an audit (**stand on the slices that aren't red**), a scythe that used to be a quill, and interest, which is a ring that you jump over.
+- He'll hold out a hand for one of your **spells**. Block or parry it, or he takes it for nearly half a minute. He always leaves you two.
+- **Twice, he gets the contract out**, and nothing will hurt him. There are three pages lying about the court, and they aren't his. Walk into one to pick it up, and hit him with it. He has to read it out, and everything that he's taken comes back. After the third he can't think straight, and everything does a lot more for a few seconds.
+
+**What you get:** pennies, a piece of Wayfarer's clothing, what he'd written down, and the first time, the **Seal of the Crossing**, his pen, and **Wren's Coin**: flip it, and heads makes your next hit do half as much again, and tails makes your next spell free.
+
 ## Armour that does things
 
 Kilnsteel is what you start with. Everything here has to be found, or taken off whoever is wearing it, and every piece does one thing that nothing else does. Mix them however you like. Against other players the stats and the extra damage count for a quarter, exactly like kilnsteel, and none of it does anything in 2D.
@@ -390,6 +423,7 @@ Each piece is anything from Sound to Masterwork when you find it. To improve one
 | **Cinderkin Robes** | Cinderkin, and chests in their camps and villages | You hit anything that's on fire 15% harder | Anything that dies on fire blows up |
 | **Wild Hunt Armour** | The Huntsman, and hunters' camps | Running builds a charge, and your next hit does up to 40% more | At full charge you go through them and hit whoever is behind |
 | **Hushed Leathers** | The Hushed, and chests in their villages and shrines | Your first hit does 60% more if they haven't noticed you | If it kills them, you vanish for five seconds |
+| **Wayfarer's Clothes** | The Collector, toll trolls, the clothier and chests in the Crossing | 12% of your hits do double | When they do, you get 20 mana and half a heart back |
 
 Every piece of a set has something of its own too. These ones don't belong to a set:
 
@@ -403,6 +437,20 @@ Every piece of a set has something of its own too. These ones don't belong to a 
 | **Ashwalkers** | Mines and watchtowers in the Kiln | Walk on lava |
 | **Shadowsteps** | Nightmares, shadow whales and hollow trees | Jump again in mid-air if there is a shadow under you. In the Gloaming there always is, unless you're over a light |
 | **Moonlit Gauntlet** | Ruins in the Gloaming | Every fourth hit brings down a moonbeam |
+| **The Tallyman's Hat** | Chests and the curio seller in the Crossing | Every kill cuts a notch, up to five. Your next hit spends them, for 12% more each |
+| **Seven-League Boots** | Toll trolls, chests and the curio seller | Run for a second and a half, and your next jump is a very long one. Falling doesn't hurt |
+| **Sleight-of-Hand Glove** | Footpads, chests and the curio seller | Every sixth spell is free |
+
+## Weapons
+
+What they do counts for a quarter as much against people, and nothing in 2D.
+
+| Weapon | Comes from | What it does |
+| --- | --- | --- |
+| **Swordstick** | The curio seller, and chests in the Crossing | Every third hit in a row goes straight through, and hits whoever's behind as well |
+| **Marked Deck** | Footpads, the curio seller and chests | Right-click to throw three cards. They go through people, and hit them again on the way back |
+| **Bailiff's Stamp** | Bailiffs | Each hit stamps them. The third one goes off |
+| **Azberith's Quill** | The Collector | Right-click to draw a line fourteen blocks long. It hurts everybody that it goes through |
 
 ## Food, flasks and tricks
 
@@ -416,6 +464,9 @@ Every piece of a set has something of its own too. These ones don't belong to a 
 | Deep Mending Flask | Mending flask, 2 duskcaps | 6 hearts |
 | Roast Venison | Cook venison from a hart | 2 extra hearts |
 | Kilnback Steak | Kilnbacks. It comes cooked | Fire and lava hurt half as much |
+| Crossroads Pie | Beef, potato, 2 wheat, egg, or from the cook | Four extra points of armour |
+| Hot Chestnuts | Paper, 2 cocoa beans, charcoal, or from the cook | You swing 15% faster |
+| Mulled Cider | 2 apples, sugar, bottle, or from the cook | You're much harder to knock about |
 | Moonpetal Tea | 2 moonpetals, sugar, bowl | Mana comes back 30% faster |
 | Hushed Honey Cake (2) | 2 moonflax, 2 wheat, honey bottle, or the Hushed | 10% faster, and the Hunt is slower to notice you |
 | Duskcap Soup | 2 duskcaps, hushfern, bowl | See in the dark |
@@ -837,6 +888,7 @@ Wards stop things that aren't spells too, and stop explosions throwing you.
 - `/magus spar [easy|medium|hard]` starts a fight against a rival mage, who gets eight random spells too. Medium if you don't say. `/magus stop` ends everything.
 - `/magus god [easy|medium|hard]` calls up Noctharoth. `/magus god watch` has three mages fight it, and `/magus god banish` sends it away and mends the ground.
 - `/magus kiln` takes you to the Kiln without a furnace, and `/magus kiln leave` brings you back. In the Kiln, `/magus kiln volcano` takes you to the nearest volcano `/magus kiln erupt` sets it off, and `/magus kiln boss` takes you to the First Try
+- `/magus crossing` takes you to the Crossing, `/magus crossing leave` brings you back, `market` takes you to the Night Market and `boss` to the Collector
 - `/magus gloaming` takes you to the Gloaming without a tree, and `/magus gloaming leave` brings you back. `/magus gloaming lodge` takes you to Vayle's Lodge, `boss` to the Kind Vayle, `hunt` calls the Wild Hunt and `tracks` puts some hoofprints down
 - Every mob has a spawn egg in the creative tab. The ones for Azberith and Michael take you to them
 - `/magus dummy` puts a training dummy in front of you.

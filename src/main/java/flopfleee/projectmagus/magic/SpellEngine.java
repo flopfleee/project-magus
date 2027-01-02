@@ -462,6 +462,7 @@ public final class SpellEngine {
 			boolean secondDoor = spell == Spell.DOORWAYS && Arcana.openDoor(caster) != null;
 			if (!secondDoor) {
 				pay(state, Math.round(spell.mana * price * School.price(caster, spell) * Grace.price(caster, spell) * flopfleee.projectmagus.gear.Knacks.price(caster)));
+				flopfleee.projectmagus.gear.Knacks.paid(caster);
 			}
 			float haste = 1 - 0.06F * Mastery.count(caster, MagusTree.QUICKENING_1, MagusTree.QUICKENING_2, MagusTree.QUICKENING_3);
 			state.cooldowns[spell.ordinal()] = Math.max(1, Math.round(spell.cooldown * MagusConfig.get().cooldownMultiplier * haste * price * School.wait(caster) * Grace.wait(caster) * flopfleee.projectmagus.gear.Gear.wait(caster)));

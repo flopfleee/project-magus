@@ -39,7 +39,13 @@ public enum Meal {
 	/** Baked in the slag, skin and all. */
 	POTATO(6, 0.8F, 6, 0xD8A860),
 	/** Whale. It isn't entirely meat. */
-	STARMEAT(10, 1, 6, 0x9A7CFF);
+	STARMEAT(10, 1, 6, 0x9A7CFF),
+	/** Nobody at the market will say what's in it, and everybody has an opinion. */
+	PIE(9, 0.8F, 8, 0xD89848),
+	/** Out of a paper bag, standing up. */
+	CHESTNUTS(4, 0.6F, 5, 0x9A5A30),
+	/** Hot, with something in it. */
+	CIDER(3, 0.4F, 6, 0xE8A838);
 
 	public static final Meal[] ALL = values();
 	public final int food, minutes, colour;
@@ -58,6 +64,9 @@ public enum Meal {
 			case "CAKE" -> made.addAttributeModifier(Attributes.MOVEMENT_SPEED, ProjectMagus.id("meal_cake"), 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 			case "STARMEAT" -> made.addAttributeModifier(Attributes.GRAVITY, ProjectMagus.id("meal_starmeat"), -0.25, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)
 					.addAttributeModifier(Attributes.SAFE_FALL_DISTANCE, ProjectMagus.id("meal_starmeat"), 6, AttributeModifier.Operation.ADD_VALUE);
+			case "PIE" -> made.addAttributeModifier(Attributes.ARMOR, ProjectMagus.id("meal_pie"), 4, AttributeModifier.Operation.ADD_VALUE);
+			case "CHESTNUTS" -> made.addAttributeModifier(Attributes.ATTACK_SPEED, ProjectMagus.id("meal_chestnuts"), 0.15, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+			case "CIDER" -> made.addAttributeModifier(Attributes.KNOCKBACK_RESISTANCE, ProjectMagus.id("meal_cider"), 0.35, AttributeModifier.Operation.ADD_VALUE);
 			default -> {
 			}
 		}

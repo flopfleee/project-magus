@@ -55,6 +55,20 @@ public final class MagusItems {
 	public static final Map<flopfleee.projectmagus.gear.Essence, Item[]> CHARMS = charms();
 	public static final Item TORN_PAGE = register("torn_page", p -> new PageItem(flopfleee.projectmagus.lore.Pages.From.WORLD, p), new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
 	public static final Item SOOTY_PAGE = register("sooty_page", p -> new PageItem(flopfleee.projectmagus.lore.Pages.From.KILN, p), new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON).fireResistant());
+	public static final Item ROAD_PAGE = register("road_page", p -> new PageItem(flopfleee.projectmagus.lore.Pages.From.ROAD, p), new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
+	/** What everybody in the Crossing takes, whatever else they say. */
+	public static final Item PENNY = register("crossing_penny", LoreItem::new, new Item.Properties());
+	public static final Item SALT = register("pinch_of_salt", LoreItem::new, new Item.Properties());
+	public static final Item PARCEL = register("parcel", LoreItem::new, new Item.Properties().stacksTo(1));
+	public static final Item POCKET_DOOR = register("pocket_door", PocketDoorItem::new, new Item.Properties().stacksTo(16));
+	/** What people leave on Wren's counter. */
+	public static final Item LUCKY_PENNY = register("lucky_penny", LoreItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
+	public static final Item BLANK_CARD = register("blank_card", LoreItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
+	public static final Item FIRST_STAMP = register("first_stamp", LoreItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
+	/** The third of the seven. */
+	public static final Item CROSSING_SEAL = register("crossing_seal", LoreItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant());
+	public static final Item WRENS_COIN = register("wrens_coin", WrensCoinItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant());
+	public static final Map<Arm, Item> ARMS = arms();
 	public static final Item FIRST_HAND = register("first_hand", p -> new flopfleee.projectmagus.gear.GearItem(flopfleee.projectmagus.gear.Piece.GAUNTLET, p), new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()
 			.component(flopfleee.projectmagus.gear.Made.TYPE, new flopfleee.projectmagus.gear.Made(flopfleee.projectmagus.gear.Piece.GAUNTLET, 5, 100)).equippable(net.minecraft.world.entity.EquipmentSlot.OFFHAND));
 	/** Everything that can be found to wear, and taken off whoever had it. */
@@ -79,6 +93,9 @@ public final class MagusItems {
 			egg("dusk_hart", flopfleee.projectmagus.entity.MagusEntities.DUSK_HART), egg("moon_moth", flopfleee.projectmagus.entity.MagusEntities.MOON_MOTH),
 			egg("shadow_whale", flopfleee.projectmagus.entity.MagusEntities.SHADOW_WHALE),
 			egg("hushed_cub", flopfleee.projectmagus.entity.MagusEntities.HUSHED_CUB), egg("hushed_stalker", flopfleee.projectmagus.entity.MagusEntities.HUSHED_STALKER), egg("hushed_seer", flopfleee.projectmagus.entity.MagusEntities.HUSHED_SEER),
+			egg("footpad", flopfleee.projectmagus.entity.MagusEntities.FOOTPAD), egg("bailiff", flopfleee.projectmagus.entity.MagusEntities.BAILIFF), egg("toll_troll", flopfleee.projectmagus.entity.MagusEntities.TOLL_TROLL),
+			egg("pack_snail", flopfleee.projectmagus.entity.MagusEntities.PACK_SNAIL), egg("stallkeeper", flopfleee.projectmagus.entity.MagusEntities.STALLKEEPER),
+			register("collector_spawn_egg", p -> new BossEggItem((player, on) -> flopfleee.projectmagus.crossing.Crossing.visit(player), p), new Item.Properties().rarity(Rarity.EPIC)),
 			register("kind_vayle_spawn_egg", p -> new BossEggItem((player, on) -> flopfleee.projectmagus.gloam.Gloam.visit(player), p), new Item.Properties().rarity(Rarity.EPIC)),
 			register("noctharoth_spawn_egg", p -> new BossEggItem((player, on) -> {
 				flopfleee.projectmagus.duel.GodBout.summon(player.level(), net.minecraft.world.phys.Vec3.atBottomCenterOf(on.getClickedPos().above()), player.getYRot() + 180, flopfleee.projectmagus.duel.Difficulty.MEDIUM);
@@ -162,10 +179,21 @@ public final class MagusItems {
 				var defence = new EnumMap<net.minecraft.world.item.equipment.ArmorType, Integer>(net.minecraft.world.item.equipment.ArmorType.class);
 				defence.put(type, wear.armour);
 				var asset = ResourceKey.create(net.minecraft.world.item.equipment.EquipmentAssets.ROOT_ID, ProjectMagus.id(wear.look()));
-				boolean plate = wear.armour >= 5 && wear.suit != flopfleee.projectmagus.gear.Suit.HUSHED;
+				boolean plate = wear.armour >= 5 && wear.suit != flopfleee.projectmagus.gear.Suit.HUSHED && wear.suit != flopfleee.projectmagus.gear.Suit.WAYFARER;
 				properties.humanoidArmor(new net.minecraft.world.item.equipment.ArmorMaterial(34, defence, 14, plate ? net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_NETHERITE : net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_LEATHER, plate ? 1 : 0, 0, repair, asset), type);
 			}
 			all.put(wear, register(wear.id(), p -> new flopfleee.projectmagus.gear.WearItem(wear, p), properties));
+		}
+		return all;
+	}
+
+	private static Map<Arm, Item> arms() {
+		Map<Arm, Item> all = new EnumMap<>(Arm.class);
+		for (Arm arm : Arm.ALL) {
+			if (arm.ordinal() > Arm.AZBERITHS_QUILL.ordinal()) {
+				continue; // from the next realm along
+			}
+			all.put(arm, register(arm.id(), p -> new ArmItem(arm, p), new Item.Properties().sword(net.minecraft.world.item.ToolMaterial.DIAMOND, arm.damage - 3, arm.speed).durability(1800).rarity(arm.rarity).fireResistant()));
 		}
 		return all;
 	}
@@ -174,7 +202,7 @@ public final class MagusItems {
 		Map<Meal, Item> all = new EnumMap<>(Meal.class);
 		for (Meal meal : Meal.ALL) {
 			Item.Properties properties = new Item.Properties();
-			if (meal == Meal.TEA) {
+			if (meal == Meal.TEA || meal == Meal.CIDER) {
 				properties.food(meal.properties(), net.minecraft.world.item.component.Consumables.defaultDrink().build()).usingConvertsTo(net.minecraft.world.item.Items.BOWL).stacksTo(16);
 			} else if (meal == Meal.SOUP) {
 				properties.food(meal.properties()).usingConvertsTo(net.minecraft.world.item.Items.BOWL).stacksTo(16);
@@ -256,6 +284,9 @@ public final class MagusItems {
 					output.accept(HIDE_MAP);
 					output.accept(PRESSED_PAGE);
 					flopfleee.projectmagus.ritual.MagusBlocks.GLOAM_PLANTS.forEach(output::accept);
+					java.util.List.of(PENNY, SALT, PARCEL, POCKET_DOOR, LUCKY_PENNY, BLANK_CARD, FIRST_STAMP, CROSSING_SEAL, WRENS_COIN, ROAD_PAGE).forEach(output::accept);
+					ARMS.values().forEach(output::accept);
+					flopfleee.projectmagus.ritual.MagusBlocks.CROSSING_ITEMS.forEach(output::accept);
 					output.accept(TORN_PAGE);
 					output.accept(SOOTY_PAGE);
 					flopfleee.projectmagus.ritual.MagusBlocks.PLANTS.forEach(output::accept);

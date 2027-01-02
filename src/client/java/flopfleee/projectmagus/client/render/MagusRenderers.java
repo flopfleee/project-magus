@@ -131,6 +131,15 @@ public final class MagusRenderers {
 		EntityRendererRegistry.register(MagusEntities.HUSHED_STALKER, c -> new DuskRenderer.Folk(c, flopfleee.projectmagus.entity.Hushed.Rank.STALKER));
 		EntityRendererRegistry.register(MagusEntities.HUSHED_SEER, c -> new DuskRenderer.Folk(c, flopfleee.projectmagus.entity.Hushed.Rank.SEER));
 		EntityRendererRegistry.register(MagusEntities.DUSK_ARROW, DuskRenderer.Arrow::new);
+		EntityRendererRegistry.register(MagusEntities.DART, CrossRenderer.Dart::new);
+		EntityRendererRegistry.register(MagusEntities.DEED, CrossRenderer.Deed::new);
+		EntityRendererRegistry.register(MagusEntities.FOOTPAD, c -> new CrossRenderer.Road(c, "footpad", 0.4F));
+		EntityRendererRegistry.register(MagusEntities.BAILIFF, c -> new CrossRenderer.Road(c, "bailiff", 0.6F));
+		EntityRendererRegistry.register(MagusEntities.TOLL_TROLL, c -> new CrossRenderer.Road(c, "toll_troll", 1.1F));
+		EntityRendererRegistry.register(MagusEntities.PACK_SNAIL, CrossRenderer.Snail::new);
+		EntityRendererRegistry.register(MagusEntities.STALLKEEPER, CrossRenderer.Keeper::new);
+		EntityRendererRegistry.register(MagusEntities.COLLECTOR, CollectorRenderer::new);
+		net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(flopfleee.projectmagus.ritual.MagusBlocks.DOORWAY_ENTITY, DoorwayRenderer::new);
 		EntityRendererRegistry.register(MagusEntities.KIND_VAYLE, c -> new VayleRenderer<>(c, true));
 		EntityRendererRegistry.register(MagusEntities.VAYLE_DREAM, c -> new VayleRenderer<>(c, false));
 		net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(flopfleee.projectmagus.ritual.MagusBlocks.LOOM_ENTITY, LoomRenderer::new);

@@ -66,6 +66,10 @@ public enum FxKind {
 	KILN,
 	/** Whatever goes on in the Gloaming. The power says which: see GloamFx. */
 	GLOAM,
+	/** Whatever goes on in the Crossing. The power says which: see CrossFx. */
+	CROSSING,
+	/** And in the Long Hour: see HourFx. */
+	HOUR,
 	/** Something the Arch Duke or one of his totems does. The power says which: see ArchDukeEntity. */
 	DUKE
 }

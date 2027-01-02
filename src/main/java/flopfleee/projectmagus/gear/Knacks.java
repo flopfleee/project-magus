@@ -51,7 +51,7 @@ import net.minecraft.world.phys.Vec3;
 public final class Knacks {
 	/** How long it is since the last blow, either way, before it stops being a fight. */
 	private static final int OVER = 120;
-	public static final float CHARGE = 0.4F, UNSEEN = 0.6F;
+	public static final float CHARGE = 0.4F, UNSEEN = 0.6F, LUCK = 0.12F;
 	/** How long somebody has to run for to be going as fast as they can. */
 	public static final int RUN_UP = 50;
 	private static final int ERUPTS = 20 * 60, VEILED = 20 * 20;
@@ -74,6 +74,13 @@ public final class Knacks {
 		int guarded;
 		boolean warm;
 		float fell;
+		/** The tick that their luck last came in on, and the last one that it was asked. */
+		int lucky = -1, asked = -1;
+		int tally, tallied = -1;
+		int casts;
+		int heads, tails;
+		int headed = -1;
+		boolean grounded;
 	}
 
 	private static final Map<UUID, Fit> FITS = new HashMap<>();
@@ -156,6 +163,25 @@ public final class Knacks {
 			}
 			more += CHARGE * fit.charge;
 		}
+		if (two(fit, Suit.WAYFARER)) {
+			if (fit.asked != now) {
+				fit.asked = now;
+				if (caster.getRandom().nextFloat() < LUCK) {
+					fit.lucky = now;
+				}
+			}
+			if (fit.lucky == now) {
+				more += 1;
+			}
+		}
+		if (fit.tally > 0 && fit.on.contains(Wear.TALLY_HAT) || fit.tallied == now) {
+			fit.tallied = now;
+			more += 0.12F * fit.tally;
+		}
+		if (fit.heads > 0 || fit.headed == now) {
+			fit.headed = now;
+			more += 0.5F;
+		}
 		if (two(fit, Suit.HUSHED) && (fit.sprung == now || unseen(fit, caster, victim))) {
 			fit.sprung = now;
 			more += UNSEEN;
@@ -187,6 +213,9 @@ public final class Knacks {
 	/** What a spell costs them, next to what it would. */
 	public static float price(LivingEntity caster) {
 		Fit fit = fit(caster);
+		if (fit.tails > 0 || fit.on.contains(Wear.SLEIGHT_GLOVE) && fit.casts >= 5) {
+			return 0;
+		}
 		return (fit.on.contains(Wear.HOLLOW_CROWN) ? 0.75F : 1) * (fit.on.contains(Wear.STARHIDE_MANTLE) && !caster.onGround() ? 0.7F : 1);
 	}
 
@@ -200,7 +229,7 @@ public final class Knacks {
 	}
 
 	/** Hurts something, as much as it is allowed to. */
-	private static boolean dent(LivingEntity by, LivingEntity victim, String type, float amount, Vec3 knock) {
+	public static boolean dent(LivingEntity by, LivingEntity victim, String type, float amount, Vec3 knock) {
 		boolean was = echo;
 		echo = true;
 		boolean hurt = SpellEngine.strike(by, victim, by, type, Gear.person(victim) ? amount * Gear.AGAINST_PEOPLE : amount, knock);
@@ -208,7 +237,7 @@ public final class Knacks {
 		return hurt;
 	}
 
-	private static Iterable<LivingEntity> round(LivingEntity by, Vec3 at, double reach) {
+	public static Iterable<LivingEntity> round(LivingEntity by, Vec3 at, double reach) {
 		return by.level().getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(reach, Math.min(3, reach), reach), e -> e != by && e.isAlive() && SpellEngine.canHarm(by, e) && e.position().subtract(at).horizontalDistance() < reach + e.getBbWidth() / 2);
 	}
 
@@ -227,6 +256,22 @@ public final class Knacks {
 		boolean person = Gear.person(victim);
 		if (fit.sprung == now) {
 			MagusNetworking.effect(level, FxKind.GLOAM, caster, victim.getBoundingBox().getCenter(), Vec3.ZERO, 8);
+		}
+		if (fit.lucky == now) {
+			MagusNetworking.effect(level, FxKind.CROSSING, caster, victim.getBoundingBox().getCenter(), new Vec3(1, 0, 0), 17);
+			MagusSounds.play(level, victim.position(), MagusSounds.PENNY, 1, 1.5F);
+			if (four(fit, Suit.WAYFARER)) {
+				CasterState state = SpellEngine.state(caster);
+				state.mana = Math.min(state.maxMana, state.mana + 20);
+				state.dirty = true;
+				caster.heal(1);
+			}
+		}
+		if (fit.tallied == now) {
+			fit.tally = 0;
+		}
+		if (fit.headed == now) {
+			fit.heads = 0;
 		}
 		if (fit.charged == now && fit.run > 0) {
 			if (four(fit, Suit.WILD_HUNT) && fit.run >= RUN_UP) {
@@ -288,6 +333,13 @@ public final class Knacks {
 		if (fit == NOBODY) {
 			return;
 		}
+		if (fit.on.contains(Wear.TALLY_HAT) && fit.tally < 5) {
+			fit.tally++;
+			MagusNetworking.effect(killer.level(), FxKind.CROSSING, killer, killer.getEyePosition().add(0, 0.7, 0), new Vec3(fit.tally, 0, 0), 18);
+		}
+		if (fit.on.contains(Wear.WAYFARER_HAT) && dead instanceof net.minecraft.world.entity.monster.Enemy) {
+			dead.spawnAtLocation(killer.level(), new net.minecraft.world.item.ItemStack(flopfleee.projectmagus.item.MagusItems.PENNY, 1 + killer.getRandom().nextInt(2)));
+		}
 		if (four(fit, Suit.HUSHED) && fit.sprung == killer.tickCount) {
 			killer.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 100, 0, false, false));
 			killer.addEffect(new MobEffectInstance(MobEffects.SPEED, 100, 1, false, false));
@@ -307,6 +359,26 @@ public final class Knacks {
 					dent(killer, near, "still_hot", 7, near.position().subtract(dead.position()).multiply(1, 0, 1).normalize().scale(0.5).add(0, 0.35, 0));
 				}
 			}
+		}
+	}
+
+	/** Wren's coin has come down. @return whether it counts here */
+	public static boolean flip(ServerPlayer player, boolean heads) {
+		Fit fit = fit(player);
+		if (fit == NOBODY) {
+			return false;
+		}
+		fit.heads = heads ? 1 : 0;
+		fit.tails = heads ? 0 : 1;
+		return true;
+	}
+
+	/** They have started on a spell, and paid for it. */
+	public static void paid(LivingEntity caster) {
+		Fit fit = fit(caster);
+		if (fit != NOBODY) {
+			fit.tails = 0;
+			fit.casts = fit.casts >= 5 ? 1 : fit.casts + 1;
 		}
 	}
 
@@ -336,6 +408,14 @@ public final class Knacks {
 		Fit fit = fit(entity);
 		if (fit == NOBODY) {
 			return false;
+		}
+		if (fit.on.contains(Wear.WAYFARER_COAT) && source.getEntity() instanceof LivingEntity by && by != entity && amount > 0 && entity.getRandom().nextFloat() < (Gear.person(by) ? 0.025F : 0.1F)) {
+			MagusNetworking.effect((ServerLevel) entity.level(), FxKind.CROSSING, entity, entity.getBoundingBox().getCenter(), Vec3.ZERO, 17);
+			MagusSounds.play((ServerLevel) entity.level(), entity.position(), MagusSounds.CARD_FLIP, 1, 1.4F);
+			return true;
+		}
+		if (fit.on.contains(Wear.SEVEN_LEAGUE_BOOTS) && source.is(DamageTypeTags.IS_FALL)) {
+			return true;
 		}
 		boolean lava = source.is(DamageTypes.LAVA);
 		if (source.is(DamageTypeTags.IS_FIRE) && source.getEntity() == null && !lava && (fit.on.contains(Wear.CINDER_ROBE) || fit.on.contains(Wear.ASHWALKERS))) {
@@ -402,6 +482,15 @@ public final class Knacks {
 		}
 	}
 
+	/** How long somebody has to have been running for, before one of their steps is a long one. */
+	public static final int LEAGUE = 30;
+
+	/** Anything that somebody put down on purpose for other people to walk on. */
+	private static boolean road(BlockState state) {
+		return state.is(net.minecraft.world.level.block.Blocks.DIRT_PATH) || state.is(net.minecraft.world.level.block.Blocks.GRAVEL) || state.is(net.minecraft.world.level.block.Blocks.COBBLESTONE) || state.is(net.minecraft.world.level.block.Blocks.MOSSY_COBBLESTONE)
+				|| state.is(net.minecraft.tags.BlockTags.STONE_BRICKS) || state.is(net.minecraft.tags.BlockTags.PLANKS) || state.is(net.minecraft.tags.BlockTags.STAIRS) || state.is(net.minecraft.tags.BlockTags.SLABS) || state.is(flopfleee.projectmagus.ritual.MagusBlocks.WAYSTONE);
+	}
+
 	static void tick(CasterState state) {
 		if (!(state.caster instanceof ServerPlayer player)) {
 			return;
@@ -434,6 +523,8 @@ public final class Knacks {
 			if (player.getHealth() > player.getMaxHealth()) {
 				player.setHealth(player.getMaxHealth());
 			}
+			set(player, Attributes.STEP_HEIGHT, "wayfarer", counts && fit.on.contains(Wear.WAYFARER_TROUSERS) ? 0.5 : 0, AttributeModifier.Operation.ADD_VALUE);
+			set(player, Attributes.MOVEMENT_SPEED, "road", counts && fit.on.contains(Wear.WAYFARER_BOOTS) && road(player.level().getBlockState(player.getOnPos())) ? 0.18 : 0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
 		}
 		if (!counts) {
 			return;
@@ -477,5 +568,13 @@ public final class Knacks {
 			}
 		}
 		fit.fell = player.onGround() ? 0 : (float) player.fallDistance;
+		if (fit.on.contains(Wear.SEVEN_LEAGUE_BOOTS) && fit.grounded && !player.onGround() && player.isSprinting() && fit.run >= LEAGUE && player.getKnownMovement().y > 0) {
+			fit.run = 0;
+			Vec3 way = Vec3.directionFromRotation(0, player.getYRot());
+			SpellEngine.impulse(player, way.scale(1.9).add(0, 0.75, 0));
+			MagusNetworking.effect(player.level(), FxKind.CROSSING, player, player.position(), way, 19);
+			MagusSounds.play(player.level(), player.position(), MagusSounds.STORM_LEAP, 0.8F, 1.4F);
+		}
+		fit.grounded = player.onGround();
 	}
 }

@@ -3311,8 +3311,10 @@ if __name__ == "__main__":
         build()
     import gloam_art
     import wear_art
+    import crossing_art
     import kiln_art
     kiln_art.build()
     gloam_art.build()
     wear_art.build()
+    crossing_art.build()
     print("art done")

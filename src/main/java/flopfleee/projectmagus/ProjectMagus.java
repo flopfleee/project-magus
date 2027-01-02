@@ -48,6 +48,9 @@ public class ProjectMagus implements ModInitializer {
 		flopfleee.projectmagus.lore.Pages.init();
 		flopfleee.projectmagus.kiln.Kiln.init();
 		flopfleee.projectmagus.gloam.Gloam.init();
+		flopfleee.projectmagus.realm.Seals.init();
+		flopfleee.projectmagus.item.ArmItem.init();
+		flopfleee.projectmagus.crossing.Crossing.init();
 		MagusCommand.init();
 	}
 }

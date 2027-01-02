@@ -45,7 +45,7 @@ public class ShowcaseTest implements FabricClientGameTest {
 
 	private ClientGameTestContext context;
 
-	private void shot(String folder, String name, float delta) {
+	void shot(String folder, String name, float delta) {
 		context.takeScreenshot(TestScreenshotOptions.of(name).disableCounterPrefix().withSize(width, height).withDeltaTicks(delta).withDestinationDir(OUT.resolve(folder)));
 	}
 
@@ -222,6 +222,9 @@ public class ShowcaseTest implements FabricClientGameTest {
 			}
 			if (wanted.contains("gloam")) {
 				gloam(world);
+			}
+			if (wanted.contains("realm")) {
+				new RealmFilm(this, context, world).run();
 			}
 			if (wanted.contains("kiln")) {
 				kiln(world);
@@ -822,12 +825,12 @@ public class ShowcaseTest implements FabricClientGameTest {
 	}
 
 	/** Two spells meeting. -Dmagus.when=first:second,... The first is cast by the player, who mashes as hard as -Dmagus.mash. */
-	private static flopfleee.projectmagus.client.fx.DuelCamera.View view(String text) {
+	static flopfleee.projectmagus.client.fx.DuelCamera.View view(String text) {
 		String[] at = text.replace('|', ' ').split(" ");
 		return new flopfleee.projectmagus.client.fx.DuelCamera.View(new Vec3(Double.parseDouble(at[0]), Double.parseDouble(at[1]), Double.parseDouble(at[2])), Float.parseFloat(at[3]), Float.parseFloat(at[4]));
 	}
 
-	private void meadow(TestSingleplayerContext world) {
+	void meadow(TestSingleplayerContext world) {
 		var server = world.getServer();
 		server.runCommand("gamemode creative @a");
 		server.runCommand("kill @e[type=!player]");
@@ -850,7 +853,7 @@ public class ShowcaseTest implements FabricClientGameTest {
 
 	/** Dev feature: what corruption does to a body, the ritual, and each dark spell. */
 	/** The whole way down and back, with a real player in it. Each part carries on from the one before. */
-	private static String look(Vec3 from, Vec3 to) {
+	static String look(Vec3 from, Vec3 to) {
 		Vec3 way = to.subtract(from);
 		return String.format(java.util.Locale.ROOT, "%.2f %.2f %.2f|%.1f %.1f", from.x, from.y, from.z, Math.toDegrees(Math.atan2(-way.x, way.z)), -Math.toDegrees(Math.atan2(way.y, way.horizontalDistance())));
 	}

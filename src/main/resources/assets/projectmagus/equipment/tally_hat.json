@@ -1,0 +1,14 @@
+{
+	"layers": {
+		"humanoid": [
+			{
+				"texture": "projectmagus:tally_hat"
+			}
+		],
+		"humanoid_leggings": [
+			{
+				"texture": "projectmagus:tally_hat"
+			}
+		]
+	}
+}

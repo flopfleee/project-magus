@@ -48,6 +48,7 @@ public final class MagusHud {
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, ProjectMagus.id("clash"), ClashHud::draw);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, ProjectMagus.id("forge"), ForgeHud::draw);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, ProjectMagus.id("gloaming"), GloamHud::draw);
+		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, ProjectMagus.id("crossing"), CrossHud::draw);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, ProjectMagus.id("ultimate"), UltimateHud::announce);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, ProjectMagus.id("gaze"), GazeHud::draw);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, ProjectMagus.id("combo"), MagusHud::combo);
@@ -156,6 +157,13 @@ public final class MagusHud {
 				outline(graphics, x, y, SLOT - 2, SLOT - 2, edge);
 				if (spell == Spell.DEVOUR && ClientMagic.devoured != null) {
 					icon(graphics, ClientMagic.devoured, x + 8, y + 8, 11, 0xFFFFFFFF); // still in there
+				}
+				if (flopfleee.projectmagus.realm.Seals.shut(minecraft.player, slot)) {
+					// Somebody has written it down as theirs.
+					graphics.fill(x, y, x + SLOT - 2, y + SLOT - 2, 0xB0180408);
+					graphics.blit(RenderPipelines.GUI_TEXTURED, ProjectMagus.id("textures/fx/seal_mark.png"), x + 1, y + 1, 0, 0, SLOT - 4, SLOT - 4, 128, 128, 128, 128, 0xFFE03028);
+					outline(graphics, x, y, SLOT - 2, SLOT - 2, 0xFFE03028);
+					continue;
 				}
 				if (supply > 0 && cooldown <= 0) {
 					String stock = supply > 99 ? "99" : String.valueOf(supply);

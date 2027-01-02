@@ -120,6 +120,25 @@
 		"projectmagus:vayle_leap",
 		"projectmagus:vayle_knife",
 		"projectmagus:whale_dive",
-		"projectmagus:whale_star"
+		"projectmagus:whale_star",
+		"projectmagus:footpad_knife",
+		"projectmagus:bailiff_stamp",
+		"projectmagus:bailiff_chain",
+		"projectmagus:troll_fists",
+		"projectmagus:troll_rock",
+		"projectmagus:collector_stamp",
+		"projectmagus:collector_chain",
+		"projectmagus:collector_audit",
+		"projectmagus:collector_scythe",
+		"projectmagus:collector_reach",
+		"projectmagus:collector_interest",
+		"projectmagus:quill",
+		"projectmagus:card",
+		"projectmagus:clock_hand",
+		"projectmagus:swordstick",
+		"projectmagus:stamped",
+		"projectmagus:underlined",
+		"projectmagus:palace_maul",
+		"projectmagus:echoed"
 	]
 }

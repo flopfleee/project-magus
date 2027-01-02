@@ -953,8 +953,9 @@ recipe("duelling_board", ["minecraft:dark_oak_planks", "minecraft:dark_oak_plank
 recipe("offering_pedestal", ["minecraft:polished_deepslate", "minecraft:polished_deepslate", "minecraft:gold_ingot", "minecraft:amethyst_shard"], "projectmagus:grimoire")
 for block in ("imbuing_altar", "offering_pedestal", "duelling_board"):
     save(f"data/projectmagus/loot_table/blocks/{block}.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"projectmagus:{block}"}], "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
-save("data/minecraft/tags/block/mineable/pickaxe.json", {"values": ["projectmagus:imbuing_altar", "projectmagus:offering_pedestal", "projectmagus:kilnsteel_ore"]})
+save("data/minecraft/tags/block/mineable/pickaxe.json", {"values": ["projectmagus:imbuing_altar", "projectmagus:offering_pedestal", "projectmagus:kilnsteel_ore", "projectmagus:waystone"]})
 save("data/minecraft/tags/block/needs_iron_tool.json", {"values": ["projectmagus:kilnsteel_ore"]})
+save("data/minecraft/tags/block/mineable/axe.json", {"values": ["projectmagus:signpost"]})
 save("data/minecraft/tags/block/mineable/shovel.json", {"values": ["projectmagus:casting_sand_bed"]})
 save("data/projectmagus/tags/item/repairs_kilnsteel.json", {"values": ["projectmagus:raw_kilnsteel"]})
 save("data/projectmagus/loot_table/blocks/kilnsteel_ore.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "projectmagus:raw_kilnsteel", "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 2}}, {"function": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:ore_drops"}]}]}]})
@@ -1311,6 +1312,8 @@ for name, words in WHALE.items():
     save(f"data/projectmagus/damage_type/{name}.json", {"message_id": f"projectmagus.{name}", "exhaustion": 0.1, "scaling": "never"})
     for end in ("", ".player", ".item"):
         lang[f"death.attack.projectmagus.{name}{end}"] = "%1$s " + words
+
+exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data_crossing.py")).read(), "data_crossing.py", "exec"))
 
 DAMAGING = [s for s, v in SPELLS.items() if v[5]] + list(MYTHICS) + list(ULTIMATES) + [s for s, v in [*FORBIDDEN.items(), *HALLOWED.items()] if v[4]] + ["salt_burn", "slam", "backlash", "strike"] + list(DARK) + list(DUKE) + list(LIGHT) + list(FORGED)
 save("assets/projectmagus/lang/en_us.json", lang)

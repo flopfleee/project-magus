@@ -1,0 +1,6 @@
+{
+	"parent": "minecraft:item/generated",
+	"textures": {
+		"layer0": "projectmagus:item/collector_spawn_egg"
+	}
+}

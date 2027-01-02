@@ -31,7 +31,13 @@ public final class Pages {
 		/** In the Gloaming. */
 		GLOAM,
 		/** What she was going to say. */
-		DREAM
+		DREAM,
+		/** In the Crossing. */
+		ROAD,
+		/** Under the counter of a stall that is always shut. */
+		STALL,
+		/** What he had written down. */
+		LEDGER
 	}
 
 	/** In the order that they go in the book. The names and the words are in the language file, by number. */
@@ -39,7 +45,8 @@ public final class Pages {
 			From.COVER, From.WORLD, From.WORLD, From.WORLD, From.KILN, From.WORLD, From.WORLD, From.KILN, From.WORLD, From.WORLD,
 			From.WORLD, From.KILN, From.WORLD, From.KILN, From.WORLD, From.KILN, From.WORLD, From.HELL, From.HEAVEN, From.DARK,
 			From.KILN, From.KILN, From.KILN, From.KILN, From.KILN, From.KILN, From.KILN, From.KILN,
-			From.GLOAM, From.GLOAM, From.GLOAM, From.GLOAM, From.GLOAM, From.GLOAM, From.GLOAM, From.GLOAM, From.GLOAM, From.DREAM};
+			From.GLOAM, From.GLOAM, From.GLOAM, From.GLOAM, From.GLOAM, From.GLOAM, From.GLOAM, From.GLOAM, From.GLOAM, From.DREAM,
+			From.ROAD, From.ROAD, From.ROAD, From.ROAD, From.ROAD, From.ROAD, From.ROAD, From.ROAD, From.ROAD, From.STALL, From.LEDGER};
 	public static final int COUNT = ALL.length;
 	private static final AttachmentType<List<Integer>> FOUND = AttachmentRegistry.<List<Integer>>builder().persistent(Codec.INT.listOf()).copyOnDeath()
 			.syncWith(ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()).cast(), AttachmentSyncPredicate.targetOnly()).buildAndRegister(ProjectMagus.id("pages"));

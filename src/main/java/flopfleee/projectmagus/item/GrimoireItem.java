@@ -30,6 +30,12 @@ public class GrimoireItem extends Item {
 		if (flopfleee.projectmagus.gloam.Gloam.oak(state) && context.getPlayer() instanceof Player seeker && !flopfleee.projectmagus.gloam.Gloam.here(context.getLevel())) {
 			return !(seeker instanceof ServerPlayer one) || flopfleee.projectmagus.gloam.Gloam.knock(one, context.getClickedPos(), state) ? InteractionResult.SUCCESS : InteractionResult.PASS;
 		}
+		if (state.is(net.minecraft.world.level.block.Blocks.DIRT_PATH) && context.getPlayer() instanceof Player walker && !flopfleee.projectmagus.crossing.Crossing.here(context.getLevel()) && flopfleee.projectmagus.crossing.Crossing.crossroads(context.getLevel(), context.getClickedPos())) {
+			if (walker instanceof ServerPlayer one) {
+				flopfleee.projectmagus.crossing.Crossing.knock(one, context.getClickedPos());
+			}
+			return InteractionResult.SUCCESS;
+		}
 		if (!state.is(net.minecraft.world.level.block.Blocks.BLAST_FURNACE) || !(context.getPlayer() instanceof Player player) || flopfleee.projectmagus.kiln.Kiln.here(context.getLevel())) {
 			return InteractionResult.PASS;
 		}

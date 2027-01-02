@@ -56,6 +56,9 @@ class WearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 					m.bone("front").xRot = -0.06F - 0.03F * Mth.sin(t * 0.09F) + 0.2F * speed;
 					m.bone("back").xRot = Mth.clamp(0.1F + 0.03F * Mth.sin(t * 0.07F) + 0.7F * speed - Math.min(0, xRot) * Mth.DEG_TO_RAD * 0.5F, 0, 1.4F);
 				});
+				case WAYFARER_HAT -> draw(poses, out, "wear_widehat", light, 0, m -> m.bone("feather").zRot += 0.06F * Mth.sin(t * 0.15F));
+				case TALLY_HAT -> draw(poses, out, "wear_tallyhat", light, 0, m -> {
+				});
 				default -> {
 				}
 			}
@@ -63,7 +66,7 @@ class WearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 		}
 		for (boolean off : new boolean[] {true, false}) {
 			var held = off ? who.getOffhandItem() : who.getMainHandItem();
-			boolean moon = Wear.of(held) == Wear.MOONLIT_GAUNTLET;
+			boolean moon = Wear.of(held) == Wear.MOONLIT_GAUNTLET, sleight = Wear.of(held) == Wear.SLEIGHT_GLOVE;
 			var made = flopfleee.projectmagus.gear.Made.of(held);
 			if (!moon && (made == null || made.piece() != flopfleee.projectmagus.gear.Piece.GAUNTLET)) {
 				continue;
@@ -81,7 +84,7 @@ class WearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 			if (sleeved) {
 				poses.scale(1.3F, 1.05F, 1.3F); // over the sleeve, which is as wide on everybody
 			}
-			draw(poses, out, moon ? "wear_moonglove" : "wear_gauntlet", light, 0.95F, m -> {
+			draw(poses, out, moon ? "wear_moonglove" : sleight ? "wear_sleight" : "wear_gauntlet", light, sleight ? 0 : 0.95F, m -> {
 			});
 			poses.popPose();
 		}

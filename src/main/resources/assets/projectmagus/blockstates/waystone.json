@@ -1,0 +1,36 @@
+{
+	"variants": {
+		"": [
+			{
+				"model": "projectmagus:block/waystone_0",
+				"y": 0,
+				"weight": 1
+			},
+			{
+				"model": "projectmagus:block/waystone_0",
+				"y": 90,
+				"weight": 1
+			},
+			{
+				"model": "projectmagus:block/waystone_1",
+				"y": 0,
+				"weight": 3
+			},
+			{
+				"model": "projectmagus:block/waystone_1",
+				"y": 90,
+				"weight": 3
+			},
+			{
+				"model": "projectmagus:block/waystone_2",
+				"y": 0,
+				"weight": 3
+			},
+			{
+				"model": "projectmagus:block/waystone_2",
+				"y": 90,
+				"weight": 3
+			}
+		]
+	}
+}

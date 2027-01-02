@@ -1,0 +1,152 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.projectmagus.ledger",
+				"texture_width": 128,
+				"texture_height": 64,
+				"visible_bounds_width": 4,
+				"visible_bounds_height": 4,
+				"visible_bounds_offset": [
+					0,
+					1,
+					0
+				]
+			},
+			"bones": [
+				{
+					"name": "book",
+					"pivot": [
+						0,
+						0,
+						0
+					]
+				},
+				{
+					"name": "right",
+					"pivot": [
+						0,
+						0,
+						0
+					],
+					"parent": "book",
+					"rotation": [
+						0,
+						14,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								-11,
+								-8,
+								0
+							],
+							"size": [
+								11,
+								16,
+								1
+							],
+							"uv": [
+								0,
+								0
+							]
+						},
+						{
+							"origin": [
+								-10.3,
+								-7,
+								-1.4
+							],
+							"size": [
+								10,
+								14,
+								2
+							],
+							"uv": [
+								24,
+								0
+							]
+						}
+					]
+				},
+				{
+					"name": "left",
+					"pivot": [
+						0,
+						0,
+						0
+					],
+					"parent": "book",
+					"rotation": [
+						0,
+						-14,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								0,
+								-8,
+								0
+							],
+							"size": [
+								11,
+								16,
+								1
+							],
+							"uv": [
+								48,
+								0
+							]
+						},
+						{
+							"origin": [
+								0.3,
+								-7,
+								-1.4
+							],
+							"size": [
+								10,
+								14,
+								2
+							],
+							"uv": [
+								72,
+								0
+							]
+						}
+					]
+				},
+				{
+					"name": "leaf",
+					"pivot": [
+						0,
+						0,
+						0
+					],
+					"parent": "book",
+					"cubes": [
+						{
+							"origin": [
+								0,
+								-7,
+								-1.8
+							],
+							"size": [
+								10,
+								14,
+								1
+							],
+							"uv": [
+								96,
+								0
+							]
+						}
+					]
+				}
+			]
+		}
+	]
+}

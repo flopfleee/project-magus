@@ -1,0 +1,14 @@
+{
+	"layers": {
+		"humanoid": [
+			{
+				"texture": "projectmagus:seven_league_boots"
+			}
+		],
+		"humanoid_leggings": [
+			{
+				"texture": "projectmagus:seven_league_boots"
+			}
+		]
+	}
+}

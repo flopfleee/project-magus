@@ -1,0 +1,11 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:quartz",
+		"minecraft:water_bucket"
+	],
+	"result": {
+		"id": "projectmagus:pinch_of_salt",
+		"count": 4
+	}
+}

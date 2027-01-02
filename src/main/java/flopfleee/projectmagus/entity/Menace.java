@@ -29,6 +29,9 @@ public final class Menace {
 			case KindVayleEntity vayle -> 1.3F;
 			case VayleDreamEntity dream -> 1.3F;
 			case WhaleEntity whale -> 1.3F;
+			// The last two, which nobody gets to without having been through both of those.
+			case StagedMob mob -> 1.45F;
+			case RealmBoss<?> boss -> 1.3F;
 			case ArchDukeEntity duke -> 1.2F;
 			case MichaelEntity michael -> 1.3F;
 			case NoctharothEntity god -> 1.2F;

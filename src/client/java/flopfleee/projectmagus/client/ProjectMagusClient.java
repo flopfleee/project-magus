@@ -79,6 +79,7 @@ public class ProjectMagusClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(MagusNetworking.OpenGrimoire.TYPE, (payload, context) -> context.client().gui.setScreen(new GrimoireScreen()));
 		ClientPlayNetworking.registerGlobalReceiver(MagusNetworking.OpenPage.TYPE, (payload, context) -> context.client().gui.setScreen(new flopfleee.projectmagus.client.hud.PagesScreen(payload.page())));
 		ClientPlayNetworking.registerGlobalReceiver(MagusNetworking.OpenDawn.TYPE, (payload, context) -> context.client().gui.setScreen(new flopfleee.projectmagus.client.hud.DawnScreen(payload.circle())));
+		ClientPlayNetworking.registerGlobalReceiver(MagusNetworking.Cards.TYPE, (payload, context) -> flopfleee.projectmagus.client.hud.CardScreen.show(payload));
 		ClientPlayNetworking.registerGlobalReceiver(MagusNetworking.OpenRites.TYPE, (payload, context) -> context.client().gui.setScreen(new flopfleee.projectmagus.client.hud.RiteScreen(payload.circle())));
 		ClientPlayNetworking.registerGlobalReceiver(MagusNetworking.Gaze.TYPE, (payload, context) -> flopfleee.projectmagus.client.hud.GazeHud.onGaze(payload));
 		ClientPlayNetworking.registerGlobalReceiver(MagusNetworking.Effect.TYPE, (payload, context) -> {

@@ -1,0 +1,14 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:cooked_beef",
+		"minecraft:potato",
+		"minecraft:wheat",
+		"minecraft:wheat",
+		"minecraft:egg"
+	],
+	"result": {
+		"id": "projectmagus:meal_pie",
+		"count": 1
+	}
+}

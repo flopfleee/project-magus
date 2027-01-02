@@ -1,0 +1,7 @@
+{
+	"type": "projectmagus:crossing",
+	"generator": {
+		"type": "projectmagus:crossing",
+		"biome": "projectmagus:crossing"
+	}
+}

@@ -1,0 +1,6 @@
+{
+	"model": {
+		"type": "minecraft:model",
+		"model": "projectmagus:item/marked_deck"
+	}
+}

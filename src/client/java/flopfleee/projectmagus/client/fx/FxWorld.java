@@ -90,6 +90,7 @@ public final class FxWorld {
 				HeavenScene.tick();
 				KilnFx.tick();
 				GloamFx.tick();
+				CrossFx.tick();
 				HellFx.tick();
 				List<Delayed> due = DELAYED.stream().filter(delayed -> --delayed.ticks <= 0).toList();
 				DELAYED.removeAll(due);
@@ -106,6 +107,7 @@ public final class FxWorld {
 			HeavenScene.draw(poses, context.submitNodeCollector(), camera, facing, partial);
 			KilnFx.draw(poses, context.submitNodeCollector(), camera, facing, partial);
 			GloamFx.draw(poses, context.submitNodeCollector(), camera, facing, partial);
+			CrossFx.draw(poses, context.submitNodeCollector(), camera, facing, partial);
 			for (Effect effect : EFFECTS) {
 				float age = effect.age + partial;
 				Draw.begin(effect.pos.add(0, 0.2, 0), camera);
@@ -202,6 +204,8 @@ public final class FxWorld {
 			case HOLY -> HolyFx.play((int) fx.power(), pos, dir, entity);
 			case GOD -> GodFx.play((int) fx.power(), pos, dir, entity);
 			case GLOAM -> GloamFx.play((int) fx.power(), pos, dir, entity);
+			case CROSSING -> CrossFx.play((int) fx.power(), pos, dir, entity);
+			case HOUR -> HourFx.play((int) fx.power(), pos, dir, entity);
 			case KILN -> KilnFx.play((int) fx.power(), pos, dir, entity);
 			case MICHAEL -> MichaelFx.play((int) fx.power(), pos, dir, entity);
 			case DUKE -> DukeFx.play((int) fx.power(), pos, dir, entity);

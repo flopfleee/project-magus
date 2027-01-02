@@ -92,6 +92,19 @@ public final class MagusEntities {
 	public static final EntityType<VayleDreamEntity> VAYLE_DREAM = Registry.register(BuiltInRegistries.ENTITY_TYPE, key("vayle_dream"),
 			EntityType.Builder.of(VayleDreamEntity::new, MobCategory.MONSTER).sized(1.1F, 3.1F).eyeHeight(2.7F).noSave().noSummon().noLootTable().fireImmune().clientTrackingRange(12).updateInterval(1).build(key("vayle_dream")));
 
+	public static final EntityType<DartEntity> DART = register("dart", DartEntity::new, 0.4F, 0.4F);
+	public static final EntityType<DeedEntity> DEED = register("deed", DeedEntity::new, 0.8F, 1.0F);
+	public static final EntityType<RoadMob> FOOTPAD = road("footpad", RoadMob.Kind.FOOTPAD, 0.6F, 1.8F);
+	public static final EntityType<RoadMob> BAILIFF = road("bailiff", RoadMob.Kind.BAILIFF, 0.9F, 2.4F);
+	public static final EntityType<RoadMob> TOLL_TROLL = road("toll_troll", RoadMob.Kind.TROLL, 1.9F, 3.1F);
+	public static final EntityType<PackSnail> PACK_SNAIL = Registry.register(BuiltInRegistries.ENTITY_TYPE, key("pack_snail"),
+			EntityType.Builder.of(PackSnail::new, MobCategory.CREATURE).sized(1.5F, 1.9F).eyeHeight(1.1F).noLootTable().clientTrackingRange(8).build(key("pack_snail")));
+	public static final EntityType<Stallkeeper> STALLKEEPER = Registry.register(BuiltInRegistries.ENTITY_TYPE, key("stallkeeper"),
+			EntityType.Builder.of(Stallkeeper::new, MobCategory.MISC).sized(0.6F, 1.95F).eyeHeight(1.65F).noLootTable().clientTrackingRange(8).build(key("stallkeeper")));
+	/** Only ever at the court. Anywhere else there would be nobody to hand anything to. */
+	public static final EntityType<CollectorEntity> COLLECTOR = Registry.register(BuiltInRegistries.ENTITY_TYPE, key("collector"),
+			EntityType.Builder.of(CollectorEntity::new, MobCategory.MONSTER).sized(1.8F, 5.4F).eyeHeight(4.7F).noSave().noSummon().noLootTable().fireImmune().clientTrackingRange(12).updateInterval(1).build(key("collector")));
+
 	/** He doesn't get saved. He gets put back. */
 	public static final EntityType<FirstTryEntity> FIRST_TRY = Registry.register(BuiltInRegistries.ENTITY_TYPE, key("first_try"),
 			EntityType.Builder.of(FirstTryEntity::new, MobCategory.MONSTER).sized(3.2F, 7.7F).eyeHeight(6.2F).noSave().noSummon().noLootTable().fireImmune().clientTrackingRange(12).updateInterval(1).build(key("first_try")));
@@ -116,6 +129,11 @@ public final class MagusEntities {
 	private static EntityType<DuskMob> dusk(String name, DuskMob.Kind kind, float width, float height) {
 		return Registry.register(BuiltInRegistries.ENTITY_TYPE, key(name), EntityType.Builder.<DuskMob>of((type, level) -> new DuskMob(type, level, kind), MobCategory.MONSTER)
 				.sized(width, height).eyeHeight(height * 0.84F).noLootTable().clientTrackingRange(8).updateInterval(kind == DuskMob.Kind.HUNTSMAN ? 1 : 3).build(key(name)));
+	}
+
+	private static EntityType<RoadMob> road(String name, RoadMob.Kind kind, float width, float height) {
+		return Registry.register(BuiltInRegistries.ENTITY_TYPE, key(name), EntityType.Builder.<RoadMob>of((type, level) -> new RoadMob(type, level, kind), MobCategory.MONSTER)
+				.sized(width, height).eyeHeight(height * 0.85F).noLootTable().clientTrackingRange(8).updateInterval(2).build(key(name)));
 	}
 
 	private static EntityType<Hushed> hushed(String name, Hushed.Rank rank, float width, float height) {
@@ -151,6 +169,12 @@ public final class MagusEntities {
 		FabricDefaultAttributeRegistry.register(HUSHED_CUB, Hushed.attributes(Hushed.Rank.CUB));
 		FabricDefaultAttributeRegistry.register(HUSHED_STALKER, Hushed.attributes(Hushed.Rank.STALKER));
 		FabricDefaultAttributeRegistry.register(HUSHED_SEER, Hushed.attributes(Hushed.Rank.SEER));
+		FabricDefaultAttributeRegistry.register(FOOTPAD, RoadMob.attributes(RoadMob.Kind.FOOTPAD));
+		FabricDefaultAttributeRegistry.register(BAILIFF, RoadMob.attributes(RoadMob.Kind.BAILIFF));
+		FabricDefaultAttributeRegistry.register(TOLL_TROLL, RoadMob.attributes(RoadMob.Kind.TROLL));
+		FabricDefaultAttributeRegistry.register(PACK_SNAIL, PackSnail.attributes());
+		FabricDefaultAttributeRegistry.register(STALLKEEPER, Stallkeeper.attributes());
+		FabricDefaultAttributeRegistry.register(COLLECTOR, CollectorEntity.attributes());
 		FabricDefaultAttributeRegistry.register(KIND_VAYLE, KindVayleEntity.attributes());
 		FabricDefaultAttributeRegistry.register(VAYLE_DREAM, KindVayleEntity.attributes());
 		FabricDefaultAttributeRegistry.register(FIRST_TRY, FirstTryEntity.attributes());

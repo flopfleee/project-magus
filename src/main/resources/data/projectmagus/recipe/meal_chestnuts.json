@@ -1,0 +1,13 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:paper",
+		"minecraft:cocoa_beans",
+		"minecraft:cocoa_beans",
+		"minecraft:charcoal"
+	],
+	"result": {
+		"id": "projectmagus:meal_chestnuts",
+		"count": 1
+	}
+}

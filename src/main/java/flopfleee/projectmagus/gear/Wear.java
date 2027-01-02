@@ -25,6 +25,11 @@ public enum Wear {
 	HUSH_JERKIN(Piece.CHESTPLATE, Suit.HUSHED, 5, 0.03F, 0.02F, 0, 0.02F, 0),
 	HUSH_TROUSERS(Piece.LEGGINGS, Suit.HUSHED, 4, 0.01F, 0.01F, 0, 0.03F, 0),
 	HUSH_SOLES(Piece.BOOTS, Suit.HUSHED, 2, 0.01F, 0, 5, 0.03F, 0),
+	// For people who are always on the way to somewhere.
+	WAYFARER_HAT(Piece.HELMET, Suit.WAYFARER, 3, 0.03F, 0.01F, 10, 0, 0),
+	WAYFARER_COAT(Piece.CHESTPLATE, Suit.WAYFARER, 6, 0.04F, 0.03F, 0, 0.02F, 0),
+	WAYFARER_TROUSERS(Piece.LEGGINGS, Suit.WAYFARER, 5, 0.02F, 0.02F, 0, 0.03F, 0),
+	WAYFARER_BOOTS(Piece.BOOTS, Suit.WAYFARER, 3, 0.02F, 0.01F, 0, 0.03F, 0.05F),
 	// And the ones that there is only one sort of.
 	WYRMBONE_HELM(Piece.HELMET, null, 3, 0, 0.05F, 0, 0, 0.1F),
 	HOLLOW_CROWN(Piece.HELMET, null, 1, 0.03F, 0, 40, 0.03F, 0),
@@ -33,7 +38,10 @@ public enum Wear {
 	STARHIDE_MANTLE(Piece.CHESTPLATE, null, 5, 0.04F, 0.03F, 25, 0, 0),
 	ASHWALKERS(Piece.BOOTS, null, 2, 0, 0.03F, 0, 0.02F, 0),
 	SHADOWSTEPS(Piece.BOOTS, null, 2, 0.02F, 0, 10, 0.04F, 0),
-	MOONLIT_GAUNTLET(Piece.GAUNTLET, null, 0, 0.06F, 0, 10, 0, 0);
+	MOONLIT_GAUNTLET(Piece.GAUNTLET, null, 0, 0.06F, 0, 10, 0, 0),
+	TALLY_HAT(Piece.HELMET, null, 3, 0.05F, 0.02F, 0, 0.02F, 0),
+	SEVEN_LEAGUE_BOOTS(Piece.BOOTS, null, 3, 0, 0.02F, 0, 0.05F, 0),
+	SLEIGHT_GLOVE(Piece.GAUNTLET, null, 0, 0.04F, 0, 15, 0.04F, 0);
 
 	public static final Wear[] ALL = values();
 	public final Piece piece;

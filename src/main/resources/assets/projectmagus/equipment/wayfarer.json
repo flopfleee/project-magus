@@ -1,0 +1,14 @@
+{
+	"layers": {
+		"humanoid": [
+			{
+				"texture": "projectmagus:wayfarer"
+			}
+		],
+		"humanoid_leggings": [
+			{
+				"texture": "projectmagus:wayfarer"
+			}
+		]
+	}
+}

@@ -92,6 +92,10 @@ public final class MagusCommand {
 									ServerPlayer tracker = c.getSource().getPlayerOrException();
 									return flopfleee.projectmagus.gloam.Gloam.here(tracker.level()) && flopfleee.projectmagus.gloam.Tracks.begin(tracker.level(), tracker) ? 1 : 0;
 								})))
+						.then(op("crossing").executes(c -> flopfleee.projectmagus.crossing.Crossing.enter(c.getSource().getPlayerOrException()) ? 1 : 0)
+								.then(Commands.literal("leave").executes(c -> flopfleee.projectmagus.crossing.Crossing.leave(c.getSource().getPlayerOrException()) ? 1 : 0))
+								.then(Commands.literal("market").executes(c -> flopfleee.projectmagus.crossing.Crossing.market(c.getSource().getPlayerOrException()) ? 1 : 0))
+								.then(Commands.literal("boss").executes(c -> flopfleee.projectmagus.crossing.Crossing.visit(c.getSource().getPlayerOrException()) ? 1 : 0)))
 						.then(op("kiln").then(Commands.literal("volcano").executes(c -> volcano(c, false))).then(Commands.literal("erupt").executes(c -> volcano(c, true)))
 								.then(Commands.literal("boss").executes(c -> flopfleee.projectmagus.kiln.Kiln.visit(c.getSource().getPlayerOrException()) ? 1 : 0))
 								.executes(c -> flopfleee.projectmagus.kiln.Kiln.enter(c.getSource().getPlayerOrException()) ? 1 : 0)

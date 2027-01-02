@@ -1,0 +1,14 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:smooth_stone",
+		"minecraft:smooth_stone",
+		"minecraft:smooth_stone",
+		"minecraft:smooth_stone",
+		"minecraft:gold_nugget"
+	],
+	"result": {
+		"id": "projectmagus:waystone",
+		"count": 4
+	}
+}

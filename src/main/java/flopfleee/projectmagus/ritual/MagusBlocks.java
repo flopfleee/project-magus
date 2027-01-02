@@ -55,6 +55,15 @@ public final class MagusBlocks {
 	public static final BlockEntityType<flopfleee.projectmagus.gloam.LoomEntity> LOOM_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ProjectMagus.id("loom"),
 			new BlockEntityType<>(flopfleee.projectmagus.gloam.LoomEntity::new, Set.of(LOOM, BASIN)));
 
+	/** What the roads are mostly made of out there. Each one was the middle of somewhere. */
+	public static final Block WAYSTONE = plain("waystone", BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(1.5F, 6).requiresCorrectToolForDrops().sound(SoundType.DEEPSLATE_TILES));
+	public static final Block SIGNPOST = special("signpost", flopfleee.projectmagus.crossing.CrossBlocks.Signpost::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2, 4).sound(SoundType.WOOD).noOcclusion());
+	public static final Block WAYWARD_DOOR = special("wayward_door", flopfleee.projectmagus.crossing.CrossBlocks.Doorway::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(-1, 3600000).noLootTable().sound(SoundType.AMETHYST).noCollision().noOcclusion().lightLevel(state -> 11));
+	public static final Block WAY_OUT = special("way_out", flopfleee.projectmagus.crossing.CrossBlocks.Doorway::new, BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).strength(-1, 3600000).noLootTable().sound(SoundType.AMETHYST).noCollision().noOcclusion().lightLevel(state -> 13));
+	public static final BlockEntityType<flopfleee.projectmagus.crossing.DoorwayEntity> DOORWAY_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ProjectMagus.id("doorway"),
+			new BlockEntityType<>(flopfleee.projectmagus.crossing.DoorwayEntity::new, Set.of(WAYWARD_DOOR, WAY_OUT)));
+	public static final java.util.List<Item> CROSSING_ITEMS = java.util.List.of(item("waystone", WAYSTONE, Rarity.COMMON), item("signpost", SIGNPOST, Rarity.COMMON));
+
 	private MagusBlocks() {
 	}
 

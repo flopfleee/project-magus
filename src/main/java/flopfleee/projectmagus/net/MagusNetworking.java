@@ -172,6 +172,37 @@ public final class MagusNetworking {
 		}
 	}
 
+	/** Server to client: how the card game is going. */
+	public record Cards(int state, int card, int last, int pot, int round) implements CustomPacketPayload {
+		public static final Type<Cards> TYPE = new Type<>(ProjectMagus.id("cards"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Cards> CODEC = StreamCodec.of((buf, p) -> {
+			buf.writeByte(p.state);
+			buf.writeByte(p.card);
+			buf.writeByte(p.last);
+			buf.writeVarInt(p.pot);
+			buf.writeByte(p.round);
+		}, buf -> new Cards(buf.readByte(), buf.readByte(), buf.readByte(), buf.readVarInt(), buf.readByte()));
+
+		@Override
+		public Type<Cards> type() {
+			return TYPE;
+		}
+	}
+
+	/** Client to server: something said at the card table. */
+	public record CardsDo(int what, int stake) implements CustomPacketPayload {
+		public static final Type<CardsDo> TYPE = new Type<>(ProjectMagus.id("cards_do"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, CardsDo> CODEC = StreamCodec.of((buf, p) -> {
+			buf.writeByte(p.what);
+			buf.writeByte(p.stake);
+		}, buf -> new CardsDo(buf.readByte(), buf.readByte()));
+
+		@Override
+		public Type<CardsDo> type() {
+			return TYPE;
+		}
+	}
+
 	/** Client to server: pushing back in a clash. */
 	public record Push() implements CustomPacketPayload {
 		public static final Type<Push> TYPE = new Type<>(ProjectMagus.id("push"));
@@ -596,6 +627,8 @@ public final class MagusNetworking {
 
 	public static void init() {
 		PayloadTypeRegistry.serverboundPlay().register(Cast.TYPE, Cast.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(CardsDo.TYPE, CardsDo.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Cards.TYPE, Cards.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Strike.TYPE, Strike.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Block.TYPE, Block.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Enrol.TYPE, Enrol.CODEC);
@@ -652,6 +685,10 @@ public final class MagusNetworking {
 			if (spell == null) {
 				return;
 			}
+			if (flopfleee.projectmagus.realm.Seals.shut(player, payload.slot())) {
+				flopfleee.projectmagus.MagusSounds.play(player.level(), player.position(), flopfleee.projectmagus.MagusSounds.FIZZLE, 0.5F, 0.8F);
+				return;
+			}
 			Vec3 move = Vec3.ZERO;
 			if (Float.isFinite(payload.moveX()) && Float.isFinite(payload.moveZ())) {
 				move = new Vec3(payload.moveX(), 0, payload.moveZ());
@@ -659,6 +696,7 @@ public final class MagusNetworking {
 			}
 			SpellEngine.tryCast(player, spell, move);
 		});
+		ServerPlayNetworking.registerGlobalReceiver(CardsDo.TYPE, (payload, context) -> flopfleee.projectmagus.crossing.CardGame.act(context.player(), payload.what(), payload.stake()));
 		ServerPlayNetworking.registerGlobalReceiver(Strike.TYPE, (payload, context) -> {
 			ServerPlayer player = context.player();
 			if ((Spellbook.of(player).awakened() || SpellEngine.state(player).inArena) && Strikes.handsFree(player)) {

@@ -1,0 +1,13 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:apple",
+		"minecraft:apple",
+		"minecraft:sugar",
+		"minecraft:glass_bottle"
+	],
+	"result": {
+		"id": "projectmagus:meal_cider",
+		"count": 1
+	}
+}
