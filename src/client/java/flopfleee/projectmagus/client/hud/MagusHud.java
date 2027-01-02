@@ -166,6 +166,18 @@ public final class MagusHud {
 				outline(graphics, x, y, SLOT - 2, SLOT - 2, 0x40FFFFFF);
 			}
 			if (Pad.current.inUse()) {
+				if (Fight2D.active()) {
+					// What to press, small enough to fit, with something behind it.
+					String input = Pad.current.slot(slot).getString();
+					float small = 0.75F;
+					graphics.fill(x, y, x + Math.round(font.width(input) * small) + 3, y + 8, 0xC0100A1C);
+					graphics.pose().pushMatrix();
+					graphics.pose().translate(x + 2, y + 1);
+					graphics.pose().scale(small, small);
+					graphics.text(font, input, 0, 0, input.equals(flopfleee.projectmagus.client.arena.Motions.last) && System.currentTimeMillis() - flopfleee.projectmagus.client.arena.Motions.lastAt < 500 ? 0xFFFFE08A : 0xFFFFFFFF);
+					graphics.pose().popMatrix();
+					continue;
+				}
 				graphics.text(font, Pad.current.slot(slot), x - 1, y - 1, 0xFFFFFFFF);
 				continue;
 			}

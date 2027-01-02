@@ -719,7 +719,7 @@ Your rank goes in front of your name, and its trim goes on your school's robes. 
 Operators have `/magus ladder set <player> <rating>` and `/magus ladder clear [player]`. In the config, `rankedDuels` and `rankTitles` turn off ranked matches and the titles on names.
 
 ## Controllers
-Install [Controllable](https://www.curseforge.com/minecraft/mc-mods/controllable) and the [Framework](https://www.curseforge.com/minecraft/mc-mods/framework) library it needs, both for Fabric 26.3. They only go on the client, and the mod works without them. In 2D the whole pad is used as above. Everywhere else Controllable's own controls stay the same, with these on top:
+Install [Controllable](https://www.curseforge.com/minecraft/mc-mods/controllable) and the [Framework](https://www.curseforge.com/minecraft/mc-mods/framework) library it needs, both for Fabric 26.3. They only go on the client, and the mod works without them. In 2D the whole pad is laid out like Mortal Kombat, as below. Everywhere else Controllable's own controls stay the same, with these on top:
 
 | Button | What it does |
 |---|---|
@@ -732,6 +732,37 @@ Install [Controllable](https://www.curseforge.com/minecraft/mc-mods/controllable
 | Hold LB, then Select | Open the grimoire |
 
 A quick tap of LB still scrolls the hotbar. The spell slots show controller buttons while you're using one, and it rumbles when you hit or get hit. Both layouts can be changed in Controllable's settings, under "Project Magus".
+
+### 2D, with a controller
+The four face buttons are two fists and two feet, and they go by numbers: **1** front punch (X), **2** back punch (Y), **3** front kick (A) and **4** back kick (B). On a PlayStation pad that is Square, Triangle, Cross and Circle.
+
+| Button | What it does |
+|---|---|
+| D-pad or left stick | Walk, crouch, and up to jump. Tap twice to dash |
+| X, Y, A, B | 1, 2, 3, 4 |
+| RT | Block. Hold down as well to block low |
+| LT | Run |
+| LB | Throw |
+| RB | Use the stage |
+| LT and RT together | Breaker, or your super |
+| Forwards and RT, in a combo | Breaker |
+| Left stick click | Breaker, or your super |
+| Select, right stick click | In practice: change what the dummy does, start over |
+
+Every spell has an input of its own, which never changes whatever else you've picked. They're written the way fighting games write them: **D** is down, **F** is towards the other one, **B** is away, and the number is the button to finish on. Fire Eater is **DB3**: down, back, front kick. They turn round when you do. The input is on each spell slot during a match, and next to the spell's name in the grimoire and on the Variations tab. Hold block as you finish the input to enhance it, if you have the meter.
+
+| Strikes | |
+|---|---|
+| 1, 2 | Jab, cross |
+| 3 | A straight kick to the middle, which can't be ducked |
+| 4 | Roundhouse. High, and sends them away |
+| B2 | Overhead |
+| B4, D4 | Sweep |
+| D1 | Body blow. The quickest thing from a crouch |
+| D2 | Uppercut |
+| D3 | A poke at the shins |
+| 3 or 4 in the air | Flying kick |
+| The third hit of a string | 1 holds them there, 2 launches, 3 shoves and 4 is a roundhouse |
 
 ## Against ordinary Minecraft
 Wards stop things that aren't spells too, and stop explosions throwing you.

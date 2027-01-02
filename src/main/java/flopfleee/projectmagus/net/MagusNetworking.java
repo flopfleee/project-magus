@@ -46,9 +46,9 @@ public final class MagusNetworking {
 	/** Client to server: a hand strike, and what was held at the time. */
 	public record Strike(Strikes.Press press) implements CustomPacketPayload {
 		public static final Type<Strike> TYPE = new Type<>(ProjectMagus.id("strike"));
-		public static final StreamCodec<RegistryFriendlyByteBuf, Strike> CODEC = StreamCodec.of((buf, p) -> buf.writeByte((p.press.back() ? 1 : 0) | (p.press.low() ? 2 : 0) | (p.press.rush() ? 4 : 0) | (p.press.forward() ? 8 : 0) | (p.press.grab() ? 16 : 0)), buf -> {
+		public static final StreamCodec<RegistryFriendlyByteBuf, Strike> CODEC = StreamCodec.of((buf, p) -> buf.writeByte((p.press.limb() & 7) << 5 | (p.press.back() ? 1 : 0) | (p.press.low() ? 2 : 0) | (p.press.rush() ? 4 : 0) | (p.press.forward() ? 8 : 0) | (p.press.grab() ? 16 : 0)), buf -> {
 			int bits = buf.readByte();
-			return new Strike(new Strikes.Press((bits & 1) != 0, (bits & 2) != 0, (bits & 4) != 0, (bits & 8) != 0, (bits & 16) != 0));
+			return new Strike(new Strikes.Press((bits & 1) != 0, (bits & 2) != 0, (bits & 4) != 0, (bits & 8) != 0, (bits & 16) != 0, Math.min(4, bits >> 5 & 7)));
 		});
 
 		@Override

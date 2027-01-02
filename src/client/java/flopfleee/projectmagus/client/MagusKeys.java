@@ -97,7 +97,7 @@ public final class MagusKeys {
 	}
 
 	/** Whether they are in a clash, where every button does the same thing. */
-	private static boolean pushing() {
+	public static boolean pushing() {
 		if (flopfleee.projectmagus.client.fx.ClashFx.mine() == null) {
 			return false;
 		}

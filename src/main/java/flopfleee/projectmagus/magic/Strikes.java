@@ -46,7 +46,16 @@ public final class Strikes {
 		/** Coming down on them out of a jump. */
 		JUMP(Height.OVERHEAD, 1.5F, 3, 8, 14),
 		/** Takes hold of them. They have a moment to break it. */
-		THROW(Height.THROW, 4, 6, 18, 22);
+		THROW(Height.THROW, 4, 6, 18, 22),
+		// The rest need a controller, where there is a button for each hand and each foot.
+		/** A straight kick to the middle. Slower than a jab, and nobody can duck it. */
+		KICK(Height.MID, 1.25F, 5, 8, 13),
+		/** A big kick round to the head, that sends them away. */
+		ROUNDHOUSE(Height.HIGH, 2.25F, 7, 12, 16),
+		/** A punch from a crouch. The quickest thing that there is from down there. */
+		BODY_BLOW(Height.MID, 0.75F, 4, 8, 10),
+		/** Foot first out of a jump. Reaches further than a fist, and pushes them back. */
+		FLYING_KICK(Height.OVERHEAD, 1.75F, 4, 9, 12);
 
 		public final Height height;
 		public final float damage;
@@ -65,13 +74,13 @@ public final class Strikes {
 		/** Whether a spell has to come next. */
 		public boolean endsString() {
 			return switch (this) {
-				case JAB, CROSS, OVERHEAD, JUMP, POKE -> false;
+				case JAB, CROSS, OVERHEAD, JUMP, POKE, KICK, BODY_BLOW, FLYING_KICK -> false;
 				default -> true;
 			};
 		}
 
 		public boolean heavy() {
-			return this != JAB && this != CROSS && this != POKE;
+			return this != JAB && this != CROSS && this != POKE && this != KICK && this != BODY_BLOW;
 		}
 
 		public String animation() {
@@ -87,8 +96,12 @@ public final class Strikes {
 	 * @param rush sprinting: a string ends with a shove
 	 * @param forward towards them
 	 * @param grab blocking: a throw
+	 * @param limb which one of them it was, on a controller: 1 and 2 are the fists and 3 and 4 the feet. 0 if there is only the one button
 	 */
-	public record Press(boolean back, boolean low, boolean rush, boolean forward, boolean grab) {
+	public record Press(boolean back, boolean low, boolean rush, boolean forward, boolean grab, int limb) {
+		public Press(boolean back, boolean low, boolean rush, boolean forward, boolean grab) {
+			this(back, low, rush, forward, grab, 0);
+		}
 	}
 
 	public static final int STRING = 3;
@@ -160,11 +173,14 @@ public final class Strikes {
 		// The slower openers are for getting past a block. Once a combo is going, the buttons are the ones for keeping it going.
 		boolean opening = step == 0 && (target == null || SpellEngine.state(target).comboHits == 0);
 		if (opening && !state.caster.onGround() && (target == null || target.onGround())) {
-			return Kind.JUMP;
+			return press.limb > 2 ? Kind.FLYING_KICK : Kind.JUMP;
 		}
 		if (opening && press.grab && state.caster.onGround()) {
 			state.throwBack = press.back;
 			return Kind.THROW;
+		}
+		if (press.limb > 0) {
+			return limb(press, step, opening);
 		}
 		if (press.low) {
 			return press.forward ? Kind.UPPERCUT : opening && !press.back ? Kind.POKE : Kind.SWEEP;
@@ -173,6 +189,35 @@ public final class Strikes {
 			return Kind.OVERHEAD;
 		}
 		return step == 0 ? Kind.JAB : step == 1 ? Kind.CROSS : press.back ? Kind.LAUNCHER : press.rush ? Kind.SHOVE : Kind.HEAVY;
+	}
+
+	/** With four buttons, what somebody does is the one they pressed, and which way they were holding. */
+	private static Kind limb(Press press, int step, boolean opening) {
+		if (press.low) {
+			return switch (press.limb) {
+				case 1 -> Kind.BODY_BLOW;
+				case 2 -> Kind.UPPERCUT;
+				case 3 -> opening ? Kind.POKE : Kind.SWEEP;
+				default -> Kind.SWEEP;
+			};
+		}
+		if (press.back && press.limb == 4) {
+			return Kind.SWEEP;
+		}
+		if (step < 2) {
+			return switch (press.limb) {
+				case 1 -> step == 0 ? Kind.JAB : Kind.CROSS;
+				case 2 -> opening && press.back ? Kind.OVERHEAD : Kind.CROSS;
+				case 3 -> Kind.KICK;
+				default -> Kind.ROUNDHOUSE;
+			};
+		}
+		return switch (press.limb) {
+			case 1 -> Kind.HEAVY;
+			case 2 -> Kind.LAUNCHER;
+			case 3 -> Kind.SHOVE;
+			default -> Kind.ROUNDHOUSE;
+		};
 	}
 
 	/** Strikes need an empty hand, or a grimoire in it. With anything else, the attack button does what it always did. */
@@ -210,7 +255,7 @@ public final class Strikes {
 		state.strikeBuffer = 0;
 		Ringcraft.retaliated(state);
 		LivingEntity target = target(state);
-		if (target != null && !(kind == Kind.JUMP && state.inArena)) {
+		if (target != null && !((kind == Kind.JUMP || kind == Kind.FLYING_KICK) && state.inArena)) {
 			stepIn(caster, target);
 		}
 		Decoys.reveal(state);
@@ -282,10 +327,10 @@ public final class Strikes {
 			if (state.strikeTick == state.strike.startup && !state.strikeThrown) {
 				state.strikeThrown = true;
 				land(state);
-			} else if (state.inArena && state.strike == Kind.JUMP && state.strikeThrown && !state.strikeLanded && !state.strikeBlocked && !state.caster.onGround()) {
+			} else if (state.inArena && (state.strike == Kind.JUMP || state.strike == Kind.FLYING_KICK) && state.strikeThrown && !state.strikeLanded && !state.strikeBlocked && !state.caster.onGround()) {
 				land(state); // out there all the way down
 				if (state.strike != null) {
-					state.strikeTick = Math.min(state.strikeTick, Kind.JUMP.startup + 1);
+					state.strikeTick = Math.min(state.strikeTick, state.strike.startup + 1);
 				}
 			}
 			if (state.strike != null && state.strikeTick >= state.strike.startup + state.strike.recovery) {
@@ -325,7 +370,7 @@ public final class Strikes {
 			return false;
 		}
 		if (state.strike != null) {
-			return state.strike == Kind.POKE || state.strike == Kind.SWEEP || state.strike == Kind.UPPERCUT && state.strikeTick < Kind.UPPERCUT.startup;
+			return state.strike == Kind.POKE || state.strike == Kind.BODY_BLOW || state.strike == Kind.SWEEP || state.strike == Kind.UPPERCUT && state.strikeTick < Kind.UPPERCUT.startup;
 		}
 		return state.casting == null && crouched(state);
 	}
@@ -548,7 +593,10 @@ public final class Strikes {
 		double drift = Math.max(0.08, 0.3 - 0.012 * theirs.comboHits); // the longer it goes on, the heavier they get
 		Vec3 flat = Vec3.directionFromRotation(0, caster.getYRot());
 		Vec3 knock = switch (kind) {
-			case JAB, CROSS -> aloft ? flat.scale(0.05).add(0, drift, 0) : flat.scale(0.06).add(0, 0.02, 0);
+			case JAB, CROSS, BODY_BLOW -> aloft ? flat.scale(0.05).add(0, drift, 0) : flat.scale(0.06).add(0, 0.02, 0);
+			case KICK -> aloft ? flat.scale(0.08).add(0, drift, 0) : flat.scale(0.12).add(0, 0.03, 0);
+			case ROUNDHOUSE -> flat.scale(0.82).add(0, aloft ? drift + 0.12 : 0.24, 0);
+			case FLYING_KICK -> aloft ? flat.scale(0.5).add(0, -0.1, 0) : flat.scale(0.3).add(0, 0.05, 0);
 			case HEAVY -> aloft ? flat.scale(0.1).add(0, drift + 0.08, 0) : flat.scale(0.14).add(0, 0.05, 0);
 			case LAUNCHER -> flat.scale(0.1).add(0, 0.8, 0);
 			case SWEEP -> flat.scale(0.08).add(0, 0.26, 0);

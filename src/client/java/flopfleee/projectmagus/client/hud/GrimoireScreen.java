@@ -51,6 +51,7 @@ public class GrimoireScreen extends Screen {
 	private final GrimoireTabs tab;
 	/** Shrinks the page to fit in squarer windows. */
 	private float fit = 1;
+	private int lastX, lastY;
 	private int left;
 	private int top;
 
@@ -155,6 +156,8 @@ public class GrimoireScreen extends Screen {
 	}
 
 	private void page(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+		lastX = mouseX;
+		lastY = mouseY;
 		Spellbook book = Spellbook.of(minecraft.player);
 		graphics.fill(left - 2, top - 2, left + WIDTH + 2, top + HEIGHT + 2, 0xFF6B4A23);
 		graphics.fill(left - 1, top - 1, left + WIDTH + 1, top + HEIGHT + 1, 0xFFC79A4B);
@@ -267,6 +270,13 @@ public class GrimoireScreen extends Screen {
 	private int heading(GuiGraphicsExtractor graphics) {
 		int x = columnX();
 		graphics.text(font, selected.title(), x, top + 26, 0xFF000000 | selected.colour);
+		String input = flopfleee.projectmagus.magic.Notation.of(selected);
+		if (input != null && font.width(selected.title()) + font.width(input) + font.width(selected.tier.title()) + 12 < columnWidth()) {
+			graphics.text(font, input, x + font.width(selected.title()) + 6, top + 26, 0xFF8A7FA6);
+			if (inside(lastX, lastY, x, top + 24, columnWidth(), 12)) {
+				graphics.setTooltipForNextFrame(font, Component.translatable("screen.projectmagus.input", input), Math.round(lastX * fit), Math.round(lastY * fit));
+			}
+		}
 		Component tier = selected.tier.title();
 		graphics.text(font, tier, x + columnWidth() - font.width(tier), top + 26, 0xFFFFFFFF);
 		return top + 37;

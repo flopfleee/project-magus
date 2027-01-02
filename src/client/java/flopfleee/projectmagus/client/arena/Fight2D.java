@@ -104,6 +104,14 @@ public final class Fight2D {
 		return player != null && arena != null && player.getId() == arena.second() ? 1 : 0;
 	}
 
+	public static boolean leansRight() {
+		return facingRight;
+	}
+
+	static boolean facingRight() {
+		return facingRight;
+	}
+
 	static int flags(int side) {
 		return side == 0 ? meters.flags1() : meters.flags2();
 	}
@@ -194,6 +202,7 @@ public final class Fight2D {
 		} else {
 			stop();
 		}
+		Motions.clear();
 	}
 
 	private static void stop() {
@@ -284,6 +293,7 @@ public final class Fight2D {
 				TRAIL[i] = Math.max(health, TRAIL[i] - 0.018F);
 			}
 		}
+		Pad.current.poll();
 		if (fighting()) {
 			LivingEntity foe = fighter(player.getId() == arena.first() ? 1 : 0);
 			if (foe != null && !mine(MagusNetworking.ArenaMeters.HELPLESS)) {

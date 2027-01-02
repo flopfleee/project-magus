@@ -4,6 +4,7 @@ import flopfleee.projectmagus.duel.DuelManager;
 import flopfleee.projectmagus.magic.CasterState;
 import flopfleee.projectmagus.magic.Spell;
 import flopfleee.projectmagus.magic.SpellEngine;
+import flopfleee.projectmagus.magic.SpellTier;
 import flopfleee.projectmagus.magic.Strikes;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -547,5 +548,27 @@ public class StrikeTests {
 			flopfleee.projectmagus.ProjectMagus.LOGGER.info("[strike test] {} hits, {} free ticks, {} health left, got to step {}", best[0], gap[0], t.b.getHealth(), next[0]);
 			check(helper, best[0] >= 13, "expected thirteen hits, but got " + best[0] + " and reached step " + next[0]);
 		});
+	}
+
+	@GameTest(structure = ARENA)
+	public void everySpellHasAnInputOfItsOwn(GameTestHelper helper) {
+		java.util.Map<String, Spell> taken = new java.util.HashMap<>();
+		for (Spell spell : Spell.ALL) {
+			String input = flopfleee.projectmagus.magic.Notation.of(spell);
+			boolean ring = spell.tier != SpellTier.MYTHIC && spell.tier != SpellTier.ULTIMATE;
+			helper.assertTrue(ring == (input != null), Component.literal(spell + " is " + input));
+			if (input != null) {
+				helper.assertTrue(input.matches("[DBF]{2,3}[1-4]"), Component.literal(spell + " is " + input));
+				Spell other = taken.put(input, spell);
+				helper.assertTrue(other == null, Component.literal(input + " is both " + spell + " and " + other));
+			}
+		}
+		helper.assertTrue(flopfleee.projectmagus.magic.Notation.of(Spell.FIRE_EATER).equals("DB3"), Component.literal("eating fire is down, back, front kick"));
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 80, skyAccess = true, structure = ARENA)
+	public void aKickKicksAndARoundhouseSendsThemAway(GameTestHelper helper) {
+		against(helper, new Strikes.Press(false, false, false, false, false, 3), Strikes.Kind.KICK, false, false);
 	}
 }

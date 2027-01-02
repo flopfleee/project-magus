@@ -366,6 +366,37 @@ public class SelectScreen extends Screen {
 		return true;
 	}
 
+	public static boolean open() {
+		return net.minecraft.client.Minecraft.getInstance().gui.screen() instanceof SelectScreen;
+	}
+
+	/** From a controller: L, R, U and D to look, A to pick, B to go back and E to change the one that they are looking at. @return whether this screen is there */
+	public static boolean pad(char what) {
+		if (!(net.minecraft.client.Minecraft.getInstance().gui.screen() instanceof SelectScreen screen)) {
+			return false;
+		}
+		switch (what) {
+			case 'L' -> screen.look(screen.at - 1);
+			case 'R' -> screen.look(screen.at + 1);
+			case 'U' -> screen.look(screen.at - screen.columns() >= 0 ? screen.at - screen.columns() : screen.at);
+			case 'D' -> screen.look(screen.at + screen.columns());
+			case 'A' -> screen.lock();
+			case 'B' -> screen.send(screen.ready(screen.mine()) ? SelectDo.UNLOCK : SelectDo.LEAVE, screen.at);
+			case 'E' -> screen.edit();
+			default -> {
+			}
+		}
+		return true;
+	}
+
+	private void edit() {
+		if (!ready(mine())) {
+			VariationScreen.look(at - 1); // theirs are numbered from the one after what is equipped
+			send(SelectDo.EDIT, at);
+			minecraft.gui.setScreen(new VariationScreen(this));
+		}
+	}
+
 	@Override
 	public boolean keyPressed(KeyEvent event) {
 		var options = minecraft.options;
@@ -382,10 +413,7 @@ public class SelectScreen extends Screen {
 		} else if (event.isDown() || options.keyDown.matches(event)) {
 			look(at + columns());
 		} else if (options.keyInventory.matches(event) && !ready(mine())) {
-			// Theirs are numbered from the one after what is equipped.
-			VariationScreen.look(at - 1);
-			send(SelectDo.EDIT, at);
-			minecraft.gui.setScreen(new VariationScreen(this));
+			edit();
 		} else {
 			return false;
 		}

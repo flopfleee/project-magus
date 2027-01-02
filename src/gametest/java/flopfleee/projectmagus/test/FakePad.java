@@ -16,6 +16,7 @@ final class FakePad extends Controller implements ArenaFilm.Hands {
 	private float rightX;
 	private float rightY;
 	int rumbles;
+	net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext context;
 
 	static FakePad plugIn() {
 		FakePad pad = new FakePad();
@@ -55,7 +56,7 @@ final class FakePad extends Controller implements ArenaFilm.Hands {
 
 	@Override
 	public void jump(boolean on) {
-		hold(Buttons.A, on);
+		hold(Buttons.DPAD_UP, on);
 	}
 
 	@Override
@@ -65,16 +66,20 @@ final class FakePad extends Controller implements ArenaFilm.Hands {
 
 	@Override
 	public void slot(int slot, boolean on) {
-		switch (slot) {
-			case 0 -> hold(Buttons.RIGHT_BUMPER, on);
-			case 1 -> hold(Buttons.RIGHT_TRIGGER, on);
-			case 2 -> hold(Buttons.LEFT_BUMPER, on);
-			case 3 -> hold(Buttons.LEFT_TRIGGER, on);
-			case 4 -> rightStick(0, on ? -1 : 0);
-			case 5 -> rightStick(on ? 1 : 0, 0);
-			case 6 -> rightStick(0, on ? 1 : 0);
-			default -> rightStick(on ? -1 : 0, 0);
+		// What it takes is different for each spell, so this does whatever is written next to it.
+		var spell = context.computeOnClient(minecraft -> flopfleee.projectmagus.magic.Spellbook.of(minecraft.player).inSlot(slot));
+		if (on) {
+			context.runOnClient(minecraft -> {
+				for (char way : flopfleee.projectmagus.magic.Notation.motion(spell).toCharArray()) {
+					flopfleee.projectmagus.client.arena.Motions.push(way == 'D' ? 'D' : way == 'F' == flopfleee.projectmagus.client.arena.Fight2D.leansRight() ? 'R' : 'L');
+				}
+			});
 		}
+		hold(limb(flopfleee.projectmagus.magic.Notation.button(spell)), on);
+	}
+
+	static int limb(int number) {
+		return new int[] {Buttons.X, Buttons.Y, Buttons.A, Buttons.B}[Math.max(1, number) - 1];
 	}
 
 	@Override

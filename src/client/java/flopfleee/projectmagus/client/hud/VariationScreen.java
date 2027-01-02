@@ -308,6 +308,10 @@ public class VariationScreen extends Screen {
 		if (shown != null) {
 			graphics.text(font, shown.title(), x, y, 0xFF000000 | shown.colour);
 			Component cost = Component.translatable("screen.projectmagus.cost", shown.mana, String.format(Locale.ROOT, "%.1f", shown.cooldown / 20F));
+			String input = flopfleee.projectmagus.magic.Notation.of(shown);
+			if (input != null) {
+				cost = Component.empty().append(Component.literal(input + "   ").withColor(0xF0D59A)).append(cost);
+			}
 			graphics.text(font, cost, x + wide - font.width(cost), y, 0xFF9C8FB8);
 			words(graphics, shown.text("desc"), x, y + 11, wide, 0.85F, 0xFFD6CCE8);
 		} else {

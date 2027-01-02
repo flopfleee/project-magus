@@ -876,6 +876,37 @@ anim("strike_jump", 11, [
     (7, "outquad", dict(rl=dict(r=[-50, 0, 6], b=10))),
     (11, "inoutquad", REST),
 ])
+# Knee up, and then the sole of the foot, straight out.
+anim("strike_kick", 13, [
+    (0, "linear", REST),
+    (3, "outquad", dict(b=dict(r=[-4, 14, 0], p=[0, 0.4, 1]), h=[2, -12, 0], rl=dict(r=[-98, 0, 4], b=104), ll=dict(r=[-10, 0, -4], b=16), ra=dict(r=[-60, -18, 14], b=-88), la=dict(r=[-66, 22, -12], b=-84))),
+    (5, "outexpo", dict(b=dict(r=[-20, 20, 0], p=[0, 0.4, -4]), h=[14, -18, 0], rl=dict(r=[-94, 0, 4], b=0), ll=dict(r=[8, 0, -4], b=12), ra=dict(r=[-10, 0, 30], b=-60), la=dict(r=[-70, 20, -20], b=-76))),
+    (8, "outquad", dict(rl=dict(r=[-86, 0, 4], b=24))),
+    (13, "inoutquad", GUARD_UP),
+])
+# Turns right round on one foot, and the other one arrives at head height.
+anim("strike_roundhouse", 19, [
+    (0, "linear", REST),
+    (4, "outquad", dict(b=dict(r=[0, 70, 0], p=[0, 0, 1]), h=[0, -56, 0], rl=dict(r=[-70, 0, 24], b=100), ll=dict(r=[-6, 0, -4], b=14), ra=dict(r=[-50, 0, 30], b=-80), la=dict(r=[-70, 0, -30], b=-70))),
+    (7, "outexpo", dict(b=dict(r=[-18, -50, 18], p=[0, 0.6, -3]), h=[10, 36, -14], rl=dict(r=[-124, -10, 20], b=0), ll=dict(r=[6, 0, -6], b=8), ra=dict(r=[34, 0, 44], b=-24), la=dict(r=[-80, 0, -50], b=-50))),
+    (11, "outquad", dict(b=dict(r=[-10, -96, 12], p=[0, 0, -2]), h=[6, 60, -8], rl=dict(r=[-96, -10, 26], b=30))),
+    (19, "inoutquad", REST),
+])
+# Short, and into the ribs.
+anim("strike_body_blow", 12, [
+    (0, "linear", dict(ra=dict(r=[-20, 0, 16], b=-96))),
+    (2, "outquad", dict(b=dict(r=[26, 26, 0], p=[0, -6, 0]), h=[-20, -22, 0], ra=dict(r=[10, 0, 18], b=-112), la=dict(r=[-64, 24, -10], b=-90), **legs(58, 9, 8))),
+    (4, "outexpo", dict(b=dict(r=[28, -28, 0], p=[0, -6, -4]), h=[-22, 24, 0], ra=dict(r=[-74, -10, 0], b=-6), la=dict(r=[-50, 26, -12], b=-96), **legs(60, 9, 22))),
+    (7, "outquad", dict(ra=dict(r=[-66, -12, 4], b=-40))),
+    (12, "inoutquad", REST),
+])
+# All of them, behind one foot.
+anim("strike_flying_kick", 13, [
+    (0, "linear", dict(rl=dict(r=[-80, 0, 4], b=100), ll=dict(r=[-50, 0, -4], b=90))),
+    (4, "outexpo", dict(b=dict(r=[-38, 30, 0], p=[0, 1, -5]), h=[30, -26, 0], rl=dict(r=[-72, 0, 4], b=0), ll=dict(r=[-44, 0, -8], b=118), ra=dict(r=[20, 0, 44], b=-40), la=dict(r=[-66, 0, -40], b=-60))),
+    (9, "outquad", dict(rl=dict(r=[-66, 0, 4], b=8))),
+    (13, "inoutquad", REST),
+])
 # Reach, take hold, turn, and send them on their way.
 anim("strike_throw", 24, [
     (0, "linear", REST),

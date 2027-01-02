@@ -45,6 +45,10 @@ public class Pad {
 		return false;
 	}
 
+	/** Each tick of a 2D match, for whatever has to be watched rather than waited for. */
+	public void poll() {
+	}
+
 	/** What to draw on a spell slot. */
 	public Component slot(int slot) {
 		return Component.empty();

@@ -37,6 +37,7 @@ final class ArenaFilm {
 	private static final Spell[] BOOK = {Spell.EMBER_LASH, Spell.ASTRAL_PALM, Spell.METEOR_DIVE, Spell.PHOENIX_RISE, Spell.FROST_FANGS, Spell.BLINK, Spell.TITANS_RISE, Spell.MIRROR_WARD};
 
 	private final ShowcaseTest film;
+	private FakePad plugged;
 	private final ClientGameTestContext context;
 	private final TestSingleplayerContext world;
 	private int frame;
@@ -372,16 +373,28 @@ final class ArenaFilm {
 			if (phase() == wanted) {
 				return;
 			}
+			if (i % 10 == 5 && context.computeOnClient(minecraft -> minecraft.gui.screen() instanceof flopfleee.projectmagus.client.arena.SelectScreen)) {
+				if (flopfleee.projectmagus.client.arena.Pad.current.inUse() && plugged != null) {
+					plugged.hold(Buttons.A, true);
+					context.waitTicks(2);
+					plugged.hold(Buttons.A, false);
+				} else {
+					context.runOnClient(minecraft -> flopfleee.projectmagus.client.arena.SelectScreen.pad('A'));
+				}
+			}
 			context.waitTick();
 		}
-		throw new AssertionError("never got to " + wanted + ", still " + phase());
+		throw new AssertionError("never got to " + wanted + ", still " + phase() + " on " + context.computeOnClient(minecraft -> String.valueOf(minecraft.gui.screen()) + " pad " + flopfleee.projectmagus.client.arena.Pad.current.inUse()) + " " + server(player -> DuelManager.match(player).select() == null ? "no select" : DuelManager.match(player).select().told() + ""));
 	}
 
 	/** Plays a match by the rules a beginner would: walk up, string, spell, back off. */
 	void play(boolean controller) {
 		film.resize();
 		learn();
-		Hands hands = controller ? FakePad.plugIn() : new Keys();
+		Hands hands = controller ? plugged = FakePad.plugIn() : new Keys();
+		if (controller) {
+			plugged.context = context;
+		}
 		String folder = controller ? "pad" : "keys";
 		world.getServer().runCommand("execute as @p at @s run magus 2d easy " + System.getProperty("magus.theme", controller ? "forge" : "temple"));
 		context.waitFor(minecraft -> Fight2D.active());
@@ -419,9 +432,18 @@ final class ArenaFilm {
 			});
 			context.waitTicks(50);
 			for (int slot : new int[] {4, 0}) {
-				hands.slot(slot, true);
+				// With the D-pad this time, one direction after another, the way that a thumb does it.
+				FakePad thumb = (FakePad) hands;
+				for (char way : flopfleee.projectmagus.magic.Notation.motion(BOOK[slot]).toCharArray()) {
+					int press = way == 'D' ? Buttons.DPAD_DOWN : way == 'F' == context.computeOnClient(minecraft -> Fight2D.leansRight()) ? Buttons.DPAD_RIGHT : Buttons.DPAD_LEFT;
+					thumb.hold(press, true);
+					context.waitTicks(2);
+					thumb.hold(press, false);
+				}
+				int limb = FakePad.limb(flopfleee.projectmagus.magic.Notation.button(BOOK[slot]));
+				thumb.hold(limb, true);
 				context.waitTicks(2);
-				hands.slot(slot, false);
+				thumb.hold(limb, false);
 				Spell cast = server(player -> SpellEngine.state(player).casting);
 				check(cast == BOOK[slot], "slot " + (slot + 1) + " casts " + BOOK[slot] + ", and got " + cast);
 				for (int i = 0; i < 40; i++) {
@@ -432,15 +454,27 @@ final class ArenaFilm {
 		}
 
 		if (controller) {
+			// A button for each hand and each foot.
+			for (int limb = 1; limb <= 4; limb++) {
+				context.waitTicks(24);
+				press((FakePad) hands, FakePad.limb(limb));
+				var kind = server(player -> SpellEngine.state(player).strike);
+				var wanted = new flopfleee.projectmagus.magic.Strikes.Kind[] {flopfleee.projectmagus.magic.Strikes.Kind.JAB, flopfleee.projectmagus.magic.Strikes.Kind.CROSS, flopfleee.projectmagus.magic.Strikes.Kind.KICK, flopfleee.projectmagus.magic.Strikes.Kind.ROUNDHOUSE}[limb - 1];
+				check(kind == wanted, limb + " is a " + wanted + ", and got " + kind);
+				for (int i = 0; i < 10; i++) {
+					frame = film.film(folder + "_limbs", frame, 1);
+					context.waitTick();
+				}
+			}
 			server(player -> {
 				player.teleportTo(player.level(), DuelManager.match(player).stage().centre().x - 7, player.getY(), player.getZ(), java.util.Set.of(), -90, 0, false);
 				SpellEngine.state(player).stamina = 200;
 				return null;
 			});
 			context.waitTicks(8);
-			press((FakePad) hands, Buttons.LEFT_THUMB_STICK);
+			press((FakePad) hands, Buttons.RIGHT_BUMPER);
 			context.waitTicks(30);
-			check(server(player -> DuelManager.match(player).propsLeft()) == 1, "clicking the left stick throws what is there");
+			check(server(player -> DuelManager.match(player).propsLeft()) == 1, "RB throws what is there");
 		}
 
 		frame = 0;
