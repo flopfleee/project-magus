@@ -572,7 +572,7 @@ In its last third it also throws back spells that have been used against it, so 
 - It drops a random Mythic relic and two nether stars, and everyone who hit it earns levels.
 
 ### The second half
-If you've beaten the **Still King**, that isn't the end of it. It dies, looks up, and sees them. About seven seconds later a hole opens where it was lying. **Stand inside the outer ring (14 blocks)** to go after it, or walk away and it's over, as before. Everyone who fought it and has beaten the Still King can go.
+If you've beaten the **Still King**, that isn't the end of it. It dies, looks up, and sees them. About five seconds later a hole opens where it was lying, and about four seconds after that it takes whoever is near. **Stay inside the outer ring (26 blocks)** to go after it, or walk away and it's over, as before. Everyone who fought it and has beaten the Still King can go.
 
 You come out on a broken silver stair a long way from anywhere, with your health and mana back. It has twice the health, and it's angry. Nobody dies up there: if you lose you wake up where you left, and you can call it again. If you fall off you're put back, which costs you 5 damage. The floor gets smaller as the fight goes on.
 
@@ -587,7 +587,7 @@ You come out on a broken silver stair a long way from anywhere, with your health
 
 **You aren't on your own.** As its health goes down, each of these turns up once, if they owe you one: the **First Try**, the **Kind Vayle**, the **Collector** (after him it can't take your spells any more), the **Still King**, **Michael** (if you've kept vows) and **Azberith** (if you have pacts).
 
-**When it's nearly dead** it puts everything out: every light, every spell you have, and most of your health. It can't be hurt then and neither can you do much about it. Hold on for five seconds.
+**When it's nearly dead** it puts everything out: every light, every spell you have, and most of your health. It can't be hurt then and neither can you do much about it. Hold on for ten seconds.
 
 **What you get:** three nether stars, a Mythic relic, the last two pages, and the first time, **The Last Light**: right-click and for twelve seconds your spells cost nothing and hit 25% harder. Every two and a half minutes.
 
