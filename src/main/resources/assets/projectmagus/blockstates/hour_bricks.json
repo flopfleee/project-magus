@@ -1,0 +1,15 @@
+{
+	"variants": {
+		"": [
+			{
+				"model": "projectmagus:block/hour_bricks_0"
+			},
+			{
+				"model": "projectmagus:block/hour_bricks_1"
+			},
+			{
+				"model": "projectmagus:block/hour_bricks_2"
+			}
+		]
+	}
+}

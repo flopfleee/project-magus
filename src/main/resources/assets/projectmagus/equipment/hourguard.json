@@ -1,0 +1,14 @@
+{
+	"layers": {
+		"humanoid": [
+			{
+				"texture": "projectmagus:hourguard"
+			}
+		],
+		"humanoid_leggings": [
+			{
+				"texture": "projectmagus:hourguard"
+			}
+		]
+	}
+}

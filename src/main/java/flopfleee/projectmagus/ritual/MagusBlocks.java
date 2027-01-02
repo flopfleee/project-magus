@@ -60,9 +60,27 @@ public final class MagusBlocks {
 	public static final Block SIGNPOST = special("signpost", flopfleee.projectmagus.crossing.CrossBlocks.Signpost::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2, 4).sound(SoundType.WOOD).noOcclusion());
 	public static final Block WAYWARD_DOOR = special("wayward_door", flopfleee.projectmagus.crossing.CrossBlocks.Doorway::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(-1, 3600000).noLootTable().sound(SoundType.AMETHYST).noCollision().noOcclusion().lightLevel(state -> 11));
 	public static final Block WAY_OUT = special("way_out", flopfleee.projectmagus.crossing.CrossBlocks.Doorway::new, BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).strength(-1, 3600000).noLootTable().sound(SoundType.AMETHYST).noCollision().noOcclusion().lightLevel(state -> 13));
+	public static final Block HOUR_GATE = special("hour_gate", flopfleee.projectmagus.crossing.CrossBlocks.Doorway::new, BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).strength(-1, 3600000).noLootTable().sound(SoundType.AMETHYST).noCollision().noOcclusion().lightLevel(state -> 13));
 	public static final BlockEntityType<flopfleee.projectmagus.crossing.DoorwayEntity> DOORWAY_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ProjectMagus.id("doorway"),
-			new BlockEntityType<>(flopfleee.projectmagus.crossing.DoorwayEntity::new, Set.of(WAYWARD_DOOR, WAY_OUT)));
+			new BlockEntityType<>(flopfleee.projectmagus.crossing.DoorwayEntity::new, Set.of(WAYWARD_DOOR, WAY_OUT, HOUR_GATE)));
 	public static final java.util.List<Item> CROSSING_ITEMS = java.util.List.of(item("waystone", WAYSTONE, Rarity.COMMON), item("signpost", SIGNPOST, Rarity.COMMON));
+
+	/** The palace is made of these, and goes on for as long as anybody has ever walked. */
+	public static final Block HOUR_BRICKS = plain("hour_bricks", BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_WHITE).strength(2, 8).requiresCorrectToolForDrops().sound(SoundType.CALCITE));
+	public static final Block GILDED_HOUR = plain("gilded_hour", BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).strength(2, 8).requiresCorrectToolForDrops().sound(SoundType.COPPER));
+	public static final Block CLOCK_TILE = plain("clock_tile", BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(1.5F, 6).requiresCorrectToolForDrops().sound(SoundType.CALCITE));
+	public static final Block CLOCK_FACE = plain("clock_face", BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(-1, 3600000).noLootTable().sound(SoundType.CALCITE).lightLevel(state -> 9));
+	/** Water, on its way down. It has been on its way down for a long time. */
+	public static final Block STILL_WATER = special("still_water", net.minecraft.world.level.block.HalfTransparentBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.WATER).strength(0.3F).noLootTable().sound(SoundType.GLASS).noCollision().noOcclusion().isSuffocating((a, b, c) -> false).isViewBlocking((a, b, c, d) -> false));
+	public static final Block STILL_BOOK = special("still_book", Block::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(0.3F).noLootTable().sound(SoundType.WOOL).noCollision().noOcclusion());
+	public static final Block HELD_STONE = special("held_stone", flopfleee.projectmagus.hour.HourBlocks.Held::new, BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(50, 1200).noLootTable().sound(SoundType.STONE).noOcclusion().dynamicShape().isSuffocating((a, b, c) -> false).isViewBlocking((a, b, c, d) -> false));
+	public static final Block TICKING_GATE = special("ticking_gate", flopfleee.projectmagus.hour.HourBlocks.Gate::new, BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).strength(50, 1200).noLootTable().sound(SoundType.METAL).noOcclusion().dynamicShape().isSuffocating((a, b, c) -> false).isViewBlocking((a, b, c, d) -> false));
+	public static final BlockEntityType<flopfleee.projectmagus.hour.HourBlocks.HeldEntity> HELD_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ProjectMagus.id("held"),
+			new BlockEntityType<>(flopfleee.projectmagus.hour.HourBlocks.HeldEntity::new, Set.of(HELD_STONE, TICKING_GATE)));
+	public static final Block COGWORK = touched("cogwork", flopfleee.projectmagus.hour.HourBlocks.Touched.What.COGWORK);
+	public static final Block COG_STAND = touched("cog_stand", flopfleee.projectmagus.hour.HourBlocks.Touched.What.COG_STAND);
+	public static final Block THRONE_GATE = touched("throne_gate", flopfleee.projectmagus.hour.HourBlocks.Touched.What.THRONE_GATE);
+	public static final java.util.List<Item> HOUR_ITEMS = java.util.List.of(item("hour_bricks", HOUR_BRICKS, Rarity.COMMON), item("gilded_hour", GILDED_HOUR, Rarity.COMMON), item("clock_tile", CLOCK_TILE, Rarity.COMMON));
 
 	private MagusBlocks() {
 	}
@@ -95,6 +113,10 @@ public final class MagusBlocks {
 	private static Block special(String name, java.util.function.Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties properties) {
 		ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, ProjectMagus.id(name));
 		return Registry.register(BuiltInRegistries.BLOCK, key, factory.apply(properties.setId(key)));
+	}
+
+	private static Block touched(String name, flopfleee.projectmagus.hour.HourBlocks.Touched.What what) {
+		return special(name, p -> new flopfleee.projectmagus.hour.HourBlocks.Touched(what, p), BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).strength(-1, 3600000).noLootTable().sound(SoundType.COPPER).noOcclusion().lightLevel(state -> 10));
 	}
 
 	private static Block plant(String name, int light, int wide, int tall) {

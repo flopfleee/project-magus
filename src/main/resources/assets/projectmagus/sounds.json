@@ -2698,5 +2698,129 @@
 				"name": "projectmagus:clock_tick"
 			}
 		]
+	},
+	"hour_air": {
+		"subtitle": "subtitles.projectmagus.hour_air",
+		"sounds": [
+			{
+				"name": "projectmagus:hour_air"
+			}
+		]
+	},
+	"hour_open": {
+		"subtitle": "subtitles.projectmagus.hour_open",
+		"sounds": [
+			{
+				"name": "projectmagus:hour_open",
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"hour_start": {
+		"subtitle": "subtitles.projectmagus.hour_start",
+		"sounds": [
+			{
+				"name": "projectmagus:hour_start",
+				"attenuation_distance": 40
+			}
+		]
+	},
+	"hour_stop": {
+		"subtitle": "subtitles.projectmagus.hour_stop",
+		"sounds": [
+			{
+				"name": "projectmagus:hour_stop",
+				"attenuation_distance": 40
+			}
+		]
+	},
+	"clock_strike": {
+		"subtitle": "subtitles.projectmagus.clock_strike",
+		"sounds": [
+			{
+				"name": "projectmagus:clock_strike",
+				"attenuation_distance": 200
+			}
+		]
+	},
+	"numeral": {
+		"subtitle": "subtitles.projectmagus.numeral",
+		"sounds": [
+			{
+				"name": "projectmagus:numeral",
+				"attenuation_distance": 56
+			}
+		]
+	},
+	"echo_sigh": {
+		"subtitle": "subtitles.projectmagus.echo_sigh",
+		"sounds": [
+			{
+				"name": "projectmagus:echo_sigh",
+				"attenuation_distance": 24
+			}
+		]
+	},
+	"hourguard_hurt": {
+		"subtitle": "subtitles.projectmagus.hourguard_hurt",
+		"sounds": [
+			{
+				"name": "projectmagus:hourguard_hurt"
+			}
+		]
+	},
+	"maul_swing": {
+		"subtitle": "subtitles.projectmagus.maul_swing",
+		"sounds": [
+			{
+				"name": "projectmagus:maul_swing",
+				"attenuation_distance": 40
+			}
+		]
+	},
+	"maul_land": {
+		"subtitle": "subtitles.projectmagus.maul_land",
+		"sounds": [
+			{
+				"name": "projectmagus:maul_land",
+				"attenuation_distance": 80
+			}
+		]
+	},
+	"king_sigh": {
+		"subtitle": "subtitles.projectmagus.king_sigh",
+		"sounds": [
+			{
+				"name": "projectmagus:king_sigh",
+				"attenuation_distance": 96
+			}
+		]
+	},
+	"king_wind": {
+		"subtitle": "subtitles.projectmagus.king_wind",
+		"sounds": [
+			{
+				"name": "projectmagus:king_wind",
+				"attenuation_distance": 96
+			}
+		]
+	},
+	"king_hurt": {
+		"subtitle": "subtitles.projectmagus.king_hurt",
+		"sounds": [
+			{
+				"name": "projectmagus:king_hurt",
+				"attenuation_distance": 96
+			}
+		]
+	},
+	"gate_opens": {
+		"subtitle": "subtitles.projectmagus.gate_opens",
+		"sounds": [
+			{
+				"name": "projectmagus:gate_opens",
+				"attenuation_distance": 160
+			}
+		]
 	}
 }

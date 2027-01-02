@@ -1,0 +1,92 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.projectmagus.wear_second",
+				"texture_width": 64,
+				"texture_height": 64,
+				"visible_bounds_width": 4,
+				"visible_bounds_height": 4,
+				"visible_bounds_offset": [
+					0,
+					1,
+					0
+				]
+			},
+			"bones": [
+				{
+					"name": "all",
+					"pivot": [
+						0,
+						0,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								-2,
+								-10,
+								-2
+							],
+							"size": [
+								4,
+								7,
+								4
+							],
+							"uv": [
+								0,
+								0
+							],
+							"inflate": 0.34
+						},
+						{
+							"origin": [
+								-2,
+								-3,
+								-2
+							],
+							"size": [
+								4,
+								1,
+								4
+							],
+							"uv": [
+								16,
+								0
+							],
+							"inflate": 0.5
+						}
+					]
+				},
+				{
+					"name": "watch",
+					"pivot": [
+						2.6,
+						-7,
+						0
+					],
+					"parent": "all",
+					"cubes": [
+						{
+							"origin": [
+								2.3,
+								-9,
+								-2
+							],
+							"size": [
+								1,
+								4,
+								4
+							],
+							"uv": [
+								32,
+								0
+							]
+						}
+					]
+				}
+			]
+		}
+	]
+}

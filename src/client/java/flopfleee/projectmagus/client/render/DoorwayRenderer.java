@@ -44,7 +44,7 @@ class DoorwayRenderer implements BlockEntityRenderer<DoorwayEntity, DoorwayRende
 		BlockPos at = door.getBlockPos();
 		s.at = at;
 		s.time = level.getGameTime() % 240000 + partial;
-		s.home = state.is(MagusBlocks.WAY_OUT);
+		s.home = state.is(MagusBlocks.WAY_OUT) || state.is(MagusBlocks.HOUR_GATE);
 		s.wide = s.tall = 0;
 		if (level.getBlockState(at.west()).is(state.getBlock()) || level.getBlockState(at.below()).is(state.getBlock())) {
 			return; // one of the others has it

@@ -1,0 +1,18 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:clock",
+		"minecraft:diamond_sword",
+		"projectmagus:spare_second",
+		"projectmagus:spare_second",
+		"projectmagus:spare_second",
+		"projectmagus:spare_second",
+		"projectmagus:spare_second",
+		"projectmagus:spare_second",
+		"projectmagus:spare_second"
+	],
+	"result": {
+		"id": "projectmagus:minute_hand",
+		"count": 1
+	}
+}

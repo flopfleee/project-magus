@@ -1,0 +1,21 @@
+{
+	"variants": {
+		"": [
+			{
+				"model": "projectmagus:block/still_book"
+			},
+			{
+				"model": "projectmagus:block/still_book",
+				"y": 90
+			},
+			{
+				"model": "projectmagus:block/still_book",
+				"y": 180
+			},
+			{
+				"model": "projectmagus:block/still_book",
+				"y": 270
+			}
+		]
+	}
+}

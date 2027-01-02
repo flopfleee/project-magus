@@ -1,0 +1,14 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"projectmagus:spare_second",
+		"minecraft:bowl",
+		"minecraft:carrot",
+		"minecraft:potato",
+		"minecraft:beetroot"
+	],
+	"result": {
+		"id": "projectmagus:meal_broth",
+		"count": 1
+	}
+}

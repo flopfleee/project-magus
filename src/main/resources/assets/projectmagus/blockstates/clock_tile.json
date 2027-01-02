@@ -1,0 +1,66 @@
+{
+	"variants": {
+		"": [
+			{
+				"model": "projectmagus:block/clock_tile_0"
+			},
+			{
+				"model": "projectmagus:block/clock_tile_0",
+				"y": 90
+			},
+			{
+				"model": "projectmagus:block/clock_tile_0",
+				"y": 180
+			},
+			{
+				"model": "projectmagus:block/clock_tile_0",
+				"y": 270
+			},
+			{
+				"model": "projectmagus:block/clock_tile_1"
+			},
+			{
+				"model": "projectmagus:block/clock_tile_1",
+				"y": 90
+			},
+			{
+				"model": "projectmagus:block/clock_tile_1",
+				"y": 180
+			},
+			{
+				"model": "projectmagus:block/clock_tile_1",
+				"y": 270
+			},
+			{
+				"model": "projectmagus:block/clock_tile_2"
+			},
+			{
+				"model": "projectmagus:block/clock_tile_2",
+				"y": 90
+			},
+			{
+				"model": "projectmagus:block/clock_tile_2",
+				"y": 180
+			},
+			{
+				"model": "projectmagus:block/clock_tile_2",
+				"y": 270
+			},
+			{
+				"model": "projectmagus:block/clock_tile_3"
+			},
+			{
+				"model": "projectmagus:block/clock_tile_3",
+				"y": 90
+			},
+			{
+				"model": "projectmagus:block/clock_tile_3",
+				"y": 180
+			},
+			{
+				"model": "projectmagus:block/clock_tile_3",
+				"y": 270
+			}
+		]
+	}
+}

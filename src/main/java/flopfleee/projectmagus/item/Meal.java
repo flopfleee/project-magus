@@ -45,7 +45,11 @@ public enum Meal {
 	/** Out of a paper bag, standing up. */
 	CHESTNUTS(4, 0.6F, 5, 0x9A5A30),
 	/** Hot, with something in it. */
-	CIDER(3, 0.4F, 6, 0xE8A838);
+	CIDER(3, 0.4F, 6, 0xE8A838),
+	/** It came out of the oven a second ago. It always did. */
+	BUN(6, 0.7F, 8, 0xE8B070),
+	/** Served at the same dinner for as long as there has been a dinner. */
+	BROTH(8, 0.8F, 8, 0xE0C890);
 
 	public static final Meal[] ALL = values();
 	public final int food, minutes, colour;
@@ -67,6 +71,8 @@ public enum Meal {
 			case "PIE" -> made.addAttributeModifier(Attributes.ARMOR, ProjectMagus.id("meal_pie"), 4, AttributeModifier.Operation.ADD_VALUE);
 			case "CHESTNUTS" -> made.addAttributeModifier(Attributes.ATTACK_SPEED, ProjectMagus.id("meal_chestnuts"), 0.15, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 			case "CIDER" -> made.addAttributeModifier(Attributes.KNOCKBACK_RESISTANCE, ProjectMagus.id("meal_cider"), 0.35, AttributeModifier.Operation.ADD_VALUE);
+			case "BUN" -> made.addAttributeModifier(Attributes.ATTACK_DAMAGE, ProjectMagus.id("meal_bun"), 2, AttributeModifier.Operation.ADD_VALUE);
+			case "BROTH" -> made.addAttributeModifier(Attributes.ARMOR_TOUGHNESS, ProjectMagus.id("meal_broth"), 4, AttributeModifier.Operation.ADD_VALUE);
 			default -> {
 			}
 		}

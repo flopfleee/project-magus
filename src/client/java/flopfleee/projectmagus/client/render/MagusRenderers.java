@@ -139,6 +139,15 @@ public final class MagusRenderers {
 		EntityRendererRegistry.register(MagusEntities.PACK_SNAIL, CrossRenderer.Snail::new);
 		EntityRendererRegistry.register(MagusEntities.STALLKEEPER, CrossRenderer.Keeper::new);
 		EntityRendererRegistry.register(MagusEntities.COLLECTOR, CollectorRenderer::new);
+		EntityRendererRegistry.register(MagusEntities.HOURGUARD, c -> new HourRenderer.Guard(c, "hourguard", 0.5F));
+		EntityRendererRegistry.register(MagusEntities.HOUR_ARCHER, c -> new HourRenderer.Guard(c, "hour_archer", 0.45F));
+		EntityRendererRegistry.register(MagusEntities.TOCK, c -> new HourRenderer.Guard(c, "tock", 0.35F));
+		EntityRendererRegistry.register(MagusEntities.ECHO, c -> new HourRenderer.Guard(c, "hour_echo", 0.2F));
+		EntityRendererRegistry.register(MagusEntities.PALACE_COLOSSUS, c -> new HourRenderer.Guard(c, "palace_colossus", 1.6F));
+		EntityRendererRegistry.register(MagusEntities.COURTIER, HourRenderer.Court::new);
+		EntityRendererRegistry.register(MagusEntities.MAYFLY, HourRenderer.Fly::new);
+		EntityRendererRegistry.register(MagusEntities.STILL_KING, StillKingRenderer::new);
+		net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(flopfleee.projectmagus.ritual.MagusBlocks.HELD_ENTITY, HourRenderer.Held::new);
 		net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(flopfleee.projectmagus.ritual.MagusBlocks.DOORWAY_ENTITY, DoorwayRenderer::new);
 		EntityRendererRegistry.register(MagusEntities.KIND_VAYLE, c -> new VayleRenderer<>(c, true));
 		EntityRendererRegistry.register(MagusEntities.VAYLE_DREAM, c -> new VayleRenderer<>(c, false));

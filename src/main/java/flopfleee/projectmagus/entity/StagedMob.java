@@ -62,7 +62,7 @@ public abstract class StagedMob extends Monster {
 
 	/** Whether that is somebody that one of these would hurt. They are all on the same side, mostly. */
 	protected boolean fair(LivingEntity who) {
-		return who != this && who.isAlive() && (who == getTarget() || !(who instanceof StagedMob) && !(who instanceof Stallkeeper) && !(who instanceof PackSnail) && !(who instanceof Monster));
+		return who != this && who.isAlive() && (who == getTarget() || !(who instanceof StagedMob) && !(who instanceof Stallkeeper) && !(who instanceof PackSnail) && !(who instanceof Courtier) && !(who instanceof Mayfly) && !(who instanceof Monster));
 	}
 
 	protected void face(Vec3 at, float most) {

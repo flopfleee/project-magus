@@ -3,6 +3,9 @@
 		"projectmagus:imbuing_altar",
 		"projectmagus:offering_pedestal",
 		"projectmagus:kilnsteel_ore",
-		"projectmagus:waystone"
+		"projectmagus:waystone",
+		"projectmagus:hour_bricks",
+		"projectmagus:gilded_hour",
+		"projectmagus:clock_tile"
 	]
 }

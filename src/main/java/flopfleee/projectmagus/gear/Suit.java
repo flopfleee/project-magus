@@ -7,7 +7,7 @@ import net.minecraft.network.chat.Component;
 
 /** Four pieces that belong together. Any two of them do something, and all four do something else as well. */
 public enum Suit {
-	CINDERKIN(0xFF8A3C), WILD_HUNT(0xFF7088), HUSHED(0x9CC8B8), WAYFARER(0xF0B860);
+	CINDERKIN(0xFF8A3C), WILD_HUNT(0xFF7088), HUSHED(0x9CC8B8), WAYFARER(0xF0B860), HOURGUARD(0xF0E0A8);
 
 	public final int colour;
 

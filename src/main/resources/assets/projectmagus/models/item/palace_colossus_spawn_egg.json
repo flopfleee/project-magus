@@ -1,0 +1,6 @@
+{
+	"parent": "minecraft:item/generated",
+	"textures": {
+		"layer0": "projectmagus:item/palace_colossus_spawn_egg"
+	}
+}

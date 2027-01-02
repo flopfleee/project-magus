@@ -1,0 +1,19 @@
+{
+	"attributes": {
+		"minecraft:visual/fog_color": "#b8a890",
+		"minecraft:audio/ambient_sounds": {
+			"loop": "projectmagus:hour_air"
+		}
+	},
+	"carvers": [],
+	"downfall": 0.5,
+	"effects": {
+		"water_color": "#86a8c0",
+		"grass_color": "#93a86a",
+		"foliage_color": "#7f9a5c",
+		"dry_foliage_color": "#a89a60"
+	},
+	"features": [],
+	"has_precipitation": false,
+	"temperature": 0.6
+}

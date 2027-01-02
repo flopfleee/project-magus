@@ -41,6 +41,14 @@ public final class Draw {
 		behind = -400;
 	}
 
+	/** For one solid-looking thing made out of several see-through ones, which would otherwise be in any order. After {@link #begin}. */
+	static void ordered() {
+		beyond = true;
+		if (behind > -2 || behind < -400) {
+			behind = -400;
+		}
+	}
+
 	/** Call before drawing anything at a world position. */
 	public static void begin(Vec3 at, Vec3 camera) {
 		surface = Float.NaN;

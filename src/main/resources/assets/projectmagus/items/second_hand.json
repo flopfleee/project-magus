@@ -1,0 +1,23 @@
+{
+	"model": {
+		"type": "minecraft:select",
+		"property": "minecraft:display_context",
+		"cases": [
+			{
+				"when": [
+					"gui",
+					"ground",
+					"fixed",
+					"on_shelf"
+				],
+				"model": {
+					"type": "minecraft:model",
+					"model": "projectmagus:item/second_hand"
+				}
+			}
+		],
+		"fallback": {
+			"type": "minecraft:empty"
+		}
+	}
+}

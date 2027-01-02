@@ -51,6 +51,8 @@ public class ProjectMagus implements ModInitializer {
 		flopfleee.projectmagus.realm.Seals.init();
 		flopfleee.projectmagus.item.ArmItem.init();
 		flopfleee.projectmagus.crossing.Crossing.init();
+		flopfleee.projectmagus.hour.Hour.init();
+		flopfleee.projectmagus.hour.HourglassItem.init();
 		MagusCommand.init();
 	}
 }

@@ -110,7 +110,7 @@ public class WearTests {
 		// And everything can be got hold of somewhere.
 		var tables = helper.getLevel().getServer().reloadableRegistries();
 		String all = "";
-		for (String chest : new String[] {"camp", "village", "shrine", "wyrm", "mine", "watchtower", "gloam_camp", "gloam_village", "gloam_shrine", "gloam_stones", "gloam_ruin", "gloam_hollow", "gloam_nest", "crossing_road", "crossing_far", "crossing_market", "crossing_court"}) {
+		for (String chest : new String[] {"camp", "village", "shrine", "wyrm", "mine", "watchtower", "gloam_camp", "gloam_village", "gloam_shrine", "gloam_stones", "gloam_ruin", "gloam_hollow", "gloam_nest", "crossing_road", "crossing_far", "crossing_market", "crossing_court", "hour_hall", "hour_battle", "hour_vault"}) {
 			check(helper, tables.getLootTable(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, flopfleee.projectmagus.ProjectMagus.id("chests/" + chest))) != net.minecraft.world.level.storage.loot.LootTable.EMPTY, chest + " won't load");
 			all += new String(loader.getResourceAsStream("data/projectmagus/loot_table/chests/" + chest + ".json").readAllBytes());
 		}

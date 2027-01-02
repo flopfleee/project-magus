@@ -1,0 +1,6 @@
+{
+	"parent": "minecraft:item/generated",
+	"textures": {
+		"layer0": "projectmagus:item/hour_echo_spawn_egg"
+	}
+}

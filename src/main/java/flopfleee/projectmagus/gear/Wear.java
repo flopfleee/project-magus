@@ -30,6 +30,11 @@ public enum Wear {
 	WAYFARER_COAT(Piece.CHESTPLATE, Suit.WAYFARER, 6, 0.04F, 0.03F, 0, 0.02F, 0),
 	WAYFARER_TROUSERS(Piece.LEGGINGS, Suit.WAYFARER, 5, 0.02F, 0.02F, 0, 0.03F, 0),
 	WAYFARER_BOOTS(Piece.BOOTS, Suit.WAYFARER, 3, 0.02F, 0.01F, 0, 0.03F, 0.05F),
+	// For people who have been told to wait here.
+	HOURGUARD_HELM(Piece.HELMET, Suit.HOURGUARD, 4, 0.02F, 0.04F, 0, 0, 0.05F),
+	HOURGUARD_CUIRASS(Piece.CHESTPLATE, Suit.HOURGUARD, 9, 0.02F, 0.05F, 0, 0, 0.08F),
+	HOURGUARD_GREAVES(Piece.LEGGINGS, Suit.HOURGUARD, 7, 0.02F, 0.04F, 0, 0, 0.06F),
+	HOURGUARD_SABATONS(Piece.BOOTS, Suit.HOURGUARD, 4, 0.02F, 0.03F, 10, 0, 0.05F),
 	// And the ones that there is only one sort of.
 	WYRMBONE_HELM(Piece.HELMET, null, 3, 0, 0.05F, 0, 0, 0.1F),
 	HOLLOW_CROWN(Piece.HELMET, null, 1, 0.03F, 0, 40, 0.03F, 0),
@@ -41,7 +46,10 @@ public enum Wear {
 	MOONLIT_GAUNTLET(Piece.GAUNTLET, null, 0, 0.06F, 0, 10, 0, 0),
 	TALLY_HAT(Piece.HELMET, null, 3, 0.05F, 0.02F, 0, 0.02F, 0),
 	SEVEN_LEAGUE_BOOTS(Piece.BOOTS, null, 3, 0, 0.02F, 0, 0.05F, 0),
-	SLEIGHT_GLOVE(Piece.GAUNTLET, null, 0, 0.04F, 0, 15, 0.04F, 0);
+	SLEIGHT_GLOVE(Piece.GAUNTLET, null, 0, 0.04F, 0, 15, 0.04F, 0),
+	/** It isn't a new one. */
+	SECOND_HAND(Piece.GAUNTLET, null, 0, 0.05F, 0, 0, 0.05F, 0),
+	COLOSSUS_CROWN(Piece.HELMET, null, 5, 0.03F, 0.04F, 0, 0, 0.1F);
 
 	public static final Wear[] ALL = values();
 	public final Piece piece;

@@ -1,0 +1,14 @@
+{
+	"layers": {
+		"humanoid": [
+			{
+				"texture": "projectmagus:colossus_crown"
+			}
+		],
+		"humanoid_leggings": [
+			{
+				"texture": "projectmagus:colossus_crown"
+			}
+		]
+	}
+}

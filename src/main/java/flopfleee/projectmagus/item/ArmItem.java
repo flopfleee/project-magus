@@ -91,6 +91,11 @@ public class ArmItem extends Item {
 		});
 	}
 
+	/** The same again, in a second. */
+	public static void again(ServerPlayer by, LivingEntity victim, float amount) {
+		ECHOES.add(new Echo(by, victim, by.tickCount + 20, amount));
+	}
+
 	private static Hands hands(LivingEntity who) {
 		return HANDS.computeIfAbsent(who.getUUID(), id -> new Hands());
 	}

@@ -54,7 +54,9 @@ public final class Knacks {
 	public static final float CHARGE = 0.4F, UNSEEN = 0.6F, LUCK = 0.12F;
 	/** How long somebody has to run for to be going as fast as they can. */
 	public static final int RUN_UP = 50;
-	private static final int ERUPTS = 20 * 60, VEILED = 20 * 20;
+	private static final int ERUPTS = 20 * 60, VEILED = 20 * 20, SAVED = 20 * 60 * 5;
+	/** How long anybody has to stand still for, for it to count. */
+	public static final int STILL = 20;
 	/** As far down as a shadow can be and still be jumped off. */
 	public static final int SHADOW_REACH = 10;
 
@@ -81,6 +83,11 @@ public final class Knacks {
 		int heads, tails;
 		int headed = -1;
 		boolean grounded;
+		/** How long they have been standing where they are, and since they last hit anything. */
+		int still;
+		int landed = -1000, patient = -1;
+		int saved = -SAVED;
+		int thirds;
 	}
 
 	private static final Map<UUID, Fit> FITS = new HashMap<>();
@@ -100,6 +107,8 @@ public final class Knacks {
 			}
 		});
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !spared(entity, source, amount));
+		// The blow that would have been the last one, if there had been time for it to be.
+		ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> !(entity instanceof ServerPlayer player) || !stopped(player, source));
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
 			if (taken > 0 && entity instanceof ServerPlayer player && source.getEntity() instanceof LivingEntity by && by != player) {
 				hurt(player, taken);
@@ -153,6 +162,10 @@ public final class Knacks {
 		}
 		int now = caster.tickCount;
 		float more = 0;
+		if (fit.on.contains(Wear.HOURGUARD_HELM) && (now - fit.landed > 100 || fit.patient == now)) {
+			fit.patient = now;
+			more += 0.25F;
+		}
 		if (two(fit, Suit.CINDERKIN) && victim.isOnFire()) {
 			more += 0.15F;
 		}
@@ -203,7 +216,15 @@ public final class Knacks {
 	/** What they don't feel, as a share. */
 	static float guard(LivingEntity victim) {
 		Fit fit = fit(victim);
-		return fit.furnace > 0 && fit != NOBODY ? 0.3F : 0;
+		if (fit == NOBODY) {
+			return 0;
+		}
+		boolean still = fit.still >= STILL;
+		float less = (fit.furnace > 0 ? 0.3F : 0) + (still && fit.on.contains(Wear.HOURGUARD_CUIRASS) ? 0.1F : 0) + (fit.on.contains(Wear.COLOSSUS_CROWN) && victim.getHealth() < victim.getMaxHealth() * 0.5F ? 0.2F : 0);
+		if (still && two(fit, Suit.HOURGUARD)) {
+			less += 0.4F;
+		}
+		return Math.min(0.6F, less);
 	}
 
 	static float haste(LivingEntity caster) {
@@ -216,7 +237,7 @@ public final class Knacks {
 		if (fit.tails > 0 || fit.on.contains(Wear.SLEIGHT_GLOVE) && fit.casts >= 5) {
 			return 0;
 		}
-		return (fit.on.contains(Wear.HOLLOW_CROWN) ? 0.75F : 1) * (fit.on.contains(Wear.STARHIDE_MANTLE) && !caster.onGround() ? 0.7F : 1);
+		return (fit.on.contains(Wear.HOLLOW_CROWN) ? 0.75F : 1) * (fit.on.contains(Wear.HOURGUARD_SABATONS) && fit.still >= STILL ? 0.8F : 1) * (fit.on.contains(Wear.STARHIDE_MANTLE) && !caster.onGround() ? 0.7F : 1);
 	}
 
 	public static float regen(LivingEntity caster) {
@@ -289,6 +310,11 @@ public final class Knacks {
 			}
 			fit.run = 0;
 		}
+		fit.landed = now;
+		if (fit.on.contains(Wear.SECOND_HAND) && ++fit.thirds >= 3) {
+			fit.thirds = 0;
+			flopfleee.projectmagus.item.ArmItem.again((ServerPlayer) caster, victim, 6);
+		}
 		if (spell != null && fit.on.contains(Wear.CINDER_HOOD)) {
 			victim.igniteForSeconds(person ? 1 : 3);
 		}
@@ -311,6 +337,7 @@ public final class Knacks {
 		}
 		int now = player.tickCount;
 		fit.fought = now;
+		fit.still = 0; // and that's that used up
 		if (fit.on.contains(Wear.HUNT_CUIRASS)) {
 			fit.rage = now - fit.raged < 100 ? Math.min(5, fit.rage + 1) : 1;
 			fit.raged = now;
@@ -427,6 +454,19 @@ public final class Knacks {
 		return source.is(DamageTypeTags.IS_FALL) && fit.on.contains(Wear.CINDER_WRAPS) && amount < 10;
 	}
 
+	private static boolean stopped(ServerPlayer player, DamageSource source) {
+		Fit fit = fit(player);
+		int now = player.tickCount;
+		if (fit == NOBODY || !four(fit, Suit.HOURGUARD) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || now - fit.saved < SAVED && now >= fit.saved) {
+			return false;
+		}
+		fit.saved = now;
+		player.setHealth(Math.max(4, player.getMaxHealth() * 0.25F));
+		flopfleee.projectmagus.hour.HourglassItem.stop(player, 8, 50);
+		player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("hint.projectmagus.hourguard.saved").withColor(0xF0E0A8));
+		return true;
+	}
+
 	/** Whether lava will take their weight. Asked on both sides, so it only goes by what can be seen. */
 	public static boolean strides(LivingEntity entity) {
 		return entity instanceof Player && !entity.isShiftKeyDown() && Wear.of(entity.getItemBySlot(Piece.BOOTS.slot)) == Wear.ASHWALKERS;
@@ -523,6 +563,8 @@ public final class Knacks {
 			if (player.getHealth() > player.getMaxHealth()) {
 				player.setHealth(player.getMaxHealth());
 			}
+			set(player, Attributes.KNOCKBACK_RESISTANCE, "greaves_still", counts && fit.on.contains(Wear.HOURGUARD_GREAVES) && fit.still >= STILL ? 0.5 : 0, AttributeModifier.Operation.ADD_VALUE);
+			set(player, Attributes.KNOCKBACK_RESISTANCE, "crowned", counts && fit.on.contains(Wear.COLOSSUS_CROWN) && player.getHealth() < player.getMaxHealth() * 0.5F ? 0.6 : 0, AttributeModifier.Operation.ADD_VALUE);
 			set(player, Attributes.STEP_HEIGHT, "wayfarer", counts && fit.on.contains(Wear.WAYFARER_TROUSERS) ? 0.5 : 0, AttributeModifier.Operation.ADD_VALUE);
 			set(player, Attributes.MOVEMENT_SPEED, "road", counts && fit.on.contains(Wear.WAYFARER_BOOTS) && road(player.level().getBlockState(player.getOnPos())) ? 0.18 : 0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
 		}
@@ -576,5 +618,6 @@ public final class Knacks {
 			MagusSounds.play(player.level(), player.position(), MagusSounds.STORM_LEAP, 0.8F, 1.4F);
 		}
 		fit.grounded = player.onGround();
+		fit.still = player.getKnownMovement().horizontalDistanceSqr() < 0.0004 ? fit.still + 1 : 0;
 	}
 }

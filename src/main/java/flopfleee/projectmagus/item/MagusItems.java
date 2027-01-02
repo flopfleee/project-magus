@@ -68,6 +68,18 @@ public final class MagusItems {
 	/** The third of the seven. */
 	public static final Item CROSSING_SEAL = register("crossing_seal", LoreItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant());
 	public static final Item WRENS_COIN = register("wrens_coin", WrensCoinItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant());
+	public static final Item STILL_PAGE = register("still_page", p -> new PageItem(flopfleee.projectmagus.lore.Pages.From.STILL, p), new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
+	/** What starts it, and what stops it. */
+	public static final Item STOPPED_WATCH = register("stopped_watch", flopfleee.projectmagus.hour.WatchItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.RARE).fireResistant());
+	/** People used to lose them down the backs of chairs. */
+	public static final Item SPARE_SECOND = register("spare_second", LoreItem::new, new Item.Properties());
+	/** The three that the great clock hasn't got. */
+	public static final Item BRASS_COG = register("brass_cog", LoreItem::new, new Item.Properties().stacksTo(4).rarity(Rarity.RARE).fireResistant());
+	public static final Item SILVER_COG = register("silver_cog", LoreItem::new, new Item.Properties().stacksTo(4).rarity(Rarity.RARE).fireResistant());
+	public static final Item GREAT_COG = register("great_cog", LoreItem::new, new Item.Properties().stacksTo(4).rarity(Rarity.RARE).fireResistant());
+	/** The fourth of the seven. */
+	public static final Item HOUR_SEAL = register("hour_seal", LoreItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant());
+	public static final Item STILL_HOURGLASS = register("still_hourglass", flopfleee.projectmagus.hour.HourglassItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant());
 	public static final Map<Arm, Item> ARMS = arms();
 	public static final Item FIRST_HAND = register("first_hand", p -> new flopfleee.projectmagus.gear.GearItem(flopfleee.projectmagus.gear.Piece.GAUNTLET, p), new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()
 			.component(flopfleee.projectmagus.gear.Made.TYPE, new flopfleee.projectmagus.gear.Made(flopfleee.projectmagus.gear.Piece.GAUNTLET, 5, 100)).equippable(net.minecraft.world.entity.EquipmentSlot.OFFHAND));
@@ -96,6 +108,10 @@ public final class MagusItems {
 			egg("footpad", flopfleee.projectmagus.entity.MagusEntities.FOOTPAD), egg("bailiff", flopfleee.projectmagus.entity.MagusEntities.BAILIFF), egg("toll_troll", flopfleee.projectmagus.entity.MagusEntities.TOLL_TROLL),
 			egg("pack_snail", flopfleee.projectmagus.entity.MagusEntities.PACK_SNAIL), egg("stallkeeper", flopfleee.projectmagus.entity.MagusEntities.STALLKEEPER),
 			register("collector_spawn_egg", p -> new BossEggItem((player, on) -> flopfleee.projectmagus.crossing.Crossing.visit(player), p), new Item.Properties().rarity(Rarity.EPIC)),
+			egg("hourguard", flopfleee.projectmagus.entity.MagusEntities.HOURGUARD), egg("hour_archer", flopfleee.projectmagus.entity.MagusEntities.HOUR_ARCHER), egg("tock", flopfleee.projectmagus.entity.MagusEntities.TOCK),
+			egg("hour_echo", flopfleee.projectmagus.entity.MagusEntities.ECHO), egg("palace_colossus", flopfleee.projectmagus.entity.MagusEntities.PALACE_COLOSSUS),
+			egg("courtier", flopfleee.projectmagus.entity.MagusEntities.COURTIER), egg("mayfly", flopfleee.projectmagus.entity.MagusEntities.MAYFLY),
+			register("still_king_spawn_egg", p -> new BossEggItem((player, on) -> flopfleee.projectmagus.hour.Hour.visit(player), p), new Item.Properties().rarity(Rarity.EPIC)),
 			register("kind_vayle_spawn_egg", p -> new BossEggItem((player, on) -> flopfleee.projectmagus.gloam.Gloam.visit(player), p), new Item.Properties().rarity(Rarity.EPIC)),
 			register("noctharoth_spawn_egg", p -> new BossEggItem((player, on) -> {
 				flopfleee.projectmagus.duel.GodBout.summon(player.level(), net.minecraft.world.phys.Vec3.atBottomCenterOf(on.getClickedPos().above()), player.getYRot() + 180, flopfleee.projectmagus.duel.Difficulty.MEDIUM);
@@ -190,9 +206,6 @@ public final class MagusItems {
 	private static Map<Arm, Item> arms() {
 		Map<Arm, Item> all = new EnumMap<>(Arm.class);
 		for (Arm arm : Arm.ALL) {
-			if (arm.ordinal() > Arm.AZBERITHS_QUILL.ordinal()) {
-				continue; // from the next realm along
-			}
 			all.put(arm, register(arm.id(), p -> new ArmItem(arm, p), new Item.Properties().sword(net.minecraft.world.item.ToolMaterial.DIAMOND, arm.damage - 3, arm.speed).durability(1800).rarity(arm.rarity).fireResistant()));
 		}
 		return all;
@@ -204,7 +217,7 @@ public final class MagusItems {
 			Item.Properties properties = new Item.Properties();
 			if (meal == Meal.TEA || meal == Meal.CIDER) {
 				properties.food(meal.properties(), net.minecraft.world.item.component.Consumables.defaultDrink().build()).usingConvertsTo(net.minecraft.world.item.Items.BOWL).stacksTo(16);
-			} else if (meal == Meal.SOUP) {
+			} else if (meal == Meal.SOUP || meal == Meal.BROTH) {
 				properties.food(meal.properties()).usingConvertsTo(net.minecraft.world.item.Items.BOWL).stacksTo(16);
 			} else {
 				properties.food(meal.properties());
@@ -285,7 +298,9 @@ public final class MagusItems {
 					output.accept(PRESSED_PAGE);
 					flopfleee.projectmagus.ritual.MagusBlocks.GLOAM_PLANTS.forEach(output::accept);
 					java.util.List.of(PENNY, SALT, PARCEL, POCKET_DOOR, LUCKY_PENNY, BLANK_CARD, FIRST_STAMP, CROSSING_SEAL, WRENS_COIN, ROAD_PAGE).forEach(output::accept);
+					java.util.List.of(STOPPED_WATCH, SPARE_SECOND, BRASS_COG, SILVER_COG, GREAT_COG, HOUR_SEAL, STILL_HOURGLASS, STILL_PAGE).forEach(output::accept);
 					ARMS.values().forEach(output::accept);
+					flopfleee.projectmagus.ritual.MagusBlocks.HOUR_ITEMS.forEach(output::accept);
 					flopfleee.projectmagus.ritual.MagusBlocks.CROSSING_ITEMS.forEach(output::accept);
 					output.accept(TORN_PAGE);
 					output.accept(SOOTY_PAGE);

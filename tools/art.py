@@ -3317,4 +3317,6 @@ if __name__ == "__main__":
     gloam_art.build()
     wear_art.build()
     crossing_art.build()
+    import hour_art
+    hour_art.build()
     print("art done")

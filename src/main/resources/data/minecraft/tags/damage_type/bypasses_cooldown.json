@@ -139,6 +139,16 @@
 		"projectmagus:stamped",
 		"projectmagus:underlined",
 		"projectmagus:palace_maul",
-		"projectmagus:echoed"
+		"projectmagus:echoed",
+		"projectmagus:hour_blade",
+		"projectmagus:tock",
+		"projectmagus:echo_cut",
+		"projectmagus:colossus_maul",
+		"projectmagus:colossus_sweep",
+		"projectmagus:colossus_ring",
+		"projectmagus:kings_hour",
+		"projectmagus:kings_hand",
+		"projectmagus:kings_sweep",
+		"projectmagus:kings_recall"
 	]
 }

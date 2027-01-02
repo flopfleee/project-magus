@@ -91,6 +91,7 @@ public final class FxWorld {
 				KilnFx.tick();
 				GloamFx.tick();
 				CrossFx.tick();
+				HourFx.tick();
 				HellFx.tick();
 				List<Delayed> due = DELAYED.stream().filter(delayed -> --delayed.ticks <= 0).toList();
 				DELAYED.removeAll(due);
@@ -108,6 +109,7 @@ public final class FxWorld {
 			KilnFx.draw(poses, context.submitNodeCollector(), camera, facing, partial);
 			GloamFx.draw(poses, context.submitNodeCollector(), camera, facing, partial);
 			CrossFx.draw(poses, context.submitNodeCollector(), camera, facing, partial);
+			HourFx.draw(poses, context.submitNodeCollector(), camera, facing, partial);
 			for (Effect effect : EFFECTS) {
 				float age = effect.age + partial;
 				Draw.begin(effect.pos.add(0, 0.2, 0), camera);

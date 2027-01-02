@@ -412,6 +412,45 @@ Azberith has worked out that there's magic left over from somewhere, and that he
 
 **What you get:** pennies, a piece of Wayfarer's clothing, what he'd written down, and the first time, the **Seal of the Crossing**, his pen, and **Wren's Coin**: flip it, and heads makes your next hit do half as much again, and tails makes your next spell free.
 
+## The Long Hour
+
+Ansur's realm: a palace where it has been the same second since the world ended. It goes on for as far as anybody has ever walked, and every room in it is in the middle of something: a dinner, a dance, a battle that nobody has won. The rain is still on its way down.
+
+**Getting in.** You need the Seal of the Crossing. Put a **clock in an item frame**, and at **noon or midnight**, when both hands are pointing the same way, hold your grimoire to it and stand still. To go home, use the way home where you came in, or `/magus hour leave`.
+
+**The watch.** You're given a Stopped Watch. Right-click it, and time starts for twenty seconds, for everybody. Right-click it again to stop it early.
+
+| While it's stopped | While it's going |
+| --- | --- |
+| Stones that were falling hold your weight | They fall, with you on them |
+| Barred gates are shut | They lift |
+| Nothing moves unless you get within about five blocks | Everything is awake, and the guards carry on fighting each other |
+| Whatever you hit doesn't feel it yet. Up to nearly half its health can wait, and lands all at once | Hits land |
+| Mayflies are easy to catch | People can talk to you |
+
+**The Great Clock** is where the dial at the top of the screen points, and it has three cogs missing. Put them back, and the throne room opens.
+
+- **Brass.** One of the court picked it up. Talk to a courtier while time is going, and they'll ask for a favour: spare seconds, or something cleared out. Every favour after that pays too.
+- **Silver.** In the vault, to the west, across a floor that fell in. Use the stones.
+- **Great.** Inside the **Palace Colossus**, in the yard to the east: the biggest guard there ever was, with the strike out of the clock for a hammer. It's stuck half-way through a swing until you get close. It sweeps, slams and jumps, and each landing sends a ring along the floor that you have to jump over.
+
+**Who's there.** **Hourguards** keep their shields up, so go round, or hit them while they're swinging. They hit twice. **Hour archers** shoot clock hands. Each side wears its own colour: blue thinks he should hold on, and red thinks he should let go. **Tocks** are cogs that got loose. **Echoes** cut wherever you were standing a moment ago. **Courtiers** only want to get on with the party, and **mayflies** are made of **spare seconds**.
+
+### The Still King
+
+Ansur has been holding a door shut with one hand since the end of the world. He's sorry, but he'll have to see you out with the other.
+
+- **The hands off a dozen clocks**, hanging round you in a ring with a gap in it.
+- **The sweep.** The floor is a clock, and the hand goes round. Jump it. Later there are two, going opposite ways.
+- **Twelve o'clock.** Each hour goes off in turn, so follow it round. Later it's two at once.
+- **The short hand**, three times. Parry it.
+- **"You were over there."** He puts you back where you were a couple of seconds ago, and then hits it. Move.
+- **"Just a second."** Everything stops but him. You can see it all being set up, and then you've got a moment.
+
+At 70% and 36% health he tries to wind it back to before any of it started, and heals. **Hit him until he stops.** Then he's open for a while, and takes more.
+
+**What you get:** spare seconds, a piece of Hourguard's armour, what he had in his pocket, and the first time, the **Seal of the Long Hour**, the **Hour Hand**, and the **Hourglass of the Still King**: turn it over and everything within ten blocks stops for three seconds, and whatever you do to it lands when it starts again. Every 50 seconds.
+
 ## Armour that does things
 
 Kilnsteel is what you start with. Everything here has to be found, or taken off whoever is wearing it, and every piece does one thing that nothing else does. Mix them however you like. Against other players the stats and the extra damage count for a quarter, exactly like kilnsteel, and none of it does anything in 2D.
@@ -424,6 +463,7 @@ Each piece is anything from Sound to Masterwork when you find it. To improve one
 | **Wild Hunt Armour** | The Huntsman, and hunters' camps | Running builds a charge, and your next hit does up to 40% more | At full charge you go through them and hit whoever is behind |
 | **Hushed Leathers** | The Hushed, and chests in their villages and shrines | Your first hit does 60% more if they haven't noticed you | If it kills them, you vanish for five seconds |
 | **Wayfarer's Clothes** | The Collector, toll trolls, the clothier and chests in the Crossing | 12% of your hits do double | When they do, you get 20 mana and half a heart back |
+| **Hourguard's Armour** | Hourguards, the Palace Colossus, the Still King and chests in the Long Hour | Stand still for a second, and the next blow does 40% less | The blow that would have killed you doesn't, and everything near you stops instead. Every five minutes |
 
 Every piece of a set has something of its own too. These ones don't belong to a set:
 
@@ -438,6 +478,8 @@ Every piece of a set has something of its own too. These ones don't belong to a 
 | **Shadowsteps** | Nightmares, shadow whales and hollow trees | Jump again in mid-air if there is a shadow under you. In the Gloaming there always is, unless you're over a light |
 | **Moonlit Gauntlet** | Ruins in the Gloaming | Every fourth hit brings down a moonbeam |
 | **The Tallyman's Hat** | Chests and the curio seller in the Crossing | Every kill cuts a notch, up to five. Your next hit spends them, for 12% more each |
+| **Second-hand Glove** | Echoes, and chests in the Long Hour | Every third hit that lands, lands again a second later |
+| **Crown of the Colossus** | The Palace Colossus, and the vault | Below half health, you take 20% less, and hardly anything can move you |
 | **Seven-League Boots** | Toll trolls, chests and the curio seller | Run for a second and a half, and your next jump is a very long one. Falling doesn't hurt |
 | **Sleight-of-Hand Glove** | Footpads, chests and the curio seller | Every sixth spell is free |
 
@@ -451,6 +493,9 @@ What they do counts for a quarter as much against people, and nothing in 2D.
 | **Marked Deck** | Footpads, the curio seller and chests | Right-click to throw three cards. They go through people, and hit them again on the way back |
 | **Bailiff's Stamp** | Bailiffs | Each hit stamps them. The third one goes off |
 | **Azberith's Quill** | The Collector | Right-click to draw a line fourteen blocks long. It hurts everybody that it goes through |
+| **Minute Hand** | Hourguards, hour archers, chests, or a clock, a diamond sword and seven spare seconds | Every hit lands again, a second later |
+| **Hour Hand** | The Still King | Leave it alone for four seconds, and the next hit does double |
+| **Palace Maul** | The Palace Colossus | Right-click to jump, and bring it down on everything within five blocks |
 
 ## Food, flasks and tricks
 
@@ -467,6 +512,8 @@ What they do counts for a quarter as much against people, and nothing in 2D.
 | Crossroads Pie | Beef, potato, 2 wheat, egg, or from the cook | Four extra points of armour |
 | Hot Chestnuts | Paper, 2 cocoa beans, charcoal, or from the cook | You swing 15% faster |
 | Mulled Cider | 2 apples, sugar, bottle, or from the cook | You're much harder to knock about |
+| Yesterday's Bun | Spare second, 2 wheat, sugar, or from a favour | You hit two points harder |
+| Endless Broth | Spare second, bowl, carrot, potato, beetroot, or from a favour | Four points of armour toughness |
 | Moonpetal Tea | 2 moonpetals, sugar, bowl | Mana comes back 30% faster |
 | Hushed Honey Cake (2) | 2 moonflax, 2 wheat, honey bottle, or the Hushed | 10% faster, and the Hunt is slower to notice you |
 | Duskcap Soup | 2 duskcaps, hushfern, bowl | See in the dark |
@@ -553,11 +600,13 @@ Heavenfall needs a sky, so it does nothing in the Nether or the End. The sun or 
 If you die, leave or lose a pedestal, it fails too. You keep the vessel, but offerings already taken are gone. Other people can see and hear it from a long way off, so expect company.
 
 ## The torn pages
-Somebody tore thirty-eight pages out of the Grimoire, or left them lying about. They tell the story of what happened to the people who made magic, and nobody in the game will explain it to you. Using one puts it on the **Pages** tab of your grimoire (**K**), and you never find the same one twice.
+Somebody tore fifty-nine pages out of the Grimoire, or left them lying about. They tell the story of what happened to the people who made magic, and nobody in the game will explain it to you. Using one puts it on the **Pages** tab of your grimoire (**K**), and you never find the same one twice.
 - **Torn Pages** turn up in old chests all over the world: dungeons, mineshafts, temples, strongholds, ancient cities, bastions and End cities.
 - **Sooty Pages** are in the Kiln, in every shrine and sometimes in other chests and on the Cinderkin.
 - **Pressed Pages** are in the Gloaming, in every shrine and sometimes in other chests, on the Hushed, or from a seer you have done something for.
-- **Four of them** each belong to one boss: Azberith, Michael, Noctharoth and the Kind Vayle.
+- **Folded Pages** are in the Crossing, in chests, at the bookseller's, and in the post.
+- **Unfinished Pages** are in the Long Hour, in chests, on Echoes, and from the court.
+- **The rest** each belong to somebody or something: Azberith, Michael, Noctharoth, the Kind Vayle, the Collector, the Still King, the stall that's always shut and the Great Clock.
 
 ## Skill tree
 Landing hits, parrying, blocking and killing with magic earns magus levels, and each level is a point. Spend them on the **Skills** page of the grimoire (**K**). Right-click a skill you own to switch it off.
@@ -889,6 +938,7 @@ Wards stop things that aren't spells too, and stop explosions throwing you.
 - `/magus god [easy|medium|hard]` calls up Noctharoth. `/magus god watch` has three mages fight it, and `/magus god banish` sends it away and mends the ground.
 - `/magus kiln` takes you to the Kiln without a furnace, and `/magus kiln leave` brings you back. In the Kiln, `/magus kiln volcano` takes you to the nearest volcano `/magus kiln erupt` sets it off, and `/magus kiln boss` takes you to the First Try
 - `/magus crossing` takes you to the Crossing, `/magus crossing leave` brings you back, `market` takes you to the Night Market and `boss` to the Collector
+- `/magus hour` takes you to the Long Hour, `/magus hour leave` brings you back, `clock` takes you to the Great Clock, `colossus` to the yard and `boss` to the Still King
 - `/magus gloaming` takes you to the Gloaming without a tree, and `/magus gloaming leave` brings you back. `/magus gloaming lodge` takes you to Vayle's Lodge, `boss` to the Kind Vayle, `hunt` calls the Wild Hunt and `tracks` puts some hoofprints down
 - Every mob has a spawn egg in the creative tab. The ones for Azberith and Michael take you to them
 - `/magus dummy` puts a training dummy in front of you.

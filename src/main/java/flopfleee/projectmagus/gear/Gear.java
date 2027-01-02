@@ -114,7 +114,7 @@ public final class Gear {
 		return new Stats(p.power * w, p.ward * w, p.mana * w, p.haste * w, p.poise * w, 1);
 	}
 
-	static boolean person(LivingEntity entity) {
+	public static boolean person(LivingEntity entity) {
 		return entity instanceof Player || entity instanceof Mannequin;
 	}
 

@@ -1,0 +1,14 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"projectmagus:hour_bricks",
+		"projectmagus:hour_bricks",
+		"projectmagus:hour_bricks",
+		"projectmagus:hour_bricks",
+		"minecraft:clock"
+	],
+	"result": {
+		"id": "projectmagus:clock_tile",
+		"count": 8
+	}
+}

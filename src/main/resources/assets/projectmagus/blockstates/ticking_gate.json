@@ -1,0 +1,10 @@
+{
+	"variants": {
+		"along_x=true": {
+			"model": "projectmagus:block/forge_station"
+		},
+		"along_x=false": {
+			"model": "projectmagus:block/forge_station"
+		}
+	}
+}

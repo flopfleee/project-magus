@@ -131,7 +131,7 @@ public class DartEntity extends MagicEntity {
 		HitResult block = level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
 		Vec3 end = block.getType() == HitResult.Type.MISS ? to : block.getLocation();
 		boolean mob = owner instanceof Monster;
-		for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().expandTowards(end.subtract(from)).inflate(0.2 + 0.12 * power()), e -> e != owner && !struck.contains(e.getId()) && SpellEngine.canHarm(owner, e) && !(mob && (e instanceof Monster || e instanceof Stallkeeper || e instanceof PackSnail)) && !(owner instanceof net.minecraft.world.entity.player.Player && e instanceof Stallkeeper))) {
+		for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().expandTowards(end.subtract(from)).inflate(0.2 + 0.12 * power()), e -> e != owner && !struck.contains(e.getId()) && SpellEngine.canHarm(owner, e) && !(mob && !(owner instanceof HourMob one && one.fair(e)) && (e instanceof Monster || e instanceof Stallkeeper || e instanceof PackSnail || e instanceof Courtier || e instanceof Mayfly)) && !(owner instanceof net.minecraft.world.entity.player.Player && (e instanceof Stallkeeper || e instanceof Courtier)))) {
 			if (Wards.isParrying(victim, from)) {
 				Wards.parried(victim, victim.getEyePosition());
 				setOwner(victim);

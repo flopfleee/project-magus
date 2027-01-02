@@ -92,6 +92,11 @@ public final class MagusCommand {
 									ServerPlayer tracker = c.getSource().getPlayerOrException();
 									return flopfleee.projectmagus.gloam.Gloam.here(tracker.level()) && flopfleee.projectmagus.gloam.Tracks.begin(tracker.level(), tracker) ? 1 : 0;
 								})))
+						.then(op("hour").executes(c -> flopfleee.projectmagus.hour.Hour.enter(c.getSource().getPlayerOrException()) ? 1 : 0)
+								.then(Commands.literal("leave").executes(c -> flopfleee.projectmagus.hour.Hour.leave(c.getSource().getPlayerOrException()) ? 1 : 0))
+								.then(Commands.literal("clock").executes(c -> flopfleee.projectmagus.hour.Hour.clock(c.getSource().getPlayerOrException()) ? 1 : 0))
+								.then(Commands.literal("colossus").executes(c -> flopfleee.projectmagus.hour.Hour.colossus(c.getSource().getPlayerOrException()) ? 1 : 0))
+								.then(Commands.literal("boss").executes(c -> flopfleee.projectmagus.hour.Hour.visit(c.getSource().getPlayerOrException()) ? 1 : 0)))
 						.then(op("crossing").executes(c -> flopfleee.projectmagus.crossing.Crossing.enter(c.getSource().getPlayerOrException()) ? 1 : 0)
 								.then(Commands.literal("leave").executes(c -> flopfleee.projectmagus.crossing.Crossing.leave(c.getSource().getPlayerOrException()) ? 1 : 0))
 								.then(Commands.literal("market").executes(c -> flopfleee.projectmagus.crossing.Crossing.market(c.getSource().getPlayerOrException()) ? 1 : 0))

@@ -101,6 +101,18 @@ public final class MagusEntities {
 			EntityType.Builder.of(PackSnail::new, MobCategory.CREATURE).sized(1.5F, 1.9F).eyeHeight(1.1F).noLootTable().clientTrackingRange(8).build(key("pack_snail")));
 	public static final EntityType<Stallkeeper> STALLKEEPER = Registry.register(BuiltInRegistries.ENTITY_TYPE, key("stallkeeper"),
 			EntityType.Builder.of(Stallkeeper::new, MobCategory.MISC).sized(0.6F, 1.95F).eyeHeight(1.65F).noLootTable().clientTrackingRange(8).build(key("stallkeeper")));
+	public static final EntityType<HourMob> HOURGUARD = hour("hourguard", HourMob.Kind.HOURGUARD, 0.7F, 2.1F);
+	public static final EntityType<HourMob> HOUR_ARCHER = hour("hour_archer", HourMob.Kind.ARCHER, 0.6F, 2.0F);
+	public static final EntityType<HourMob> TOCK = hour("tock", HourMob.Kind.TOCK, 0.7F, 0.8F);
+	public static final EntityType<HourMob> ECHO = hour("hour_echo", HourMob.Kind.ECHO, 0.6F, 1.95F);
+	public static final EntityType<HourMob> PALACE_COLOSSUS = hour("palace_colossus", HourMob.Kind.COLOSSUS, 2.4F, 6.2F);
+	public static final EntityType<Courtier> COURTIER = Registry.register(BuiltInRegistries.ENTITY_TYPE, key("courtier"),
+			EntityType.Builder.of(Courtier::new, MobCategory.MISC).sized(0.6F, 1.95F).eyeHeight(1.65F).noLootTable().clientTrackingRange(8).updateInterval(2).build(key("courtier")));
+	public static final EntityType<Mayfly> MAYFLY = Registry.register(BuiltInRegistries.ENTITY_TYPE, key("mayfly"),
+			EntityType.Builder.of(Mayfly::new, MobCategory.AMBIENT).sized(0.6F, 0.5F).eyeHeight(0.25F).noLootTable().clientTrackingRange(6).updateInterval(2).build(key("mayfly")));
+	/** Only ever where he has always been. */
+	public static final EntityType<StillKingEntity> STILL_KING = Registry.register(BuiltInRegistries.ENTITY_TYPE, key("still_king"),
+			EntityType.Builder.of(StillKingEntity::new, MobCategory.MONSTER).sized(1.6F, 4.6F).eyeHeight(4).noSave().noSummon().noLootTable().fireImmune().clientTrackingRange(12).updateInterval(1).build(key("still_king")));
 	/** Only ever at the court. Anywhere else there would be nobody to hand anything to. */
 	public static final EntityType<CollectorEntity> COLLECTOR = Registry.register(BuiltInRegistries.ENTITY_TYPE, key("collector"),
 			EntityType.Builder.of(CollectorEntity::new, MobCategory.MONSTER).sized(1.8F, 5.4F).eyeHeight(4.7F).noSave().noSummon().noLootTable().fireImmune().clientTrackingRange(12).updateInterval(1).build(key("collector")));
@@ -129,6 +141,11 @@ public final class MagusEntities {
 	private static EntityType<DuskMob> dusk(String name, DuskMob.Kind kind, float width, float height) {
 		return Registry.register(BuiltInRegistries.ENTITY_TYPE, key(name), EntityType.Builder.<DuskMob>of((type, level) -> new DuskMob(type, level, kind), MobCategory.MONSTER)
 				.sized(width, height).eyeHeight(height * 0.84F).noLootTable().clientTrackingRange(8).updateInterval(kind == DuskMob.Kind.HUNTSMAN ? 1 : 3).build(key(name)));
+	}
+
+	private static EntityType<HourMob> hour(String name, HourMob.Kind kind, float width, float height) {
+		return Registry.register(BuiltInRegistries.ENTITY_TYPE, key(name), EntityType.Builder.<HourMob>of((type, level) -> new HourMob(type, level, kind), MobCategory.MONSTER)
+				.sized(width, height).eyeHeight(height * 0.85F).noLootTable().clientTrackingRange(8).updateInterval(kind == HourMob.Kind.COLOSSUS ? 1 : 2).build(key(name)));
 	}
 
 	private static EntityType<RoadMob> road(String name, RoadMob.Kind kind, float width, float height) {
@@ -175,6 +192,14 @@ public final class MagusEntities {
 		FabricDefaultAttributeRegistry.register(PACK_SNAIL, PackSnail.attributes());
 		FabricDefaultAttributeRegistry.register(STALLKEEPER, Stallkeeper.attributes());
 		FabricDefaultAttributeRegistry.register(COLLECTOR, CollectorEntity.attributes());
+		FabricDefaultAttributeRegistry.register(HOURGUARD, HourMob.attributes(HourMob.Kind.HOURGUARD));
+		FabricDefaultAttributeRegistry.register(HOUR_ARCHER, HourMob.attributes(HourMob.Kind.ARCHER));
+		FabricDefaultAttributeRegistry.register(TOCK, HourMob.attributes(HourMob.Kind.TOCK));
+		FabricDefaultAttributeRegistry.register(ECHO, HourMob.attributes(HourMob.Kind.ECHO));
+		FabricDefaultAttributeRegistry.register(PALACE_COLOSSUS, HourMob.attributes(HourMob.Kind.COLOSSUS));
+		FabricDefaultAttributeRegistry.register(COURTIER, Courtier.attributes());
+		FabricDefaultAttributeRegistry.register(MAYFLY, Mayfly.attributes());
+		FabricDefaultAttributeRegistry.register(STILL_KING, StillKingEntity.attributes());
 		FabricDefaultAttributeRegistry.register(KIND_VAYLE, KindVayleEntity.attributes());
 		FabricDefaultAttributeRegistry.register(VAYLE_DREAM, KindVayleEntity.attributes());
 		FabricDefaultAttributeRegistry.register(FIRST_TRY, FirstTryEntity.attributes());

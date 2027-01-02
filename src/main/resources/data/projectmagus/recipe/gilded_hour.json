@@ -1,0 +1,14 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"projectmagus:hour_bricks",
+		"projectmagus:hour_bricks",
+		"projectmagus:hour_bricks",
+		"projectmagus:hour_bricks",
+		"minecraft:gold_ingot"
+	],
+	"result": {
+		"id": "projectmagus:gilded_hour",
+		"count": 4
+	}
+}
