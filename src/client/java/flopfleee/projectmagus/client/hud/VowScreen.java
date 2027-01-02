@@ -72,7 +72,7 @@ public class VowScreen extends Screen {
 				line += 7;
 			}
 			Spell spell = vow.spell;
-			int sy = y + TALL - 17;
+			int sy = y + 3; // up in the corner, out of the way of however much there is to say
 			graphics.blit(RenderPipelines.GUI_TEXTURED, spell.icon(), x + CARD - 17, sy, 0, 0, 14, 14, 32, 32, 32, 32, kept ? 0xFFFFFFFF : 0xFF6A6670);
 			if (mouseX >= x + CARD - 17 && mouseX < x + CARD - 3 && mouseY >= sy && mouseY < sy + 14) {
 				graphics.setTooltipForNextFrame(font, spell.title(), Math.round(mouseX * fit), Math.round(mouseY * fit));
@@ -110,7 +110,7 @@ public class VowScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-		GrimoireTabs clicked = GrimoireTabs.at(left + WIDTH - 10, top + 5, event.x() / fit, event.y() / fit);
+		GrimoireTabs clicked = GrimoireTabs.at(GrimoireTabs.VOWS, left + WIDTH - 10, top + 5, event.x() / fit, event.y() / fit);
 		if (clicked != null) {
 			if (clicked != GrimoireTabs.VOWS) {
 				clicked.open();

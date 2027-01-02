@@ -99,7 +99,7 @@ public final class Fight2D {
 	}
 
 	/** Which of the two this player is. */
-	private static int side() {
+	static int side() {
 		LocalPlayer player = Minecraft.getInstance().player;
 		return player != null && arena != null && player.getId() == arena.second() ? 1 : 0;
 	}
@@ -182,6 +182,7 @@ public final class Fight2D {
 			arcing = false;
 			tapRun = false;
 			phase = Match2D.Phase.LOADING;
+			SelectScreen.reset();
 			still = true;
 			banner = null;
 			facingRight = minecraft.player == null || minecraft.player.getId() != payload.second();
@@ -200,6 +201,7 @@ public final class Fight2D {
 			arena = null;
 			practice = null;
 			banner = null;
+			screen();
 			Minecraft.getInstance().options.setCameraType(before);
 		}
 	}
@@ -213,10 +215,23 @@ public final class Fight2D {
 			reach = lastReach = 13;
 		}
 		phase = next;
+		screen();
 		clock = score.clock();
 		firstWins = score.firstWins();
 		secondWins = score.secondWins();
 		still = score.still();
+	}
+
+	/** The select screen is there for exactly as long as there is something to select. */
+	private static void screen() {
+		Minecraft minecraft = Minecraft.getInstance();
+		if (arena != null && phase == Match2D.Phase.SELECT) {
+			if (minecraft.gui.screen() == null) {
+				minecraft.gui.setScreen(new SelectScreen());
+			}
+		} else if (minecraft.gui.screen() instanceof SelectScreen || minecraft.gui.screen() instanceof flopfleee.projectmagus.client.hud.VariationScreen screen && screen.choosing()) {
+			minecraft.gui.setScreen(null);
+		}
 	}
 
 	public static void onBanner(MagusNetworking.ArenaBanner payload) {
@@ -248,6 +263,7 @@ public final class Fight2D {
 			return;
 		}
 		minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+		screen();
 		if (phase == Match2D.Phase.FIGHT && clock > 0) {
 			clock--;
 		}
@@ -449,7 +465,7 @@ public final class Fight2D {
 			wanted = 4.2F; // right in on a super
 		}
 		Vec3 middle = new Vec3((one.x + two.x) / 2, floor.y + 0.75 + wanted * 0.09 + Math.max(0, top - 0.6) * 0.55, floor.z);
-		float ease = phase == Match2D.Phase.LOADING || phase == Match2D.Phase.INTRO ? 0.07F : gone ? 0.06F : meters.scene() >= 0 ? 0.3F : 0.16F;
+		float ease = phase == Match2D.Phase.LOADING || phase == Match2D.Phase.SELECT || phase == Match2D.Phase.INTRO ? 0.07F : gone ? 0.06F : meters.scene() >= 0 ? 0.3F : 0.16F;
 		focus = focus.lerp(middle, ease);
 		reach = Mth.lerp(wanted > reach ? Math.max(ease, 0.12F) : ease * 0.5F, reach, wanted);
 	}

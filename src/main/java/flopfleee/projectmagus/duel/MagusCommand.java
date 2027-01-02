@@ -172,6 +172,9 @@ public final class MagusCommand {
 			c.getSource().sendFailure(Component.translatable("commands.projectmagus.2d.no_stage"));
 			return 0;
 		}
+		if (match.phase() == Match2D.Phase.LOADING && match.select() == null && match.practice() == null && !match.watchedBy(c.getSource().getPlayer())) {
+			match.choosing(); // but not for a dummy, which there isn't any waiting about for
+		}
 		return 1;
 	}
 

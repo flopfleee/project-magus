@@ -154,7 +154,7 @@ public class GearScreen extends Screen {
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean again) {
 		double x = event.x() / fit, y = event.y() / fit;
-		GrimoireTabs tab = GrimoireTabs.at(left + WIDTH - 10, top + 5, x, y);
+		GrimoireTabs tab = GrimoireTabs.at(GrimoireTabs.GEAR, left + WIDTH - 10, top + 5, x, y);
 		if (tab != null && tab != GrimoireTabs.GEAR) {
 			tab.open();
 			return true;

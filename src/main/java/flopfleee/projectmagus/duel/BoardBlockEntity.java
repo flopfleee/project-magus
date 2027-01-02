@@ -26,6 +26,9 @@ public class BoardBlockEntity extends BlockEntity {
 	}
 
 	void tick() {
+		if (this.level.getGameTime() % 100 == 0) {
+			BoardBlock.fit(this.level, getBlockPos(), getBlockState());
+		}
 		if (this.level.getGameTime() % 10 != 0) {
 			return;
 		}

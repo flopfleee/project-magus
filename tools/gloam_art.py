@@ -512,10 +512,11 @@ def loom():
     for x in (-20, 18):
         m.cube("frame", (x, 0, -3), (2, 30, 3), dark)
         m.cube("frame", (x, 0, 2), (2, 18, 2), dark)
+        m.cube("frame", (x, 15, 0), (2, 2, 2), dark)
         m.cube("frame", (x - 1, 0, -5), (4, 2, 11), dark)
     m.cube("frame", (-21, 29, -3.5), (42, 3, 4), dark)
-    m.cube("frame", (-19, 5, -3), (38, 2, 3), pale)
-    m.cube("frame", (-19, 26, -3), (38, 2, 3), pale)
+    m.cube("frame", (-18, 5, -2.5), (36, 2, 2), pale)  # between the posts, and a little further in
+    m.cube("frame", (-18, 26, -2.5), (36, 2, 2), pale)
     m.cube("frame", (-3, 32, -2.5), (6, 3, 2), lambda f, x, y, w, h, r: {"base": MOON, "glow": MOON} if f in ("front", "back") and math.hypot(x - 2.5, y - 1) < 1.9 else dark(f, x, y, w, h, r))
     m.bone("threads", (0, 0, 0), "frame")
 
@@ -658,18 +659,43 @@ def icons():
 
 def heavens():
     """A moon with somebody's thumbprint on it, and mist."""
-    n = 64
-    big, small = fbm(n, 4, 71), fbm(n, 9, 72)
-    im = np.zeros((n, n, 4), np.uint8)
-    for y in range(n):
-        for x in range(n):
-            d = math.hypot(x - 31.5, y - 31.5) / 31
-            if d < 1:
-                k = min(1, max(0, (big[y, x] - 0.36) * 2.6)) * 0.55 + 0.25 * small[y, x]
-                c = lerp((255, 250, 240), (186, 180, 222), k)
-                c = shade(c, 1 - 0.22 * d ** 4)
-                im[y, x] = (*[min(255, int(v)) for v in c], 255)
+    n = 512
+    ys, xs = np.mgrid[0:n, 0:n]
+    u, v = (xs - (n - 1) / 2) / (n / 2 - 2), (ys - (n - 1) / 2) / (n / 2 - 2)
+    far = np.hypot(u, v)
+    # Wrapped round a ball, so that everything is squashed near the edge, as it would be.
+    lat = far / np.maximum(1e-6, np.arcsin(np.minimum(1, far))) 
+    bx, by = u / np.maximum(0.3, lat), v / np.maximum(0.3, lat)
+    rough = fbm(n, 5, 71) * 0.6 + fbm(n, 11, 72) * 0.28 + fbm(n, 34, 73) * 0.12
+    fine = fbm(n, 60, 74)
+    smooth = lambda a, lo, hi: np.clip((a - lo) / (hi - lo), 0, 1) ** 2 * (3 - 2 * np.clip((a - lo) / (hi - lo), 0, 1))
+    seas = smooth(rough, 0.46, 0.68) * 0.7
+    for cx, cy, r in ((-0.34, -0.3, 0.34), (0.22, -0.42, 0.24), (0.38, 0.05, 0.2), (-0.1, 0.3, 0.22)):
+        seas = np.maximum(seas, (1 - smooth(np.hypot(bx - cx, by - cy) + (rough - 0.5) * 0.9, r * 0.45, r * 1.15)) * 0.9)
+    height = (rough - 0.5) * 0.1 - seas * 0.03 + (fine - 0.5) * 0.008
+    light = np.zeros((n, n))
+    rng = random.Random(75)
+    craters = [(0.12, 0.62, 0.115, 1), (-0.52, 0.2, 0.075, 1), (0.6, -0.36, 0.06, 0.8)]
+    craters += [(rng.uniform(-1.3, 1.3), rng.uniform(-1.3, 1.3), 0.012 + 0.06 * rng.random() ** 3, rng.uniform(0, 0.5)) for _ in range(230)]
+    for cx, cy, r, rays in craters:
+        d = np.hypot(bx - cx, by - cy) / r
+        bowl = np.where(d < 1, -0.9 * (1 - d * d), 0) + np.exp(-((d - 1) / 0.2) ** 2) * 0.55
+        height = height + bowl * r * 1.5
+        light += np.exp(-(d / 1.5) ** 2) * 0.25 * rays
+        if r > 0.055:
+            a = np.arctan2(by - cy, bx - cx)
+            spokes = np.clip(np.sin(a * 11 + cx * 9) * 0.5 + np.sin(a * 17 + 2) * 0.4 + 0.1, 0, 1)
+            light += spokes * np.exp(-d / 3.2) * (d > 0.9) * 0.6 * rays
+    gy, gx = np.gradient(height * n / 2)
+    relief = np.clip(1 - (gx * 0.75 + gy * 0.65) * 0.2, 0.62, 1.12)
+    k = np.clip(seas * 0.85 + 0.3 * rough + 0.16 * (fine - 0.5) - light, 0, 1)[..., None]
+    c = np.array([255, 250, 240.]) * (1 - k) + np.array([172, 164, 212.]) * k
+    c = c * (relief * (1 - 0.3 * np.clip(far, 0, 1) ** 5))[..., None]
+    edge = np.clip((1 - far) * (n / 2) / 1.5 + 0.5, 0, 1)
+    im = np.dstack([np.clip(c, 0, 255), edge * 255]).astype(np.uint8)
     Image.fromarray(im).save(out("textures/fx", "dusk_moon.png"))
+    with open(out("textures/fx", "dusk_moon.png.mcmeta"), "w") as f:
+        f.write('{"texture": {"blur": true, "clamp": true}}\n')
     wide, tall = 256, 64
     a, b = fbm(256, 6, 81), fbm(256, 15, 82)
     im = np.zeros((tall, wide, 4), np.uint8)

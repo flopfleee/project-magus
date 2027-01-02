@@ -3,6 +3,7 @@ package flopfleee.projectmagus.duel;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import flopfleee.projectmagus.ProjectMagus;
+import flopfleee.projectmagus.magic.Variations;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -116,6 +117,7 @@ public record ReturnTicket(String dimension, Vec3 position, float yaw, float pit
 			return;
 		}
 		refill(player);
+		Variations.giveBack(player);
 		player.setGameMode(GameType.byName(ticket.gameMode, GameType.SURVIVAL));
 		ServerLevel home = player.level().getServer().getLevel(ResourceKey.create(Registries.DIMENSION, Identifier.parse(ticket.dimension)));
 		if (home == null) {

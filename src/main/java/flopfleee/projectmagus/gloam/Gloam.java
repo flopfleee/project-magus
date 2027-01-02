@@ -311,6 +311,7 @@ public final class Gloam {
 			return;
 		}
 		mend(gloam);
+		fit(gloam);
 		Tracks.tick(gloam);
 		for (ServerPlayer player : List.copyOf(gloam.players())) {
 			if (player.isSpectator() || !player.isAlive()) {
@@ -451,6 +452,30 @@ public final class Gloam {
 
 	public static KindVayleEntity vayle() {
 		return vayle == null || vayle.isRemoved() ? null : vayle;
+	}
+
+	private static MinecraftServer fitted;
+	private static final Set<BlockPos> FITTED = new java.util.HashSet<>();
+
+	/** Everything that is bigger than one block takes up the rest of them the first time that anybody comes near it. */
+	private static void fit(ServerLevel gloam) {
+		if (gloam.getGameTime() % 20 != 7) {
+			return;
+		}
+		if (fitted != gloam.getServer()) {
+			fitted = gloam.getServer();
+			FITTED.clear();
+		}
+		BlockPos lodge = GloamLand.lodge();
+		for (BlockPos at : List.of(GloamLand.ARCH, GloamSteads.loom(lodge), GloamSteads.basin(lodge))) {
+			if (!FITTED.contains(at) && gloam.isLoaded(at) && gloam.players().stream().anyMatch(player -> player.blockPosition().closerThan(at, 40))) {
+				FITTED.add(at);
+				GloamStation.fit(gloam, at);
+				if (at == GloamLand.ARCH) {
+					GloamBlocks.Arch.fit(gloam, at);
+				}
+			}
+		}
 	}
 
 	private static void mend(ServerLevel gloam) {

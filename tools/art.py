@@ -1849,7 +1849,7 @@ def ranks():
         {"from": [-14, -8, 14], "to": [30, 24, 16], "faces": {"north": face(0, 0, 44, 32), "south": face(46, 34, 60, 48), "east": face(0, 0, 2, 32), "west": face(42, 0, 44, 32), "up": face(0, 0, 44, 2), "down": face(0, 30, 44, 32)}}],
         "display": {"gui": {"rotation": [0, 180, 0], "scale": [0.36, 0.36, 0.36]}, "fixed": {"scale": [0.36, 0.36, 0.36]}, "ground": {"scale": [0.2, 0.2, 0.2], "translation": [0, 2, 0]},
                     "firstperson_righthand": {"rotation": [0, 160, 0], "scale": [0.26, 0.26, 0.26], "translation": [0, 3, 0]}, "thirdperson_righthand": {"rotation": [70, 180, 0], "scale": [0.24, 0.24, 0.24], "translation": [0, 3, 1]}}}, open(out("models/block", "duelling_board.json"), "w"), indent="\t")
-    json.dump({"variants": {f"facing={way}": {"model": "projectmagus:block/duelling_board", **({"y": turn} if turn else {})} for way, turn in dict(north=0, east=90, south=180, west=270).items()}}, open(out("blockstates", "duelling_board.json"), "w"), indent="\t")
+    json.dump({"variants": {**{f"facing={way},part=false": {"model": "projectmagus:block/duelling_board", **({"y": turn} if turn else {})} for way, turn in dict(north=0, east=90, south=180, west=270).items()}, "part=true": {"model": "projectmagus:block/board_part"}}}, open(out("blockstates", "duelling_board.json"), "w"), indent="\t")
     json.dump({"model": {"type": "minecraft:model", "model": "projectmagus:block/duelling_board"}}, open(out("items", "duelling_board.json"), "w"), indent="\t")
 
 

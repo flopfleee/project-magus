@@ -56,7 +56,7 @@ public final class MagusEntities {
 
 	/** Only ever where he lives. Anywhere else there would be no totems to break, and no hurting him. */
 	public static final EntityType<ArchDukeEntity> ARCH_DUKE = Registry.register(BuiltInRegistries.ENTITY_TYPE, key("arch_duke"),
-			EntityType.Builder.of(ArchDukeEntity::new, MobCategory.MONSTER).sized(2.2F, 6.2F).eyeHeight(5.2F).noSave().noSummon().noLootTable().fireImmune().clientTrackingRange(12).updateInterval(1).build(key("arch_duke")));
+			EntityType.Builder.of(ArchDukeEntity::new, MobCategory.MONSTER).sized(2.2F, 6.5F).eyeHeight(5.2F).noSave().noSummon().noLootTable().fireImmune().clientTrackingRange(12).updateInterval(1).build(key("arch_duke")));
 	public static final EntityType<SoulTotemEntity> SOUL_TOTEM = Registry.register(BuiltInRegistries.ENTITY_TYPE, key("soul_totem"),
 			EntityType.Builder.of(SoulTotemEntity::new, MobCategory.MISC).sized(2.5F, 5.2F).eyeHeight(2.8F).noSave().noSummon().noLootTable().fireImmune().clientTrackingRange(12).updateInterval(1).build(key("soul_totem")));
 
@@ -89,7 +89,7 @@ public final class MagusEntities {
 
 	/** He doesn't get saved. He gets put back. */
 	public static final EntityType<FirstTryEntity> FIRST_TRY = Registry.register(BuiltInRegistries.ENTITY_TYPE, key("first_try"),
-			EntityType.Builder.of(FirstTryEntity::new, MobCategory.MONSTER).sized(3.2F, 7.0F).eyeHeight(6.2F).noSave().noSummon().noLootTable().fireImmune().clientTrackingRange(12).updateInterval(1).build(key("first_try")));
+			EntityType.Builder.of(FirstTryEntity::new, MobCategory.MONSTER).sized(3.2F, 7.7F).eyeHeight(6.2F).noSave().noSummon().noLootTable().fireImmune().clientTrackingRange(12).updateInterval(1).build(key("first_try")));
 
 	public static final EntityType<KilnMob> SLAG_HOUND = Registry.register(BuiltInRegistries.ENTITY_TYPE, key("slag_hound"),
 			EntityType.Builder.<KilnMob>of((type, level) -> new KilnMob(type, level, true), MobCategory.MONSTER).sized(0.9F, 1.05F).eyeHeight(0.8F).noLootTable().fireImmune().clientTrackingRange(8).build(key("slag_hound")));
@@ -99,7 +99,7 @@ public final class MagusEntities {
 	public static final EntityType<KilnBeast> KILNBACK = Registry.register(BuiltInRegistries.ENTITY_TYPE, key("kilnback"),
 			EntityType.Builder.<KilnBeast>of((type, level) -> new KilnBeast(type, level, true), MobCategory.CREATURE).sized(2.2F, 1.9F).eyeHeight(0.9F).noLootTable().fireImmune().clientTrackingRange(8).build(key("kilnback")));
 	public static final EntityType<KilnBeast> ASHLING = Registry.register(BuiltInRegistries.ENTITY_TYPE, key("ashling"),
-			EntityType.Builder.<KilnBeast>of((type, level) -> new KilnBeast(type, level, false), MobCategory.CREATURE).sized(0.45F, 0.55F).eyeHeight(0.35F).noLootTable().fireImmune().clientTrackingRange(6).build(key("ashling")));
+			EntityType.Builder.<KilnBeast>of((type, level) -> new KilnBeast(type, level, false), MobCategory.CREATURE).sized(0.5F, 0.75F).eyeHeight(0.35F).noLootTable().fireImmune().clientTrackingRange(6).build(key("ashling")));
 
 	private MagusEntities() {
 	}

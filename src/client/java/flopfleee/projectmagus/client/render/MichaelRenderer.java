@@ -73,6 +73,13 @@ class MichaelRenderer extends EntityRenderer<MichaelEntity, MichaelRenderer.Stat
 		state.pitch = michael.getViewXRot(partial);
 		state.act = michael.tickCount - michael.actSince + partial;
 		state.hurt = michael.hurtTime > 6;
+		if (michael.act() == Act.DAY && state.act > MichaelEntity.DAY_FROM - MichaelEntity.DAY_TURN) {
+			// Worked out here to the frame, as what the server sends comes in steps.
+			float into = Mth.clamp((state.act - MichaelEntity.DAY_FROM + MichaelEntity.DAY_TURN) / 4, 0, 1);
+			state.yaw = Mth.rotLerp(into, state.yaw, michael.dayYaw(state.act));
+			state.look *= 1 - into;
+			state.pitch *= 1 - into;
+		}
 	}
 
 	private static float[] pose(MichaelEntity michael, float partial) {
@@ -87,6 +94,7 @@ class MichaelRenderer extends EntityRenderer<MichaelEntity, MichaelRenderer.Stat
 			for (int i = 0; i < to.length; i++) {
 				body.now[i] += (to[i] - body.now[i]) * 0.68F;
 			}
+			body.now[MichaelPose.FLAP] = body.before[MichaelPose.FLAP] + 0.2F + 0.2F * body.now[MichaelPose.BEAT];
 			body.tick = michael.tickCount;
 		}
 		float[] out = new float[MichaelPose.CHANNELS];

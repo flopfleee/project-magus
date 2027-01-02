@@ -37,6 +37,8 @@ public class GrimoireScreen extends Screen {
 	private static final int HEIGHT = 238;
 	private static final int CELL = 17;
 	private static final int COLUMNS = 10;
+	/** How much room there is for all of them, with a line of words to go underneath. */
+	private static final int TALL = 128;
 	/** While searching, one row per match, with its name. */
 	private static final int ROW = 14;
 	private static final int ROWS = 7;
@@ -119,7 +121,12 @@ public class GrimoireScreen extends Screen {
 	}
 
 	private int spellY(int index) {
-		return top + 42 + index / COLUMNS * CELL;
+		return top + 42 + index / COLUMNS * pitch();
+	}
+
+	/** The rows close up when there are enough of them, rather than run into whatever is below. */
+	private static int pitch() {
+		return Math.min(CELL, TALL / Math.max(1, (shown().size() + COLUMNS - 1) / COLUMNS));
 	}
 
 	private int slotX(int slot) {
@@ -167,11 +174,11 @@ public class GrimoireScreen extends Screen {
 			Spell spell = shown().get(i);
 			int x = spellX(i);
 			int y = spellY(i);
-			int size = CELL - 2;
+			int size = Math.min(CELL, pitch()) - 2;
 			boolean knows = book.knows(spell) || spell.needsRelic() && carries(spell);
 			boolean hovered = inside(mouseX, mouseY, x, y, size, size);
 			graphics.fill(x, y, x + size, y + size, spell == selected ? 0xFF3A2C58 : hovered ? 0xFF2A2140 : 0xFF17112A);
-			graphics.blit(RenderPipelines.GUI_TEXTURED, spell.icon(), x + 2, y + 2, 0, 0, size - 4, size - 4, 32, 32, 32, 32, knows ? 0xFFFFFFFF : 0xFF2E2A3A);
+			graphics.blit(RenderPipelines.GUI_TEXTURED, spell.icon(), x + 1, y + 1, 0, 0, size - 2, size - 2, 32, 32, 32, 32, knows ? 0xFFFFFFFF : 0xFF2E2A3A);
 			// A coloured foot says how rare it is.
 			graphics.fill(x, y + size - 1, x + size, y + size, knows ? 0xFF000000 | spell.tier.colour : Draw.alpha(spell.tier.colour, 0.35F));
 			if (spell == selected) {
@@ -179,15 +186,18 @@ public class GrimoireScreen extends Screen {
 			}
 		}
 		Mastery mastery = Mastery.of(minecraft.player);
-		int barY = top + HEIGHT - 58;
-		graphics.text(font, Component.translatable("screen.projectmagus.known", Spell.LEARNABLE.stream().filter(book::knows).count(), Spell.LEARNABLE.size()), left + 10, top + 42 + (shown().size() + COLUMNS - 1) / COLUMNS * CELL + 4, 0xFF9C8FB8);
+		int barY = top + HEIGHT - 57;
+		// On a line of its own, whatever the grid above it gets up to.
+		graphics.text(font, Component.translatable("screen.projectmagus.known", Spell.LEARNABLE.stream().filter(book::knows).count(), Spell.LEARNABLE.size()), left + 10, barY - 8, 0xFF9C8FB8);
+		Component level = Component.translatable("screen.projectmagus.level", mastery.level());
+		graphics.text(font, level, left + 180 - font.width(level), barY - 8, 0xFFB08CFF);
 		graphics.fill(left + 10, barY + 2, left + 180, barY + 4, 0xFF2A2140);
 		graphics.fill(left + 10, barY + 2, left + 10 + 170 * mastery.xp() / mastery.needed(), barY + 4, 0xFFB08CFF);
 
 		if (tab == GrimoireTabs.FRAMES) {
 			frames(graphics, mouseX, mouseY);
 		} else {
-			lore(graphics);
+			lore(graphics, mouseX, mouseY);
 		}
 
 		if (selected.needsRelic()) {
@@ -262,10 +272,29 @@ public class GrimoireScreen extends Screen {
 		return top + 37;
 	}
 
-	private void lore(GuiGraphicsExtractor graphics) {
-		int x = columnX();
-		int y = heading(graphics);
-		int textWidth = columnWidth();
+	/** Smaller words for the few that have more to say for themselves than there is room for. */
+	private void lore(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+		float size = 1;
+		while (size > 0.7F && loreTall(size) * size > HEIGHT - 52 - 37) {
+			size -= 0.05F;
+		}
+		graphics.pose().pushMatrix();
+		graphics.pose().translate(columnX(), heading(graphics));
+		graphics.pose().scale(size, size);
+		lore(graphics, (int) (columnWidth() / size));
+		graphics.pose().popMatrix();
+	}
+
+	private int loreTall(float size) {
+		int wide = (int) (columnWidth() / size), tall = 13 + (Props.isObjectSpell(selected) ? 13 : 0) + 4 + 14 + 14;
+		for (String part : new String[] {"desc", "tell", "counter"}) {
+			tall += font.split(selected.text(part), wide).size() * 9;
+		}
+		return tall - 4;
+	}
+
+	private void lore(GuiGraphicsExtractor graphics, int textWidth) {
+		int x = 0, y = 0;
 		graphics.text(font, Component.translatable("screen.projectmagus.cost", selected.mana, String.format(Locale.ROOT, "%.1f", selected.cooldown / 20F)), x, y, 0xFF9C8FB8);
 		y += 13;
 		if (Props.isObjectSpell(selected)) {
@@ -405,7 +434,7 @@ public class GrimoireScreen extends Screen {
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
 		double mx = event.x() / fit;
 		double my = event.y() / fit;
-		GrimoireTabs clicked = GrimoireTabs.at(left + WIDTH - 10, top + 5, mx, my);
+		GrimoireTabs clicked = GrimoireTabs.at(tab, left + WIDTH - 10, top + 5, mx, my);
 		if (clicked != null) {
 			if (clicked != tab) {
 				clicked.open();
@@ -432,7 +461,7 @@ public class GrimoireScreen extends Screen {
 			}
 		}
 		for (int i = 0; i < shown().size() && !searching(); i++) {
-			if (inside(mx, my, spellX(i), spellY(i), CELL - 2, CELL - 2)) {
+			if (inside(mx, my, spellX(i), spellY(i), CELL - 2, pitch() - 2)) {
 				selected = shown().get(i);
 				return true;
 			}

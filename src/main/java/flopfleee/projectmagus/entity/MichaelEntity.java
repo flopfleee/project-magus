@@ -118,6 +118,8 @@ public class MichaelEntity extends Monster implements Titan {
 	public static final double PASS_WIDTH = 2.3;
 	public static final double WAVE_SPEED = 0.55;
 	public static final int DAY_FROM = 30, DAY_TO = 100;
+	/** How long before that he starts to turn side-on, and how long the blade takes to get up to speed, and to slow down. */
+	public static final int DAY_TURN = 10, DAY_EASE = 12;
 	public static final double DAY_REACH = 25;
 	public static final int VERDICT_AT = 120;
 	public static final double POOL = 2.6;
@@ -131,6 +133,7 @@ public class MichaelEntity extends Monster implements Titan {
 	private static final double HOVER = 0.7;
 
 	private static final EntityDataAccessor<Integer> ACT = SynchedEntityData.defineId(MichaelEntity.class, EntityDataSerializers.INT);
+	private static final EntityDataAccessor<Float> DAY_YAW = SynchedEntityData.defineId(MichaelEntity.class, EntityDataSerializers.FLOAT);
 	private static final EntityDataAccessor<Integer> PHASE = SynchedEntityData.defineId(MichaelEntity.class, EntityDataSerializers.INT);
 
 	private final ServerBossEvent bar = new ServerBossEvent(UUID.randomUUID(), Component.translatable("entity.projectmagus.michael"), BossEvent.BossBarColor.WHITE, BossEvent.BossBarOverlay.NOTCHED_6);
@@ -180,6 +183,7 @@ public class MichaelEntity extends Monster implements Titan {
 		super.defineSynchedData(builder);
 		builder.define(ACT, 0);
 		builder.define(PHASE, 1);
+		builder.define(DAY_YAW, 0F);
 	}
 
 	/** Puts him in front of the gate, waiting for somebody. */
@@ -1073,16 +1077,30 @@ public class MichaelEntity extends Monster implements Titan {
 		}
 	}
 
+	/** Which way he faces while the blade goes round: one unbroken circle that starts and ends gently. The same sum on both sides. */
+	public float dayYaw(float into) {
+		float turn = Mth.clamp((into - DAY_FROM + DAY_TURN) / DAY_TURN, 0, 1);
+		float t = Mth.clamp(into - DAY_FROM, 0, DAY_TO - DAY_FROM);
+		float all = DAY_TO - DAY_FROM;
+		float rate = 360 / (all - DAY_EASE);
+		float round = t < DAY_EASE ? rate * t * t / (2 * DAY_EASE) : t > all - DAY_EASE ? 360 - rate * (all - t) * (all - t) / (2 * DAY_EASE) : rate * (t - DAY_EASE / 2F);
+		return entityData.get(DAY_YAW) + 90 * turn * turn * (3 - 2 * turn) + round;
+	}
+
 	/** Once right round, and so twice past everybody, at a height that can be jumped. */
 	private void day(ServerLevel level, int t) {
 		glide(new Vec3(middle().x, rise(), middle().z), 0.16);
 		if (t < DAY_FROM) {
-			face(aimed(), 30);
+			if (t < DAY_FROM - DAY_TURN) {
+				face(aimed(), 30);
+				entityData.set(DAY_YAW, getYRot());
+			} else {
+				turn(dayYaw(t), 90);
+			}
 			if (t == 2) {
 				hint(Component.translatable("hint.projectmagus.michael.day").withColor(0xFFF2C0));
 			}
 			if (t == DAY_FROM - 1) {
-				turn(getYRot() + 90, 90);
 				MagusSounds.play(level, position(), MagusSounds.MICHAEL_BEAM, 4, 1);
 			}
 			return;
@@ -1090,15 +1108,19 @@ public class MichaelEntity extends Monster implements Titan {
 		if (t > DAY_TO) {
 			return;
 		}
-		float spin = Math.min(1, (t - DAY_FROM) / 14F) * 4.6F;
-		turn(getYRot() + spin, 90);
+		turn(dayYaw(t), 90);
 		if (t < DAY_FROM + 6) {
 			return;
 		}
+		float swept = dayYaw(t) - dayYaw(t - 1);
 		for (LivingEntity victim : foes(position(), DAY_REACH)) {
 			Vec3 to = victim.position().subtract(position()).multiply(1, 0, 1);
-			double along = to.dot(ahead());
-			double off = to.subtract(ahead().scale(along)).length();
+			// Far out it covers more than a body's width in a tick, so what it went over on the way counts too.
+			double off = Double.MAX_VALUE;
+			for (int i = 0; i < 5; i++) {
+				Vec3 blade = Vec3.directionFromRotation(0, getYRot() - swept * i / 5);
+				off = Math.min(off, to.subtract(blade.scale(to.dot(blade))).length());
+			}
 			if (off < 0.55 + victim.getBbWidth() / 2 && victim.getY() < floor() + 0.55 && tickCount - lastBurn > 12) {
 				lastBurn = tickCount;
 				hit(victim, "sword_of_day", 7, new Vec3(0, 0.6, 0), 6);

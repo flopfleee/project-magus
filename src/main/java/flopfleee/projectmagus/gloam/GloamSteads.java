@@ -5,6 +5,7 @@ import static flopfleee.projectmagus.gloam.GloamLand.of;
 import static flopfleee.projectmagus.gloam.GloamLand.stone;
 
 import flopfleee.projectmagus.ritual.MagusBlocks;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.DyeColor;
@@ -520,6 +521,14 @@ final class GloamSteads {
 	// ------------------------------------------------------------------ the Lodge
 
 	/** Where she hung up her coat. One long room, and a hole in the roof for the moon to come in by. */
+	static BlockPos loom(BlockPos lodge) {
+		return new BlockPos(lodge.getX(), GloamLand.FLOOR + 1, lodge.getZ() + 2);
+	}
+
+	static BlockPos basin(BlockPos lodge) {
+		return new BlockPos(lodge.getX(), GloamLand.FLOOR + 1, lodge.getZ() - 9);
+	}
+
 	static BlockState lodge(int x, int y, int z) {
 		var site = GloamLand.lodge();
 		int u = x - site.getX(), v = z - site.getZ(), up = y - GloamLand.FLOOR;

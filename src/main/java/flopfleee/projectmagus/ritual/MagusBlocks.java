@@ -36,22 +36,22 @@ public final class MagusBlocks {
 	public static final Block SAND_BED = plain("casting_sand_bed", BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).strength(0.6F).sound(SoundType.SAND));
 	public static final Item KILNSTEEL_ORE_ITEM = item("kilnsteel_ore", KILNSTEEL_ORE, Rarity.COMMON);
 
-	public static final Block CINDER_GRASS = plant("cinder_grass", 2);
-	public static final Block EMBER_BLOOM = plant("ember_bloom", 9);
-	public static final Block GLASS_REED = plant("glass_reed", 5);
+	public static final Block CINDER_GRASS = plant("cinder_grass", 2, 13, 10);
+	public static final Block EMBER_BLOOM = plant("ember_bloom", 9, 7, 16);
+	public static final Block GLASS_REED = plant("glass_reed", 5, 10, 16);
 	public static final java.util.List<Item> PLANTS = java.util.List.of(item("cinder_grass", CINDER_GRASS, Rarity.COMMON), item("ember_bloom", EMBER_BLOOM, Rarity.COMMON), item("glass_reed", GLASS_REED, Rarity.COMMON));
 
 	/** Tall enough to sit down in, and nothing ever rustles. */
-	public static final Block HUSHFERN = plant("hushfern", 0);
-	public static final Block MOONPETAL = plant("moonpetal", 6);
-	public static final Block MOONFLAX = plant("moonflax", 3);
-	public static final Block DUSKCAP = plant("duskcap", 7);
+	public static final Block HUSHFERN = plant("hushfern", 0, 13, 15);
+	public static final Block MOONPETAL = plant("moonpetal", 6, 7, 15);
+	public static final Block MOONFLAX = plant("moonflax", 3, 11, 16);
+	public static final Block DUSKCAP = plant("duskcap", 7, 10, 12);
 	public static final java.util.List<Item> GLOAM_PLANTS = java.util.List.of(item("hushfern", HUSHFERN, Rarity.COMMON), item("moonpetal", MOONPETAL, Rarity.COMMON), item("duskcap", DUSKCAP, Rarity.COMMON));
 	public static final Block MOON_LANTERN = special("moon_lantern", flopfleee.projectmagus.gloam.GloamBlocks.Lantern::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3, 1200).sound(SoundType.LANTERN).noOcclusion()
 			.lightLevel(state -> state.getValue(flopfleee.projectmagus.gloam.GloamBlocks.Lantern.LIT) ? 15 : 0));
-	public static final Block DUSK_ARCH = special("dusk_arch", flopfleee.projectmagus.gloam.GloamBlocks.Arch::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(-1, 3600000).noLootTable().sound(SoundType.AMETHYST).noCollision().lightLevel(state -> 11));
-	public static final Block LOOM = special("vayles_loom", p -> new flopfleee.projectmagus.gloam.GloamStation(true, p), BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(-1, 3600000).noLootTable().sound(SoundType.WOOD).noOcclusion().lightLevel(state -> 6));
-	public static final Block BASIN = special("moon_basin", p -> new flopfleee.projectmagus.gloam.GloamStation(false, p), BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(-1, 3600000).noLootTable().sound(SoundType.STONE).noOcclusion().lightLevel(state -> 10));
+	public static final Block DUSK_ARCH = special("dusk_arch", flopfleee.projectmagus.gloam.GloamBlocks.Arch::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(-1, 3600000).noLootTable().sound(SoundType.AMETHYST).noCollision().dynamicShape().lightLevel(state -> 11));
+	public static final Block LOOM = special("vayles_loom", p -> new flopfleee.projectmagus.gloam.GloamStation(true, p), BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(-1, 3600000).noLootTable().sound(SoundType.WOOD).noOcclusion().dynamicShape().lightLevel(state -> 6));
+	public static final Block BASIN = special("moon_basin", p -> new flopfleee.projectmagus.gloam.GloamStation(false, p), BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(-1, 3600000).noLootTable().sound(SoundType.STONE).noOcclusion().dynamicShape().lightLevel(state -> 10));
 	public static final BlockEntityType<flopfleee.projectmagus.gloam.LoomEntity> LOOM_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ProjectMagus.id("loom"),
 			new BlockEntityType<>(flopfleee.projectmagus.gloam.LoomEntity::new, Set.of(LOOM, BASIN)));
 
@@ -67,7 +67,7 @@ public final class MagusBlocks {
 	private static flopfleee.projectmagus.duel.BoardBlock board() {
 		ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, ProjectMagus.id("duelling_board"));
 		return Registry.register(BuiltInRegistries.BLOCK, key, new flopfleee.projectmagus.duel.BoardBlock(BlockBehaviour.Properties.of().setId(key)
-				.mapColor(MapColor.COLOR_BROWN).strength(2, 4).sound(SoundType.WOOD).noOcclusion().lightLevel(state -> 5)));
+				.mapColor(MapColor.COLOR_BROWN).strength(2, 4).sound(SoundType.WOOD).noOcclusion().dynamicShape().pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE).lightLevel(state -> 5)));
 	}
 
 	private static java.util.Map<flopfleee.projectmagus.kiln.StationBlock.Kind, flopfleee.projectmagus.kiln.StationBlock> stations() {
@@ -75,7 +75,7 @@ public final class MagusBlocks {
 		for (var kind : flopfleee.projectmagus.kiln.StationBlock.Kind.ALL) {
 			ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, ProjectMagus.id("forge_" + kind.id()));
 			all.put(kind, Registry.register(BuiltInRegistries.BLOCK, key, new flopfleee.projectmagus.kiln.StationBlock(kind, BlockBehaviour.Properties.of().setId(key)
-					.mapColor(MapColor.COLOR_BLACK).strength(-1, 3600000).noLootTable().sound(SoundType.METAL).noOcclusion().lightLevel(state -> switch (kind) {
+					.mapColor(MapColor.COLOR_BLACK).strength(-1, 3600000).noLootTable().sound(SoundType.METAL).noOcclusion().dynamicShape().lightLevel(state -> switch (kind) {
 						case CRUCIBLE, HEARTH, DOOR -> 13;
 						default -> 4;
 					}))));
@@ -88,9 +88,9 @@ public final class MagusBlocks {
 		return Registry.register(BuiltInRegistries.BLOCK, key, factory.apply(properties.setId(key)));
 	}
 
-	private static Block plant(String name, int light) {
+	private static Block plant(String name, int light, int wide, int tall) {
 		ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, ProjectMagus.id(name));
-		return Registry.register(BuiltInRegistries.BLOCK, key, new flopfleee.projectmagus.kiln.KilnPlant(BlockBehaviour.Properties.of().setId(key).mapColor(MapColor.COLOR_ORANGE)
+		return Registry.register(BuiltInRegistries.BLOCK, key, new flopfleee.projectmagus.kiln.KilnPlant(wide, tall, BlockBehaviour.Properties.of().setId(key).mapColor(MapColor.COLOR_ORANGE)
 				.noCollision().instabreak().sound(name.equals("glass_reed") ? SoundType.GLASS : SoundType.ROOTS).lightLevel(state -> light).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(net.minecraft.world.level.material.PushReaction.POPPED)));
 	}
 

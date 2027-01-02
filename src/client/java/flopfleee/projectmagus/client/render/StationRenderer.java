@@ -106,8 +106,7 @@ class StationRenderer implements BlockEntityRenderer<StationBlockEntity, Station
 
 	/** How far over it goes, all the way over. */
 	private static final float OVER = 0.84F;
-	/** How far down in the pit the bottom of it is. The rim is low enough to see over. */
-	private static final float SUNK = 1.58F;
+	private static final float SUNK = StationBlock.SUNK;
 
 	/** About the pins in the sides of it. */
 	private static void tip(PoseStack poses, float tilt) {
@@ -198,7 +197,7 @@ class StationRenderer implements BlockEntityRenderer<StationBlockEntity, Station
 				solid(poses, out, "forge_bed", light, false, m -> m.bone("sand").visible = at.packed);
 			}
 			case HEARTH -> {
-				poses.scale(1.7F, 1.25F, 1.7F);
+				poses.scale(1.7F, StationBlock.HEARTH_TALL, 1.7F);
 				solid(poses, out, "forge_hearth", light, true, STILL);
 			}
 			case ANVIL -> {

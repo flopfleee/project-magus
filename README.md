@@ -550,6 +550,20 @@ Sneak and right-click with an empty hand to pick it up. Tie it down with a lead 
 | `/magus 2d watch [stage]` | Two computers, and you get to watch |
 | `/magus 2d stop` | Ends your match |
 
+### Variations
+A variation is a set of eight abilities with a name, such as a *Fire Variation* that's mostly fire. Make them on the **Variations** page of the grimoire (**K**). You can have as many as you like.
+
+Before a match starts, both of you choose one on the same screen. You can see which one the other player is looking at, what's in it, and when they lock it in.
+
+| Key | What it does |
+| --- | --- |
+| Arrows, movement keys or mouse | Look through yours |
+| **Enter**, jump or click | Lock it in |
+| **E** | Go and change it, or make a new one |
+| **Esc** | Change your mind, or leave if you haven't locked anything in |
+
+The first tile is whatever you have equipped and the last is eight random spells that you know. Against another player you have 45 seconds, and then you get the one you were looking at. Your own slots are put back after the match. Practice against the dummy uses what you have equipped.
+
 The stages are `temple`, `peak` and `forge`, or a random one. Everyone can use these commands, not just operators. To change that, set `anyoneCanFight2d` to false in the config.
 
 | | Keyboard | Controller |

@@ -361,6 +361,80 @@ public final class MagusNetworking {
 		}
 	}
 
+	/** Something done to one of somebody's own variations. @param index one past the end for a new one */
+	public record VariationDo(int what, int index, String name, java.util.List<String> slots) implements CustomPacketPayload {
+		public static final int SAVE = 0, DELETE = 1, EQUIP = 2;
+		public static final Type<VariationDo> TYPE = new Type<>(ProjectMagus.id("variation_do"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, VariationDo> CODEC = StreamCodec.of((buf, p) -> {
+			buf.writeByte(p.what);
+			buf.writeVarInt(p.index);
+			buf.writeUtf(p.name, 64);
+			buf.writeVarInt(p.slots.size());
+			p.slots.forEach(slot -> buf.writeUtf(slot, 64));
+		}, buf -> {
+			int what = buf.readByte(), index = buf.readVarInt();
+			String name = buf.readUtf(64);
+			java.util.List<String> slots = new java.util.ArrayList<>();
+			for (int i = Math.min(8, buf.readVarInt()); i > 0; i--) {
+				slots.add(buf.readUtf(64));
+			}
+			return new VariationDo(what, index, name, slots);
+		});
+
+		@Override
+		public Type<VariationDo> type() {
+			return TYPE;
+		}
+	}
+
+	/** Something done on the select screen. */
+	public record SelectDo(int what, int at) implements CustomPacketPayload {
+		public static final int LOOK = 0, LOCK = 1, UNLOCK = 2, EDIT = 3, BACK = 4, LEAVE = 5;
+		public static final Type<SelectDo> TYPE = new Type<>(ProjectMagus.id("select_do"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, SelectDo> CODEC = StreamCodec.of((buf, p) -> {
+			buf.writeByte(p.what);
+			buf.writeVarInt(p.at);
+		}, buf -> new SelectDo(buf.readByte(), buf.readVarInt()));
+
+		@Override
+		public Type<SelectDo> type() {
+			return TYPE;
+		}
+	}
+
+	/** Everything that one of the two can pick from. Both of them get both. */
+	public record SelectList(int side, java.util.List<flopfleee.projectmagus.magic.Variations.Variation> choices) implements CustomPacketPayload {
+		public static final Type<SelectList> TYPE = new Type<>(ProjectMagus.id("select_list"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, SelectList> CODEC = StreamCodec.composite(
+				net.minecraft.network.codec.ByteBufCodecs.VAR_INT, SelectList::side,
+				flopfleee.projectmagus.magic.Variations.Variation.STREAM_CODEC.apply(net.minecraft.network.codec.ByteBufCodecs.list()), SelectList::choices, SelectList::new);
+
+		@Override
+		public Type<SelectList> type() {
+			return TYPE;
+		}
+	}
+
+	/** Where they have both got to. @param clock how long there is left, or -1 if there isn't any hurry. @param locked whether that is that */
+	public record SelectState(int clock, boolean locked, int at1, boolean ready1, boolean editing1, int at2, boolean ready2, boolean editing2) implements CustomPacketPayload {
+		public static final Type<SelectState> TYPE = new Type<>(ProjectMagus.id("select_state"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, SelectState> CODEC = StreamCodec.of((buf, p) -> {
+			buf.writeInt(p.clock);
+			buf.writeBoolean(p.locked);
+			buf.writeVarInt(p.at1);
+			buf.writeBoolean(p.ready1);
+			buf.writeBoolean(p.editing1);
+			buf.writeVarInt(p.at2);
+			buf.writeBoolean(p.ready2);
+			buf.writeBoolean(p.editing2);
+		}, buf -> new SelectState(buf.readInt(), buf.readBoolean(), buf.readVarInt(), buf.readBoolean(), buf.readBoolean(), buf.readVarInt(), buf.readBoolean(), buf.readBoolean()));
+
+		@Override
+		public Type<SelectState> type() {
+			return TYPE;
+		}
+	}
+
 	/** How practice is going: what the dummy is doing, and what the last and best combos came to. */
 	public record ArenaPractice(int drill, int hits, float damage, int gap, int bestHits, float bestDamage) implements CustomPacketPayload {
 		public static final Type<ArenaPractice> TYPE = new Type<>(ProjectMagus.id("arena_practice"));
@@ -521,6 +595,10 @@ public final class MagusNetworking {
 		PayloadTypeRegistry.serverboundPlay().register(Push.TYPE, Push.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(BreakOut.TYPE, BreakOut.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Bind.TYPE, Bind.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(VariationDo.TYPE, VariationDo.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(SelectDo.TYPE, SelectDo.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(SelectList.TYPE, SelectList.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(SelectState.TYPE, SelectState.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Ring.TYPE, Ring.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ArenaMeters.TYPE, ArenaMeters.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ArenaCall.TYPE, ArenaCall.CODEC);
@@ -631,6 +709,20 @@ public final class MagusNetworking {
 				if (!payload.toggle()) {
 					MagusSounds.play(player.level(), player.position(), MagusSounds.LEARN, 0.8F, 1.2F);
 				}
+			}
+		});
+		ServerPlayNetworking.registerGlobalReceiver(VariationDo.TYPE, (payload, context) -> {
+			switch (payload.what()) {
+				case VariationDo.SAVE -> flopfleee.projectmagus.magic.Variations.save(context.player(), payload.index(), payload.name(), payload.slots());
+				case VariationDo.DELETE -> flopfleee.projectmagus.magic.Variations.delete(context.player(), payload.index());
+				case VariationDo.EQUIP -> flopfleee.projectmagus.magic.Variations.equip(context.player(), payload.index());
+				default -> {
+				}
+			}
+		});
+		ServerPlayNetworking.registerGlobalReceiver(SelectDo.TYPE, (payload, context) -> {
+			if (flopfleee.projectmagus.duel.DuelManager.match(context.player()) instanceof flopfleee.projectmagus.duel.Match2D match) {
+				match.onSelect(context.player(), payload);
 			}
 		});
 		ServerPlayNetworking.registerGlobalReceiver(Bind.TYPE, (payload, context) -> {

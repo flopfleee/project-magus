@@ -86,7 +86,8 @@ public final class KilnForge {
 				if (dx == 0 && dy == 0 && dz == 0) {
 					return block(kind, kind == Kind.DOOR ? facing.getOpposite() : facing, false);
 				}
-				if (Math.abs(dx) <= 2 && Math.abs(dz) <= 2 && Math.abs(dy) <= 2 && kind.covers(dx, dy, dz)) {
+				// Only what is right up against it. The rest is filled in later, where the walls have left room for it.
+				if (kind != Kind.DOOR && Math.abs(dx) <= 1 && Math.abs(dz) <= 1 && Math.abs(dy) <= 1 && kind.solid().cells(facing).containsKey(new BlockPos(dx, dy, dz))) {
 					return block(kind, facing, true);
 				}
 			}

@@ -39,7 +39,7 @@ public final class ArenaHud {
 	}
 
 	private static void draw(GuiGraphicsExtractor graphics, DeltaTracker delta) {
-		if (!Fight2D.active()) {
+		if (!Fight2D.active() || Fight2D.phase() == Match2D.Phase.SELECT) {
 			return;
 		}
 		Minecraft minecraft = Minecraft.getInstance();

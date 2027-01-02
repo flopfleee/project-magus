@@ -49,6 +49,8 @@ public final class Match2D implements DuelManager.Bout {
 	public enum Phase {
 		/** Waiting for the players' games to finish loading the stage. */
 		LOADING,
+		/** Both of them are on the select screen. */
+		SELECT,
 		INTRO, FIGHT, KNOCKOUT,
 		/** The match is won, and the loser is still just about standing. One more hit ends it in style. */
 		FINISH,
@@ -125,6 +127,8 @@ public final class Match2D implements DuelManager.Bout {
 	private MagusNetworking.ArenaMeters told;
 	/** Set when this is a practice session, with no clock and no winner. */
 	private Practice practice;
+	/** Set if the first thing they do is pick a variation. */
+	private Select select;
 
 	private Match2D(Stage stage, Fighter first, Fighter second, ServerPlayer viewer, String again) {
 		this.stage = stage;
@@ -266,6 +270,43 @@ public final class Match2D implements DuelManager.Bout {
 		}
 	}
 
+	/** Lets whoever is fighting pick what with before the first round. */
+	public Match2D choosing() {
+		select = new Select(side(first), side(second));
+		return this;
+	}
+
+	private static Select.Side side(Fighter fighter) {
+		return fighter.player != null ? new Select.Side(fighter.player) : new Select.Side(fighter.difficulty == null ? "" : fighter.difficulty.title().getString(), fighter.book);
+	}
+
+	public Select select() {
+		return select;
+	}
+
+	/** From somebody on the select screen. */
+	public void onSelect(ServerPlayer player, MagusNetworking.SelectDo payload) {
+		if (payload.what() == MagusNetworking.SelectDo.LEAVE) {
+			if (phase == Phase.SELECT && fighter(player) != null) {
+				Fighter leaving = fighter(player);
+				if (other(leaving).player != null) {
+					other(leaving).player.sendSystemMessage(Component.translatable("arena.projectmagus.left", leaving.name));
+				}
+				DuelManager.stopInvolving(player);
+			}
+		} else if (select != null && (phase == Phase.SELECT || phase == Phase.LOADING)) {
+			select.handle(player, payload);
+		}
+	}
+
+	private void begin() {
+		startRound();
+		if (practice != null) {
+			banner(Component.translatable("arena.projectmagus.practice"), 0x8CF08A, 34);
+			practice.tell();
+		}
+	}
+
 	// ------------------------------------------------------------------ who's who
 
 	private List<ServerPlayer> audience() {
@@ -360,11 +401,17 @@ public final class Match2D implements DuelManager.Bout {
 		switch (phase) {
 			case LOADING -> {
 				if (time > 100 || time > 10 && audience().stream().allMatch(player -> player.connection.hasClientLoaded())) {
-					startRound();
-					if (practice != null) {
-						banner(Component.translatable("arena.projectmagus.practice"), 0x8CF08A, 34);
-						practice.tell();
+					if (select != null) {
+						enter(Phase.SELECT);
+					} else {
+						begin();
 					}
+				}
+			}
+			case SELECT -> {
+				if (select.tick()) {
+					select.apply();
+					begin();
 				}
 			}
 			case INTRO -> {
@@ -1014,7 +1061,7 @@ public final class Match2D implements DuelManager.Bout {
 	// ------------------------------------------------------------------ telling people about it
 
 	private void tell() {
-		boolean started = phase != Phase.LOADING;
+		boolean started = phase != Phase.LOADING && phase != Phase.SELECT;
 		for (ServerPlayer player : audience()) {
 			boolean still = phase != Phase.FIGHT && !(phase == Phase.FINISH && winner.body == player);
 			MagusNetworking.send(player, new MagusNetworking.ArenaScore(phase.ordinal(), practice != null ? -1 : started ? clock : ROUND_TICKS, first.wins, second.wins, still));

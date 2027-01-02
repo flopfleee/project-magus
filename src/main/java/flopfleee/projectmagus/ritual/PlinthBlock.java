@@ -21,12 +21,13 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Both the Imbuing Altar and the pedestals round it: a stone that holds one thing. The altar also starts the ritual. */
 public class PlinthBlock extends BaseEntityBlock {
-	private static final VoxelShape ALTAR = Block.column(16, 0, 13);
-	private static final VoxelShape PEDESTAL = Block.column(10, 0, 14);
+	private static final VoxelShape ALTAR = Shapes.or(Block.column(16, 0, 3), Block.column(10, 3, 9), Block.column(14, 9, 13));
+	private static final VoxelShape PEDESTAL = Shapes.or(Block.column(10, 0, 2), Block.column(6, 2, 11), Block.column(10, 11, 14));
 
 	public final boolean altar;
 

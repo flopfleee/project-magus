@@ -10,7 +10,9 @@ import net.minecraft.util.Mth;
 public final class MichaelPose {
 	/** How much the shield faces front, how far the wings are open, how far round him they are, and how hard they are beating. */
 	public static final int SHIELD = 18, OPEN = 19, WRAP = 20, BEAT = 21;
-	public static final int CHANNELS = 22;
+	/** How far through a beat the wings are. It only ever adds up, so that beating harder never makes them jump to somewhere else in the beat. */
+	public static final int FLAP = 22;
+	public static final int CHANNELS = 23;
 
 	private MichaelPose() {
 	}
@@ -166,8 +168,8 @@ public final class MichaelPose {
 		m.bone("skirt_left").zRot = -0.08F;
 		m.bone("skirt_right").zRot = 0.08F;
 		for (int i = 0; i < 3; i++) {
-			float beat = p[BEAT] * Mth.sin(t * (0.22F + 0.25F * p[BEAT]) - i * 0.45F);
-			float trail = p[BEAT] * Mth.sin(t * (0.22F + 0.25F * p[BEAT]) - i * 0.45F - 1.1F);
+			float beat = p[BEAT] * Mth.sin(p[FLAP] - i * 0.45F);
+			float trail = p[BEAT] * Mth.sin(p[FLAP] - i * 0.45F - 1.1F);
 			float open = p[OPEN];
 			// Folded, they hang down his back like a cloak. Open, they go up, out and down.
 			float lift = Mth.lerp(open, -1.42F + 0.1F * i, 0.62F - 0.62F * i) + 0.42F * beat * (1 - 0.2F * i);

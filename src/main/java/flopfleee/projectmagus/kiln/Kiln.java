@@ -320,6 +320,29 @@ public final class Kiln {
 
 	// ------------------------------------------------------------------ being there
 
+	private static MinecraftServer fitted;
+	private static final Set<BlockPos> FITTED = new java.util.HashSet<>();
+
+	/** The machinery takes up as much room as it looks as if it does, the first time that anybody comes near it. */
+	private static void fit(ServerLevel kiln) {
+		if (kiln.getGameTime() % 20 != 7) {
+			return;
+		}
+		if (fitted != kiln.getServer()) {
+			fitted = kiln.getServer();
+			FITTED.clear();
+		}
+		for (int side = 0; side < KilnForge.SIDES; side++) {
+			for (StationBlock.Kind kind : StationBlock.Kind.ALL) {
+				BlockPos at = KilnForge.station(side, kind);
+				if (!FITTED.contains(at) && kiln.isLoaded(at) && kiln.players().stream().anyMatch(player -> player.blockPosition().closerThan(at, 40))) {
+					FITTED.add(at);
+					StationBlock.fit(kiln, at);
+				}
+			}
+		}
+	}
+
 	private static void tick(MinecraftServer server) {
 		for (Iterator<Map.Entry<UUID, Opening>> it = OPENINGS.entrySet().iterator(); it.hasNext(); ) {
 			var entry = it.next();
@@ -339,6 +362,7 @@ public final class Kiln {
 		if (!kiln.players().isEmpty() && kiln.getChunkSource().getGenerator() instanceof KilnGenerator ground) {
 			Volcanoes.tick(kiln, ground);
 			mend(kiln, ground);
+			fit(kiln);
 		}
 		for (ServerPlayer player : List.copyOf(kiln.players())) {
 			if (player.isSpectator() || !player.isAlive()) {

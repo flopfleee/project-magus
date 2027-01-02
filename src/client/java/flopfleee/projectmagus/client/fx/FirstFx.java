@@ -162,24 +162,48 @@ public final class FirstFx {
 			}
 			case FirstTryEntity.FX_COOL -> KilnFx.steam(pos.add(0, -1.5, 0), 9, 1.3, 0.07);
 			case FirstTryEntity.FX_SLAG -> {
+				Vec3 side = new Vec3(-more.z, 0, more.x);
+				// Four fingers of it, thrown off the end of the fist. Each one is bright at the tip, and thins out and cools behind.
+				for (int finger = 0; finger < 4; finger++) {
+					float out = finger - 1.5F;
+					finger(pos, more, side.scale(out), 1.25F - 0.16F * finger, 6.2F - 0.7F * Math.abs(out));
+				}
 				for (int i = 1; i < 7; i++) {
 					Vec3 at = pos.add(more.scale(i));
-					later(i, () -> {
-						KilnFx.sparks(at.add(0, 0.1, 0), 9, new Vec3(0, 0.2, 0).add(more.scale(0.1)), 0.09);
-						shockwave(at, 7, 1.1F, 0.5F, FIRE);
+					double wide = 0.35 + 0.16 * i;
+					later(1 + i, () -> {
+						for (int j = 0; j < 6; j++) {
+							Vec3 by = side.scale((RANDOM.nextDouble() * 2 - 1) * wide).add(more.scale(RANDOM.nextDouble()));
+							MagusParticle.of(MagusParticles.WISP, at.add(by).add(0, 0.1, 0)).speed(more.scale(0.05).add(0, 0.05 + RANDOM.nextFloat() * 0.07, 0)).tint(HOT, DEEP).size(0.2F + RANDOM.nextFloat() * 0.1F, 0.02F).life(8 + RANDOM.nextInt(9)).drag(0.92F).spawn();
+						}
+						KilnFx.sparks(at.add(0, 0.3, 0), 2, more.scale(0.16).add(0, 0.14, 0), 0.05);
 					});
 				}
-				add(pos, 40, (poses, out, t, age, camera, facing) -> {
-					for (int i = 1; i < 7 && i < age; i++) {
-						poses.pushPose();
-						poses.translate(more.x * i, 0.06, more.z * i);
-						Draw.disc(poses, out, MagusRenderTypes.glow("cracks"), 0.95F, i * 71, Draw.alpha(FIRE, 1 - t));
-						poses.popPose();
-					}
-				});
 			}
 			default -> CinderFx.play(what, pos, more);
 		}
+	}
+
+	private static void finger(Vec3 pos, Vec3 more, Vec3 side, float high, float reach) {
+		int life = 15;
+		add(pos, life, (poses, out, t, age, camera, facing) -> {
+			float head = reach * Draw.easeOut(Mth.clamp(age / 8, 0, 1)), tail = reach * Mth.clamp((age - 3) / 11, 0, 1);
+			if (head - tail < 0.05F) {
+				return;
+			}
+			List<Vec3> line = new ArrayList<>();
+			for (int i = 0; i <= 10; i++) {
+				float far = Mth.lerp(i / 10F, head, tail), k = far / reach;
+				// Together at the fist, apart at the far end, and down to the ground on the way.
+				line.add(more.scale(0.5 + far).add(side.scale(0.18 + 0.42 * k)).add(0, 0.08 + high * (1 - k * k), 0));
+			}
+			float fade = Math.min(1, (1 - t) * 2.5F);
+			Draw.ribbon(poses, out, MagusRenderTypes.glow("streak"), line, camera, 0.16F, 0.5F, Draw.alpha(FIRE, 0.95F * fade), Draw.alpha(DEEP, 0));
+			Draw.ribbon(poses, out, MagusRenderTypes.glow("streak"), line, camera, 0.08F, 0.16F, Draw.alpha(0xFFF2D0, fade), Draw.alpha(FIRE, 0));
+			// A bead of it at the front, which is the part that lands.
+			Draw.sprite(poses, out, MagusRenderTypes.glow("glow"), facing, line.getFirst(), 0.42F * fade, 0, Draw.alpha(FIRE, fade));
+			Draw.sprite(poses, out, MagusRenderTypes.glow("glow"), facing, line.getFirst(), 0.17F * fade, 0, Draw.alpha(0xFFF2D0, fade));
+		});
 	}
 
 	private static void slam(Vec3 pos, boolean hot) {

@@ -11,10 +11,12 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** What passes for a flower where nothing has ever been watered. It will grow on any sort of ground, so long as there is some. */
 public class KilnPlant extends VegetationBlock {
-	private static final VoxelShape SHAPE = Block.box(3, 0, 3, 13, 12, 13);
+	private final VoxelShape shape;
 
-	public KilnPlant(BlockBehaviour.Properties properties) {
+	/** @param wide and how tall, both in sixteenths of a block, and both as it is in the picture of it */
+	public KilnPlant(int wide, int tall, BlockBehaviour.Properties properties) {
 		super(properties);
+		this.shape = Block.column(wide, 0, tall);
 	}
 
 	@Override
@@ -24,6 +26,6 @@ public class KilnPlant extends VegetationBlock {
 
 	@Override
 	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-		return SHAPE;
+		return shape.move(state.getOffset(pos)); // they don't all stand in the middle
 	}
 }

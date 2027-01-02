@@ -1,19 +1,22 @@
 {
 	"variants": {
-		"facing=north": {
+		"facing=north,part=false": {
 			"model": "projectmagus:block/duelling_board"
 		},
-		"facing=east": {
+		"facing=east,part=false": {
 			"model": "projectmagus:block/duelling_board",
 			"y": 90
 		},
-		"facing=south": {
+		"facing=south,part=false": {
 			"model": "projectmagus:block/duelling_board",
 			"y": 180
 		},
-		"facing=west": {
+		"facing=west,part=false": {
 			"model": "projectmagus:block/duelling_board",
 			"y": 270
+		},
+		"part=true": {
+			"model": "projectmagus:block/board_part"
 		}
 	}
 }

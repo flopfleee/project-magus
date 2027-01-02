@@ -132,6 +132,9 @@ public class ShowcaseTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		this.context = context;
+		if (Boolean.getBoolean("magus.boxes")) {
+			net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(ShowcaseTest::boxes);
+		}
 		List<String> wanted = List.of(System.getProperty("magus.capture", "gui").split(","));
 		if (wanted.contains("hellquit")) {
 			hellQuit();
@@ -183,6 +186,15 @@ public class ShowcaseTest implements FabricClientGameTest {
 			}
 			if (wanted.contains("gui")) {
 				gui(world);
+			}
+			if (wanted.contains("slag")) {
+				slag(world);
+			}
+			if (wanted.contains("pages")) {
+				pages(world);
+			}
+			if (wanted.contains("select")) {
+				select(world);
 			}
 			if (wanted.contains("strikes")) {
 				strikes(world);
@@ -1461,9 +1473,9 @@ public class ShowcaseTest implements FabricClientGameTest {
 							to = glade.add(0, 3, -12);
 							stand = glade.add(0, 0, 30);
 						}
-						case "SKY", "SKY2" -> {
+						case "SKY", "SKY2", "MOON" -> {
 							from = lodge.add(0, 70, 120);
-							to = act.equals("SKY") ? from.add(-10, 3, 1) : from.add(5, 5, 8);
+							to = act.equals("MOON") ? from.add(-10, 7, 6) : act.equals("SKY") ? from.add(-10, 3, 1) : from.add(5, 5, 8);
 							stand = from;
 						}
 						case "LOOM", "BASIN" -> {
@@ -3141,6 +3153,159 @@ public class ShowcaseTest implements FabricClientGameTest {
 			}
 			slot++;
 		}
+	}
+
+	/** The real shape of everything of ours that is near the camera, drawn on top of it. */
+	private static void boxes(net.minecraft.client.Minecraft minecraft) {
+		if (minecraft.level == null || minecraft.player == null) {
+			return;
+		}
+		try (var collecting = minecraft.collectPerTickGizmos()) {
+			var eye = net.minecraft.core.BlockPos.containing(minecraft.gameRenderer.mainCamera().position());
+			for (var at : net.minecraft.core.BlockPos.betweenClosed(eye.offset(-9, -7, -9), eye.offset(9, 5, 9))) {
+				var state = minecraft.level.getBlockState(at);
+				if (net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace().equals("projectmagus")) {
+					for (var box : state.getShape(minecraft.level, at).toAabbs()) {
+						net.minecraft.gizmos.Gizmos.cuboid(box.move(at), net.minecraft.gizmos.GizmoStyle.stroke(0xFF40FF60));
+					}
+				}
+			}
+		}
+	}
+
+	/** What the First Hand does when somebody punches hard with it, from behind and through their own eyes. */
+	private void slag(TestSingleplayerContext world) {
+		stage(world);
+		world.getServer().runCommand("gamemode survival @a");
+		world.getServer().runCommand("tp @a 0.5 -60 0.5 0 12");
+		on(world, player -> player.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, new net.minecraft.world.item.ItemStack(flopfleee.projectmagus.item.MagusItems.FIRST_HAND)));
+		context.waitTicks(30);
+		int frame = 0;
+		for (CameraType view : new CameraType[] {CameraType.THIRD_PERSON_FRONT, CameraType.FIRST_PERSON}) {
+			context.runOnClient(minecraft -> minecraft.options.setCameraType(view));
+			context.waitTicks(40);
+			on(world, player -> flopfleee.projectmagus.gear.Gear.slag(player, null));
+			for (int tick = 0; tick < 24; tick++) {
+				if (tick % 2 == 0) {
+					frame = film("slag", frame, 1);
+				}
+				context.waitTick();
+			}
+		}
+	}
+
+	/** Every page of the grimoire, for somebody who has been everywhere. */
+	private void pages(TestSingleplayerContext world) {
+		var server = world.getServer();
+		server.runCommand("gamemode survival @a");
+		server.runCommand("magus learn all @a");
+		server.runCommand("execute as @p at @s run magus light grace 60");
+		server.runCommand("execute as @p at @s run magus dark corruption 60");
+		on(world, ShowcaseTest::sets);
+		context.waitTicks(130);
+		context.runOnClient(minecraft -> GrimoireScreen.show(Spell.BLINK, false));
+		context.waitTicks(4);
+		shot("pages", "00", 0);
+		// The one with the most to say, and one with its numbers.
+		Spell longest = context.computeOnClient(minecraft -> java.util.Arrays.stream(Spell.ALL).filter(s -> !s.isUltimate()).max(java.util.Comparator.comparingInt(s -> (s.text("desc").getString() + s.text("tell").getString() + s.text("counter").getString()).length())).orElseThrow());
+		context.runOnClient(minecraft -> GrimoireScreen.show(longest, false));
+		context.waitTicks(4);
+		shot("pages", "01", 0);
+		int gui = context.computeOnClient(minecraft -> (int) minecraft.getWindow().getGuiScale());
+		for (int page = 1; page < 10; page++) {
+			int tab = page;
+			context.runOnClient(minecraft -> flopfleee.projectmagus.client.hud.VariationScreen.open(tab));
+			context.waitTicks(4);
+			if (page == 2) {
+				int[] size = context.computeOnClient(minecraft -> new int[] {minecraft.getWindow().getGuiScaledWidth(), minecraft.getWindow().getGuiScaledHeight()});
+				context.getInput().setCursorPos((size[0] / 2.0 + 20) * gui, (size[1] / 2.0 - 25) * gui);
+				context.waitTicks(2);
+			}
+			shot("pages", "1" + page, 0);
+		}
+		context.runOnClient(minecraft -> minecraft.gui.setScreen(null));
+	}
+
+	private static void sets(net.minecraft.server.level.ServerPlayer player) {
+		String[][] all = {{"Fire Variation", "ember_lash", "meteor_dive", "fire_eater", "cinder_step"}, {"Mirror Match", "mirror_ward", "zenith_aegis", "blink", "trading_places"}, {"Bones and Chains", "soul_swarm", "ossuary_wall", "scarlet_chains", "grave_grasp", "flay"},
+				{"Storm", "skybreaker", "blink", "aurora"}, {"Keep away from me", "void_star", "rime_wave", "crescent", "spear_of_dawn"}, {"Ravens", "murder_of_crows", "puppet_strings"}};
+		var known = Spell.LEARNABLE.stream().map(Spell::id).toList();
+		for (int i = 0; i < all.length; i++) {
+			var slots = new java.util.ArrayList<String>();
+			for (int j = 1; j < all[i].length; j++) {
+				slots.add(all[i][j]);
+			}
+			for (int j = 0; slots.size() < 8; j += 7) {
+				slots.add(known.get((i * 11 + j + 3) % known.size()));
+			}
+			flopfleee.projectmagus.magic.Variations.save(player, i, all[i][0], slots);
+		}
+	}
+
+	/** Picking a variation against somebody else, who is changing their mind a lot, and then walking off at the start. */
+	private void select(TestSingleplayerContext world) {
+		var server = world.getServer();
+		server.runCommand("gamemode survival @a");
+		server.runCommand("magus learn all @a");
+		on(world, ShowcaseTest::sets);
+		context.waitTicks(120);
+		net.minecraft.server.level.ServerPlayer[] rival = {null};
+		flopfleee.projectmagus.duel.Match2D[] match = {null};
+		on(world, player -> {
+			rival[0] = MockPlayers.join(player.level(), "Rival", player.position().add(3, 0, 0));
+			flopfleee.projectmagus.magic.Spellbook.set(rival[0], flopfleee.projectmagus.magic.Spellbook.of(player));
+			sets(rival[0]);
+			flopfleee.projectmagus.magic.Variations.save(rival[0], 1, "Nothing but Bees", List.of("murder_of_crows"));
+			match[0] = flopfleee.projectmagus.duel.Match2D.versus(player, rival[0], flopfleee.projectmagus.duel.Stage.Theme.TEMPLE, false).choosing();
+		});
+		int frame = 0;
+		for (int tick = 0; tick < 170; tick++) {
+			int now = tick;
+			on(world, player -> {
+				if (!rival[0].connection.hasClientLoaded()) {
+					rival[0].connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
+				}
+				if (now > 40 && now % 14 == 0 && now < 120) {
+					match[0].onSelect(rival[0], new flopfleee.projectmagus.net.MagusNetworking.SelectDo(0, now / 14 % 8));
+				}
+				if (now == 130) {
+					match[0].onSelect(rival[0], new flopfleee.projectmagus.net.MagusNetworking.SelectDo(1, 2));
+				}
+			});
+			if (tick == 50 || tick == 62 || tick == 74) {
+				context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_RIGHT);
+			}
+			if (tick == 90) {
+				context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_E);
+			}
+			if (tick == 104) {
+				context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE);
+			}
+			if (tick == 150) {
+				context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN);
+			}
+			if (tick % 8 == 0) {
+				frame = film("select", frame, 1);
+			}
+			context.waitTick();
+		}
+		int waited = 0;
+		while (waited++ < 200 && world.getServer().computeOnServer(s -> match[0].phase()) != flopfleee.projectmagus.duel.Match2D.Phase.FIGHT) {
+			if (waited % 20 == 0) {
+				frame = film("select", frame, 1);
+			}
+			context.waitTick();
+		}
+		context.getInput().holdKey(options -> options.keyRight);
+		for (int tick = 0; tick < 16; tick++) {
+			if (tick % 2 == 0) {
+				frame = film("select", frame, 1);
+			}
+			context.waitTick();
+		}
+		context.getInput().releaseKey(options -> options.keyRight);
+		server.runCommand("execute as @p at @s run magus 2d stop");
+		context.waitTicks(10);
 	}
 
 	private void gui(TestSingleplayerContext world) {

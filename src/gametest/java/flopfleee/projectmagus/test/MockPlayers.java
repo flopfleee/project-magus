@@ -8,6 +8,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.Difficulty;
@@ -21,10 +22,14 @@ final class MockPlayers {
 
 	/** @param at where to stand, relative to the test, facing east */
 	static ServerPlayer survival(GameTestHelper helper, Vec3 at) {
-		var server = helper.getLevel().getServer();
+		return join(helper.getLevel(), "mock-" + helper.getLevel().getRandom().nextInt(100000), helper.absoluteVec(at));
+	}
+
+	static ServerPlayer join(ServerLevel level, String name, Vec3 spot) {
+		var server = level.getServer();
 		server.setDifficulty(Difficulty.NORMAL, true);
-		CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "mock-" + helper.getLevel().getRandom().nextInt(100000)), false);
-		ServerPlayer player = new ServerPlayer(server, helper.getLevel(), cookie.gameProfile(), cookie.clientInformation()) {
+		CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), name), false);
+		ServerPlayer player = new ServerPlayer(server, level, cookie.gameProfile(), cookie.clientInformation()) {
 			@Override
 			public GameType gameMode() {
 				return GameType.SURVIVAL;
@@ -35,8 +40,7 @@ final class MockPlayers {
 		server.getPlayerList().placeNewPlayer(connection, player, cookie);
 		GameType.SURVIVAL.updatePlayerAbilities(player.getAbilities());
 		player.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
-		Vec3 spot = helper.absoluteVec(at);
-		player.teleportTo(helper.getLevel(), spot.x, spot.y, spot.z, Set.of(), -90, 0, false);
+		player.teleportTo(level, spot.x, spot.y, spot.z, Set.of(), -90, 0, false);
 		return player;
 	}
 }

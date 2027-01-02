@@ -249,7 +249,7 @@ public class SkillTreeScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-		GrimoireTabs clicked = GrimoireTabs.at(width - MARGIN - 6, MARGIN + 5, event.x(), event.y());
+		GrimoireTabs clicked = GrimoireTabs.at(GrimoireTabs.SKILLS, width - MARGIN - 6, MARGIN + 5, event.x(), event.y());
 		if (clicked != null) {
 			if (clicked != GrimoireTabs.SKILLS) {
 				clicked.open();

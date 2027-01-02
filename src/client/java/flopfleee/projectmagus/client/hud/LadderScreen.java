@@ -177,7 +177,7 @@ public class LadderScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-		GrimoireTabs clicked = GrimoireTabs.at(left + WIDTH - 10, topY + 5, event.x() / fit, event.y() / fit);
+		GrimoireTabs clicked = GrimoireTabs.at(GrimoireTabs.RANKS, left + WIDTH - 10, topY + 5, event.x() / fit, event.y() / fit);
 		if (clicked != null) {
 			if (clicked != GrimoireTabs.RANKS) {
 				clicked.open();

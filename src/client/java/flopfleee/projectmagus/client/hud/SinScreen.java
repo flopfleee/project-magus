@@ -217,7 +217,7 @@ public class SinScreen extends Screen {
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
 		double mx = event.x() / fit;
 		double my = event.y() / fit;
-		GrimoireTabs clicked = GrimoireTabs.at(left + WIDTH - 10, top + 5, mx, my);
+		GrimoireTabs clicked = GrimoireTabs.at(GrimoireTabs.SINS, left + WIDTH - 10, top + 5, mx, my);
 		if (clicked != null) {
 			if (clicked != GrimoireTabs.SINS) {
 				clicked.open();

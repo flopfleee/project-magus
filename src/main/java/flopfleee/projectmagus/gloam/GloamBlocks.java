@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** The two blocks out there that do something when you touch them. */
@@ -34,6 +35,13 @@ public final class GloamBlocks {
 		/** How long it is before one will take again. */
 		public static final int COLD = 20 * 9;
 		private static final java.util.Map<BlockPos, Long> COOLING = new java.util.HashMap<>();
+
+		private static final VoxelShape SHAPE = Shapes.or(Block.box(2, 0, 2, 14, 1, 14), Block.box(3, 1, 3, 13, 12, 13), Block.box(1, 12, 1, 15, 13.5, 15), Block.box(4, 13.5, 4, 12, 15, 12), Block.box(6.5, 15, 6.5, 9.5, 16, 9.5));
+
+		@Override
+		protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+			return SHAPE;
+		}
 
 		public Lantern(BlockBehaviour.Properties properties) {
 			super(properties);
@@ -73,10 +81,21 @@ public final class GloamBlocks {
 
 	/** The way out, and it looks like a gap between two trees. */
 	public static class Arch extends Block {
-		private static final VoxelShape SHAPE = Block.box(0, 0, 6, 16, 32, 10);
+		private static final VoxelShape SHAPE = Block.box(0, 0, 6, 16, 16, 10);
+		/** As much of the light as there is between the trees. */
+		private static final int WIDE = 2, TALL = 7;
 
 		public Arch(BlockBehaviour.Properties properties) {
 			super(properties);
+		}
+
+		/** The whole of the gap is the way out, and not only the middle of the bottom of it. */
+		public static void fit(Level level, BlockPos foot) {
+			for (BlockPos at : BlockPos.betweenClosed(foot.offset(-WIDE, 0, 0), foot.offset(WIDE, TALL - 1, 0))) {
+				if (level.getBlockState(at).isAir() && level.getBlockState(foot).getBlock() instanceof Arch) {
+					level.setBlock(at, level.getBlockState(foot), Block.UPDATE_CLIENTS);
+				}
+			}
 		}
 
 		@Override
