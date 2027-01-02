@@ -1,0 +1,12 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"projectmagus:duskcap",
+		"projectmagus:duskcap",
+		"projectmagus:mending_flask"
+	],
+	"result": {
+		"id": "projectmagus:deep_mending_flask",
+		"count": 1
+	}
+}

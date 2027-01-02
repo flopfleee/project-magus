@@ -1,0 +1,12 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"projectmagus:everember",
+		"minecraft:glass_bottle",
+		"minecraft:charcoal"
+	],
+	"result": {
+		"id": "projectmagus:ember_oil",
+		"count": 2
+	}
+}

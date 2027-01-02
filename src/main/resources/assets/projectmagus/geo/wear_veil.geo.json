@@ -1,0 +1,149 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.projectmagus.wear_veil",
+				"texture_width": 64,
+				"texture_height": 64,
+				"visible_bounds_width": 4,
+				"visible_bounds_height": 4,
+				"visible_bounds_offset": [
+					0,
+					1,
+					0
+				]
+			},
+			"bones": [
+				{
+					"name": "all",
+					"pivot": [
+						0,
+						0,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								-4.8,
+								7,
+								-3
+							],
+							"size": [
+								2,
+								2,
+								2
+							],
+							"uv": [
+								40,
+								0
+							]
+						},
+						{
+							"origin": [
+								3.4,
+								7.4,
+								-4.9
+							],
+							"size": [
+								2,
+								2,
+								2
+							],
+							"uv": [
+								48,
+								0
+							]
+						},
+						{
+							"origin": [
+								-2.6,
+								8,
+								-4.9
+							],
+							"size": [
+								2,
+								2,
+								2
+							],
+							"uv": [
+								56,
+								0
+							]
+						},
+						{
+							"origin": [
+								4,
+								6.6,
+								-1
+							],
+							"size": [
+								2,
+								2,
+								2
+							],
+							"uv": [
+								0,
+								18
+							]
+						}
+					]
+				},
+				{
+					"name": "front",
+					"pivot": [
+						0,
+						6.5,
+						-4.6
+					],
+					"parent": "all",
+					"cubes": [
+						{
+							"origin": [
+								-4,
+								0.5,
+								-4.7
+							],
+							"size": [
+								8,
+								6,
+								1
+							],
+							"uv": [
+								0,
+								0
+							]
+						}
+					]
+				},
+				{
+					"name": "back",
+					"pivot": [
+						0,
+						7.5,
+						4.6
+					],
+					"parent": "all",
+					"cubes": [
+						{
+							"origin": [
+								-5,
+								-9,
+								4.7
+							],
+							"size": [
+								10,
+								17,
+								1
+							],
+							"uv": [
+								18,
+								0
+							]
+						}
+					]
+				}
+			]
+		}
+	]
+}

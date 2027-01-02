@@ -1,0 +1,14 @@
+{
+	"layers": {
+		"humanoid": [
+			{
+				"texture": "projectmagus:starhide_mantle"
+			}
+		],
+		"humanoid_leggings": [
+			{
+				"texture": "projectmagus:starhide_mantle"
+			}
+		]
+	}
+}

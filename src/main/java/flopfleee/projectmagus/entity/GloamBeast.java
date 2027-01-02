@@ -232,7 +232,7 @@ public class GloamBeast extends PathfinderMob {
 		}
 		if (hart) {
 			spawnAtLocation(level, new ItemStack(MagusItems.ESSENCES.get(Essence.HART), white() ? 4 : 1 + random.nextInt(2)));
-			spawnAtLocation(level, new ItemStack(net.minecraft.world.item.Items.BEEF, 2));
+			spawnAtLocation(level, new ItemStack(MagusItems.RAW_VENISON, 2 + random.nextInt(2)));
 		} else if (random.nextFloat() < 0.85F) {
 			spawnAtLocation(level, new ItemStack(MagusItems.ESSENCES.get(Essence.MOTH)));
 		}

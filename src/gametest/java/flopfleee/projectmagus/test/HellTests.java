@@ -370,7 +370,10 @@ public class HellTests {
 			d.breakAll();
 		});
 		for (Act act : ArchDukeEntity.STANDING) {
-			d.then(act + " to be possible", () -> d.duke().act() == Act.NONE, () -> {
+			d.then(act + " to be possible", () -> {
+				d.player.setHealth(d.player.getMaxHealth()); // whatever is left of the last one doesn't count
+				return d.duke().act() == Act.NONE;
+			}, () -> {
 				d.player.setHealth(d.player.getMaxHealth());
 				SpellEngine.setRooted(d.player, 0);
 				SpellEngine.renew(d.player); // stand-ins never land, so nothing else ends a combo on them
@@ -378,7 +381,7 @@ public class HellTests {
 				d.player.setPos(HellArena.CENTRE.add(0, 0, act == Act.CLEAVE || act == Act.WHIRL ? 4 : 9));
 				d.duke().begin(act);
 			});
-			d.then(act + " to hurt somebody standing still", () -> d.player.getHealth() < d.player.getMaxHealth(), () -> check(helper, d.player.getHealth() > 0 && Hell.of(d.player).stage() == Hell.Stage.FIGHTING, "but not all at once"));
+			d.then(act + " to hurt somebody standing still", () -> d.player.getHealth() < d.player.getMaxHealth(), () -> check(helper, d.player.getHealth() > 0 && Hell.of(d.player) != null && Hell.of(d.player).stage() == Hell.Stage.FIGHTING, "but not all at once: " + act + " " + d.player.getHealth() + " " + (d.player.getLastDamageSource() == null ? "" : d.player.getLastDamageSource().getMsgId())));
 		}
 		d.then("the end", () -> true, () -> Hell.release(d.player));
 		d.run(600);

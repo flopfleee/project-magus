@@ -341,6 +341,12 @@ public class Hushed extends Monster {
 			Essence[] some = {Essence.HART, Essence.HOUND, Essence.MOTH, Essence.MARE};
 			spawnAtLocation(level, new ItemStack(MagusItems.ESSENCES.get(some[random.nextInt(4)])));
 		}
+		if (random.nextFloat() < new float[]{0.02F, 0.1F, 0.3F}[rank.ordinal()]) {
+			spawnAtLocation(level, flopfleee.projectmagus.gear.WearItem.of(flopfleee.projectmagus.gear.Suit.HUSHED, random));
+		}
+		if (random.nextFloat() < 0.15F) {
+			spawnAtLocation(level, new ItemStack(MagusItems.MEALS.get(flopfleee.projectmagus.item.Meal.CAKE)));
+		}
 		if (random.nextFloat() < new float[]{0.04F, 0.08F, 0.35F}[rank.ordinal()]) {
 			spawnAtLocation(level, new ItemStack(MagusItems.PRESSED_PAGE));
 		}

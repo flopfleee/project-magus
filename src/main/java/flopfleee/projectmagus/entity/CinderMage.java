@@ -396,6 +396,9 @@ public class CinderMage extends Monster {
 				}
 			}
 		}
+		if (random.nextFloat() < new float[]{0.02F, 0.12F, 0.4F}[rank.ordinal()]) {
+			spawnAtLocation(level, flopfleee.projectmagus.gear.WearItem.of(flopfleee.projectmagus.gear.Suit.CINDERKIN, random));
+		}
 		if (random.nextFloat() < new float[]{0.04F, 0.08F, 0.35F}[rank.ordinal()]) {
 			spawnAtLocation(level, new ItemStack(MagusItems.SOOTY_PAGE));
 		}

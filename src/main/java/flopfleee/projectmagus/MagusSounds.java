@@ -85,6 +85,11 @@ public final class MagusSounds {
 	public static final SoundEvent NIGHTMARE_SCREAM = register("nightmare_scream");
 	public static final SoundEvent NIGHTMARE_HURT = register("nightmare_hurt");
 	public static final SoundEvent MOTH_WINGS = register("moth_wings");
+	public static final SoundEvent WHALE_SONG = register("whale_song");
+	public static final SoundEvent WHALE_CREAK = register("whale_creak");
+	public static final SoundEvent WHALE_DIVE = register("whale_dive");
+	public static final SoundEvent WHALE_HURT = register("whale_hurt");
+	public static final SoundEvent WHALE_GONE = register("whale_gone");
 	public static final SoundEvent HUSH_WHISPER = register("hush_whisper");
 	public static final SoundEvent HUSH_HURT = register("hush_hurt");
 	public static final SoundEvent NET_LAND = register("net_land");

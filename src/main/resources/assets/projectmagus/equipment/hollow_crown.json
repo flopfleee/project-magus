@@ -1,0 +1,14 @@
+{
+	"layers": {
+		"humanoid": [
+			{
+				"texture": "projectmagus:hollow_crown"
+			}
+		],
+		"humanoid_leggings": [
+			{
+				"texture": "projectmagus:hollow_crown"
+			}
+		]
+	}
+}

@@ -1,0 +1,13 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"projectmagus:duskcap",
+		"projectmagus:duskcap",
+		"projectmagus:hushfern",
+		"minecraft:bowl"
+	],
+	"result": {
+		"id": "projectmagus:meal_soup",
+		"count": 1
+	}
+}

@@ -289,7 +289,7 @@ public final class Gloam {
 		if (hidden(player)) {
 			by -= 4.5F;
 		}
-		stir(player, by);
+		stir(player, by > 0 ? by * flopfleee.projectmagus.gear.Knacks.seen(player) * (flopfleee.projectmagus.item.Meal.has(player, flopfleee.projectmagus.item.Meal.CAKE) ? 0.7F : 1) : by);
 	}
 
 	// ------------------------------------------------------------------ being there
@@ -337,6 +337,9 @@ public final class Gloam {
 				}
 			}
 			Hunt.tick(gloam, player);
+			if (gloam.getGameTime() % 200 == 20) {
+				flopfleee.projectmagus.entity.WhaleEntity.wander(gloam, player);
+			}
 			if (gloam.getGameTime() % 50 == 0) {
 				for (int i = 0; i < 6 && !populate(gloam, player); i++) {
 					// Trees, mostly.

@@ -1,0 +1,305 @@
+{
+	"meta": {
+		"format_version": "4.10",
+		"model_format": "bedrock",
+		"box_uv": true
+	},
+	"name": "wear_veil",
+	"model_identifier": "projectmagus.wear_veil",
+	"visible_box": [
+		4,
+		4,
+		1
+	],
+	"resolution": {
+		"width": 64,
+		"height": 64
+	},
+	"elements": [
+		{
+			"name": "front",
+			"box_uv": true,
+			"rescale": false,
+			"locked": false,
+			"from": [
+				-4,
+				0.5,
+				-4.7
+			],
+			"to": [
+				4,
+				6.5,
+				-3.7
+			],
+			"autouv": 0,
+			"color": 0,
+			"inflate": 0,
+			"origin": [
+				0,
+				6.5,
+				-4.6
+			],
+			"uv_offset": [
+				0,
+				0
+			],
+			"type": "cube",
+			"uuid": "324e2a19-e6b9-5fd5-845f-391321b77344"
+		},
+		{
+			"name": "back",
+			"box_uv": true,
+			"rescale": false,
+			"locked": false,
+			"from": [
+				-5,
+				-9,
+				4.7
+			],
+			"to": [
+				5,
+				8,
+				5.7
+			],
+			"autouv": 0,
+			"color": 1,
+			"inflate": 0,
+			"origin": [
+				0,
+				7.5,
+				4.6
+			],
+			"uv_offset": [
+				18,
+				0
+			],
+			"type": "cube",
+			"uuid": "17da4bd6-7794-5068-91b0-9779c2ef493b"
+		},
+		{
+			"name": "all",
+			"box_uv": true,
+			"rescale": false,
+			"locked": false,
+			"from": [
+				2.8,
+				7,
+				-3
+			],
+			"to": [
+				4.8,
+				9,
+				-1
+			],
+			"autouv": 0,
+			"color": 2,
+			"inflate": 0,
+			"origin": [
+				0,
+				0,
+				0
+			],
+			"uv_offset": [
+				40,
+				0
+			],
+			"type": "cube",
+			"uuid": "bcf1450c-f333-575e-986e-68f7b2535fde"
+		},
+		{
+			"name": "all",
+			"box_uv": true,
+			"rescale": false,
+			"locked": false,
+			"from": [
+				-5.4,
+				7.4,
+				-4.9
+			],
+			"to": [
+				-3.4,
+				9.4,
+				-2.9000000000000004
+			],
+			"autouv": 0,
+			"color": 3,
+			"inflate": 0,
+			"origin": [
+				0,
+				0,
+				0
+			],
+			"uv_offset": [
+				48,
+				0
+			],
+			"type": "cube",
+			"uuid": "61f9b88c-6db7-5295-8c36-6096f387d601"
+		},
+		{
+			"name": "all",
+			"box_uv": true,
+			"rescale": false,
+			"locked": false,
+			"from": [
+				0.6000000000000001,
+				8,
+				-4.9
+			],
+			"to": [
+				2.6,
+				10,
+				-2.9000000000000004
+			],
+			"autouv": 0,
+			"color": 4,
+			"inflate": 0,
+			"origin": [
+				0,
+				0,
+				0
+			],
+			"uv_offset": [
+				56,
+				0
+			],
+			"type": "cube",
+			"uuid": "c5449932-568b-567b-99cd-efdd38720831"
+		},
+		{
+			"name": "all",
+			"box_uv": true,
+			"rescale": false,
+			"locked": false,
+			"from": [
+				-6,
+				6.6,
+				-1
+			],
+			"to": [
+				-4,
+				8.6,
+				1
+			],
+			"autouv": 0,
+			"color": 5,
+			"inflate": 0,
+			"origin": [
+				0,
+				0,
+				0
+			],
+			"uv_offset": [
+				0,
+				18
+			],
+			"type": "cube",
+			"uuid": "ab7742fe-2115-5cf2-a326-60f5948a96bf"
+		}
+	],
+	"outliner": [
+		{
+			"name": "all",
+			"origin": [
+				0,
+				0,
+				0
+			],
+			"rotation": [
+				0,
+				0,
+				0
+			],
+			"uuid": "5b25acf2-d94a-5ae7-88ae-137ee912c041",
+			"export": true,
+			"isOpen": true,
+			"locked": false,
+			"visibility": true,
+			"autouv": 0,
+			"children": [
+				"bcf1450c-f333-575e-986e-68f7b2535fde",
+				"61f9b88c-6db7-5295-8c36-6096f387d601",
+				"c5449932-568b-567b-99cd-efdd38720831",
+				"ab7742fe-2115-5cf2-a326-60f5948a96bf",
+				{
+					"name": "front",
+					"origin": [
+						0,
+						6.5,
+						-4.6
+					],
+					"rotation": [
+						0,
+						0,
+						0
+					],
+					"uuid": "c2e6cd97-b555-5de3-9a1a-f9b010a8e359",
+					"export": true,
+					"isOpen": true,
+					"locked": false,
+					"visibility": true,
+					"autouv": 0,
+					"children": [
+						"324e2a19-e6b9-5fd5-845f-391321b77344"
+					]
+				},
+				{
+					"name": "back",
+					"origin": [
+						0,
+						7.5,
+						4.6
+					],
+					"rotation": [
+						0,
+						0,
+						0
+					],
+					"uuid": "b8962041-4906-5bd1-a13f-ad2895fdd174",
+					"export": true,
+					"isOpen": true,
+					"locked": false,
+					"visibility": true,
+					"autouv": 0,
+					"children": [
+						"17da4bd6-7794-5068-91b0-9779c2ef493b"
+					]
+				}
+			]
+		}
+	],
+	"textures": [
+		{
+			"name": "wear_veil.png",
+			"folder": "",
+			"namespace": "",
+			"id": "0",
+			"width": 64,
+			"height": 64,
+			"uv_width": 64,
+			"uv_height": 64,
+			"particle": false,
+			"visible": true,
+			"mode": "bitmap",
+			"saved": true,
+			"uuid": "ce26f61d-799b-5dd2-90b4-0e61fa2a0e25",
+			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABz0lEQVR4Xu3YT0sCQRgG8HfDrKTWkAoSinC9RAr9uXbJU6dOXerSx+vSB+hUl7pWkBAEQiIkUYgYCBm04dhMq+wyMzpTqM/vNK4Ps7Pv7Cyz69CQ8C+e/OBQncKaE/zd7/+xdid+q+7fnb5RJufSdCJGj7d1mpmNkbfhUrXcpHQh7ZjIvFSa5OWT5G4vSvsLZm3OEStA9brJzuHm49QqfYWez1SGU+mPTU7PzHNRx3X/nwhebeO+xX7mDlORRTeV4VT6s4ndAb2KZzW2BGiFiMrhpzeV4aL6613rpok7YOskK9Za/jjTaVeIrX9+UpVMqErn6ObRgnz8OlkDupZAcmdJXGz2YDX04aOSidJ+0KrSyQ6CFSC99zvLU+spceGONy/aKplh1HUHjCMUwPSsKz3ofuhkbTFeAP7winvyrnWytshH2Se+o/T2XWkPOlnTrBWAK503WHN5NyEdu07WFOsF4KpXnfeNudykdOw62UH9WQG49+Kn8ph1sv0yXoDQ7XJ7sxXYUnM62aHwfPksPlp8PNRE2y/VRbtx88raOlmbxFZX9kVlVBlfAsPGkX1Zsf0+/t/G/g4AAAAAAAAAAAAAAAAAAAAAAAAAAIBR9Q0lWN9GGCSbPAAAAABJRU5ErkJggg=="
+		},
+		{
+			"name": "wear_veil_glow.png",
+			"folder": "",
+			"namespace": "",
+			"id": "1",
+			"width": 64,
+			"height": 64,
+			"uv_width": 64,
+			"uv_height": 64,
+			"particle": false,
+			"visible": true,
+			"mode": "bitmap",
+			"saved": true,
+			"uuid": "9be816be-13f8-5586-a9fc-b26796bf4725",
+			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAAZklEQVR4Xu3YvQ2AIBCAUc9JnMXBncVNsDNIY2I0Ee69jtDwc9UXUyfKtpf6qLEuUa+f7s+d3P8zl1f8o/Zn35Z+AgAAAMjo7AF3RWVU6XtA3BWXtr2NJv0EAAAAAAAAAAAAADCqA/9eF6lAD9+GAAAAAElFTkSuQmCC"
+		}
+	]
+}

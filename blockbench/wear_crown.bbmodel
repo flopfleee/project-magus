@@ -1,0 +1,377 @@
+{
+	"meta": {
+		"format_version": "4.10",
+		"model_format": "bedrock",
+		"box_uv": true
+	},
+	"name": "wear_crown",
+	"model_identifier": "projectmagus.wear_crown",
+	"visible_box": [
+		4,
+		4,
+		1
+	],
+	"resolution": {
+		"width": 64,
+		"height": 32
+	},
+	"elements": [
+		{
+			"name": "all",
+			"box_uv": true,
+			"rescale": false,
+			"locked": false,
+			"from": [
+				-4.5,
+				6.5,
+				-4.5
+			],
+			"to": [
+				4.5,
+				8.5,
+				4.5
+			],
+			"autouv": 0,
+			"color": 0,
+			"inflate": 0,
+			"origin": [
+				0,
+				0,
+				0
+			],
+			"uv_offset": [
+				0,
+				0
+			],
+			"type": "cube",
+			"uuid": "0d903667-8a19-5f99-aa2a-642329b2870f"
+		},
+		{
+			"name": "all",
+			"box_uv": true,
+			"rescale": false,
+			"locked": false,
+			"from": [
+				-0.5,
+				8.5,
+				3.8
+			],
+			"to": [
+				0.5,
+				11.5,
+				4.8
+			],
+			"autouv": 0,
+			"color": 1,
+			"inflate": 0,
+			"origin": [
+				0,
+				0,
+				0
+			],
+			"uv_offset": [
+				36,
+				0
+			],
+			"type": "cube",
+			"uuid": "b76d6d12-8c49-5758-bb92-e302b882fbf4"
+		},
+		{
+			"name": "all",
+			"box_uv": true,
+			"rescale": false,
+			"locked": false,
+			"from": [
+				-4.8,
+				8.5,
+				-0.4999999999999996
+			],
+			"to": [
+				-3.8,
+				11.5,
+				0.5000000000000004
+			],
+			"autouv": 0,
+			"color": 2,
+			"inflate": 0,
+			"origin": [
+				0,
+				0,
+				0
+			],
+			"uv_offset": [
+				40,
+				0
+			],
+			"type": "cube",
+			"uuid": "8ab788d9-91bc-522d-84c0-68fecfafa96e"
+		},
+		{
+			"name": "all",
+			"box_uv": true,
+			"rescale": false,
+			"locked": false,
+			"from": [
+				-4.8,
+				8.5,
+				-4.8
+			],
+			"to": [
+				-3.8,
+				10.5,
+				-3.8
+			],
+			"autouv": 0,
+			"color": 3,
+			"inflate": 0,
+			"origin": [
+				0,
+				0,
+				0
+			],
+			"uv_offset": [
+				44,
+				0
+			],
+			"type": "cube",
+			"uuid": "cc6e4df1-3c1e-527f-8b2a-0e9cd58c6f04"
+		},
+		{
+			"name": "all",
+			"box_uv": true,
+			"rescale": false,
+			"locked": false,
+			"from": [
+				-0.5000000000000007,
+				8.5,
+				-4.8
+			],
+			"to": [
+				0.4999999999999993,
+				13.5,
+				-3.8
+			],
+			"autouv": 0,
+			"color": 4,
+			"inflate": 0,
+			"origin": [
+				0,
+				0,
+				0
+			],
+			"uv_offset": [
+				48,
+				0
+			],
+			"type": "cube",
+			"uuid": "d498989f-9fbe-570c-b817-9fa911707e28"
+		},
+		{
+			"name": "all",
+			"box_uv": true,
+			"rescale": false,
+			"locked": false,
+			"from": [
+				3.8,
+				8.5,
+				-4.8
+			],
+			"to": [
+				4.8,
+				10.5,
+				-3.8
+			],
+			"autouv": 0,
+			"color": 5,
+			"inflate": 0,
+			"origin": [
+				0,
+				0,
+				0
+			],
+			"uv_offset": [
+				52,
+				0
+			],
+			"type": "cube",
+			"uuid": "a0d2fcfe-0be6-54dd-ad8d-8d582b1efcdf"
+		},
+		{
+			"name": "all",
+			"box_uv": true,
+			"rescale": false,
+			"locked": false,
+			"from": [
+				3.8,
+				8.5,
+				-0.5000000000000011
+			],
+			"to": [
+				4.8,
+				11.5,
+				0.4999999999999989
+			],
+			"autouv": 0,
+			"color": 6,
+			"inflate": 0,
+			"origin": [
+				0,
+				0,
+				0
+			],
+			"uv_offset": [
+				56,
+				0
+			],
+			"type": "cube",
+			"uuid": "3224e819-0929-5fde-9402-1f8322d33435"
+		},
+		{
+			"name": "all",
+			"box_uv": true,
+			"rescale": false,
+			"locked": false,
+			"from": [
+				3.8,
+				8.5,
+				3.8
+			],
+			"to": [
+				4.8,
+				10.5,
+				4.8
+			],
+			"autouv": 0,
+			"color": 7,
+			"inflate": 0,
+			"origin": [
+				0,
+				0,
+				0
+			],
+			"uv_offset": [
+				60,
+				0
+			],
+			"type": "cube",
+			"uuid": "9229477a-4de9-576d-a070-21137b27d678"
+		},
+		{
+			"name": "stone",
+			"box_uv": true,
+			"rescale": false,
+			"locked": false,
+			"from": [
+				-1,
+				14.5,
+				-5.3
+			],
+			"to": [
+				1,
+				16.5,
+				-3.3
+			],
+			"autouv": 0,
+			"color": 0,
+			"inflate": 0,
+			"origin": [
+				0,
+				15.5,
+				-4.3
+			],
+			"uv_offset": [
+				0,
+				11
+			],
+			"type": "cube",
+			"uuid": "503a11a1-7003-5ad2-a600-0e414b4c911e"
+		}
+	],
+	"outliner": [
+		{
+			"name": "all",
+			"origin": [
+				0,
+				0,
+				0
+			],
+			"rotation": [
+				0,
+				0,
+				0
+			],
+			"uuid": "c80ae578-036a-5f60-b3bf-7c7b30fab7aa",
+			"export": true,
+			"isOpen": true,
+			"locked": false,
+			"visibility": true,
+			"autouv": 0,
+			"children": [
+				"0d903667-8a19-5f99-aa2a-642329b2870f",
+				"b76d6d12-8c49-5758-bb92-e302b882fbf4",
+				"8ab788d9-91bc-522d-84c0-68fecfafa96e",
+				"cc6e4df1-3c1e-527f-8b2a-0e9cd58c6f04",
+				"d498989f-9fbe-570c-b817-9fa911707e28",
+				"a0d2fcfe-0be6-54dd-ad8d-8d582b1efcdf",
+				"3224e819-0929-5fde-9402-1f8322d33435",
+				"9229477a-4de9-576d-a070-21137b27d678",
+				{
+					"name": "stone",
+					"origin": [
+						0,
+						15.5,
+						-4.3
+					],
+					"rotation": [
+						0,
+						0,
+						0
+					],
+					"uuid": "d419bc9c-602d-5848-90c0-08a40e4e7bad",
+					"export": true,
+					"isOpen": true,
+					"locked": false,
+					"visibility": true,
+					"autouv": 0,
+					"children": [
+						"503a11a1-7003-5ad2-a600-0e414b4c911e"
+					]
+				}
+			]
+		}
+	],
+	"textures": [
+		{
+			"name": "wear_crown.png",
+			"folder": "",
+			"namespace": "",
+			"id": "0",
+			"width": 64,
+			"height": 32,
+			"uv_width": 64,
+			"uv_height": 32,
+			"particle": false,
+			"visible": true,
+			"mode": "bitmap",
+			"saved": true,
+			"uuid": "2e0f46b8-4f54-521b-9913-ccac3c263c4a",
+			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAgCAYAAACinX6EAAAC3klEQVR4Xu3U32tTZxjA8e/JOflxek5+2sRomnarF8bObhZaEVERN8GfY5NRRFG8ErzdQLZ5I+KFg135D8yLDQRxu5FeFAR/ocJGN6xu2Nb+ThpJ2qRNchKTtq8YMaPehYGG9f3cPTy87znP8z7vCw3oQf8l0fvFDvHm186eOSGOHNpei69f+V4c3Lu1Fv90+RuxvbuzFt/87aLo/nhTLR649eOK/Nenj4mvDr/eT2m0+k8d3S+WKjb0JgWXrjI2mqE1GiQW83P/4RhrAgYbPgzz5J84btNOIGAQbPZxo28Qh1PB6bDj93pYt15n5vkCbVE/uYVlFpfL/P7HBIbuwu02CId1xidnG68BR/bvFl9+3kX/zb/ZFAsyNDwLQiVvWRSLZT5oC7C5o4ViqUQmW6BUWqK9LUTeKvCivIjLaScc8tPX/5hIxEMhX6FoCSIRA71JI7fwgo5YhOFnSeKJLFqjTUBzs8no2BydnWEG/prG69YJ+DwMj1r0dLdw/oerK6b2wJ6d4pPNUZ6nszwajPNr3+0V+ZO9+4RYUlkbMpjPlbh0+dqKfMNdgXod+myX8JgGhaLF1p4Wzl38pa6aGm4C6uVxO7EpCl63i7k5q97lkrTaKRe+PS5cukalvEwqlWcmmcM07CRmcvR0R5mOZ9n7aQcTExnGxueIbQwxMpJm27Y2hoZS+P1NJBLzTE6nWRsyq3E8MY+m2SgWK6TSBfw+nQ3ta0ilc9X9S6VK9d4GgybRFi9LAkzDgaoqfHfh57oesf9KG/hzmq4tEZLJHOOTGeyaSteW9fgDBpNTWVpbfczOWuTzZTRNJZMpEo36mJrKIgQ4HWq1KU+Hk4RCZrVxH3WEqVQWUVUb2fkSg4Mz1caoGuhNDnxeF3fujmKaDjS7StkqM/Isjcv57t/kWrfvXXlVzr92nFLe6Um8L7b39eFGobx98m/7v0/Cqp8ASZIkSZIkSZIkSZKkVeclDSgH4bNxB8AAAAAASUVORK5CYII="
+		},
+		{
+			"name": "wear_crown_glow.png",
+			"folder": "",
+			"namespace": "",
+			"id": "1",
+			"width": 64,
+			"height": 32,
+			"uv_width": 64,
+			"uv_height": 32,
+			"particle": false,
+			"visible": true,
+			"mode": "bitmap",
+			"saved": true,
+			"uuid": "76a5036d-33c6-559e-a597-c2ef5cc7d332",
+			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAgCAYAAACinX6EAAAARklEQVR4Xu3SsRHAIAwDQJy5GCajMUz2giq5HBW1/d+6kqzWAACgpHhTP2POfwP9ju+W2ZU53InYP7/LvoTyCwAAAAAoZwHsVAgHYhltqgAAAABJRU5ErkJggg=="
+		}
+	]
+}

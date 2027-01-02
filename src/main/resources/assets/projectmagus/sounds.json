@@ -2491,5 +2491,50 @@
 				"attenuation_distance": 32
 			}
 		]
+	},
+	"whale_song": {
+		"subtitle": "subtitles.projectmagus.whale_song",
+		"sounds": [
+			{
+				"name": "projectmagus:whale_song",
+				"attenuation_distance": 200
+			}
+		]
+	},
+	"whale_creak": {
+		"subtitle": "subtitles.projectmagus.whale_creak",
+		"sounds": [
+			{
+				"name": "projectmagus:whale_creak",
+				"attenuation_distance": 120
+			}
+		]
+	},
+	"whale_dive": {
+		"subtitle": "subtitles.projectmagus.whale_dive",
+		"sounds": [
+			{
+				"name": "projectmagus:whale_dive",
+				"attenuation_distance": 120
+			}
+		]
+	},
+	"whale_hurt": {
+		"subtitle": "subtitles.projectmagus.whale_hurt",
+		"sounds": [
+			{
+				"name": "projectmagus:whale_hurt",
+				"attenuation_distance": 96
+			}
+		]
+	},
+	"whale_gone": {
+		"subtitle": "subtitles.projectmagus.whale_gone",
+		"sounds": [
+			{
+				"name": "projectmagus:whale_gone",
+				"attenuation_distance": 200
+			}
+		]
 	}
 }

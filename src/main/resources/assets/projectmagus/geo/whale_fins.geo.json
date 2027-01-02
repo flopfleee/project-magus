@@ -1,0 +1,245 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.projectmagus.whale_fins",
+				"texture_width": 512,
+				"texture_height": 256,
+				"visible_bounds_width": 4,
+				"visible_bounds_height": 4,
+				"visible_bounds_offset": [
+					0,
+					1,
+					0
+				]
+			},
+			"bones": [
+				{
+					"name": "fin_right0",
+					"pivot": [
+						-15,
+						15,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								-47,
+								13,
+								-17
+							],
+							"size": [
+								32,
+								3,
+								38
+							],
+							"uv": [
+								0,
+								0
+							]
+						}
+					]
+				},
+				{
+					"name": "fin_right1",
+					"pivot": [
+						-47,
+						14.5,
+						0
+					],
+					"parent": "fin_right0",
+					"cubes": [
+						{
+							"origin": [
+								-75,
+								13.5,
+								-13
+							],
+							"size": [
+								28,
+								2,
+								31
+							],
+							"uv": [
+								140,
+								0
+							]
+						}
+					]
+				},
+				{
+					"name": "fin_right2",
+					"pivot": [
+						-75,
+						14.5,
+						0
+					],
+					"parent": "fin_right1",
+					"cubes": [
+						{
+							"origin": [
+								-101,
+								14,
+								-7
+							],
+							"size": [
+								26,
+								1,
+								22
+							],
+							"uv": [
+								258,
+								0
+							]
+						}
+					]
+				},
+				{
+					"name": "claw_right",
+					"pivot": [
+						-47,
+						15,
+						-13
+					],
+					"parent": "fin_right0",
+					"rotation": [
+						0,
+						24,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								-48.5,
+								13.5,
+								-27
+							],
+							"size": [
+								3,
+								3,
+								15
+							],
+							"uv": [
+								354,
+								0
+							]
+						}
+					]
+				},
+				{
+					"name": "fin_left0",
+					"pivot": [
+						15,
+						15,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								15,
+								13,
+								-17
+							],
+							"size": [
+								32,
+								3,
+								38
+							],
+							"uv": [
+								0,
+								41
+							]
+						}
+					]
+				},
+				{
+					"name": "fin_left1",
+					"pivot": [
+						47,
+						14.5,
+						0
+					],
+					"parent": "fin_left0",
+					"cubes": [
+						{
+							"origin": [
+								47,
+								13.5,
+								-13
+							],
+							"size": [
+								28,
+								2,
+								31
+							],
+							"uv": [
+								140,
+								41
+							]
+						}
+					]
+				},
+				{
+					"name": "fin_left2",
+					"pivot": [
+						75,
+						14.5,
+						0
+					],
+					"parent": "fin_left1",
+					"cubes": [
+						{
+							"origin": [
+								75,
+								14,
+								-7
+							],
+							"size": [
+								26,
+								1,
+								22
+							],
+							"uv": [
+								258,
+								41
+							]
+						}
+					]
+				},
+				{
+					"name": "claw_left",
+					"pivot": [
+						47,
+						15,
+						-13
+					],
+					"parent": "fin_left0",
+					"rotation": [
+						0,
+						-24,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								45.5,
+								13.5,
+								-27
+							],
+							"size": [
+								3,
+								3,
+								15
+							],
+							"uv": [
+								354,
+								41
+							]
+						}
+					]
+				}
+			]
+		}
+	]
+}

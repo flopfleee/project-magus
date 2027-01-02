@@ -338,7 +338,7 @@ public final class SpellEngine {
 			return false;
 		}
 		boolean secondDoor = spell == Spell.DOORWAYS && Arcana.openDoor(caster) != null; // paid for with the first
-		if (!state.freeCasting && !secondDoor && !canPay(state, Math.round(spell.mana * Arcana.price(caster) * School.price(caster, spell) * Grace.price(caster, spell)))) {
+		if (!state.freeCasting && !secondDoor && !canPay(state, Math.round(spell.mana * Arcana.price(caster) * School.price(caster, spell) * Grace.price(caster, spell) * flopfleee.projectmagus.gear.Knacks.price(caster)))) {
 			fizzle(state);
 			return false;
 		}
@@ -461,7 +461,7 @@ public final class SpellEngine {
 			float price = Arcana.price(caster);
 			boolean secondDoor = spell == Spell.DOORWAYS && Arcana.openDoor(caster) != null;
 			if (!secondDoor) {
-				pay(state, Math.round(spell.mana * price * School.price(caster, spell) * Grace.price(caster, spell)));
+				pay(state, Math.round(spell.mana * price * School.price(caster, spell) * Grace.price(caster, spell) * flopfleee.projectmagus.gear.Knacks.price(caster)));
 			}
 			float haste = 1 - 0.06F * Mastery.count(caster, MagusTree.QUICKENING_1, MagusTree.QUICKENING_2, MagusTree.QUICKENING_3);
 			state.cooldowns[spell.ordinal()] = Math.max(1, Math.round(spell.cooldown * MagusConfig.get().cooldownMultiplier * haste * price * School.wait(caster) * Grace.wait(caster) * flopfleee.projectmagus.gear.Gear.wait(caster)));
@@ -653,7 +653,7 @@ public final class SpellEngine {
 		if (state.caster.getHealth() < state.caster.getMaxHealth() * 0.4F && Mastery.has(state.caster, MagusTree.SECOND_WIND)) {
 			regen *= 2;
 		}
-		regen *= School.regen(state.caster) * Damnation.regen(state.caster) * Grace.regen(state.caster);
+		regen *= School.regen(state.caster) * Damnation.regen(state.caster) * Grace.regen(state.caster) * flopfleee.projectmagus.gear.Knacks.regen(state.caster);
 		if (state.smothered) {
 			regen = 0;
 		}
@@ -778,6 +778,9 @@ public final class SpellEngine {
 		if (caster != null) {
 			scale *= School.might(caster, victim, spell) * Damnation.might(caster, victim, spell) * Grace.might(caster, victim, spell) * flopfleee.projectmagus.gear.Gear.might(caster, victim);
 		}
+		if (caster != null) {
+			amount = flopfleee.projectmagus.entity.Menace.blow(caster, amount, damageType);
+		}
 		float worth = amount * scale; // levels are earned for the hit itself, not for what was left of it
 		if (spell == null || !spell.needsRelic()) { // Mythics give a second's warning each, and are no smaller for being the third thing to land
 			scale *= comboScale(caster, theirs);
@@ -829,6 +832,7 @@ public final class SpellEngine {
 				School.landed(caster, victim, spell, amount);
 				Damnation.landed(caster, victim);
 				Grace.landed(caster, victim);
+				flopfleee.projectmagus.gear.Knacks.landed(caster, victim, spell);
 			}
 			if (Mastery.has(caster, MagusTree.SIPHON)) {
 				caster.heal(amount * 0.08F);

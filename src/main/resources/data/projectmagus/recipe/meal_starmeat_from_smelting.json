@@ -1,0 +1,10 @@
+{
+	"type": "minecraft:smelting",
+	"category": "food",
+	"cookingtime": 200,
+	"experience": 0.35,
+	"ingredient": "projectmagus:raw_starmeat",
+	"result": {
+		"id": "projectmagus:meal_starmeat"
+	}
+}

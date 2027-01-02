@@ -1,0 +1,14 @@
+{
+	"layers": {
+		"humanoid": [
+			{
+				"texture": "projectmagus:shadowsteps"
+			}
+		],
+		"humanoid_leggings": [
+			{
+				"texture": "projectmagus:shadowsteps"
+			}
+		]
+	}
+}

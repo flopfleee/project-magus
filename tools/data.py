@@ -146,6 +146,7 @@ SUBTITLES.update(vow_sworn="A vow is sworn", vow_break="A vow breaks", vow_bell=
 SUBTITLES.update(gloam_open="A tree opens", gloam_air="The Gloaming breathes", hunt_horn="A horn, a long way off", hooves="Hooves", stag_snort="A stag snorts", dusk_growl="A dusk hound growls", dusk_hurt="A dusk hound yelps", nightmare_scream="Somebody screams in your voice", nightmare_hurt="Something flinches", moth_wings="Big soft wings", hush_whisper="Somebody whispers", hush_hurt="Somebody gasps", net_land="A net lands", moonbeam="Moonlight falls", dusk_arrow="A bow is loosed", dusk_arrow_hit="An arrow lands", track_found="A footprint", loom_string="Thread is pulled tight", loom_shuttle="A shuttle flies", lantern_lit="A lantern lights", vayle_hum="Vayle hums", vayle_lullaby="Vayle sings", vayle_hurt="Vayle cries out", vayle_gone="Vayle wakes up", dream_pop="A dream bursts", thorns_rise="Thorns come up")
 SUBTITLES.update(forge_take="Metal is set down", forge_light="Coals catch", forge_bellows="Bellows breathe", forge_sand="Sand is packed", forge_pour="Molten metal pours", forge_break="A mould breaks", forge_hearth="A hearth roars", forge_clang="A hammer falls", forge_quench="Hot metal hisses", kiln_open="A furnace opens", hound_growl="A slag hound growls", metal_groan="Something unfinished groans", metal_hurt="Metal is struck", kiln_air="The Kiln breathes", cinder_chant="Somebody mutters", cinder_bolt="An ember flies", cinder_burst="An ember bursts", cinder_hurt="A mage is hurt", cinder_death="A mage falls", first_step="Something enormous takes a step", first_slam="Iron hits the floor", first_groan="Metal groans", first_crack="Metal cracks", first_core="Something catches fire", first_death="The First Try stops", tank_dump="Water falls", vent_blow="A vent opens", volcano_rumble="The ground rumbles", volcano_erupt="A volcano erupts", lava_bomb="Something falls, burning", bomb_land="Molten rock lands")
 SUBTITLES.update(michael_swing="Michael swings his sword", michael_clang="Steel rings", michael_wings="Great wings beat", michael_speaks="Michael speaks", michael_spear="A spear of light lands", michael_beam="Light roars", michael_land="Michael lands", michael_yield="Michael kneels", city_break="The city breaks")
+SUBTITLES.update(whale_song="A shadow whale sings", whale_creak="Something enormous turns round", whale_dive="A shadow whale dives", whale_hurt="A shadow whale groans", whale_gone="A shadow whale comes apart")
 SUBTITLES.update(hell_chant="Something answers from below", hell_whisper="Something whispers a price", hell_claim="Something is claimed", blood_draw="Blood hits the floor", hell_drag="Something takes hold", souls_free="Souls are let go", totem_laugh="A totem laughs", totem_break="A totem breaks", duke_roar="Azberith roars",
                  duke_laugh="Azberith laughs", duke_hurt="Azberith falls to one knee", duke_death="Azberith comes apart", duke_heart="A heart beats", duke_step="Heavy footsteps", duke_sword="A greatsword swings", duke_split="Stone splits",
                  duke_chain="Chains rattle", duke_fire="Fire rushes past", duke_rock="Burning rock lands", duke_floor="The floor gives way", soul_tear="A soul is torn loose", demon_shriek="Something starved screams")
@@ -371,7 +372,7 @@ lang = {
     "commands.projectmagus.unlockall": "[Dev] Every spell and skill unlocked",
     "hud.projectmagus.level_up": "Magus level %s! %s point(s) to spend: press K",
     "screen.projectmagus.tab.spells": "Spells",
-    "screen.projectmagus.tab.frames": "Frames",
+    "screen.projectmagus.tab.frames": "Frame Data",
     "screen.projectmagus.tab.sets": "Variations",
     "screen.projectmagus.sets.new": "+ New variation",
     "screen.projectmagus.sets.name": "Name it",
@@ -567,7 +568,7 @@ lang.update({
     "item.projectmagus.noctharoth_spawn_egg.tooltip": "Needs a great deal of room.",
     "item.projectmagus.arch_duke_spawn_egg": "Azberith Spawn Egg",
     "item.projectmagus.arch_duke_spawn_egg.tooltip": "He doesn't come to you. Takes you to his hell.",
-    "item.projectmagus.michael_spawn_egg": "Michael Spawn Egg",
+    "item.projectmagus.michael_spawn_egg": "Archangel Michael Demiurgos Spawn Egg",
     "item.projectmagus.michael_spawn_egg.tooltip": "He doesn't come to you. Takes you to the Silver City.",
     "item.projectmagus.tongs": "Solenne's Tongs",
     "item.projectmagus.tongs.tooltip": "For anything you wouldn't want to touch.",
@@ -717,7 +718,7 @@ lang.update({
     "message.projectmagus.dawn.no.grace": "You need a hundred Grace before they will ask for you",
     "message.projectmagus.dawn.no.blessed": "You have already been, and you passed",
     "message.projectmagus.dawn.no.busy": "Not from here",
-    "entity.projectmagus.michael": "Michael Demiurgos",
+    "entity.projectmagus.michael": "Archangel Michael Demiurgos",
     "entity.projectmagus.reflection": "Yourself",
     "message.projectmagus.heaven.lost": "He sent you home. Half your Grace stayed up there. Earn it back and he'll see you again.",
     "message.projectmagus.heaven.walked_out": "You left before he had finished with you. Half your Grace stayed up there.",
@@ -960,6 +961,8 @@ save("data/projectmagus/tags/item/repairs_kilnsteel.json", {"values": ["projectm
 save("data/projectmagus/loot_table/blocks/kilnsteel_ore.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "projectmagus:raw_kilnsteel", "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 2}}, {"function": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:ore_drops"}]}]}]})
 def chest(name, *pools):
     def entry(item, weight, low, high):
+        if item == "nothing":
+            return {"type": "minecraft:empty", "weight": weight}
         return {"type": "minecraft:item", "name": item if ":" in item else "projectmagus:" + item, "weight": weight, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": low, "max": high}}]}
     save(f"data/projectmagus/loot_table/chests/{name}.json", {"type": "minecraft:chest", "pools": [{"rolls": rolls if isinstance(rolls, int) else {"type": "minecraft:uniform", "min": rolls[0], "max": rolls[1]}, "entries": [entry(*e) for e in entries]} for rolls, entries in pools]})
 
@@ -968,15 +971,15 @@ for i, (title, text) in enumerate(PAGES):
     lang[f"page.projectmagus.{i + 1}"] = title
     lang[f"page.projectmagus.{i + 1}.text"] = text
 BASICS = [("everember", 5, 1, 3), ("raw_kilnsteel", 4, 1, 4), ("casting_sand", 4, 1, 3), ("minecraft:bread", 4, 2, 5), ("minecraft:gold_ingot", 2, 1, 4)]
-chest("camp", ((3, 5), [*BASICS, ("minecraft:cooked_porkchop", 4, 2, 4), ("minecraft:leather", 2, 1, 4), ("sooty_page", 2, 1, 1), ("scorched_map", 1, 1, 1)]))
-chest("shrine", (1, [("sooty_page", 1, 1, 1)]), ((3, 6), [*BASICS, ("minecraft:gold_block", 1, 1, 1), ("minecraft:diamond", 3, 1, 3), ("minecraft:golden_apple", 2, 1, 1), ("hell_shard", 1, 1, 1)]))
-chest("watchtower", ((3, 5), [*BASICS, ("scorched_map", 3, 1, 1), ("minecraft:spyglass", 2, 1, 1), ("minecraft:diamond", 2, 1, 2), ("sooty_page", 3, 1, 1)]))
-chest("village", ((4, 7), [*BASICS, ("minecraft:mushroom_stew", 2, 1, 1), ("minecraft:iron_ingot", 3, 2, 6), ("minecraft:emerald", 2, 1, 3), ("sooty_page", 3, 1, 1), ("scorched_map", 1, 1, 1)]))
-chest("wyrm", ((4, 6), [("raw_kilnsteel", 6, 3, 8), ("everember", 4, 2, 4), ("minecraft:bone_block", 3, 2, 6), ("minecraft:diamond", 3, 1, 4), ("minecraft:gold_block", 2, 1, 2), ("sooty_page", 3, 1, 1), ("minecraft:dragon_breath", 2, 1, 3)]))
-chest("mine", ((4, 6), [("raw_kilnsteel", 7, 3, 8), ("minecraft:iron_pickaxe", 2, 1, 1), ("minecraft:raw_gold", 3, 2, 6), ("everember", 3, 1, 3), ("minecraft:diamond", 2, 1, 2), ("minecraft:rail", 2, 4, 12), ("sooty_page", 3, 1, 1)]))
+chest("camp", ((3, 5), [*BASICS, ("minecraft:cooked_porkchop", 4, 2, 4), ("minecraft:leather", 2, 1, 4), ("sooty_page", 2, 1, 1), ("scorched_map", 1, 1, 1)]), (1, [("nothing", 12, 1, 1), ("cinder_hood", 1, 1, 1), ("cinder_robe", 1, 1, 1), ("cinder_trousers", 1, 1, 1), ("cinder_wraps", 1, 1, 1)]), ((1, 2), [("mending_flask", 3, 1, 2), ("mana_flask", 3, 1, 2), ("meal_potato", 3, 1, 3)]))
+chest("shrine", (1, [("sooty_page", 1, 1, 1)]), ((3, 6), [*BASICS, ("minecraft:gold_block", 1, 1, 1), ("minecraft:diamond", 3, 1, 3), ("minecraft:golden_apple", 2, 1, 1), ("hell_shard", 1, 1, 1)]), (1, [("nothing", 12, 1, 1), ("cinder_hood", 1, 1, 1), ("cinder_robe", 1, 1, 1), ("cinder_trousers", 1, 1, 1), ("cinder_wraps", 1, 1, 1)]), ((1, 2), [("deep_mending_flask", 2, 1, 2), ("mana_flask", 3, 1, 3)]))
+chest("watchtower", ((3, 5), [*BASICS, ("scorched_map", 3, 1, 1), ("minecraft:spyglass", 2, 1, 1), ("minecraft:diamond", 2, 1, 2), ("sooty_page", 3, 1, 1)]), (1, [("nothing", 9, 1, 1), ("ashwalkers", 1, 1, 1)]), ((1, 2), [("smoke_bomb", 3, 1, 3), ("mana_flask", 3, 1, 2)]))
+chest("village", ((4, 7), [*BASICS, ("minecraft:mushroom_stew", 2, 1, 1), ("minecraft:iron_ingot", 3, 2, 6), ("minecraft:emerald", 2, 1, 3), ("sooty_page", 3, 1, 1), ("scorched_map", 1, 1, 1)]), (1, [("nothing", 8, 1, 1), ("cinder_hood", 1, 1, 1), ("cinder_robe", 1, 1, 1), ("cinder_trousers", 1, 1, 1), ("cinder_wraps", 1, 1, 1)]), ((1, 2), [("meal_potato", 4, 1, 3), ("ember_oil", 3, 1, 2), ("mending_flask", 3, 1, 2)]))
+chest("wyrm", ((4, 6), [("raw_kilnsteel", 6, 3, 8), ("everember", 4, 2, 4), ("minecraft:bone_block", 3, 2, 6), ("minecraft:diamond", 3, 1, 4), ("minecraft:gold_block", 2, 1, 2), ("sooty_page", 3, 1, 1), ("minecraft:dragon_breath", 2, 1, 3)]), (1, [("nothing", 1, 1, 1), ("wyrmbone_helm", 1, 1, 1)]), ((1, 2), [("ember_oil", 3, 1, 3), ("deep_mending_flask", 2, 1, 2)]))
+chest("mine", ((4, 6), [("raw_kilnsteel", 7, 3, 8), ("minecraft:iron_pickaxe", 2, 1, 1), ("minecraft:raw_gold", 3, 2, 6), ("everember", 3, 1, 3), ("minecraft:diamond", 2, 1, 2), ("minecraft:rail", 2, 4, 12), ("sooty_page", 3, 1, 1)]), (1, [("nothing", 3, 1, 1), ("ashwalkers", 1, 1, 1)]), ((1, 2), [("meal_potato", 3, 1, 2), ("smoke_bomb", 2, 1, 2)]))
 for plant in ("cinder_grass", "ember_bloom", "glass_reed"):
     save(f"data/projectmagus/loot_table/blocks/{plant}.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"projectmagus:{plant}"}]}]})
-chest("waystation", (1, [("scorched_map", 1, 1, 1)]), ((3, 5), [("raw_kilnsteel", 6, 2, 5), ("everember", 4, 1, 2), ("casting_sand", 4, 1, 3), ("minecraft:bread", 4, 2, 4), ("minecraft:iron_ingot", 3, 2, 5), ("minecraft:golden_carrot", 2, 2, 4), ("minecraft:iron_pickaxe", 1, 1, 1)]))
+chest("waystation", (1, [("scorched_map", 1, 1, 1)]), ((3, 5), [("raw_kilnsteel", 6, 2, 5), ("everember", 4, 1, 2), ("casting_sand", 4, 1, 3), ("minecraft:bread", 4, 2, 4), ("minecraft:iron_ingot", 3, 2, 5), ("minecraft:golden_carrot", 2, 2, 4), ("minecraft:iron_pickaxe", 1, 1, 1)]), ((1, 2), [("mending_flask", 3, 1, 2), ("meal_potato", 2, 1, 2)]))
 chest("kennel", ((3, 5), [("everember", 6, 1, 3), ("raw_kilnsteel", 3, 1, 3), ("minecraft:bone", 5, 2, 6), ("minecraft:gold_ingot", 2, 1, 4), ("minecraft:diamond", 1, 1, 2)]))
 chest("casting_yard", ((3, 6), [("raw_kilnsteel", 6, 3, 7), ("casting_sand", 6, 2, 5), ("minecraft:iron_ingot", 3, 3, 7), ("everember", 2, 1, 2), ("minecraft:diamond", 1, 1, 3), ("hell_shard", 1, 1, 1)]))
 save("data/projectmagus/loot_table/blocks/casting_sand_bed.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "projectmagus:casting_sand"}]}]})
@@ -1169,7 +1172,7 @@ lang.update({
     "screen.projectmagus.gear.take": "Click to take it off",
     "screen.projectmagus.gear.total": "Against monsters",
     "screen.projectmagus.gear.people": "Against people it counts for %s%% of that, and nothing at all in ranked 2D.",
-    "screen.projectmagus.gear.empty": "Kilnsteel comes from Solenne's Forge. Rings and amulets come off Vayle's loom.",
+    "screen.projectmagus.gear.empty": "Kilnsteel comes from Solenne's Forge. Rings and amulets come off Vayle's loom. Everything else has to be found, or won.",
 })
 for line, words in dict(
         sees="Oh! Hello. You came. Nobody ever comes. Do sit down.",
@@ -1204,13 +1207,13 @@ for name, words in DUSK.items():
         lang[f"death.attack.projectmagus.{name}{end}"] = "%1$s " + words
 WILD = [("moonflax", 6, 2, 5), ("minecraft:sweet_berries", 4, 2, 6), ("minecraft:glow_berries", 3, 2, 5), ("minecraft:arrow", 2, 4, 12), ("minecraft:iron_ingot", 2, 1, 4)]
 CATCH = [("hart_velvet", 2, 1, 1), ("hound_fang", 2, 1, 1), ("moth_silk", 2, 1, 1), ("mare_hair", 1, 1, 1)]
-chest("gloam_hollow", (1, [("hide_map", 1, 1, 1)]), ((3, 5), [*WILD, ("minecraft:bread", 4, 2, 4), ("minecraft:golden_carrot", 2, 2, 4), *CATCH]))
-chest("gloam_camp", ((3, 6), [*WILD, ("minecraft:cooked_beef", 4, 2, 4), ("minecraft:leather", 3, 1, 4), *CATCH, ("pressed_page", 2, 1, 1), ("hide_map", 1, 1, 1)]))
-chest("gloam_stones", ((3, 5), [("moonflax", 4, 2, 6), ("minecraft:amethyst_shard", 4, 2, 6), ("minecraft:diamond", 3, 1, 3), ("minecraft:ender_pearl", 2, 1, 2), ("mare_hair", 3, 1, 2), ("pressed_page", 3, 1, 1)]))
-chest("gloam_ruin", ((4, 7), [*WILD, *CATCH, ("minecraft:gold_ingot", 3, 2, 6), ("minecraft:diamond", 3, 1, 3), ("minecraft:golden_apple", 2, 1, 1), ("minecraft:emerald", 2, 1, 4), ("pressed_page", 3, 1, 1)]))
-chest("gloam_shrine", (1, [("pressed_page", 1, 1, 1)]), ((3, 6), [*WILD, *CATCH, ("minecraft:diamond", 3, 1, 3), ("minecraft:golden_apple", 2, 1, 1), ("minecraft:amethyst_shard", 3, 2, 5)]))
-chest("gloam_nest", ((3, 5), [("moth_silk", 6, 1, 3), ("moonflax", 4, 2, 5), ("minecraft:string", 4, 3, 9), ("minecraft:glow_berries", 3, 2, 6), ("minecraft:diamond", 2, 1, 2), ("pressed_page", 1, 1, 1)]))
-chest("gloam_village", ((5, 8), [*WILD, *CATCH, ("minecraft:rabbit_stew", 2, 1, 1), ("minecraft:emerald", 3, 1, 4), ("minecraft:diamond", 2, 1, 2), ("hide_map", 1, 1, 1), ("pressed_page", 3, 1, 1)]))
+chest("gloam_hollow", (1, [("hide_map", 1, 1, 1)]), ((3, 5), [*WILD, ("minecraft:bread", 4, 2, 4), ("minecraft:golden_carrot", 2, 2, 4), *CATCH]), (1, [("nothing", 9, 1, 1), ("shadowsteps", 1, 1, 1)]), ((1, 2), [("meal_soup", 3, 1, 1), ("mana_flask", 3, 1, 2)]))
+chest("gloam_camp", ((3, 6), [*WILD, ("minecraft:cooked_beef", 4, 2, 4), ("minecraft:leather", 3, 1, 4), *CATCH, ("pressed_page", 2, 1, 1), ("hide_map", 1, 1, 1)]), (1, [("nothing", 12, 1, 1), ("hunt_helm", 1, 1, 1), ("hunt_cuirass", 1, 1, 1), ("hunt_greaves", 1, 1, 1), ("hunt_spurs", 1, 1, 1)]), ((1, 2), [("meal_venison", 5, 1, 3), ("star_flare", 1, 1, 1), ("smoke_bomb", 3, 1, 2)]))
+chest("gloam_stones", ((3, 5), [("moonflax", 4, 2, 6), ("minecraft:amethyst_shard", 4, 2, 6), ("minecraft:diamond", 3, 1, 3), ("minecraft:ender_pearl", 2, 1, 2), ("mare_hair", 3, 1, 2), ("pressed_page", 3, 1, 1)]), (1, [("nothing", 2, 1, 1), ("hollow_crown", 1, 1, 1)]), ((1, 2), [("moonlit_flask", 3, 1, 2)]))
+chest("gloam_ruin", ((4, 7), [*WILD, *CATCH, ("minecraft:gold_ingot", 3, 2, 6), ("minecraft:diamond", 3, 1, 3), ("minecraft:golden_apple", 2, 1, 1), ("minecraft:emerald", 2, 1, 4), ("pressed_page", 3, 1, 1)]), (1, [("nothing", 3, 1, 1), ("moonlit_gauntlet", 1, 1, 1)]), ((1, 2), [("star_flare", 3, 1, 2), ("moonlit_flask", 3, 1, 2)]))
+chest("gloam_shrine", (1, [("pressed_page", 1, 1, 1)]), ((3, 6), [*WILD, *CATCH, ("minecraft:diamond", 3, 1, 3), ("minecraft:golden_apple", 2, 1, 1), ("minecraft:amethyst_shard", 3, 2, 5)]), (1, [("nothing", 12, 1, 1), ("hush_hood", 1, 1, 1), ("hush_jerkin", 1, 1, 1), ("hush_trousers", 1, 1, 1), ("hush_soles", 1, 1, 1)]), ((1, 2), [("moonlit_flask", 3, 1, 2), ("deep_mending_flask", 3, 1, 2)]))
+chest("gloam_nest", ((3, 5), [("moth_silk", 6, 1, 3), ("moonflax", 4, 2, 5), ("minecraft:string", 4, 3, 9), ("minecraft:glow_berries", 3, 2, 6), ("minecraft:diamond", 2, 1, 2), ("pressed_page", 1, 1, 1)]), (1, [("nothing", 9, 1, 1), ("starhide_mantle", 1, 1, 1)]), ((1, 2), [("meal_tea", 3, 1, 2)]))
+chest("gloam_village", ((5, 8), [*WILD, *CATCH, ("minecraft:rabbit_stew", 2, 1, 1), ("minecraft:emerald", 3, 1, 4), ("minecraft:diamond", 2, 1, 2), ("hide_map", 1, 1, 1), ("pressed_page", 3, 1, 1)]), (1, [("nothing", 6, 1, 1), ("hush_hood", 1, 1, 1), ("hush_jerkin", 1, 1, 1), ("hush_trousers", 1, 1, 1), ("hush_soles", 1, 1, 1)]), ((1, 2), [("meal_cake", 5, 1, 3), ("meal_soup", 3, 1, 2), ("meal_tea", 3, 1, 2), ("smoke_bomb", 3, 1, 3)]))
 for plant in ("hushfern", "moonpetal", "duskcap", "moon_lantern"):
     save(f"data/projectmagus/loot_table/blocks/{plant}.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"projectmagus:{plant}"}]}]} if plant != "moon_lantern" else {"type": "minecraft:block"})
 save("data/projectmagus/loot_table/blocks/moonflax.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "projectmagus:moonflax", "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 3}}]}]}]})
@@ -1222,6 +1225,93 @@ save("data/projectmagus/dimension_type/gloaming.json", {"ambient_light": 0.42, "
 save("data/projectmagus/worldgen/biome/gloaming.json", {"attributes": {"minecraft:visual/fog_color": DUSKFOG, "minecraft:audio/ambient_sounds": {"loop": "projectmagus:gloam_air"}}, "carvers": [], "downfall": 0.6,
     "effects": {"water_color": "#4a6ac8", "grass_color": "#4f7d78", "foliage_color": "#46528c", "dry_foliage_color": "#5a5480"}, "features": [], "has_precipitation": False, "temperature": 0.5})
 save("data/projectmagus/dimension/vayles_gloaming.json", {"type": "projectmagus:gloaming", "generator": {"type": "projectmagus:gloaming", "biome": "projectmagus:gloaming"}})
+
+# ---------------------------------------------------------------- things to wear, eat and drink, and the whale
+
+def brew(name, ingredients, count=1):
+    """Like any other recipe, but there can be more than one of it."""
+    recipe(name, ingredients, ingredients[0])
+    save(f"data/projectmagus/recipe/{name}.json", {"type": "minecraft:crafting_shapeless", "ingredients": ingredients, "result": {"id": f"projectmagus:{name}", "count": count}})
+
+
+M = "projectmagus:"
+brew("mana_flask", ["minecraft:glass_bottle", "minecraft:glass_bottle", "minecraft:lapis_lazuli", "minecraft:lapis_lazuli", "minecraft:amethyst_shard", "minecraft:sugar"], 2)
+brew("moonlit_flask", [M + "moonpetal", M + "moonpetal", M + "mana_flask"])
+brew("mending_flask", ["minecraft:glass_bottle", "minecraft:glass_bottle", "minecraft:sweet_berries", "minecraft:sweet_berries", "minecraft:apple", "minecraft:sugar"], 2)
+brew("deep_mending_flask", [M + "duskcap", M + "duskcap", M + "mending_flask"])
+brew("meal_tea", [M + "moonpetal", M + "moonpetal", "minecraft:sugar", "minecraft:bowl"])
+brew("meal_cake", [M + "moonflax", M + "moonflax", "minecraft:wheat", "minecraft:wheat", "minecraft:honey_bottle"], 2)
+brew("meal_soup", [M + "duskcap", M + "duskcap", M + "hushfern", "minecraft:bowl"])
+brew("meal_potato", [M + "ember_bloom", "minecraft:baked_potato", "minecraft:baked_potato"], 2)
+brew("smoke_bomb", ["minecraft:gunpowder", "minecraft:charcoal", "minecraft:string", "minecraft:paper"], 3)
+brew("ember_oil", [M + "everember", "minecraft:glass_bottle", "minecraft:charcoal"], 2)
+brew("star_flare", [M + "moonpetal", "minecraft:glowstone_dust", "minecraft:glowstone_dust", "minecraft:gunpowder", "minecraft:stick"])
+for raw, done in (("raw_venison", "meal_venison"), ("raw_starmeat", "meal_starmeat")):
+    for kind, ticks in (("smelting", 200), ("smoking", 100), ("campfire_cooking", 600)):
+        save(f"data/projectmagus/recipe/{done}_from_{kind}.json", {"type": "minecraft:" + kind, "category": "food", "cookingtime": ticks, "experience": 0.35, "ingredient": M + raw, "result": {"id": M + done}})
+save("data/projectmagus/tags/item/repairs_wear.json", {"values": ["projectmagus:raw_kilnsteel", "projectmagus:moonflax", "minecraft:leather"]})
+WEAR = dict(
+    cinder_hood=("Cinderkin Hood", "Anything you hit with a spell catches fire."),
+    cinder_robe=("Cinderkin Robe", "Being on fire doesn't hurt you, and your mana comes back twice as fast while you are."),
+    cinder_trousers=("Cinderkin Trousers", "Your spells are ready 10% sooner while something near you is burning."),
+    cinder_wraps=("Cinderkin Foot Wraps", "Land from a height and the ground bursts into flames. Short falls don't hurt."),
+    hunt_helm=("Helm of the Wild Hunt", "You hit 15% harder when they have less than a third of their health left."),
+    hunt_cuirass=("Cuirass of the Wild Hunt", "Every time you're hit, you hit 4% harder for five seconds. Goes up to 20%."),
+    hunt_greaves=("Greaves of the Wild Hunt", "You run 12% faster in a fight."),
+    hunt_spurs=("Spurs of the Wild Hunt", "Hitting somebody while you're sprinting staggers them."),
+    hush_hood=("Hood of the Hushed", "Everything has to be twice as close to see you, and the Hunt is half as quick to notice."),
+    hush_jerkin=("Jerkin of the Hushed", "You slowly heal when you're not in a fight."),
+    hush_trousers=("Trousers of the Hushed", "You creep nearly as fast as you walk."),
+    hush_soles=("Soles of the Hushed", "Falling hurts half as much."),
+    wyrmbone_helm=("Wyrmbone Helm", "Blocking or parrying at just the right moment gives you 12 mana."),
+    hollow_crown=("The Hollow Crown", "Spells cost a quarter less. You have two fewer hearts."),
+    vayles_veil=("Vayle's Veil", "When you use a spell to get away, you leave somebody behind who looks just like you. Every 20 seconds."),
+    furnace_plate=("Furnace Plate", "Drop below 40% health and the furnace blows: it burns everybody near you, and for six seconds you take 30% less. Once a minute."),
+    starhide_mantle=("Starhide Mantle", "Hold sneak in the air to drift down. Spells cost 30% less while you're off the ground."),
+    ashwalkers=("Ashwalkers", "You can walk on lava, as long as you don't sneak. Fire on the ground doesn't hurt."),
+    shadowsteps=("Shadowsteps", "Jump again in the air if there's a shadow under you. Indoors, at night and anywhere in the Gloaming, there always is."),
+    moonlit_gauntlet=("Moonlit Gauntlet", "Every fourth hit brings a moonbeam down on them."))
+for key, (name, does) in WEAR.items():
+    lang["item.projectmagus." + key] = name
+    lang["wear.projectmagus." + key] = does
+for key, name, two, four in (("cinderkin", "Cinderkin Robes", "You hit anything that's on fire 15% harder.", "When something dies while it's on fire, it blows up."),
+                             ("wild_hunt", "Wild Hunt Armour", "Running builds up a charge. Your next hit does up to 40% more.", "With a full charge, you go straight through them and hit whoever is standing behind."),
+                             ("hushed", "Hushed Leathers", "Your first hit does 60% more if they haven't noticed you and you've not been in a fight.", "If that first hit kills them, you vanish for five seconds.")):
+    lang.update({f"suit.projectmagus.{key}": name, f"suit.projectmagus.{key}.two": two, f"suit.projectmagus.{key}.four": four})
+for key, (name, does) in dict(
+    venison=("Roast Venison", "Two extra hearts for %s minutes."),
+    steak=("Kilnback Steak", "Fire and lava hurt half as much for %s minutes."),
+    tea=("Moonpetal Tea", "Your mana comes back 30%% faster for %s minutes."),
+    cake=("Hushed Honey Cake", "You're 10%% faster, and the Hunt is slower to notice you, for %s minutes."),
+    soup=("Duskcap Soup", "You can see in the dark for %s minutes."),
+    potato=("Slag-Baked Potato", "Being staggered lasts a quarter less time for %s minutes."),
+    starmeat=("Seared Starmeat", "You weigh a quarter less, so you jump higher and fall slower, for %s minutes.")).items():
+    lang.update({f"item.projectmagus.meal_{key}": name, f"meal.projectmagus.{key}": does, f"effect.projectmagus.meal_{key}": name})
+lang.update({
+    "meal.projectmagus.one": "One meal at a time",
+    "effect.projectmagus.oiled": "Ember Oil",
+    "item.projectmagus.raw_venison": "Raw Venison", "item.projectmagus.raw_starmeat": "Raw Starmeat",
+    "item.projectmagus.mana_flask": "Mana Flask", "item.projectmagus.moonlit_flask": "Moonlit Mana Flask",
+    "item.projectmagus.mending_flask": "Mending Flask", "item.projectmagus.deep_mending_flask": "Deep Mending Flask",
+    "item.projectmagus.flask.mana": "+%s mana, straight away", "item.projectmagus.flask.health": "Heals %s hearts, straight away", "item.projectmagus.flask.wait": "One flask of any kind every %s seconds",
+    "item.projectmagus.smoke_bomb": "Smoke Bomb", "item.projectmagus.smoke_bomb.tooltip": "You vanish for a few seconds, and everything that was after you forgets about it.",
+    "item.projectmagus.ember_oil": "Ember Oil", "item.projectmagus.ember_oil.tooltip": "Rub it on your hands. Your punches set things on fire for 45 seconds.",
+    "item.projectmagus.star_flare": "Star Flare", "item.projectmagus.star_flare.tooltip": "Let one off in the Gloaming and a shadow whale will come and see what it was. It flies low enough to jump on.",
+    "item.projectmagus.star_ambergris": "Star Ambergris", "item.projectmagus.star_ambergris.tooltip": "Pick it up and right-click it onto armour that you've found, to make it better. Goes up to +5. Each level needs more of it.",
+    "item.projectmagus.suit.two": "2 pieces: %s", "item.projectmagus.suit.four": "4 pieces: %s",
+    "item.projectmagus.wear.improve": "Improve it with star ambergris", "item.projectmagus.wear.most": "As good as it gets",
+    "hint.projectmagus.forge.found": "The Forge can't work on this. Use star ambergris, from shadow whales",
+    "hint.projectmagus.flare.nowhere": "There's nothing up there to see it. Try the Gloaming",
+    "hint.projectmagus.flare.already": "There's already one with something on its mind",
+    "message.projectmagus.whale.gone": "It comes apart into stars, and some of them land near you.",
+    "entity.projectmagus.shadow_whale": "Shadow Whale", "entity.projectmagus.whale_part": "Shadow Whale",
+    "item.projectmagus.shadow_whale_spawn_egg": "Shadow Whale Spawn Egg", "item.projectmagus.shadow_whale_spawn_egg.tooltip": "Needs a great deal of sky. It won't hurt you unless you hurt it."})
+WHALE = dict(whale_dive="was in the way of a shadow whale", whale_star="was under a falling star")
+FORGED.update(WHALE)
+for name, words in WHALE.items():
+    save(f"data/projectmagus/damage_type/{name}.json", {"message_id": f"projectmagus.{name}", "exhaustion": 0.1, "scaling": "never"})
+    for end in ("", ".player", ".item"):
+        lang[f"death.attack.projectmagus.{name}{end}"] = "%1$s " + words
 
 DAMAGING = [s for s, v in SPELLS.items() if v[5]] + list(MYTHICS) + list(ULTIMATES) + [s for s, v in [*FORBIDDEN.items(), *HALLOWED.items()] if v[4]] + ["salt_burn", "slam", "backlash", "strike"] + list(DARK) + list(DUKE) + list(LIGHT) + list(FORGED)
 save("assets/projectmagus/lang/en_us.json", lang)

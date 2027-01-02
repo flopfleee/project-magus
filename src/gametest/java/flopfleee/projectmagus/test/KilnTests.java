@@ -562,7 +562,9 @@ public class KilnTests {
 		}
 		var mobs = helper.getEntities(MagusEntities.SLAG_HOUND).size() + helper.getEntities(MagusEntities.UNFINISHED).size() + helper.getEntities(MagusEntities.KILNBACK).size() + helper.getEntities(MagusEntities.ASHLING).size()
 				+ helper.getEntities(MagusEntities.CINDER_ACOLYTE).size() + helper.getEntities(MagusEntities.CINDER_WARDEN).size() + helper.getEntities(MagusEntities.CINDERWRIGHT).size()
-				+ helper.getEntities(MagusEntities.DUSK_HOUND).size() + helper.getEntities(MagusEntities.HUNTSMAN).size() + helper.getEntities(MagusEntities.NIGHTMARE).size() + helper.getEntities(MagusEntities.DUSK_HART).size() + helper.getEntities(MagusEntities.MOON_MOTH).size() + helper.getEntities(MagusEntities.HUSHED_CUB).size() + helper.getEntities(MagusEntities.HUSHED_STALKER).size() + helper.getEntities(MagusEntities.HUSHED_SEER).size();
+				+ helper.getEntities(MagusEntities.DUSK_HOUND).size() + helper.getEntities(MagusEntities.HUNTSMAN).size() + helper.getEntities(MagusEntities.NIGHTMARE).size() + helper.getEntities(MagusEntities.DUSK_HART).size() + helper.getEntities(MagusEntities.MOON_MOTH).size() + helper.getEntities(MagusEntities.HUSHED_CUB).size() + helper.getEntities(MagusEntities.HUSHED_STALKER).size() + helper.getEntities(MagusEntities.HUSHED_SEER).size()
+				+ helper.getEntities(MagusEntities.SHADOW_WHALE).size();
+		helper.getEntities(MagusEntities.SHADOW_WHALE).forEach(net.minecraft.world.entity.Entity::discard);
 		check(helper, i >= 4 && mobs == i, "each egg should leave one behind: " + mobs + " of " + i);
 		helper.succeed();
 	}

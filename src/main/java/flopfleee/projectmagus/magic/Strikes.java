@@ -390,6 +390,7 @@ public final class Strikes {
 		MagusNetworking.animate(victim, low ? "guard_low" : "guard");
 		state.guardPose = -1;
 		state.guardPoseTicks = 9;
+		flopfleee.projectmagus.gear.Knacks.blocked(victim);
 		MagusSounds.play(level, victim.getBoundingBox().getCenter(), MagusSounds.STRIKE_GUARD, 1.1F, 0.95F + victim.getRandom().nextFloat() * 0.1F);
 		MagusNetworking.effect(level, FxKind.GUARD, victim, victim.getEyePosition().subtract(0, low ? 0.6 : 0.35, 0).add(towards.scale(0.5)), towards, 1);
 	}

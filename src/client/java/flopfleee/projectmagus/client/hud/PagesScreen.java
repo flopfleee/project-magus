@@ -22,6 +22,7 @@ public class PagesScreen extends Screen {
 	private static int open = 1;
 	private int scroll;
 	private int down;
+	private boolean dragging;
 	private float fit = 1;
 	private int left;
 	private int top;
@@ -85,8 +86,9 @@ public class PagesScreen extends Screen {
 		int tall = ROWS * ROW;
 		int knob = Math.max(12, tall * ROWS / Pages.COUNT);
 		int at = top + 40 + (tall - knob) * scroll / (Pages.COUNT - ROWS);
-		graphics.fill(left + LIST + 2, top + 40, left + LIST + 4, top + 40 + tall, 0xFF2A2140);
-		graphics.fill(left + LIST + 2, at, left + LIST + 4, at + knob, 0xFF9C8FB8);
+		boolean held = dragging || onBar(mouseX, mouseY);
+		graphics.fill(left + LIST + 2, top + 40, left + LIST + 7, top + 40 + tall, 0xFF2A2140);
+		graphics.fill(left + LIST + 2, at, left + LIST + 7, at + knob, held ? 0xFFF0D59A : 0xFF9C8FB8);
 		sheet(graphics, found.contains(open));
 	}
 
@@ -143,9 +145,34 @@ public class PagesScreen extends Screen {
 		return all;
 	}
 
+	private boolean onBar(double x, double y) {
+		return x >= left + LIST + 1 && x < left + LIST + 9 && y >= top + 40 && y < top + 40 + ROWS * ROW;
+	}
+
+	/** Puts the middle of the bar where the mouse is. */
+	private void drag(double y) {
+		int tall = ROWS * ROW, knob = Math.max(12, tall * ROWS / Pages.COUNT);
+		scroll = Mth.clamp((int) Math.round((y - top - 40 - knob / 2.0) / (tall - knob) * (Pages.COUNT - ROWS)), 0, Pages.COUNT - ROWS);
+	}
+
+	@Override
+	public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
+		if (dragging) {
+			drag(event.y() / fit);
+			return true;
+		}
+		return super.mouseDragged(event, dx, dy);
+	}
+
+	@Override
+	public boolean mouseReleased(MouseButtonEvent event) {
+		dragging = false;
+		return super.mouseReleased(event);
+	}
+
 	@Override
 	public boolean mouseScrolled(double x, double y, double sideways, double up) {
-		if (x / fit > left + LIST + 8) {
+		if (x / fit > left + LIST + 10) {
 			down -= (int) Math.signum(up);
 		} else {
 			scroll = Mth.clamp(scroll - (int) Math.signum(up), 0, Pages.COUNT - ROWS);
@@ -160,6 +187,11 @@ public class PagesScreen extends Screen {
 			if (clicked != GrimoireTabs.PAGES) {
 				clicked.open();
 			}
+			return true;
+		}
+		if (onBar(event.x() / fit, event.y() / fit)) {
+			dragging = true;
+			drag(event.y() / fit);
 			return true;
 		}
 		int page = over(event.x() / fit, event.y() / fit);

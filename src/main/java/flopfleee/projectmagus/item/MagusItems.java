@@ -57,6 +57,19 @@ public final class MagusItems {
 	public static final Item SOOTY_PAGE = register("sooty_page", p -> new PageItem(flopfleee.projectmagus.lore.Pages.From.KILN, p), new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON).fireResistant());
 	public static final Item FIRST_HAND = register("first_hand", p -> new flopfleee.projectmagus.gear.GearItem(flopfleee.projectmagus.gear.Piece.GAUNTLET, p), new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()
 			.component(flopfleee.projectmagus.gear.Made.TYPE, new flopfleee.projectmagus.gear.Made(flopfleee.projectmagus.gear.Piece.GAUNTLET, 5, 100)).equippable(net.minecraft.world.entity.EquipmentSlot.OFFHAND));
+	/** Everything that can be found to wear, and taken off whoever had it. */
+	public static final Map<flopfleee.projectmagus.gear.Wear, Item> WEAR = wear();
+	public static final Map<Meal, Item> MEALS = meals();
+	public static final Item RAW_VENISON = register("raw_venison", Item::new, new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(3).saturationModifier(0.3F).build()));
+	public static final Item RAW_STARMEAT = register("raw_starmeat", Item::new, new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(4).saturationModifier(0.3F).build()));
+	public static final Item MANA_FLASK = register("mana_flask", p -> new FlaskItem(40, 0, p), new Item.Properties());
+	public static final Item MOONLIT_FLASK = register("moonlit_flask", p -> new FlaskItem(90, 0, p), new Item.Properties().rarity(Rarity.UNCOMMON));
+	public static final Item MENDING_FLASK = register("mending_flask", p -> new FlaskItem(0, 6, p), new Item.Properties());
+	public static final Item DEEP_MENDING_FLASK = register("deep_mending_flask", p -> new FlaskItem(0, 12, p), new Item.Properties().rarity(Rarity.UNCOMMON));
+	public static final Item SMOKE_BOMB = register("smoke_bomb", p -> new TrickItem(TrickItem.Trick.SMOKE, p), new Item.Properties().stacksTo(16));
+	public static final Item EMBER_OIL = register("ember_oil", p -> new TrickItem(TrickItem.Trick.OIL, p), new Item.Properties().stacksTo(16));
+	public static final Item STAR_FLARE = register("star_flare", p -> new TrickItem(TrickItem.Trick.FLARE, p), new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
+	public static final Item STAR_AMBERGRIS = register("star_ambergris", AmbergrisItem::new, new Item.Properties().rarity(Rarity.RARE));
 	/** One for everything that is alive in here, and a couple of things that arguably aren't. */
 	public static final java.util.List<Item> EGGS = java.util.List.of(
 			egg("slag_hound", flopfleee.projectmagus.entity.MagusEntities.SLAG_HOUND), egg("unfinished", flopfleee.projectmagus.entity.MagusEntities.UNFINISHED),
@@ -64,6 +77,7 @@ public final class MagusItems {
 			egg("cinder_acolyte", flopfleee.projectmagus.entity.MagusEntities.CINDER_ACOLYTE), egg("cinder_warden", flopfleee.projectmagus.entity.MagusEntities.CINDER_WARDEN), egg("cinderwright", flopfleee.projectmagus.entity.MagusEntities.CINDERWRIGHT),
 			egg("dusk_hound", flopfleee.projectmagus.entity.MagusEntities.DUSK_HOUND), egg("huntsman", flopfleee.projectmagus.entity.MagusEntities.HUNTSMAN), egg("nightmare", flopfleee.projectmagus.entity.MagusEntities.NIGHTMARE),
 			egg("dusk_hart", flopfleee.projectmagus.entity.MagusEntities.DUSK_HART), egg("moon_moth", flopfleee.projectmagus.entity.MagusEntities.MOON_MOTH),
+			egg("shadow_whale", flopfleee.projectmagus.entity.MagusEntities.SHADOW_WHALE),
 			egg("hushed_cub", flopfleee.projectmagus.entity.MagusEntities.HUSHED_CUB), egg("hushed_stalker", flopfleee.projectmagus.entity.MagusEntities.HUSHED_STALKER), egg("hushed_seer", flopfleee.projectmagus.entity.MagusEntities.HUSHED_SEER),
 			register("kind_vayle_spawn_egg", p -> new BossEggItem((player, on) -> flopfleee.projectmagus.gloam.Gloam.visit(player), p), new Item.Properties().rarity(Rarity.EPIC)),
 			register("noctharoth_spawn_egg", p -> new BossEggItem((player, on) -> {
@@ -107,13 +121,13 @@ public final class MagusItems {
 
 	private static Map<flopfleee.projectmagus.gear.Piece, Item> kilnsteel() {
 		var defence = new EnumMap<net.minecraft.world.item.equipment.ArmorType, Integer>(net.minecraft.world.item.equipment.ArmorType.class);
-		defence.put(net.minecraft.world.item.equipment.ArmorType.HELMET, 3);
-		defence.put(net.minecraft.world.item.equipment.ArmorType.CHESTPLATE, 7);
-		defence.put(net.minecraft.world.item.equipment.ArmorType.LEGGINGS, 6);
+		defence.put(net.minecraft.world.item.equipment.ArmorType.HELMET, 2);
+		defence.put(net.minecraft.world.item.equipment.ArmorType.CHESTPLATE, 5);
+		defence.put(net.minecraft.world.item.equipment.ArmorType.LEGGINGS, 4);
 		defence.put(net.minecraft.world.item.equipment.ArmorType.BOOTS, 2);
 		var repair = net.minecraft.tags.TagKey.create(Registries.ITEM, ProjectMagus.id("repairs_kilnsteel"));
 		var asset = ResourceKey.create(net.minecraft.world.item.equipment.EquipmentAssets.ROOT_ID, ProjectMagus.id("kilnsteel"));
-		var material = new net.minecraft.world.item.equipment.ArmorMaterial(30, defence, 12, net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_NETHERITE, 1, 0, repair, asset);
+		var material = new net.minecraft.world.item.equipment.ArmorMaterial(30, defence, 12, net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_NETHERITE, 0, 0, repair, asset);
 		Map<flopfleee.projectmagus.gear.Piece, Item> all = new EnumMap<>(flopfleee.projectmagus.gear.Piece.class);
 		for (var piece : flopfleee.projectmagus.gear.Piece.ALL) {
 			Item.Properties properties = new Item.Properties().fireResistant().rarity(Rarity.RARE).component(flopfleee.projectmagus.gear.Made.TYPE, new flopfleee.projectmagus.gear.Made(piece, 0, 60));
@@ -125,6 +139,49 @@ public final class MagusItems {
 				case GAUNTLET -> properties.stacksTo(1).equippable(net.minecraft.world.entity.EquipmentSlot.OFFHAND);
 			};
 			all.put(piece, register("kilnsteel_" + piece.id(), p -> new flopfleee.projectmagus.gear.GearItem(piece, p), properties));
+		}
+		return all;
+	}
+
+	private static Map<flopfleee.projectmagus.gear.Wear, Item> wear() {
+		Map<flopfleee.projectmagus.gear.Wear, Item> all = new EnumMap<>(flopfleee.projectmagus.gear.Wear.class);
+		var repair = net.minecraft.tags.TagKey.create(Registries.ITEM, ProjectMagus.id("repairs_wear"));
+		for (var wear : flopfleee.projectmagus.gear.Wear.ALL) {
+			var type = switch (wear.piece) {
+				case HELMET -> net.minecraft.world.item.equipment.ArmorType.HELMET;
+				case CHESTPLATE -> net.minecraft.world.item.equipment.ArmorType.CHESTPLATE;
+				case LEGGINGS -> net.minecraft.world.item.equipment.ArmorType.LEGGINGS;
+				case BOOTS -> net.minecraft.world.item.equipment.ArmorType.BOOTS;
+				case GAUNTLET -> null;
+			};
+			Item.Properties properties = new Item.Properties().fireResistant().rarity(wear.rarity())
+					.component(flopfleee.projectmagus.gear.Made.TYPE, new flopfleee.projectmagus.gear.Made(wear.piece, 0, flopfleee.projectmagus.gear.WearItem.UNSEEN));
+			if (type == null) {
+				properties.stacksTo(1).equippable(net.minecraft.world.entity.EquipmentSlot.OFFHAND);
+			} else {
+				var defence = new EnumMap<net.minecraft.world.item.equipment.ArmorType, Integer>(net.minecraft.world.item.equipment.ArmorType.class);
+				defence.put(type, wear.armour);
+				var asset = ResourceKey.create(net.minecraft.world.item.equipment.EquipmentAssets.ROOT_ID, ProjectMagus.id(wear.look()));
+				boolean plate = wear.armour >= 5 && wear.suit != flopfleee.projectmagus.gear.Suit.HUSHED;
+				properties.humanoidArmor(new net.minecraft.world.item.equipment.ArmorMaterial(34, defence, 14, plate ? net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_NETHERITE : net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_LEATHER, plate ? 1 : 0, 0, repair, asset), type);
+			}
+			all.put(wear, register(wear.id(), p -> new flopfleee.projectmagus.gear.WearItem(wear, p), properties));
+		}
+		return all;
+	}
+
+	private static Map<Meal, Item> meals() {
+		Map<Meal, Item> all = new EnumMap<>(Meal.class);
+		for (Meal meal : Meal.ALL) {
+			Item.Properties properties = new Item.Properties();
+			if (meal == Meal.TEA) {
+				properties.food(meal.properties(), net.minecraft.world.item.component.Consumables.defaultDrink().build()).usingConvertsTo(net.minecraft.world.item.Items.BOWL).stacksTo(16);
+			} else if (meal == Meal.SOUP) {
+				properties.food(meal.properties()).usingConvertsTo(net.minecraft.world.item.Items.BOWL).stacksTo(16);
+			} else {
+				properties.food(meal.properties());
+			}
+			all.put(meal, register("meal_" + meal.id(), p -> new Meal.Dish(meal, p), properties));
 		}
 		return all;
 	}
@@ -174,6 +231,10 @@ public final class MagusItems {
 					EGGS.forEach(output::accept);
 					KILNSTEEL.values().forEach(output::accept);
 					output.accept(FIRST_HAND);
+					WEAR.values().forEach(output::accept);
+					output.accept(STAR_AMBERGRIS);
+					MEALS.values().forEach(output::accept);
+					java.util.List.of(RAW_VENISON, RAW_STARMEAT, MANA_FLASK, MOONLIT_FLASK, MENDING_FLASK, DEEP_MENDING_FLASK, SMOKE_BOMB, EMBER_OIL, STAR_FLARE).forEach(output::accept);
 					output.accept(FIRST_HEART);
 					output.accept(KILN_SEAL);
 					output.accept(RAW_KILNSTEEL);

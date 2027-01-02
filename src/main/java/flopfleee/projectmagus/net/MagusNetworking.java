@@ -560,6 +560,18 @@ public final class MagusNetworking {
 		}
 	}
 
+	/** Somebody in the air has pushed off the shadow under them. */
+	public record ShadowLeap() implements CustomPacketPayload {
+		public static final ShadowLeap LEAP = new ShadowLeap();
+		public static final Type<ShadowLeap> TYPE = new Type<>(ProjectMagus.id("shadow_leap"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, ShadowLeap> CODEC = StreamCodec.unit(LEAP);
+
+		@Override
+		public Type<ShadowLeap> type() {
+			return TYPE;
+		}
+	}
+
 	/** Opens it at something that they have just found. */
 	public record OpenPage(int page) implements CustomPacketPayload {
 		public static final Type<OpenPage> TYPE = new Type<>(ProjectMagus.id("open_page"));
@@ -627,6 +639,8 @@ public final class MagusNetworking {
 			}
 		});
 		PayloadTypeRegistry.serverboundPlay().register(TakeOff.TYPE, TakeOff.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(ShadowLeap.TYPE, ShadowLeap.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(ShadowLeap.TYPE, (payload, context) -> flopfleee.projectmagus.gear.Knacks.leapt(context.player()));
 		PayloadTypeRegistry.serverboundPlay().register(AskLadder.TYPE, AskLadder.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(LadderPage.TYPE, LadderPage.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(TakeOff.TYPE, (payload, context) -> flopfleee.projectmagus.gear.Charms.remove(context.player(), payload.amulet()));

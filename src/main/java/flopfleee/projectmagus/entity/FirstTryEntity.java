@@ -1196,6 +1196,9 @@ public class FirstTryEntity extends Monster implements Titan {
 			} else if (getRandom().nextFloat() < 0.25F) {
 				all.add(firstHand());
 			}
+			if (getRandom().nextFloat() < 0.35F) {
+				all.add(flopfleee.projectmagus.gear.WearItem.of(flopfleee.projectmagus.gear.Wear.FURNACE_PLATE, getRandom()));
+			}
 			for (ItemStack stack : all) {
 				player.getInventory().placeItemBackInInventory(stack, net.minecraft.util.Prediction.SERVER_ONLY);
 			}

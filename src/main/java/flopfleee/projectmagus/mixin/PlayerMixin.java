@@ -14,6 +14,9 @@ abstract class PlayerMixin {
 	/** What they are wearing takes some of it, whatever it was. */
 	@com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod(method = "actuallyHurt")
 	private void projectmagus$soak(net.minecraft.server.level.ServerLevel level, net.minecraft.world.damagesource.DamageSource source, float amount, com.llamalad7.mixinextras.injector.wrapoperation.Operation<Void> hurt) {
+		if (source.is(net.minecraft.tags.DamageTypeTags.IS_FIRE) && flopfleee.projectmagus.item.Meal.has((Player) (Object) this, flopfleee.projectmagus.item.Meal.STEAK)) {
+			amount *= 0.5F;
+		}
 		boolean through = source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY) || source.getEntity() == null;
 		hurt.call(level, source, through ? amount : flopfleee.projectmagus.gear.Gear.soak((Player) (Object) this, source.getEntity() instanceof net.minecraft.world.entity.LivingEntity by ? by : null, amount));
 	}

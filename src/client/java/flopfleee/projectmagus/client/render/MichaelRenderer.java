@@ -14,6 +14,7 @@ import flopfleee.projectmagus.entity.MichaelEntity.Act;
 import java.util.Map;
 import java.util.WeakHashMap;
 import java.util.function.Consumer;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -40,7 +41,67 @@ class MichaelRenderer extends EntityRenderer<MichaelEntity, MichaelRenderer.Stat
 	private static final Identifier SKIN = ProjectMagus.id("textures/entity/michael.png");
 	private static final Identifier GLOW = ProjectMagus.id("textures/entity/michael_glow.png");
 
+	private static final String[] CHAIN = {"hips", "body", "chest", "arm_right", "fore_right", "sword"};
+
+	/** Where the sword has just been. */
+	private record Cut(Vec3 hilt, Vec3 tip, float when) {
+	}
+
+	private static Vec3 point(PoseStack poses, float down) {
+		var at = poses.last().pose().transformPosition(0, down, 0, new org.joml.Vector3f());
+		return new Vec3(at.x, at.y, at.z);
+	}
+
+	private static Vec3 round(Vec3 a, Vec3 b, Vec3 middle, float t) {
+		Vec3 from = a.subtract(middle), to = b.subtract(middle), on = from.lerp(to, t);
+		return on.lengthSqr() < 0.01 ? middle.add(on) : middle.add(on.normalize().scale(Mth.lerp(t, from.length(), to.length())));
+	}
+
+	private static void blade(State s, PoseStack poses, SubmitNodeCollector out, Vec3 at, Vec3 camera, Vec3 hilt, Vec3 tip, float t, float burn) {
+		float flicker = 1 + 0.06F * Mth.sin(t * 0.9F) + 0.04F * Mth.sin(t * 2.3F);
+		Vec3 over = tip.add(tip.subtract(hilt).scale(0.1)), under = hilt.subtract(tip.subtract(hilt).scale(0.06));
+		java.util.List<Vec3> line = java.util.List.of(under, hilt.lerp(tip, 0.5), over);
+		Draw.ribbon(poses, out, MagusRenderTypes.glow("streak"), line, camera, 0.62F * flicker, 0.5F * flicker, Draw.alpha(MichaelFx.GOLD, 0.75F), Draw.alpha(MichaelFx.GOLD, 0.75F));
+		Draw.ribbon(poses, out, MagusRenderTypes.glow("streak"), line, camera, 0.3F * flicker, 0.26F * flicker, Draw.alpha(0xFFFFFF, 0.95F), Draw.alpha(0xFFFBE8, 0.95F));
+		Quaternionf facing = Minecraft.getInstance().gameRenderer.mainCamera().rotation();
+		for (int i = 0; i < 4; i++) {
+			Draw.sprite(poses, out, MagusRenderTypes.glow("glow"), facing, hilt.lerp(tip, 0.1 + 0.28 * i), (0.75F + 0.35F * burn) * flicker, 0, Draw.alpha(MichaelFx.GOLD, 0.3F));
+		}
+		Draw.sprite(poses, out, MagusRenderTypes.glow("star"), facing, tip, 0.55F + 0.2F * Mth.sin(t * 0.4F), t * 2, Draw.alpha(MichaelFx.PALE, 0.9F));
+		// And wherever it has been stays lit for a moment.
+		java.util.ArrayDeque<Cut> cuts = BODIES.computeIfAbsent(s.michael, k -> new Body()).cuts;
+		if (cuts.isEmpty() || t - cuts.peekFirst().when > 0.2F) {
+			cuts.addFirst(new Cut(at.add(hilt.lerp(tip, 0.25)), at.add(tip), t));
+		}
+		cuts.removeIf(cut -> t - cut.when > 6 || cut.when > t + 1);
+		java.util.List<Cut> path = java.util.List.copyOf(cuts);
+		if (path.size() > 1) {
+			Draw.geometry(poses, out, MagusRenderTypes.glow("solid"), (pose, vc) -> {
+				for (int i = 0; i + 1 < path.size(); i++) {
+					Cut a = path.get(i), b = path.get(i + 1);
+					// Only when it is really being swung.
+					float quick = Mth.clamp((float) (a.tip.distanceTo(b.tip) / Math.max(0.05, a.when - b.when)) * 2 - 0.5F, 0, 1);
+					if (quick <= 0) {
+						continue;
+					}
+					// Round him, and not straight across from one place to the next.
+					for (int k = 0; k < 6; k++) {
+						float c0 = k / 6F, c1 = (k + 1) / 6F;
+						for (int side = 0; side < 4; side++) {
+							float along = side == 0 || side == 3 ? c0 : c1;
+							boolean out_ = side > 1;
+							Vec3 p = round(out_ ? a.tip : a.hilt, out_ ? b.tip : b.hilt, at.add(0, 2.3, 0), along).subtract(at);
+							float fade = 1 - Mth.clamp((t - Mth.lerp(along, a.when, b.when)) / 6, 0, 1);
+							Draw.vertex(pose, vc, (float) p.x, (float) p.y, (float) p.z, out_ ? 1 : 0, 0, Draw.alpha(out_ ? 0xFFF6D0 : MichaelFx.GOLD, (out_ ? 0.75F : 0.05F) * fade * fade * quick));
+						}
+					}
+				}
+			});
+		}
+	}
+
 	private static final class Body {
+		final java.util.ArrayDeque<Cut> cuts = new java.util.ArrayDeque<>();
 		float[] now;
 		float[] before;
 		int tick = -1;
@@ -160,6 +221,17 @@ class MichaelRenderer extends EntityRenderer<MichaelEntity, MichaelRenderer.Stat
 		int tint = s.hurt ? 0xFFC8B8 : 0xFFFFFF;
 		Draw.model(poses, out, "michael", RenderTypes.entityCutout(SKIN), s.lightCoords, Draw.alpha(tint, 1), mould);
 		Draw.model(poses, out, "michael", RenderTypes.eyes(GLOW), Draw.FULL_BRIGHT, Draw.alpha(0xFFFFFF, 1), mould);
+		// Not a sword that is lit up: a light, that somebody has made a sword out of.
+		if (!given || s.act < 4) {
+			PoseStack arm = new PoseStack();
+			arm.rotateDegrees(Axis.YP, 180 - s.yaw);
+			arm.scale(-size, -size, size);
+			Draw.along(arm, "michael", mould, CHAIN);
+			Vec3 hilt = point(arm, 4 / 16F), tip = point(arm, 34 / 16F);
+			poses.popPose();
+			blade(s, poses, out, at, camera, hilt, tip, t, burn);
+			poses.pushPose();
+		}
 		poses.popPose();
 
 		if (act == Act.DAY && s.act > MichaelEntity.DAY_FROM - 2 && s.act < MichaelEntity.DAY_TO + 6) {

@@ -1,0 +1,12 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"projectmagus:moonpetal",
+		"projectmagus:moonpetal",
+		"projectmagus:mana_flask"
+	],
+	"result": {
+		"id": "projectmagus:moonlit_flask",
+		"count": 1
+	}
+}

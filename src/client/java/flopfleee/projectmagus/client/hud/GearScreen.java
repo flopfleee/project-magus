@@ -118,6 +118,20 @@ public class GearScreen extends Screen {
 			graphics.text(font, Component.translatable("set.projectmagus.kilnsteel"), x, y, 0xFFFFB060);
 			y = words(graphics, Component.translatable("set.projectmagus.kilnsteel.desc"), x, y + 11, wide, 0xFFD6CCE8) + 6;
 		}
+		for (flopfleee.projectmagus.gear.Suit suit : flopfleee.projectmagus.gear.Suit.values()) {
+			int on = flopfleee.projectmagus.gear.Knacks.count(minecraft.player, suit);
+			if (on > 1) {
+				// There is only room for one of them under the numbers. Any other goes under the amulet.
+				boolean second = y > top + 185;
+				int sx = second ? left + 150 : x, sy = second ? top + 132 : y;
+				graphics.text(font, Component.empty().append(suit.title()).append(" " + on + "/4"), sx, sy, 0xFFFFB060);
+				sy += 11;
+				for (int need = 2; need <= 4; need += 2) {
+					sy = words(graphics, Component.translatable("item.projectmagus.suit." + (need == 2 ? "two" : "four"), suit.does(need == 4)), sx, sy, second ? 92 : wide, on >= need ? 0xFFD6CCE8 : 0xFF6E6484);
+				}
+				y = second ? y : sy + 5;
+			}
+		}
 		var amulet = flopfleee.projectmagus.gear.Charm.of(worn(6));
 		if (amulet != null) {
 			words(graphics, Component.translatable("amulet.projectmagus." + amulet.essence().id()), x, y, wide, 0xFFE0A8FF);

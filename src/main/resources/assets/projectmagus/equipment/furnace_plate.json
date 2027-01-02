@@ -1,0 +1,14 @@
+{
+	"layers": {
+		"humanoid": [
+			{
+				"texture": "projectmagus:furnace_plate"
+			}
+		],
+		"humanoid_leggings": [
+			{
+				"texture": "projectmagus:furnace_plate"
+			}
+		]
+	}
+}

@@ -413,12 +413,18 @@ public class DuskMob extends Monster {
 				if (random.nextFloat() < 0.8F) {
 					spawnAtLocation(level, new ItemStack(MagusItems.ESSENCES.get(Essence.MARE)));
 				}
+				if (random.nextFloat() < 0.08F) {
+					spawnAtLocation(level, flopfleee.projectmagus.gear.WearItem.of(flopfleee.projectmagus.gear.Wear.SHADOWSTEPS, random));
+				}
 			}
 			case HUNTSMAN -> {
 				for (Essence each : List.of(Essence.HART, Essence.HOUND, Essence.MOTH, Essence.MARE)) {
 					spawnAtLocation(level, new ItemStack(MagusItems.ESSENCES.get(each), 1 + random.nextInt(2)));
 				}
 				spawnAtLocation(level, new ItemStack(MagusItems.MOONFLAX, 4 + random.nextInt(5)));
+				if (random.nextFloat() < 0.6F) {
+					spawnAtLocation(level, flopfleee.projectmagus.gear.WearItem.of(flopfleee.projectmagus.gear.Suit.WILD_HUNT, random));
+				}
 				if (random.nextFloat() < 0.6F) {
 					spawnAtLocation(level, new ItemStack(MagusItems.PRESSED_PAGE));
 				}

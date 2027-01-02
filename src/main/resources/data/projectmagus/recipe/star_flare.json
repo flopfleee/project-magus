@@ -1,0 +1,14 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"projectmagus:moonpetal",
+		"minecraft:glowstone_dust",
+		"minecraft:glowstone_dust",
+		"minecraft:gunpowder",
+		"minecraft:stick"
+	],
+	"result": {
+		"id": "projectmagus:star_flare",
+		"count": 1
+	}
+}

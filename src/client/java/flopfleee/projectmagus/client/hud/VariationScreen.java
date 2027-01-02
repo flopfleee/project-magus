@@ -39,6 +39,7 @@ public class VariationScreen extends Screen {
 	private EditBox name;
 	private int slot;
 	private int scroll;
+	private boolean dragging;
 	/** How long "Sure?" stays up. */
 	private int sure;
 	private int unsaved;
@@ -260,8 +261,8 @@ public class VariationScreen extends Screen {
 		}
 		if (all.size() > ROWS) {
 			int tall = ROWS * ROW - 2, knob = Math.max(10, tall * ROWS / all.size()), at = rowY(0) + (tall - knob) * scroll / (all.size() - ROWS);
-			graphics.fill(left + LIST + 11, rowY(0), left + LIST + 12, rowY(0) + tall, 0xFF2A2140);
-			graphics.fill(left + LIST + 11, at, left + LIST + 12, at + knob, 0xFFC79A4B);
+			graphics.fill(left + LIST + 11, rowY(0), left + LIST + 15, rowY(0) + tall, 0xFF2A2140);
+			graphics.fill(left + LIST + 11, at, left + LIST + 15, at + knob, dragging || onBar(mouseX, mouseY) ? 0xFFF0D59A : 0xFFC79A4B);
 		}
 		int x = left + LIST + 20, wide = WIDTH - LIST - 32;
 		if (all.isEmpty()) {
@@ -378,6 +379,31 @@ public class VariationScreen extends Screen {
 		save();
 	}
 
+	private boolean onBar(double x, double y) {
+		return all().size() > ROWS && inside(x, y, left + LIST + 10, rowY(0), 7, ROWS * ROW - 2);
+	}
+
+	/** Puts the middle of the bar where the mouse is. */
+	private void drag(double y) {
+		int spare = all().size() - ROWS, tall = ROWS * ROW - 2, knob = Math.max(10, tall * ROWS / Math.max(1, all().size()));
+		scroll = Mth.clamp((int) Math.round((y - rowY(0) - knob / 2.0) / (tall - knob) * spare), 0, Math.max(0, spare));
+	}
+
+	@Override
+	public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
+		if (dragging) {
+			drag(event.y() / fit);
+			return true;
+		}
+		return super.mouseDragged(event, dx, dy);
+	}
+
+	@Override
+	public boolean mouseReleased(MouseButtonEvent event) {
+		dragging = false;
+		return super.mouseReleased(event);
+	}
+
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean again) {
 		double x = event.x() / fit, y = event.y() / fit;
@@ -389,6 +415,11 @@ public class VariationScreen extends Screen {
 			}
 		} else if (inside(x, y, left + WIDTH - 12 - backWide(), top + 6, backWide(), 15)) {
 			onClose();
+			return true;
+		}
+		if (onBar(x, y)) {
+			dragging = true;
+			drag(y);
 			return true;
 		}
 		if (inside(x, y, left + 10, top + 26, LIST, 15)) {

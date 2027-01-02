@@ -1,0 +1,32 @@
+{
+	"parent": "minecraft:recipes/root",
+	"criteria": {
+		"has_item": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "projectmagus:moonpetal"
+					}
+				]
+			}
+		},
+		"has_the_recipe": {
+			"trigger": "minecraft:recipe_unlocked",
+			"conditions": {
+				"recipes": "projectmagus:meal_tea"
+			}
+		}
+	},
+	"requirements": [
+		[
+			"has_the_recipe",
+			"has_item"
+		]
+	],
+	"rewards": {
+		"recipes": [
+			"projectmagus:meal_tea"
+		]
+	}
+}

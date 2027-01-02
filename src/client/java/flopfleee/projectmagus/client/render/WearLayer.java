@@ -1,0 +1,71 @@
+package flopfleee.projectmagus.client.render;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import flopfleee.projectmagus.ProjectMagus;
+import flopfleee.projectmagus.client.fx.Draw;
+import flopfleee.projectmagus.client.fx.GeoModel;
+import flopfleee.projectmagus.client.fx.MagusRenderTypes;
+import flopfleee.projectmagus.gear.Wear;
+import java.util.function.Consumer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+
+/** The parts of what somebody is wearing that stick out. */
+class WearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
+	WearLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent) {
+		super(parent);
+	}
+
+	private static void draw(PoseStack poses, SubmitNodeCollector out, String name, int light, float glow, Consumer<GeoModel> pose) {
+		Draw.model(poses, out, name, RenderTypes.entityCutout(ProjectMagus.id("textures/entity/" + name + ".png")), light, -1, pose);
+		if (glow > 0) {
+			Draw.model(poses, out, name, RenderTypes.eyes(ProjectMagus.id("textures/entity/" + name + "_glow.png")), Draw.FULL_BRIGHT, Draw.alpha(0xFFFFFF, glow), pose);
+		}
+	}
+
+	@Override
+	public void submit(PoseStack poses, SubmitNodeCollector out, int light, AvatarRenderState s, float yRot, float xRot) {
+		var level = Minecraft.getInstance().level;
+		if (s.isInvisible || level == null || !(level.getEntity(s.id) instanceof LivingEntity who)) {
+			return;
+		}
+		Wear head = Wear.of(who.getItemBySlot(EquipmentSlot.HEAD)), chest = Wear.of(who.getItemBySlot(EquipmentSlot.CHEST));
+		float t = s.ageInTicks, speed = Math.min(1, s.walkAnimationSpeed);
+		if (head != null) {
+			poses.pushPose();
+			getParentModel().head.translateAndRotate(poses);
+			switch (head) {
+				case HUNT_HELM -> draw(poses, out, "wear_antlers", light, 0.8F, m -> {
+				});
+				case WYRMBONE_HELM -> draw(poses, out, "wear_skull", light, 1, m -> {
+				});
+				case HOLLOW_CROWN -> {
+					draw(poses, out, "wear_crown", light, 1, m -> m.bone("stone").y += 0.5F * Mth.sin(t * 0.1F) - 0.6F);
+					poses.translate(0, -1, -0.28);
+					Draw.panel(poses, out, MagusRenderTypes.glow("glow"), 0.3F, 0.3F, 0, Draw.alpha(0xA070FF, 0.5F + 0.15F * Mth.sin(t * 0.13F)));
+				}
+				case VAYLES_VEIL -> draw(poses, out, "wear_veil", light, 0.8F, m -> {
+					m.bone("front").xRot = -0.06F - 0.03F * Mth.sin(t * 0.09F) + 0.2F * speed;
+					m.bone("back").xRot = Mth.clamp(0.1F + 0.03F * Mth.sin(t * 0.07F) + 0.7F * speed - Math.min(0, xRot) * Mth.DEG_TO_RAD * 0.5F, 0, 1.4F);
+				});
+				default -> {
+				}
+			}
+			poses.popPose();
+		}
+		if (chest == Wear.STARHIDE_MANTLE) {
+			poses.pushPose();
+			getParentModel().body.translateAndRotate(poses);
+			draw(poses, out, "wear_mantle", light, 0.9F, m -> m.bone("cape").xRot = 0.1F + 0.04F * Mth.sin(t * 0.08F) + 0.85F * speed + (s.isCrouching ? 0.3F : 0));
+			poses.popPose();
+		}
+	}
+}

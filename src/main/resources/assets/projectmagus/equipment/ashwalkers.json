@@ -1,0 +1,14 @@
+{
+	"layers": {
+		"humanoid": [
+			{
+				"texture": "projectmagus:ashwalkers"
+			}
+		],
+		"humanoid_leggings": [
+			{
+				"texture": "projectmagus:ashwalkers"
+			}
+		]
+	}
+}

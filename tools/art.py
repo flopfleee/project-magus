@@ -3310,7 +3310,9 @@ if __name__ == "__main__":
     for build in (skull, soul, aegis, ice_fang, chain, light_fist, titan_fist, blade, dragon, grave_hand, raven, hound, statue, huntsman, great_bell, hourglass, training_dummy, colossus, noctharoth, arch_duke, michael, damned, soul_totems, great_eye, corona, black_effigy, sky_shards, relics, stones, ranks, vows, effects, particles, icons, skins, dark_arts, straw_dummy):
         build()
     import gloam_art
+    import wear_art
     import kiln_art
     kiln_art.build()
     gloam_art.build()
+    wear_art.build()
     print("art done")

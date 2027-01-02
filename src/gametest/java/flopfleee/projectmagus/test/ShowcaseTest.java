@@ -1541,6 +1541,44 @@ public class ShowcaseTest implements FabricClientGameTest {
 								ghost = false;
 							}
 						}
+						case "WHALE", "WHALED", "WHALES", "WHALER", "WHALEX" -> {
+							ghost = false;
+							stand = glade.add(0, 1, 22);
+							var whale = flopfleee.projectmagus.entity.MagusEntities.SHADOW_WHALE.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+							whale.setCustomName(net.minecraft.network.chat.Component.literal("whale"));
+							whale.snapTo(stand.x - 30, stand.y + 20, stand.z - 10, -90, 0);
+							level.addFreshEntity(whale);
+							from = stand.add(3, 1.5, 7);
+							to = stand.add(0, 9, -8);
+						}
+						case "POSE1", "POSE2", "POSE3" -> {
+							stand = glade.add(0, 40, 22);
+							var whale = flopfleee.projectmagus.entity.MagusEntities.SHADOW_WHALE.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+							whale.setCustomName(net.minecraft.network.chat.Component.literal("whale"));
+							whale.setNoAi(true);
+							whale.snapTo(stand.x, stand.y, stand.z, 0, 0);
+							level.addFreshEntity(whale);
+							from = stand.add(act.equals("POSE1") ? new Vec3(11, 4, 12) : act.equals("POSE2") ? new Vec3(-20, 14, -14) : new Vec3(9, -9, 6));
+							to = stand.add(0, 2, act.equals("POSE1") ? 0 : act.equals("POSE2") ? -16 : -6);
+							stand = stand.add(0, -14, 20);
+						}
+						case "WEAR1", "WEAR2", "WEAR3", "WEAR4", "WEAR5", "WEAR6", "WEAR7" -> {
+							ghost = false;
+							stand = lodge.add(0, 1, 14);
+							var on = switch (act) {
+								case "WEAR1" -> flopfleee.projectmagus.gear.Suit.CINDERKIN.pieces();
+								case "WEAR2" -> flopfleee.projectmagus.gear.Suit.WILD_HUNT.pieces();
+								case "WEAR3" -> flopfleee.projectmagus.gear.Suit.HUSHED.pieces();
+								case "WEAR4" -> List.of(flopfleee.projectmagus.gear.Wear.WYRMBONE_HELM, flopfleee.projectmagus.gear.Wear.FURNACE_PLATE, flopfleee.projectmagus.gear.Wear.ASHWALKERS);
+								case "WEAR5" -> List.of(flopfleee.projectmagus.gear.Wear.HOLLOW_CROWN, flopfleee.projectmagus.gear.Wear.STARHIDE_MANTLE, flopfleee.projectmagus.gear.Wear.SHADOWSTEPS);
+								default -> List.of(flopfleee.projectmagus.gear.Wear.VAYLES_VEIL, flopfleee.projectmagus.gear.Wear.HUNT_CUIRASS, flopfleee.projectmagus.gear.Wear.HUNT_GREAVES, flopfleee.projectmagus.gear.Wear.SHADOWSTEPS, flopfleee.projectmagus.gear.Wear.MOONLIT_GAUNTLET);
+							};
+							for (var each : on) {
+								player.setItemSlot(each.piece.slot, flopfleee.projectmagus.gear.WearItem.of(each, level.getRandom()));
+							}
+							from = stand.add(1.1, 1.9, -2.5);
+							to = stand.add(0, 1.15, 0);
+						}
 						case "WALK" -> {
 							ghost = false;
 							stand = new Vec3(60.5, ground.getBaseHeight(60, 60, net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, level, level.getChunkSource().randomState()) + 1, 60.5);
@@ -1563,7 +1601,7 @@ public class ShowcaseTest implements FabricClientGameTest {
 				flopfleee.projectmagus.client.fx.DuelCamera.devView = eyes ? null : view(around.isEmpty() ? camera[0] : around);
 				minecraft.options.setCameraType(eyes ? net.minecraft.client.CameraType.FIRST_PERSON : net.minecraft.client.CameraType.THIRD_PERSON_BACK);
 			});
-			int length = Integer.getInteger("magus.length", act.equals("knock") ? 50 : act.equals("HUNT") ? 200 : act.equals("LOOM") || act.equals("BASIN") ? 110 : act.startsWith("V_") && !act.startsWith("V_FACE") && !act.equals("V_SIT") ? flopfleee.projectmagus.entity.KindVayleEntity.Act.valueOf(act.substring(2)).ticks : 20);
+			int length = Integer.getInteger("magus.length", act.equals("knock") ? 50 : act.equals("HUNT") ? 200 : act.startsWith("WHALE") ? 260 : act.startsWith("WEAR") ? 36 : act.equals("LOOM") || act.equals("BASIN") ? 110 : act.startsWith("V_") && !act.startsWith("V_FACE") && !act.equals("V_SIT") ? flopfleee.projectmagus.entity.KindVayleEntity.Act.valueOf(act.substring(2)).ticks : 20);
 			int frame = 0;
 			for (int tick = 0; tick < length; tick++) {
 				int now = tick;
@@ -1595,6 +1633,27 @@ public class ShowcaseTest implements FabricClientGameTest {
 					if (act.equals("HUNT") || act.startsWith("V_")) {
 						player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, 40, 3, false, false));
 					}
+					if (act.startsWith("WHALE")) {
+						var whale = player.level().getEntitiesOfClass(flopfleee.projectmagus.entity.WhaleEntity.class, player.getBoundingBox().inflate(150)).stream().findFirst().orElse(null);
+						if (whale != null) {
+							if (now == 0 && !act.equals("WHALE") && !act.equals("WHALER")) {
+								whale.hurtServer(player.level(), player.level().damageSources().playerAttack(player), act.equals("WHALEX") ? 5000 : 1);
+							}
+							if (now == 4 && act.equals("WHALER")) {
+								var part = whale.parts().get(1);
+								player.teleportTo(player.level(), part.getX(), part.getY() + part.getBbHeight() + 0.6, part.getZ(), java.util.Set.of(), player.getYRot(), 20, true);
+							}
+							if (now % 20 == 0) {
+								System.out.println("[gloam] whale " + whale.stage() + " " + whale.position().subtract(player.position()) + " player " + player.position());
+							}
+						}
+					}
+					if (act.startsWith("WEAR") && now == 18) {
+						player.teleportTo(player.level(), player.getX(), player.getY(), player.getZ(), java.util.Set.of(), 0, 0, true);
+					}
+					if (act.equals("WEAR7")) {
+						System.out.println("[gloam] leap " + now + " " + player.getY());
+					}
 					if (act.equals("GEAR") && now == 0) {
 						flopfleee.projectmagus.lore.Pages.give(player, 1, false);
 					}
@@ -1615,6 +1674,15 @@ public class ShowcaseTest implements FabricClientGameTest {
 						}
 					}
 				});
+				if (act.equals("WEAR7") && (tick == 2 || tick == 9)) {
+					context.getInput().holdKey(options -> options.keyJump);
+				}
+				if (act.equals("WEAR7") && (tick == 5 || tick == 11)) {
+					context.getInput().releaseKey(options -> options.keyJump);
+				}
+				if (act.equals("WEAR2") && hud && tick == 2) {
+					context.runOnClient(minecraft -> minecraft.gui.setScreen(new flopfleee.projectmagus.client.hud.GearScreen()));
+				}
 				if (act.equals("GEAR") && tick == 2) {
 					context.runOnClient(minecraft -> minecraft.gui.setScreen(new flopfleee.projectmagus.client.hud.GearScreen()));
 				}
@@ -3205,6 +3273,32 @@ public class ShowcaseTest implements FabricClientGameTest {
 		context.waitTicks(130);
 		context.runOnClient(minecraft -> GrimoireScreen.show(Spell.BLINK, false));
 		context.waitTicks(4);
+		// The bar down the side of the pages, taken hold of and pulled.
+		for (int i = 0; i < 3; i++) {
+			int part = i;
+			context.runOnClient(minecraft -> {
+				if (part == 0) {
+					minecraft.gui.setScreen(new flopfleee.projectmagus.client.hud.PagesScreen());
+				}
+				var screen = minecraft.gui.screen();
+				float fit = Math.min(1, (screen.width - 2) / 400F);
+				double x = (Math.round((screen.width / fit - 396) / 2) + 140) * fit, top = Math.round((screen.height / fit - 238) / 2) + 40;
+				var info = new net.minecraft.client.input.MouseButtonInfo(0, 0);
+				if (part == 1) {
+					screen.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(x, (top + 10) * fit, info), false);
+					screen.mouseDragged(new net.minecraft.client.input.MouseButtonEvent(x + 60, (top + 190) * fit, info), 0, 180);
+					screen.mouseReleased(new net.minecraft.client.input.MouseButtonEvent(x + 60, (top + 190) * fit, info));
+				} else if (part == 2) {
+					screen.mouseScrolled(x, (top + 100) * fit, 0, 1);
+					screen.mouseDragged(new net.minecraft.client.input.MouseButtonEvent(x, top * fit, info), 0, -100);
+				}
+			});
+			context.waitTicks(3);
+			shot("pages", "bar" + i, 0);
+		}
+		context.setScreen(() -> null);
+		context.runOnClient(minecraft -> minecraft.gui.setScreen(new flopfleee.projectmagus.client.hud.GrimoireScreen()));
+		context.waitTicks(3);
 		shot("pages", "00", 0);
 		// The one with the most to say, and one with its numbers.
 		Spell longest = context.computeOnClient(minecraft -> java.util.Arrays.stream(Spell.ALL).filter(s -> !s.isUltimate()).max(java.util.Comparator.comparingInt(s -> (s.text("desc").getString() + s.text("tell").getString() + s.text("counter").getString()).length())).orElseThrow());

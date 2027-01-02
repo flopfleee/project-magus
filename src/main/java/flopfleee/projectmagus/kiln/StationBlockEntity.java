@@ -491,6 +491,9 @@ public class StationBlockEntity extends BlockEntity {
 		if (made == null) {
 			return say(player, "hearth");
 		}
+		if (stack.getItem() instanceof flopfleee.projectmagus.gear.WearItem) {
+			return say(player, "found");
+		}
 		if (stack.is(MagusItems.FIRST_HAND)) {
 			return say(player, "firsthand");
 		}

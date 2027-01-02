@@ -98,6 +98,7 @@ public final class MagusRenderers {
 				helper.register(new CorruptionLayer(avatar));
 				helper.register(new GraceLayer(avatar));
 				helper.register(new PropLayer(avatar));
+				helper.register(new WearLayer(avatar));
 			}
 		});
 		EntityRendererRegistry.register(MagusEntities.MYTHIC, MythicRenderer::new);
@@ -124,6 +125,8 @@ public final class MagusRenderers {
 		}
 		EntityRendererRegistry.register(MagusEntities.DUSK_HART, c -> new DuskRenderer.Beast(c, true));
 		EntityRendererRegistry.register(MagusEntities.MOON_MOTH, c -> new DuskRenderer.Beast(c, false));
+		EntityRendererRegistry.register(MagusEntities.SHADOW_WHALE, WhaleRenderer::new);
+		EntityRendererRegistry.register(MagusEntities.WHALE_PART, WhaleRenderer::new);
 		EntityRendererRegistry.register(MagusEntities.HUSHED_CUB, c -> new DuskRenderer.Folk(c, flopfleee.projectmagus.entity.Hushed.Rank.CUB));
 		EntityRendererRegistry.register(MagusEntities.HUSHED_STALKER, c -> new DuskRenderer.Folk(c, flopfleee.projectmagus.entity.Hushed.Rank.STALKER));
 		EntityRendererRegistry.register(MagusEntities.HUSHED_SEER, c -> new DuskRenderer.Folk(c, flopfleee.projectmagus.entity.Hushed.Rank.SEER));

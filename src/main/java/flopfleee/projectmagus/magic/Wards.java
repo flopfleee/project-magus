@@ -44,6 +44,7 @@ public final class Wards {
 	public static void parried(LivingEntity victim, Vec3 at) {
 		ServerLevel level = (ServerLevel) victim.level();
 		CasterState state = SpellEngine.state(victim);
+		flopfleee.projectmagus.gear.Knacks.blocked(victim);
 		if (!state.landed) {
 			state.landed = true;
 			state.mana = Math.min(state.maxMana, state.mana + Spell.MIRROR_WARD.mana + 10);

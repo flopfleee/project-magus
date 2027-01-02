@@ -95,6 +95,33 @@ public final class ClientMagic {
 		ClientTickEvents.END_CLIENT_TICK.register(ClientMagic::tick);
 	}
 
+	/** Whether they have already pushed off one since they were last on the ground, and whether they have let go of jump since. */
+	private static boolean leapt, released;
+
+	/** Somebody in the right boots, in the air, over a bit of shadow. */
+	private static void leap(Minecraft minecraft) {
+		var player = minecraft.player;
+		if (player == null) {
+			return;
+		}
+		boolean jump = minecraft.options.keyJump.isDown();
+		if (player.onGround() || player.isInWater() || player.isInLava() || player.onClimbable() || player.isPassenger()) {
+			leapt = released = false;
+			return;
+		}
+		if (!jump) {
+			released = true;
+		} else if (released && !leapt && !player.getAbilities().flying && !player.isFallFlying() && !flopfleee.projectmagus.client.arena.Fight2D.active()
+				&& flopfleee.projectmagus.gear.Wear.of(player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.FEET)) == flopfleee.projectmagus.gear.Wear.SHADOWSTEPS
+				&& flopfleee.projectmagus.gear.Knacks.shadow(player.level(), player.position()) != null) {
+			leapt = true;
+			var moving = player.getDeltaMovement();
+			player.setDeltaMovement(moving.x * 1.25, 0.58, moving.z * 1.25);
+			player.resetFallDistance();
+			net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(flopfleee.projectmagus.net.MagusNetworking.ShadowLeap.LEAP);
+		}
+	}
+
 	private static void tick(Minecraft minecraft) {
 		if (minecraft.level == null) {
 			THREATS.clear();
@@ -106,6 +133,7 @@ public final class ClientMagic {
 			return;
 		}
 		manaOld = mana;
+		leap(minecraft);
 		fireNear = minecraft.player != null && (minecraft.player.isOnFire() || flopfleee.projectmagus.magic.Props.fire(minecraft.player) != null);
 		for (Meter meter : new Meter[] {ownMeter, foeMeter}) {
 			if (meter != null && !(meter.broken && meter.tick < meter.spell.totalTicks())) {

@@ -16,6 +16,17 @@ public abstract class LivingEntityMixin {
 		return flopfleee.projectmagus.magic.Damnation.healed((LivingEntity) (Object) this, heal);
 	}
 
+	/** Lava will hold some people up, if they are wearing the right thing and don't stop to think about it. */
+	@com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "canStandOnFluid", at = @At("RETURN"))
+	private boolean projectmagus$stride(boolean stands, net.minecraft.world.level.material.FluidState fluid) {
+		return stands || fluid.is(net.minecraft.tags.FluidTags.LAVA) && flopfleee.projectmagus.gear.Knacks.strides((LivingEntity) (Object) this);
+	}
+
+	@com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "getVisibilityPercent", at = @At("RETURN"))
+	private double projectmagus$unnoticed(double seen) {
+		return seen * flopfleee.projectmagus.gear.Knacks.seen((LivingEntity) (Object) this);
+	}
+
 	@Inject(method = "isPushable", at = @At("HEAD"), cancellable = true)
 	private void projectmagus$noShoving2d(CallbackInfoReturnable<Boolean> cir) {
 		if (Ringcraft.fighting((LivingEntity) (Object) this)) {

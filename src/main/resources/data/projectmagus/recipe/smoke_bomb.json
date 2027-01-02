@@ -1,0 +1,13 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:gunpowder",
+		"minecraft:charcoal",
+		"minecraft:string",
+		"minecraft:paper"
+	],
+	"result": {
+		"id": "projectmagus:smoke_bomb",
+		"count": 3
+	}
+}

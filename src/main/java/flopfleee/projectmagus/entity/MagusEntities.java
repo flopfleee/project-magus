@@ -77,6 +77,11 @@ public final class MagusEntities {
 			EntityType.Builder.<GloamBeast>of((type, level) -> new GloamBeast(type, level, true), MobCategory.CREATURE).sized(1.2F, 2.0F).eyeHeight(1.9F).noLootTable().clientTrackingRange(8).build(key("dusk_hart")));
 	public static final EntityType<GloamBeast> MOON_MOTH = Registry.register(BuiltInRegistries.ENTITY_TYPE, key("moon_moth"),
 			EntityType.Builder.<GloamBeast>of((type, level) -> new GloamBeast(type, level, false), MobCategory.CREATURE).sized(1.3F, 0.9F).eyeHeight(0.5F).noLootTable().clientTrackingRange(8).build(key("moon_moth")));
+	/** Seen from a very long way off, as it ought to be. */
+	public static final EntityType<WhaleEntity> SHADOW_WHALE = Registry.register(BuiltInRegistries.ENTITY_TYPE, key("shadow_whale"),
+			EntityType.Builder.of(WhaleEntity::new, MobCategory.CREATURE).sized(5.2F, 4.2F).eyeHeight(2.2F).noSave().noLootTable().fireImmune().clientTrackingRange(16).updateInterval(1).build(key("shadow_whale")));
+	public static final EntityType<WhalePart> WHALE_PART = Registry.register(BuiltInRegistries.ENTITY_TYPE, key("whale_part"),
+			EntityType.Builder.of(WhalePart::new, MobCategory.MISC).sized(5, 4.2F).noSave().noSummon().noLootTable().fireImmune().clientTrackingRange(16).updateInterval(1).build(key("whale_part")));
 	public static final EntityType<Hushed> HUSHED_CUB = hushed("hushed_cub", Hushed.Rank.CUB, 0.5F, 1.35F);
 	public static final EntityType<Hushed> HUSHED_STALKER = hushed("hushed_stalker", Hushed.Rank.STALKER, 0.6F, 1.95F);
 	public static final EntityType<Hushed> HUSHED_SEER = hushed("hushed_seer", Hushed.Rank.SEER, 0.65F, 2.15F);
@@ -141,6 +146,8 @@ public final class MagusEntities {
 		FabricDefaultAttributeRegistry.register(NIGHTMARE, DuskMob.attributes(DuskMob.Kind.NIGHTMARE));
 		FabricDefaultAttributeRegistry.register(DUSK_HART, GloamBeast.hart());
 		FabricDefaultAttributeRegistry.register(MOON_MOTH, GloamBeast.moth());
+		FabricDefaultAttributeRegistry.register(SHADOW_WHALE, WhaleEntity.attributes());
+		FabricDefaultAttributeRegistry.register(WHALE_PART, WhalePart.attributes());
 		FabricDefaultAttributeRegistry.register(HUSHED_CUB, Hushed.attributes(Hushed.Rank.CUB));
 		FabricDefaultAttributeRegistry.register(HUSHED_STALKER, Hushed.attributes(Hushed.Rank.STALKER));
 		FabricDefaultAttributeRegistry.register(HUSHED_SEER, Hushed.attributes(Hushed.Rank.SEER));

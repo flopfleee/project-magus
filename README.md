@@ -163,7 +163,7 @@ For trying it out: `/magus light vow <vow>`, `break <vow>`, `grace <0-100>` and 
 
 At a hundred Grace they ask for you by name. Nobody drags you anywhere: draw a dawn circle whenever you're ready and choose **Ascend**. It is a city of white towers standing on light, with no sun in it, made for you when you go up and gone when you leave.
 
-**Michael Demiurgos** is waiting at the gate. He isn't your enemy, and he shows you every blow before he throws it: his sword catches the light, a bell rings, and that is when to parry, block or move.
+**Archangel Michael Demiurgos** is waiting at the gate. He isn't your enemy, and he shows you every blow before he throws it: his sword catches the light, a bell rings, and that is when to parry, block or move.
 
 1. **The gate.** Sword and shield, close up. His shield halves anything that hits him from the front. When he sets himself behind it he *wants* you to hit it, and he'll answer if you do. Parry enough of his blows and he goes down on one knee, where everything hurts him half as much again.
 2. **Yourself.** He steps up onto the gate and your own reflection comes out of the light, with your skin, your spells and your vows. Beat it, or if you have sworn Mercy, leave it alone once it kneels.
@@ -333,6 +333,12 @@ If it opens all the way, a horn goes. You have eight seconds to hide before the 
 
 **The Hushed** live here, and whisper. They leave you alone unless you are making a noise, and they tell you once before they do anything about it. Cubs throw nets, stalkers draw a bow that you can see being drawn, and seers bring the moon down in rings. Right-click a **seer** and she will have a job for you, and pays for it in moonflax and parts.
 
+### Shadow whales
+
+About thirty-five blocks of night sky, going round and round high over the trees. They don't mind anybody until somebody hurts one. If you can get up there you can stand on its back, and a **star flare** brings one down low enough to jump onto.
+
+Hurt one and it comes for you. The ground goes dark in a wide strip along the way that it's going to dive, so get out of the strip. When it sings, stars come down on the marked circles. Kill it and it comes apart, and what it had in it lands next to you: star ambergris, starmeat, and sometimes the **Starhide Mantle** or **Shadowsteps**.
+
 ### Vayle's loom
 It makes the two things that the Forge can't: a **ring** and an **amulet**. They have their own slots, on the **Gear** tab of your grimoire (**K**), which also adds up everything that you have on.
 1. **String it** with six moonflax. Use an empty hand to change between a ring and an amulet.
@@ -372,6 +378,54 @@ Most of what she does makes you **drowsy**. At the top of the bar you fall aslee
 | Pleading | She kneels and gets better. Hit her until she stops |
 
 **What you get:** **Dream Silk**, which takes a +5 ring or amulet to +6, and a lot of moonflax and parts. The first time, the **Seal of the Gloaming** and an amulet called **The Kind Dream**: every ten minutes, something that should have killed you doesn't, unless it was a person. It has a one in four chance of turning up after that. The Hushed don't mind what you do from then on. She is back after twenty minutes.
+
+## Armour that does things
+
+Kilnsteel is what you start with. Everything here has to be found, or taken off whoever is wearing it, and every piece does one thing that nothing else does. Mix them however you like. Against other players the stats and the extra damage count for a quarter, exactly like kilnsteel, and none of it does anything in 2D.
+
+Each piece is anything from Sound to Masterwork when you find it. To improve one, pick up **star ambergris** (from shadow whales) and right-click it onto the piece. It goes up to +5.
+
+| Set | Comes from | 2 pieces | 4 pieces |
+| --- | --- | --- | --- |
+| **Cinderkin Robes** | Cinderkin, and chests in their camps and villages | You hit anything that's on fire 15% harder | Anything that dies on fire blows up |
+| **Wild Hunt Armour** | The Huntsman, and hunters' camps | Running builds a charge, and your next hit does up to 40% more | At full charge you go through them and hit whoever is behind |
+| **Hushed Leathers** | The Hushed, and chests in their villages and shrines | Your first hit does 60% more if they haven't noticed you | If it kills them, you vanish for five seconds |
+
+Every piece of a set has something of its own too. These ones don't belong to a set:
+
+| Piece | Comes from | What it does |
+| --- | --- | --- |
+| **Wyrmbone Helm** | The wyrm's skeleton in the Kiln | A perfect block or parry gives you 12 mana |
+| **The Hollow Crown** | Standing stones in the Gloaming | Spells cost a quarter less. You have two fewer hearts |
+| **Vayle's Veil** | The Kind Vayle | Moving with a spell leaves a copy of you behind |
+| **Furnace Plate** | The First Try | Below 40% health it blows up, and then protects you for six seconds |
+| **Starhide Mantle** | Shadow whales, and moth nests | Hold sneak to drift down. Spells cost 30% less in the air |
+| **Ashwalkers** | Mines and watchtowers in the Kiln | Walk on lava |
+| **Shadowsteps** | Nightmares, shadow whales and hollow trees | Jump again in mid-air if there is a shadow under you. In the Gloaming there always is, unless you're over a light |
+| **Moonlit Gauntlet** | Ruins in the Gloaming | Every fourth hit brings down a moonbeam |
+
+## Food, flasks and tricks
+
+**Flasks** work straight away, and share one 25 second wait between all of them. **Meals** last for minutes, and you can only have one at a time. None of them come into 2D.
+
+| | How to get it | What it does |
+| --- | --- | --- |
+| Mana Flask (2) | 2 bottles, 2 lapis, amethyst shard, sugar | 40 mana |
+| Moonlit Mana Flask | Mana flask, 2 moonpetals | 90 mana |
+| Mending Flask (2) | 2 bottles, 2 sweet berries, apple, sugar | 3 hearts |
+| Deep Mending Flask | Mending flask, 2 duskcaps | 6 hearts |
+| Roast Venison | Cook venison from a hart | 2 extra hearts |
+| Kilnback Steak | Kilnbacks. It comes cooked | Fire and lava hurt half as much |
+| Moonpetal Tea | 2 moonpetals, sugar, bowl | Mana comes back 30% faster |
+| Hushed Honey Cake (2) | 2 moonflax, 2 wheat, honey bottle, or the Hushed | 10% faster, and the Hunt is slower to notice you |
+| Duskcap Soup | 2 duskcaps, hushfern, bowl | See in the dark |
+| Slag-Baked Potato (2) | 2 baked potatoes, ember bloom | Staggers last a quarter less time |
+| Seared Starmeat | Cook starmeat from a shadow whale | You weigh a quarter less |
+| Smoke Bomb (3) | Gunpowder, charcoal, string, paper | You vanish, and everything forgets about you |
+| Ember Oil (2) | Everember, bottle, charcoal | Your punches set things on fire for 45 seconds |
+| Star Flare | Moonpetal, 2 glowstone dust, gunpowder, stick | Calls a shadow whale |
+
+They all turn up in chests as well.
 
 ## Object spells
 Eight spells need something to work with, the way a street magician does. Learn them from scrolls like any other. The number on the slot is how many casts you're carrying, and a grey slot means you're out. You use up nothing in creative mode or in 2D matches.

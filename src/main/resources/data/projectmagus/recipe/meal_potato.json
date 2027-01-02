@@ -1,0 +1,12 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"projectmagus:ember_bloom",
+		"minecraft:baked_potato",
+		"minecraft:baked_potato"
+	],
+	"result": {
+		"id": "projectmagus:meal_potato",
+		"count": 2
+	}
+}

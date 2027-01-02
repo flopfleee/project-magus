@@ -1,0 +1,13 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"projectmagus:moonpetal",
+		"projectmagus:moonpetal",
+		"minecraft:sugar",
+		"minecraft:bowl"
+	],
+	"result": {
+		"id": "projectmagus:meal_tea",
+		"count": 1
+	}
+}

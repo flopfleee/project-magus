@@ -31,7 +31,7 @@ public class GearItem extends Item {
 		return made.level() == 0 ? full : Component.empty().append(full).append(Component.literal(" +" + made.level()).withColor(0xFFD080));
 	}
 
-	private static void line(Consumer<Component> lines, String stat, float value, boolean share) {
+	static void line(Consumer<Component> lines, String stat, float value, boolean share) {
 		if (value > 0) {
 			lines.accept(Component.translatable("stat.projectmagus." + stat, share ? String.format(java.util.Locale.ROOT, "%.1f%%", value * 100) : String.valueOf(Math.round(value))).withColor(0xFFC070));
 		}

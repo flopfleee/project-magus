@@ -1,0 +1,14 @@
+{
+	"layers": {
+		"humanoid": [
+			{
+				"texture": "projectmagus:vayles_veil"
+			}
+		],
+		"humanoid_leggings": [
+			{
+				"texture": "projectmagus:vayles_veil"
+			}
+		]
+	}
+}

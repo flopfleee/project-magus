@@ -353,7 +353,10 @@ public class HeavenTests {
 	public void everythingHeDoesFinishes(GameTestHelper helper) {
 		Visit v = new Visit(helper, Vow.COURAGE);
 		for (Act act : List.of(Act.SWEEP, Act.COMBO, Act.THRUST, Act.BASH, Act.SPEARS, Act.GUARD)) {
-			v.then("before " + act, () -> v.michael().act() == Act.NONE, () -> v.michael().begin(act));
+			v.then("before " + act, () -> {
+				v.player.setHealth(v.player.getMaxHealth());
+				return v.michael().act() == Act.NONE;
+			}, () -> v.michael().begin(act));
 		}
 		v.then("the first part", () -> v.michael().act() == Act.NONE, () -> v.michael().skipTo(3));
 		for (Act act : MichaelEntity.ALOFT) {

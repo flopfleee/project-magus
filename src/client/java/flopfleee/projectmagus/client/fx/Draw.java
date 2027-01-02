@@ -116,6 +116,15 @@ public final class Draw {
 		}
 	}
 
+	/** Where a bone is, going down to it through all of the ones above it. */
+	public static void along(PoseStack poses, String name, Consumer<GeoModel> pose, String... bones) {
+		GeoModel model = GeoModel.get(name);
+		model.setupAnim(pose);
+		for (String bone : bones) {
+			model.bone(bone).translateAndRotate(poses);
+		}
+	}
+
 	public static int alpha(int rgb, float alpha) {
 		return ARGB.color(Mth.clamp((int) (alpha * 255), 0, 255), rgb);
 	}

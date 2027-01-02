@@ -1,0 +1,14 @@
+{
+	"layers": {
+		"humanoid": [
+			{
+				"texture": "projectmagus:wild_hunt"
+			}
+		],
+		"humanoid_leggings": [
+			{
+				"texture": "projectmagus:wild_hunt"
+			}
+		]
+	}
+}

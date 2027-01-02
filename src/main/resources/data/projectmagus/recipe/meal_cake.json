@@ -1,0 +1,14 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"projectmagus:moonflax",
+		"projectmagus:moonflax",
+		"minecraft:wheat",
+		"minecraft:wheat",
+		"minecraft:honey_bottle"
+	],
+	"result": {
+		"id": "projectmagus:meal_cake",
+		"count": 2
+	}
+}

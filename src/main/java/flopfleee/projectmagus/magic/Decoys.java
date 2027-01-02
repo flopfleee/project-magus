@@ -32,7 +32,7 @@ public final class Decoys {
 		return entity.entityTags().contains(TAG);
 	}
 
-	static void leave(CasterState state) {
+	public static void leave(CasterState state) {
 		LivingEntity caster = state.caster;
 		ServerLevel level = (ServerLevel) caster.level();
 		if (state.decoy != null) {

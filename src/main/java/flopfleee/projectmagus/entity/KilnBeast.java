@@ -66,6 +66,7 @@ public class KilnBeast extends PathfinderMob {
 		if (big) {
 			spawnAtLocation(level, new ItemStack(MagusItems.RAW_KILNSTEEL, 2 + random.nextInt(3)));
 			spawnAtLocation(level, new ItemStack(MagusItems.EVEREMBER));
+			spawnAtLocation(level, new ItemStack(MagusItems.MEALS.get(flopfleee.projectmagus.item.Meal.STEAK), 2 + random.nextInt(2)));
 		} else if (random.nextFloat() < 0.4F) {
 			spawnAtLocation(level, new ItemStack(MagusItems.EVEREMBER));
 		}

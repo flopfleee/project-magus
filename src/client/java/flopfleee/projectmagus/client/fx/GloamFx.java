@@ -171,6 +171,95 @@ public final class GloamFx {
 				dark(pos.add(0, 1, 0), 14, 0.5);
 				motes(pos.add(0, 1, 0), 16, 0.5, 0.08, 0xB890FF, DEEP, 10);
 			}
+			case 40 -> { // pushing off a shadow, which comes up to meet them
+				double tall = pos.y - more.y;
+				add(more, 14, (poses, out, t, age, camera, facing) -> {
+					poses.translate(0, 0.06, 0);
+					Draw.disc(poses, out, MagusRenderTypes.haze("shade"), 1.1F * (1 - 0.4F * t), 0, Draw.alpha(0x080510, 0.9F * (1 - t)));
+					Draw.tube(poses, out, MagusRenderTypes.haze("curtain"), 0.55F * (1 - t), 0.4F * (1 - t), (float) tall + 0.1F, 0, 2, Draw.alpha(0x120C24, 0.9F * (1 - t)), Draw.alpha(0x2A1C50, 0.7F * (1 - t)));
+				});
+				dark(pos, 14, 0.35);
+				motes(pos, 14, 0.3, 0.1, 0xB890FF, DEEP, 9);
+				shockwave(pos, 9, 1.3F, 0.15F, 0x8C6CFF);
+			}
+			case 41 -> { // straight through somebody
+				for (int i = 1; i < 9; i++) {
+					Vec3 at = pos.add(more.scale(i / 9.0));
+					later(i / 2, () -> {
+						motes(at.add(0, 1, 0), 6, 0.3, 0.06, MOON, BLUE, 9);
+						dark(at.add(0, 0.4, 0), 3, 0.3);
+					});
+				}
+				List<Vec3> line = List.of(new Vec3(0, 1, 0), more.scale(0.5).add(0, 1.1, 0), more.add(0, 1, 0));
+				add(pos, 11, (poses, out, t, age, camera, facing) -> {
+					Draw.ribbon(poses, out, MagusRenderTypes.glow("streak"), line, camera, 0.9F * (1 - t), 0.3F * (1 - t), Draw.alpha(MOON, 1 - t), Draw.alpha(BLUE, 1 - t));
+				});
+			}
+			case 42 -> { // as fast as they can go
+				shockwave(pos.add(0, -0.9, 0), 8, 1.4F, 0.2F, MOON);
+				motes(pos, 8, 0.4, 0.06, MOON, BLUE, 8);
+			}
+			case 43 -> motes(pos.add(0, 0.4, 0), 3, 0.6, 0.02, 0xE0D4FF, DEEP, 18);
+			case 44 -> { // the bottom of a bottle
+				int colour = more.x > 0 ? more.x > 50 ? 0xC4B0FF : 0x78A8FF : more.y > 8 ? 0xFFA060 : 0xFF7088;
+				for (int i = 0; i < 22; i++) {
+					double a = i * 0.7;
+					MagusParticle.of(MagusParticles.WISP, pos.add(Math.cos(a) * 0.6, 0.05 * i, Math.sin(a) * 0.6)).speed(new Vec3(0, 0.05, 0)).tint(colour, 0xFFFFFF).size(0.18F, 0.03F).life(12 + i / 2).spawn();
+				}
+				shockwave(pos, 12, 1.4F, 0.2F, colour);
+			}
+			case 45 -> { // and nobody there
+				for (int i = 0; i < 70; i++) {
+					MagusParticle.of(MagusParticles.SMOKE, pos.add(RANDOM.triangle(0, 1.2), RANDOM.nextFloat() * 1.8, RANDOM.triangle(0, 1.2))).solid().speed(scatter(0.09)).tint(0x6A6284, 0x2A2438).size(0.7F, 2.2F).alpha(0.9F).life(30 + RANDOM.nextInt(30)).drag(0.9F).spin(0.04F).spawn();
+				}
+				flare(pos.add(0, 1, 0), 6, 1.6F, 0xE0D4FF);
+			}
+			case 46 -> { // something very bright, going up
+				for (int i = 0; i < 24; i++) {
+					double up = i * 1.5;
+					later(i, () -> {
+						flare(pos.add(0, up, 0), 6, 1.2F, 0xE8E4FF);
+						motes(pos.add(0, up, 0), 4, 0.15, 0.03, 0xFFF6DC, BLUE, 14);
+					});
+				}
+				later(25, () -> {
+					Vec3 top = pos.add(0, 37, 0);
+					flare(top, 60, 7, 0xE8E4FF);
+					shockwave(top, 30, 14, 1, 0xB8A0FF);
+					motes(top, 90, 0.5, 0.5, 0xFFF6DC, BLUE, 40);
+				});
+			}
+			case 47 -> lane(pos, more, flopfleee.projectmagus.entity.WhaleEntity.TELL + 16, 4, 0xA080FF);
+			case 48 -> {
+				ScreenFx.shake(pos, 3, 12);
+				blastRing(pos, more, 10, 3, 0xB8A0FF);
+				motes(pos, 24, 0.4, 0.2, 0xE0D4FF, DEEP, 12);
+				dark(pos, 14, 0.8);
+			}
+			case 49 -> { // a star, on its way
+				int fall = flopfleee.projectmagus.entity.WhaleEntity.FALLS;
+				warning(pos, fall, (float) flopfleee.projectmagus.entity.WhaleEntity.STAR, 0xA890FF, 0xFFF0D0);
+				add(pos, fall, (poses, out, t, age, camera, facing) -> {
+					float k = Mth.clamp((age - 8) / (fall - 8), 0, 1);
+					Vec3 at = more.scale(1 - k * k).add(0, 0.5, 0), behind = more.scale(1 - Math.max(0, k - 0.16) * Math.max(0, k - 0.16)).add(0, 0.5, 0);
+					Draw.ribbon(poses, out, MagusRenderTypes.glow("streak"), List.of(at, at.lerp(behind, 0.5), behind), camera, 0.6F, 0.05F, Draw.alpha(0xFFFFFF, 0.9F), Draw.alpha(DEEP, 0));
+					Draw.sprite(poses, out, MagusRenderTypes.glow("star"), facing, at, 1.1F + 0.3F * Mth.sin(age), age * 9, Draw.alpha(0xFFF6DC, 1));
+					Draw.sprite(poses, out, MagusRenderTypes.glow("glow"), facing, at, 1.8F, 0, Draw.alpha(0x9070FF, 0.6F));
+				});
+			}
+			case 50 -> {
+				ScreenFx.shake(pos, 1.6F, 12);
+				flare(pos.add(0, 0.5, 0), 9, 2.6F, 0xE8E0FF);
+				shockwave(pos, 12, (float) flopfleee.projectmagus.entity.WhaleEntity.STAR, 0.6F, 0xB8A0FF);
+				motes(pos.add(0, 0.4, 0), 26, 0.4, 0.2, 0xFFF6DC, DEEP, 12);
+			}
+			case 51 -> { // nothing left but what was in it
+				flare(pos.add(0, 2, 0), 40, 9, 0xC8B0FF);
+				shockwave(pos.add(0, 2, 0), 40, 26, 1, 0xB8A0FF);
+				for (int i = 0; i < 160; i++) {
+					MagusParticle.of(i % 3 == 0 ? MagusParticles.STREAK : MagusParticles.WISP, pos.add(scatter(5))).speed(scatter(0.4)).tint(i % 2 == 0 ? 0xFFF6DC : 0xB8A0FF, DEEP).size(0.5F, 0.05F).life(50 + RANDOM.nextInt(50)).drag(0.95F).spawn();
+				}
+			}
 			default -> hers(what, pos, more, entity);
 		}
 	}

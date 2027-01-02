@@ -1124,6 +1124,9 @@ public class KindVayleEntity extends Monster implements Titan {
 				amulet.set(Charm.TYPE, new Charm(Essence.KIND, true, 5, 100, true));
 				give(player, amulet);
 			}
+			if (random.nextFloat() < 0.35F) {
+				give(player, flopfleee.projectmagus.gear.WearItem.of(flopfleee.projectmagus.gear.Wear.VAYLES_VEIL, random));
+			}
 			Pages.award(player, Pages.From.DREAM);
 			flopfleee.projectmagus.magic.Mastery.earn(player, 170);
 			player.sendSystemMessage(Component.translatable("message.projectmagus.vayle.reward").withColor(0xFFC8E8));

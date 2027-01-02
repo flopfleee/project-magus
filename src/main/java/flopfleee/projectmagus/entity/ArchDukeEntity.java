@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -1263,6 +1264,8 @@ public class ArchDukeEntity extends Monster implements Titan {
 		final double gap;
 		final int way;
 		final double from;
+		/** Once each. Anything else isn't a wall, it's a grill. */
+		final Set<Integer> burnt = new HashSet<>();
 
 		Pyre(boolean away) {
 			double x = HellArena.CENTRE.x;
@@ -1284,7 +1287,8 @@ public class ArchDukeEntity extends Monster implements Titan {
 			double z = at(age);
 			if (age > PYRE_TELL) {
 				for (LivingEntity victim : foes(new Vec3(HellArena.CENTRE.x, prey.getY(), z), 46)) {
-					if (Math.abs(victim.getZ() - z) < 0.8 && Math.abs(victim.getX() - gap) > PYRE_GAP && victim.getY() < HellArena.FLOOR + PYRE_HEIGHT - 0.3 && hit(victim, "pyre", 7, new Vec3(0, 0.45, way * 0.8), 10)) {
+					if (Math.abs(victim.getZ() - z) < 0.8 && Math.abs(victim.getX() - gap) > PYRE_GAP && victim.getY() < HellArena.FLOOR + PYRE_HEIGHT - 0.3 && !burnt.contains(victim.getId()) && hit(victim, "pyre", 7, new Vec3(0, 0.45, way * 0.8), 10)) {
+						burnt.add(victim.getId());
 						victim.igniteForSeconds(3);
 					}
 				}

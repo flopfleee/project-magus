@@ -1,0 +1,15 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:glass_bottle",
+		"minecraft:glass_bottle",
+		"minecraft:lapis_lazuli",
+		"minecraft:lapis_lazuli",
+		"minecraft:amethyst_shard",
+		"minecraft:sugar"
+	],
+	"result": {
+		"id": "projectmagus:mana_flask",
+		"count": 2
+	}
+}
