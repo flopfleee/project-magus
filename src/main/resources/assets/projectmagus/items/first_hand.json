@@ -17,8 +17,7 @@
 			}
 		],
 		"fallback": {
-			"type": "minecraft:model",
-			"model": "projectmagus:item/gauntlet_worn"
+			"type": "minecraft:empty"
 		}
 	}
 }

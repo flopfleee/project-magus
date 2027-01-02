@@ -375,6 +375,29 @@ def worn():
         m.cube("all", (x, y, z), (1.6, 1.6, 1.6), flower)
     m.save()
 
+    # Round an arm, with the shoulder at nought. Turned round for the other one.
+    for name, plate, hot in (("wear_gauntlet", kiln_art.iron((142, 142, 156), (74, 72, 86), (200, 202, 214)), lambda r: lerp((255, 226, 130), (255, 104, 30), r.random())),
+                             ("wear_moonglove", kiln_art.iron((214, 222, 244), (138, 146, 186), (246, 248, 255)), lambda r: lerp((255, 252, 232), (160, 190, 255), r.random()))):
+        m = Model(name, 64, 64)
+        m.bone("all", (0, 0, 0))
+
+        def hotly(f, x, y, w, h, r):
+            c = hot(r)
+            return {"base": c, "glow": c}
+
+        def fingers(f, x, y, w, h, r):
+            c = plate(f, x, y, w, h, r)["base"]
+            return {"base": shade(c, 0.55)} if (f == "down" or y > 1 and f in ("front", "back", "left", "right")) and x % 2 == 1 and f != "left" else {"base": c}
+        m.cube("all", (-2, -10, -2), (4, 4, 4), fingers, inflate=0.42)
+        m.cube("all", (-2, -6, -2), (4, 1, 4), hotly, inflate=0.5)
+        m.cube("all", (-2, -5, -2), (4, 4, 4), plate, inflate=0.46)
+        m.cube("all", (-2, -1, -2), (4, 1, 4), plate, inflate=0.85)
+        m.cube("all", (2, -4.5, -1.5), (1, 3, 3), plate)
+        m.cube("all", (2.4, -4, -1), (1, 2, 2), hotly)
+        for z in (-2, -0.5, 1):
+            m.cube("all", (1.8, -8.2, z), (1, 2, 1), plate)
+        m.save()
+
     m = Model("wear_mantle", 64, 64)
     m.bone("cape", (0, 0, 2))
 
@@ -432,6 +455,7 @@ def icons():
     piece("hollow_crown", ["", ".......ee", ".......ee", "..a....bc....c", "..a.a..bc..b.c", "..a.a..bc..b.c", "..aba.abcb.b.c", "..aabbabcbbbcc", "..dabbbbbbbbcd", "..dhhbhhbhhbcd", "..dabbbbbbbbcd", "...dddddddddd"], (214, 200, 150), (170, 152, 108), (110, 94, 76), (50, 42, 46), (120, 104, 96), (196, 160, 255))
     piece("vayles_veil", ["", "....ee..ee..ee", "...eyeeyeeeyee", "..daaaaaaaaaacd", "..dabbbbbbbbbcd", "..dab.b.b.b.bcd", "..dabbbbbbbbbcd", "..dab.b.b.b.bcd", "..dabbbbbbbbbcd", "...dab.b.b.bcd", "...dabbbbbbbcd", "....dab.b.bcd", "....dabbbbbcd", ".....d.ab.cd", "......d..d"], (255, 236, 246), (240, 196, 224), (202, 152, 206), (132, 94, 146), (255, 240, 220), (255, 160, 206), y=(255, 236, 160))
     piece("moonlit_gauntlet", ["", "....dd.dd.dd", "...dabdabdabd", "...dabdabdabd", "...dabdabdabd.d", "...dabbabbabddad", "...dabbbbbbbdabd", "...dabbyyybbbbd", "...dabyykybbbd", "...dabyykkbbcd", "...dabyyybbcd", "....dabbbbcd", "....dhhhhhhd", "....dabbbbcd", "...dabbbbbccd", "...ddddddddd"], (222, 230, 250), (164, 174, 210), (108, 114, 156), (48, 48, 82), (240, 246, 255), k=(190, 200, 232), y=(255, 250, 226))
+    kiln_art.gloved("moonlit_gauntlet")
 
     flask = ["", "......dddd", "......dkkd", ".......dd", "......daad", "......d..d", ".....d....d", "....d......d", "...dabbbbbbcd", "...dabwbbbbcd", "...dabbbwbbcd", "...dabbbbbbcd", "...dabbwbbbcd", "....dabbbbcd", ".....dddddd"]
     for n, a, b, c, w in (("mana_flask", (150, 200, 255), (70, 120, 240), (40, 70, 180), (220, 240, 255)), ("moonlit_flask", (236, 240, 255), (168, 150, 255), (104, 84, 210), (255, 250, 220)),

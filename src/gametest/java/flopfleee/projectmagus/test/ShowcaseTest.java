@@ -1562,7 +1562,7 @@ public class ShowcaseTest implements FabricClientGameTest {
 							to = stand.add(0, 2, act.equals("POSE1") ? 0 : act.equals("POSE2") ? -16 : -6);
 							stand = stand.add(0, -14, 20);
 						}
-						case "WEAR1", "WEAR2", "WEAR3", "WEAR4", "WEAR5", "WEAR6", "WEAR7" -> {
+						case "WEAR8", "WEAR9", "WEAR1", "WEAR2", "WEAR3", "WEAR4", "WEAR5", "WEAR6", "WEAR7" -> {
 							ghost = false;
 							stand = lodge.add(0, 1, 14);
 							var on = switch (act) {
@@ -1571,12 +1571,17 @@ public class ShowcaseTest implements FabricClientGameTest {
 								case "WEAR3" -> flopfleee.projectmagus.gear.Suit.HUSHED.pieces();
 								case "WEAR4" -> List.of(flopfleee.projectmagus.gear.Wear.WYRMBONE_HELM, flopfleee.projectmagus.gear.Wear.FURNACE_PLATE, flopfleee.projectmagus.gear.Wear.ASHWALKERS);
 								case "WEAR5" -> List.of(flopfleee.projectmagus.gear.Wear.HOLLOW_CROWN, flopfleee.projectmagus.gear.Wear.STARHIDE_MANTLE, flopfleee.projectmagus.gear.Wear.SHADOWSTEPS);
+								case "WEAR9" -> List.of(flopfleee.projectmagus.gear.Wear.CINDER_WRAPS, flopfleee.projectmagus.gear.Wear.CINDER_ROBE);
 								default -> List.of(flopfleee.projectmagus.gear.Wear.VAYLES_VEIL, flopfleee.projectmagus.gear.Wear.HUNT_CUIRASS, flopfleee.projectmagus.gear.Wear.HUNT_GREAVES, flopfleee.projectmagus.gear.Wear.SHADOWSTEPS, flopfleee.projectmagus.gear.Wear.MOONLIT_GAUNTLET);
 							};
 							for (var each : on) {
 								player.setItemSlot(each.piece.slot, flopfleee.projectmagus.gear.WearItem.of(each, level.getRandom()));
 							}
-							from = stand.add(1.1, 1.9, -2.5);
+							if (act.equals("WEAR8")) {
+								player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, net.minecraft.world.item.ItemStack.EMPTY);
+								player.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, new net.minecraft.world.item.ItemStack(flopfleee.projectmagus.item.MagusItems.FIRST_HAND));
+							}
+							from = act.equals("WEAR9") ? stand.add(1, 2.6, -5) : stand.add(act.equals("WEAR8") ? -1.9 : 1.1, 1.9, act.equals("WEAR8") ? -1.9 : -2.5);
 							to = stand.add(0, 1.15, 0);
 						}
 						case "WALK" -> {
@@ -1650,6 +1655,9 @@ public class ShowcaseTest implements FabricClientGameTest {
 					}
 					if (act.startsWith("WEAR") && now == 18) {
 						player.teleportTo(player.level(), player.getX(), player.getY(), player.getZ(), java.util.Set.of(), 0, 0, true);
+					}
+					if (act.equals("WEAR9") && now == 1) {
+						player.teleportTo(player.level(), player.getX(), player.getY() + 5, player.getZ(), java.util.Set.of(), 180, 0, true);
 					}
 					if (act.equals("WEAR7")) {
 						System.out.println("[gloam] leap " + now + " " + player.getY());

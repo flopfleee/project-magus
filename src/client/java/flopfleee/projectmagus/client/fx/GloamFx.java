@@ -260,6 +260,38 @@ public final class GloamFx {
 					MagusParticle.of(i % 3 == 0 ? MagusParticles.STREAK : MagusParticles.WISP, pos.add(scatter(5))).speed(scatter(0.4)).tint(i % 2 == 0 ? 0xFFF6DC : 0xB8A0FF, DEEP).size(0.5F, 0.05F).life(50 + RANDOM.nextInt(50)).drag(0.95F).spawn();
 				}
 			}
+			case 52 -> { // coming down hard, in foot wraps that were never quite put out
+				float hard = (float) more.x, reach = 2.6F + 1.4F * hard;
+				ScreenFx.shake(pos, 0.7F + hard, 12);
+				// A crown of flame that runs outwards, licking up as it goes, and is gone.
+				add(pos, 15, (poses, out, t, age, camera, facing) -> {
+					float r = reach * Draw.easeOut(t), fade = 1 - t * t;
+					poses.translate(0, 0.04, 0);
+					Draw.disc(poses, out, MagusRenderTypes.glow("glow"), reach * 1.1F, 0, Draw.alpha(0xFF6418, 0.5F * fade));
+					Draw.geometry(poses, out, MagusRenderTypes.glow("solid"), (pose, vc) -> {
+						int tongues = 22;
+						for (int i = 0; i < tongues; i++) {
+							double a = i * Math.PI * 2 / tongues, w = Math.PI / tongues * 1.25;
+							float tall = (0.55F + 0.45F * Mth.sin(i * 2.4F + age * 0.9F)) * (0.8F + hard) * Mth.sin(Mth.PI * Math.min(1, 0.2F + t * 0.9F));
+							float lean = r + 0.22F * tall;
+							for (int k = 0; k < 2; k++) {
+								float thin = k == 0 ? 1 : 0.5F, high = tall * (k == 0 ? 1 : 0.6F);
+								int low = Draw.alpha(k == 0 ? 0xFF6A1C : 0xFFE9A0, 0.95F * fade), top = Draw.alpha(k == 0 ? 0xE02808 : 0xFF9030, 0);
+								Draw.vertex(pose, vc, (float) Math.cos(a - w * thin) * r, 0, (float) Math.sin(a - w * thin) * r, 0, 0, low);
+								Draw.vertex(pose, vc, (float) Math.cos(a + w * thin) * r, 0, (float) Math.sin(a + w * thin) * r, 1, 0, low);
+								Draw.vertex(pose, vc, (float) Math.cos(a + w * 0.1) * lean, high, (float) Math.sin(a + w * 0.1) * lean, 1, 1, top);
+								Draw.vertex(pose, vc, (float) Math.cos(a - w * 0.1) * lean, high, (float) Math.sin(a - w * 0.1) * lean, 0, 1, top);
+							}
+						}
+					});
+				});
+				for (int i = 0; i < 26 + 20 * hard; i++) {
+					double a = RANDOM.nextDouble() * Math.PI * 2;
+					Vec3 away = new Vec3(Math.cos(a), 0, Math.sin(a));
+					MagusParticle.of(i % 3 == 0 ? MagusParticles.SPARK : MagusParticles.WISP, pos.add(away.scale(0.4)).add(0, 0.1, 0)).speed(away.scale(0.1 + 0.14 * RANDOM.nextFloat()).add(0, 0.05 + 0.1 * RANDOM.nextFloat(), 0)).tint(0xFFE0A0, 0xE03808).size(i % 3 == 0 ? 0.14F : 0.36F, 0.03F).life(10 + RANDOM.nextInt(12)).drag(0.9F).spawn();
+				}
+				dark(pos.add(0, 0.2, 0), 5, 0.8);
+			}
 			default -> hers(what, pos, more, entity);
 		}
 	}

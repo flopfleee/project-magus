@@ -61,6 +61,30 @@ class WearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 			}
 			poses.popPose();
 		}
+		for (boolean off : new boolean[] {true, false}) {
+			var held = off ? who.getOffhandItem() : who.getMainHandItem();
+			boolean moon = Wear.of(held) == Wear.MOONLIT_GAUNTLET;
+			var made = flopfleee.projectmagus.gear.Made.of(held);
+			if (!moon && (made == null || made.piece() != flopfleee.projectmagus.gear.Piece.GAUNTLET)) {
+				continue;
+			}
+			boolean left = (s.mainArm == net.minecraft.world.entity.HumanoidArm.RIGHT) == off;
+			boolean sleeved = who.getItemBySlot(EquipmentSlot.CHEST).has(net.minecraft.core.component.DataComponents.EQUIPPABLE);
+			boolean slim = !sleeved && s.skin.model() == net.minecraft.world.entity.player.PlayerModelType.SLIM;
+			poses.pushPose();
+			(left ? getParentModel().leftArm : getParentModel().rightArm).translateAndRotate(poses);
+			poses.translate((left ? 1 : -1) * (slim ? 0.5 : 1) / 16, 0, 0);
+			if (!left) {
+				poses.rotateDegrees(com.mojang.math.Axis.YP, 180);
+			}
+			poses.scale(slim ? 0.84F : 1, 1, 1);
+			if (sleeved) {
+				poses.scale(1.3F, 1.05F, 1.3F); // over the sleeve, which is as wide on everybody
+			}
+			draw(poses, out, moon ? "wear_moonglove" : "wear_gauntlet", light, 0.95F, m -> {
+			});
+			poses.popPose();
+		}
 		if (chest == Wear.STARHIDE_MANTLE) {
 			poses.pushPose();
 			getParentModel().body.translateAndRotate(poses);

@@ -468,7 +468,7 @@ public final class Knacks {
 			}
 		}
 		if (fit.on.contains(Wear.CINDER_WRAPS) && player.onGround() && fit.fell > 2.6F) {
-			MagusNetworking.effect(player.level(), FxKind.KILN, player, player.position(), new Vec3(1, 0, 0), FirstTryEntity.FX_SLAM);
+			MagusNetworking.effect(player.level(), FxKind.GLOAM, player, player.position(), new Vec3(Math.min(1, fit.fell / 12), 0, 0), 52);
 			MagusSounds.play(player.level(), player.position(), MagusSounds.VENT_BLOW, 0.9F, 1.5F);
 			float hard = Mth.clamp(2 + fit.fell * 0.6F, 3, 8);
 			for (LivingEntity near : round(player, player.position(), 3.5)) {

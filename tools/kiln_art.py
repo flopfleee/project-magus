@@ -817,6 +817,11 @@ def worn():
 HEATS = [((74, 66, 72), (44, 38, 44), 0), ((176, 44, 22), (104, 22, 18), 6), ((255, 120, 32), (212, 62, 16), 12), ((255, 206, 92), (255, 150, 40), 15), ((255, 250, 222), (255, 224, 140), 15)]
 
 
+def gloved(name):
+    """A picture everywhere but on somebody."""
+    item(name, {"type": "minecraft:select", "property": "minecraft:display_context", "cases": [{"when": ["gui", "ground", "fixed", "on_shelf"], "model": {"type": "minecraft:model", "model": "projectmagus:item/" + name}}], "fallback": {"type": "minecraft:empty"}})
+
+
 def held(shapes):
     rng = random.Random(5)
     for i, (a, b, _) in enumerate(HEATS):
@@ -869,11 +874,9 @@ def held(shapes):
             entries.append({"threshold": 1 + p * 5 + h, "model": {"type": "minecraft:model", "model": f"projectmagus:item/tongs_{name}_{h}"}})
     item("tongs", {"type": "minecraft:range_dispatch", "property": "minecraft:custom_model_data", "index": 0, "entries": entries, "fallback": {"type": "minecraft:model", "model": "projectmagus:item/tongs"}})
     model("smiths_hammer", [box((7.2, -3, 7.2), (1.6, 17, 1.6), "#wood"), box((4, 13, 6), (8, 4.5, 4), "#iron"), box((3, 13.5, 6.5), (1, 3.5, 3), "#iron"), box((12, 14, 6.5), (1.5, 2.5, 3), "#iron")])
-    # Round the forearm. The hand ends at z = 8, and the arm goes back from there.
-    display = {"thirdperson_righthand": {}, "thirdperson_lefthand": {}, "firstperson_righthand": {"translation": [0, -40, 0], "scale": [0.01, 0.01, 0.01]}, "firstperson_lefthand": {"translation": [0, -40, 0], "scale": [0.01, 0.01, 0.01]}}
-    model("gauntlet_worn", [box((5.5, 3.5, 7.4), (5, 5, 4.2), "#iron"), box((5.1, 3.1, 11.6), (5.8, 5.8, 1), "#hot", 12), box((5.3, 3.3, 12.6), (5.4, 5.4, 3), "#iron"), box((4.8, 2.8, 15.6), (6.4, 6.4, 1.2), "#iron"), box((6, 8.5, 8), (1, 0.8, 3), "#iron"), box((9, 8.5, 8), (1, 0.8, 3), "#iron"), box((7.2, 8.5, 9), (1.6, 1, 1.6), "#hot", 15)], 3)
-    item("kilnsteel_gauntlet", {"type": "minecraft:select", "property": "minecraft:display_context", "cases": [{"when": ["gui", "ground", "fixed", "on_shelf"], "model": {"type": "minecraft:model", "model": "projectmagus:item/kilnsteel_gauntlet"}}], "fallback": {"type": "minecraft:model", "model": "projectmagus:item/gauntlet_worn"}})
-    item("first_hand", {"type": "minecraft:select", "property": "minecraft:display_context", "cases": [{"when": ["gui", "ground", "fixed", "on_shelf"], "model": {"type": "minecraft:model", "model": "projectmagus:item/first_hand"}}], "fallback": {"type": "minecraft:model", "model": "projectmagus:item/gauntlet_worn"}})
+    # Nobody holds these. They go round the arm, which is drawn with everything else that sticks out (see WearLayer).
+    for n in ("kilnsteel_gauntlet", "first_hand"):
+        gloved(n)
     item("smiths_hammer", {"type": "minecraft:model", "model": "projectmagus:item/smiths_hammer"})
 
 

@@ -59,15 +59,34 @@ class MichaelRenderer extends EntityRenderer<MichaelEntity, MichaelRenderer.Stat
 
 	private static void blade(State s, PoseStack poses, SubmitNodeCollector out, Vec3 at, Vec3 camera, Vec3 hilt, Vec3 tip, float t, float burn) {
 		float flicker = 1 + 0.06F * Mth.sin(t * 0.9F) + 0.04F * Mth.sin(t * 2.3F);
-		Vec3 over = tip.add(tip.subtract(hilt).scale(0.1)), under = hilt.subtract(tip.subtract(hilt).scale(0.06));
-		java.util.List<Vec3> line = java.util.List.of(under, hilt.lerp(tip, 0.5), over);
-		Draw.ribbon(poses, out, MagusRenderTypes.glow("streak"), line, camera, 0.62F * flicker, 0.5F * flicker, Draw.alpha(MichaelFx.GOLD, 0.75F), Draw.alpha(MichaelFx.GOLD, 0.75F));
-		Draw.ribbon(poses, out, MagusRenderTypes.glow("streak"), line, camera, 0.3F * flicker, 0.26F * flicker, Draw.alpha(0xFFFFFF, 0.95F), Draw.alpha(0xFFFBE8, 0.95F));
+		Vec3 blade = tip.subtract(hilt).normalize();
+		Vec3 over = tip.add(blade.scale(0.5)), middle = hilt.lerp(over, 0.5);
+		Vec3 sideways = blade.cross(camera.subtract(middle));
+		Vec3 across = sideways.lengthSqr() < 1.0E-6 ? new Vec3(1, 0, 0) : sideways.normalize();
+		// The shape of a sword and not of a plank: straight most of the way up, and then to a point. Bright down the middle, and nothing at all at the edge.
+		float[] up = {-0.02F, 0.03F, 0.5F, 0.78F, 0.9F, 1}, wide = {0.35F, 1, 0.94F, 0.86F, 0.5F, 0};
+		float[][] skins = {{0.52F + 0.14F * burn, 0.5F, 0}, {0.3F, 0.85F, 0}, {0.17F, 1, 0.75F}};
+		for (int k = 0; k < skins.length; k++) {
+			float size = skins[k][0] * flicker, bright = skins[k][1], rim = skins[k][2], reach = 1 - 0.05F * k;
+			int colour = k == 0 ? MichaelFx.GOLD : k == 1 ? 0xFFF0B8 : 0xFFFFFF;
+			Draw.geometry(poses, out, MagusRenderTypes.glow("solid"), (pose, vc) -> {
+				for (int i = 0; i + 1 < up.length; i++) {
+					Vec3 a = hilt.lerp(over, up[i] * reach), b = hilt.lerp(over, up[i + 1] * reach);
+					for (int edge = -1; edge <= 1; edge += 2) {
+						Vec3 c = b.add(across.scale(edge * wide[i + 1] * size)), d = a.add(across.scale(edge * wide[i] * size));
+						Draw.vertex(pose, vc, (float) a.x, (float) a.y, (float) a.z, 0, 0, Draw.alpha(colour, bright * (i == 0 ? 0.4F : 1)));
+						Draw.vertex(pose, vc, (float) b.x, (float) b.y, (float) b.z, 0, 1, Draw.alpha(colour, bright));
+						Draw.vertex(pose, vc, (float) c.x, (float) c.y, (float) c.z, 1, 1, Draw.alpha(colour, rim * bright));
+						Draw.vertex(pose, vc, (float) d.x, (float) d.y, (float) d.z, 1, 0, Draw.alpha(colour, rim * bright * (i == 0 ? 0.4F : 1)));
+					}
+				}
+			});
+		}
 		Quaternionf facing = Minecraft.getInstance().gameRenderer.mainCamera().rotation();
 		for (int i = 0; i < 4; i++) {
-			Draw.sprite(poses, out, MagusRenderTypes.glow("glow"), facing, hilt.lerp(tip, 0.1 + 0.28 * i), (0.75F + 0.35F * burn) * flicker, 0, Draw.alpha(MichaelFx.GOLD, 0.3F));
+			Draw.sprite(poses, out, MagusRenderTypes.glow("glow"), facing, hilt.lerp(tip, 0.1 + 0.25 * i), (0.7F - 0.08F * i + 0.35F * burn) * flicker, 0, Draw.alpha(MichaelFx.GOLD, 0.22F));
 		}
-		Draw.sprite(poses, out, MagusRenderTypes.glow("star"), facing, tip, 0.55F + 0.2F * Mth.sin(t * 0.4F), t * 2, Draw.alpha(MichaelFx.PALE, 0.9F));
+		Draw.sprite(poses, out, MagusRenderTypes.glow("star"), facing, over, 0.4F + 0.15F * Mth.sin(t * 0.4F), t * 2, Draw.alpha(MichaelFx.PALE, 0.9F));
 		// And wherever it has been stays lit for a moment.
 		java.util.ArrayDeque<Cut> cuts = BODIES.computeIfAbsent(s.michael, k -> new Body()).cuts;
 		if (cuts.isEmpty() || t - cuts.peekFirst().when > 0.2F) {
